@@ -89,7 +89,7 @@ export function Angebote() {
               Angebote in diesem Monat
             </h2>
             <div className="-mx-space-16">
-              <Carousel type="peek" label="Angebote in diesem Monat" slideLabel="Angebot" className="items-start">
+              <Carousel type="peek" label="Angebote in diesem Monat" slideLabel="Angebot">
                 {monthly.map((offer) => (
                   <CarouselSlide key={offer.id} aspect="bigsize" imageSrc={offer.image}>
                     <Link
