@@ -56,6 +56,13 @@ export function OfferBigsize({ offer, layout }: { offer: Offer; layout?: 'deskto
   );
 }
 
+/**
+ * Sichtbare Höhe des Offer-Special-Reiters über der Karte: 56 (Padding 8/16/32/16 + `label/badge` 16)
+ * minus 27 Überlappung (Regelwerk §4.10). Karten ohne Reiter reservieren diesen Platz, damit die
+ * Bilder einer Reihe auf einer Linie stehen.
+ */
+const RIDER_SPACE = 'pt-[29px]';
+
 /** Raster aus Bigsize-Karten: mobil untereinander, ab 768 drei Spalten (Figma 3×2, Gutter 32). */
 export function OfferGrid({ offers, columns = 3 }: { offers: Offer[]; columns?: 3 | 4 }) {
   return (
@@ -67,7 +74,7 @@ export function OfferGrid({ offers, columns = 3 }: { offers: Offer[]; columns?: 
       }
     >
       {offers.map((offer) => (
-        <li key={offer.id} className="min-w-0">
+        <li key={offer.id} className={offer.special ? 'min-w-0' : `min-w-0 ${RIDER_SPACE}`}>
           <OfferBigsize offer={offer} />
         </li>
       ))}
