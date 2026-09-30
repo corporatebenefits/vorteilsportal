@@ -22,7 +22,8 @@ export const company = {
 
 export const searchPlaceholder = {
   desktop: 'Marken, Shops oder Angebote suchen',
-  mobile: 'Was suchen Sie?',
+  /** Figma `navigation/mobile` Suche=Pill */
+  mobile: 'Wonach suchen Sie?',
 };
 
 /** `premium-banner` der Startseite — Texte passend zum Motiv aus Figma. */

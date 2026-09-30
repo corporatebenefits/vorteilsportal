@@ -14,7 +14,7 @@ export function InfoSeite() {
   if (!title) return <NotFound />;
 
   return (
-    <PageContainer className="pt-space-24 lg:pt-space-32">
+    <PageContainer className="pt-space-8 lg:pt-space-32">
       <div className="mx-auto flex max-w-[736px] flex-col gap-space-24">
         <h1 className="font-headline text-type-heading-h3 text-text-primary sm:text-type-heading-h2">{title}</h1>
         {slug === 'hilfe' ? (

@@ -15,7 +15,7 @@ export function useMediaQuery(query: string): boolean {
 
 /**
  * Ab `lg` (1024) gilt das Desktop-Layout aus Figma (`navigation/desktop`, Sidebar 340, Footer);
- * darunter das App-Layout (`navigation/mobile` v2 + Tab-Bar).
+ * darunter die mobile Website (`navigation/mobile` mit Suchpille und Kategorie-Zeile, Footer).
  */
 export const useIsDesktop = () => useMediaQuery('(min-width: 1024px)');
 

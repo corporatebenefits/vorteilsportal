@@ -16,7 +16,7 @@ import {
 import { GlobalDialogs } from '../components/GlobalDialogs';
 import { ResponsiveDialog } from '../components/ResponsiveDialog';
 import { company, findPortal, partnerBrands, portals, welcome } from '../data/portal';
-import { paths } from '../lib/paths';
+import { hashHref, paths } from '../lib/paths';
 import { useIsDesktop } from '../lib/useMediaQuery';
 import { nameFromEmail, useAuth } from '../state/auth';
 import { useDialogs } from '../state/dialogs';
@@ -216,6 +216,12 @@ export function Login() {
         Ihr Vorteilsportal für <span className="underline">{portal.name}</span>
       </h1>
       <p className="cdx-type-body-medium text-text-inverse">{company.initiative}</p>
+      <Link asChild variant="inverted" size="sm" className="self-start">
+        <a href={hashHref(paths.portal)}>
+          Nicht Ihr Portal? Anderes Vorteilsportal wählen
+          <Icon name="arrow-right" size="sm" />
+        </a>
+      </Link>
     </div>
   );
 
@@ -314,6 +320,7 @@ export function Login() {
     <div className="absolute right-space-0 top-space-0 z-10 flex h-[56px] items-center gap-space-8 rounded-bl-32 bg-neutral-900 px-space-16">
       <IconButton
         variant="glassDark"
+        size="sm"
         label="Hilfe & FAQ"
         icon={<Icon name="questionmark" size="md" />}
         onClick={() => openDialog('faq')}
@@ -339,21 +346,8 @@ export function Login() {
         </div>
       ) : (
         <>
-          <section aria-label="Anmeldung" className="flex flex-col gap-space-32 bg-gradient-brand px-space-16 pb-space-40 pt-[calc(env(safe-area-inset-top,0px)+var(--cdx-space-16))]">
-            <div className="flex items-center justify-between">
-              <IconButton
-                variant="glassDark"
-                label="Anderes Vorteilsportal wählen"
-                icon={<Icon name="arrow-left" size="md" />}
-                onClick={() => navigate(paths.portal)}
-              />
-              <IconButton
-                variant="glassDark"
-                label="Hilfe & FAQ"
-                icon={<Icon name="questionmark" size="md" />}
-                onClick={() => openDialog('faq')}
-              />
-            </div>
+          <section aria-label="Anmeldung" className="relative flex flex-col gap-space-32 bg-gradient-brand px-space-16 pb-space-40 pt-[calc(env(safe-area-inset-top,0px)+var(--cdx-space-80))]">
+            {cornerTab}
             {brandHeading}
             {form}
           </section>

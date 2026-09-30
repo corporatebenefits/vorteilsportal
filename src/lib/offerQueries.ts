@@ -61,9 +61,12 @@ export function filterOffers(list: Offer[], { query = '', category, special, sor
   return sorted;
 }
 
-/** Ähnliche Angebote: gleiche Kategorie zuerst, aufgefüllt mit beliebten Angeboten. */
-export function similarOffers(list: Offer[], offer: Offer, count = 3): Offer[] {
-  const others = list.filter((candidate) => candidate.id !== offer.id);
+/**
+ * Ähnliche Angebote im selben Bannerformat (Fullsize und Bigsize werden nicht gemischt): gleiche
+ * Kategorie zuerst, aufgefüllt mit beliebten Angeboten. Fullsize 2 (eine Reihe), Bigsize 3.
+ */
+export function similarOffers(list: Offer[], offer: Offer, count = offer.format === 'fullsize' ? 2 : 3): Offer[] {
+  const others = list.filter((candidate) => candidate.id !== offer.id && candidate.format === offer.format);
   const sameCategory = others.filter((candidate) => candidate.category === offer.category);
   const rest = others.filter((candidate) => candidate.category !== offer.category).sort((a, b) => b.popularity - a.popularity);
   return [...sameCategory.sort((a, b) => b.popularity - a.popularity), ...rest].slice(0, count);

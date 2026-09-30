@@ -1,11 +1,10 @@
-import { PremiumBanner, OfferSpecial, Logo } from '@cb/ui';
 import { PageContainer } from '../layout/PageContainer';
-import { OfferFullsize, OfferGrid } from '../components/OfferCards';
+import { OfferFullsizeGrid, OfferGrid } from '../components/OfferCards';
+import { PremiumDealBanner } from '../components/PremiumDealBanner';
 import { StartSidebar } from '../components/StartSidebar';
 import { extraVorteilIds, pickOffers, startAngebotIds } from '../data/offers';
-import { company, premiumDeal } from '../data/portal';
+import { company } from '../data/portal';
 import { useAuth } from '../state/auth';
-import { usePortalState } from '../state/portal';
 
 /**
  * Vorteilsportal | Startseite (Figma „Vorteilsportal | Startseite · Desktop 1440" und „APP_Startseite").
@@ -15,11 +14,10 @@ import { usePortalState } from '../state/portal';
  */
 export function Startseite() {
   const { user } = useAuth();
-  const { isBookmarked, toggleBookmark, premiumReminder, setPremiumReminder } = usePortalState();
 
   return (
     <PageContainer
-      className="pt-space-24 lg:pt-space-32"
+      className="pt-space-8 lg:pt-space-32"
       aside={<StartSidebar className="w-full lg:w-[340px]" />}
     >
       <div className="flex flex-col gap-space-44">
@@ -39,29 +37,10 @@ export function Startseite() {
           <h2 id="extra-vorteile" className="sr-only">
             Extra Vorteile
           </h2>
-          <ul className="grid grid-cols-1 gap-x-space-32 gap-y-space-44 md:grid-cols-2">
-            {pickOffers(extraVorteilIds).map((offer) => (
-              <li key={offer.id} className="min-w-0">
-                <OfferFullsize offer={offer} />
-              </li>
-            ))}
-          </ul>
+          <OfferFullsizeGrid offers={pickOffers(extraVorteilIds)} />
         </section>
 
-        <PremiumBanner
-          brandName={premiumDeal.brandName}
-          brandLogo={<Logo design="light" height={32} />}
-          offerSpecial={<OfferSpecial type="premium-deal">{premiumDeal.label}</OfferSpecial>}
-          period={premiumDeal.period}
-          category={premiumDeal.category}
-          exclusivity={premiumDeal.exclusivity}
-          description={premiumDeal.description}
-          imageSrc={premiumDeal.image}
-          cta={premiumReminder ? premiumDeal.ctaActive : premiumDeal.cta}
-          onClick={() => setPremiumReminder(!premiumReminder)}
-          isFavorited={isBookmarked(premiumDeal.id)}
-          onFavoriteToggle={() => toggleBookmark(premiumDeal.id, 'Der Premium Deal')}
-        />
+        <PremiumDealBanner />
 
         <section aria-labelledby="angebote" className="flex flex-col gap-space-24">
           <h2 id="angebote" className="cdx-type-heading-h3 text-text-primary">

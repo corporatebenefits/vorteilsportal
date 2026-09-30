@@ -19,9 +19,10 @@ const USER_POSITION = { x: 45, y: 51 };
 const ZOOM_STEPS = [1, 1.5, 2, 2.5];
 
 /**
- * Karte „Angebote in Ihrer Nähe" (Figma cb-App „APP_Karte_Angebote", vier Zustände):
- * Pins mit Rabatt-Signet, Cluster „weitere Angebote", eigener Standort, Suche nach Stadt/PLZ,
- * Vorschaukarte beim Antippen und Liste im Drag-Sheet. Desktop: Liste links, Karte rechts.
+ * Karte „Angebote in Ihrer Nähe" (Pins, Cluster und Vorschau nach Figma cb-App „APP_Karte_Angebote"):
+ * Pins mit Rabatt-Signet, Cluster „weitere Angebote", eigener Standort, Suche nach Stadt/PLZ und
+ * Vorschaukarte beim Antippen. Desktop: Liste links, Karte rechts. Mobil als normale Webseite:
+ * Karte im Seitenfluss, Filialliste darunter, Cluster-Liste im Drag-Sheet.
  */
 export function Karte() {
   const isDesktop = useIsDesktop();
@@ -224,29 +225,57 @@ export function Karte() {
     );
   }
 
-  /* ── Mobil: Karte randlos, Suche oben, Vorschau unten, Liste im Drag-Sheet ── */
+  /* ── Mobil (Website): Titel, Suche, Karte als Fläche im Seitenfluss, Filialliste darunter ── */
   return (
-    <main id="main" tabIndex={-1} className="relative h-[calc(100dvh-85px-env(safe-area-inset-bottom,0px))] min-h-[480px] outline-none">
-      <h1 className="sr-only">Angebote in Ihrer Nähe</h1>
-      {map}
-      <div className="absolute inset-x-space-16 top-[calc(env(safe-area-inset-top,0px)+var(--cdx-space-16))] z-20">
+    <PageContainer className="pt-space-8">
+      <div className="flex flex-col gap-space-24">
+        <header className="flex flex-col gap-space-8">
+          <h1 id="karte-titel" className="font-headline text-type-heading-h3 text-text-primary sm:text-type-heading-h2">
+            Angebote in Ihrer Nähe
+          </h1>
+          <p className="cdx-type-body-medium text-text-secondary">
+            {countLabel(offers.length, 'Filiale', 'Filialen')} mit Vorteilen rund um Düsseldorf-Friedrichstadt.
+          </p>
+        </header>
         <SearchField size="md" placeholder="Stadt oder PLZ eingeben" aria-label="Stadt oder PLZ" onSearch={onSearch} />
-      </div>
-      {selected ? (
-        <div className="absolute inset-x-space-16 bottom-space-16 z-30">
-          <OfferLocationCard offer={selected} variant="preview" headingLevel={2} onClose={() => setSelectedId(null)} />
+        <div className="relative h-[70vh] max-h-[640px] min-h-[420px] overflow-hidden rounded-24 border border-border-subtle">
+          {map}
+          {selected ? (
+            <div className="absolute inset-x-space-12 bottom-space-12 z-30">
+              <OfferLocationCard offer={selected} variant="preview" headingLevel={2} onClose={() => setSelectedId(null)} />
+            </div>
+          ) : null}
         </div>
-      ) : null}
+        <section aria-labelledby="filialen" className="flex flex-col gap-space-16">
+          <h2 id="filialen" className="cdx-type-heading-h3 text-text-primary">
+            Alle Filialen
+          </h2>
+          <ul className="flex flex-col gap-space-12">
+            {offers.map((offer) => (
+              <li key={offer.id}>
+                <OfferLocationCard
+                  offer={offer}
+                  selected={offer.id === selectedId}
+                  onSelect={() => {
+                    select(offer, true);
+                    document.getElementById('karte-titel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
       <DragSheet
         open={clusterIds !== null}
         onOpenChange={(open) => {
           if (!open) setClusterIds(null);
         }}
-        title="Angebote"
+        title="Angebote an diesem Ort"
         height="m"
       >
         {clusterList}
       </DragSheet>
-    </main>
+    </PageContainer>
   );
 }

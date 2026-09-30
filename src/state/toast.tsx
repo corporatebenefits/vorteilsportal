@@ -30,7 +30,7 @@ const ToastContext = createContext<((toast: ToastInput) => void) | null>(null);
 
 /**
  * Toasts (Figma `toast`, §4.16): Rückmeldung auf eine gerade ausgeführte Aktion — gemerkt, kopiert,
- * gesendet. Desktop unten rechts (400), mobil über der Tab-Bar (358).
+ * gesendet. Desktop unten rechts (400), mobil unten mittig (358).
  */
 export function ToastHost({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -70,11 +70,7 @@ export function ToastHost({ children }: { children: ReactNode }) {
           </Toast>
         ))}
         <ToastViewport
-          className={
-            isDesktop
-              ? undefined
-              : 'inset-x-0 bottom-[calc(85px+env(safe-area-inset-bottom,0px))] items-center'
-          }
+          className={isDesktop ? undefined : 'inset-x-0 pb-[calc(env(safe-area-inset-bottom,0px)+var(--cdx-space-16))] items-center'}
         />
       </ToastProvider>
     </ToastContext.Provider>

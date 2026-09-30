@@ -58,14 +58,16 @@ export function Portalsuche() {
   const searching = query.trim().length >= 2;
 
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-brand px-space-16 pb-space-48 pt-[calc(env(safe-area-inset-top,0px)+var(--cdx-space-16))]">
-      <header className="flex justify-end">
+    <div className="relative flex min-h-screen flex-col bg-gradient-brand px-space-16 pb-space-48 pt-[calc(env(safe-area-inset-top,0px)+var(--cdx-space-56))]">
+      <header className="absolute right-space-0 top-space-0 flex h-[56px] items-center gap-space-8 rounded-bl-32 bg-neutral-900 px-space-16">
         <IconButton
           variant="glassDark"
+          size="sm"
           label="Hilfe & FAQ"
           icon={<Icon name="questionmark" size="md" />}
           onClick={() => openDialog('faq')}
         />
+        <Logo design="light" height={32} />
       </header>
 
       <main className="mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-32 pt-space-32">

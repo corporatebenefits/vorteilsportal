@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, Carousel, CarouselSlide, Chip, Select } from '@cb/ui';
 import { PageContainer } from '../layout/PageContainer';
-import { OfferGrid } from '../components/OfferCards';
+import { OfferResults } from '../components/OfferCards';
+import { PremiumDealBanner } from '../components/PremiumDealBanner';
 import { StartSidebar } from '../components/StartSidebar';
 import { EmptyState } from '../components/EmptyState';
 import { categories, findCategory } from '../data/categories';
@@ -17,7 +18,8 @@ import { NotFound } from './NotFound';
 /**
  * Angebotsliste (Figma cb-App „APP_Angebot_Alle", Desktop im Raster der Startseite):
  * Kategorie-Chips, „Angebote in diesem Monat" als Anschnitt-Karussell, Trefferzahl mit
- * Sortierung und die Angebote als `bigsize-banner`. Deckt Kategorie-, Such- und Special-Seiten ab.
+ * Sortierung und die Treffer wie auf der Startseite: `fullsize-banner`, `premium-banner`,
+ * `bigsize-banner`. Deckt Kategorie-, Such- und Special-Seiten ab.
  */
 export function Angebote() {
   const { kategorie } = useParams();
@@ -55,22 +57,23 @@ export function Angebote() {
   };
 
   return (
-    <PageContainer className="pt-space-24 lg:pt-space-32" aside={isDesktop ? <StartSidebar /> : undefined}>
+    <PageContainer className="pt-space-8 lg:pt-space-32" aside={isDesktop ? <StartSidebar /> : undefined}>
       <div className="flex flex-col gap-space-32">
         <header className="flex flex-col gap-space-8">
           <h1 className="font-headline text-type-heading-h3 text-text-primary sm:text-type-heading-h2">{title}</h1>
           {intro ? <p className="cdx-type-body-medium text-text-secondary">{intro}</p> : null}
         </header>
 
-        <nav aria-label="Kategorien filtern" className="-mx-space-16 md:-mx-space-32 lg:mx-space-0">
-          <ul className="flex gap-space-8 overflow-x-auto px-space-16 pb-space-4 [scrollbar-width:none] md:px-space-32 lg:flex-wrap lg:overflow-visible lg:px-space-0 [&::-webkit-scrollbar]:hidden">
-            <li className="shrink-0">
+        {/* Mobil übernimmt die Kategorie-Zeile der Navigation (Figma `navigation/mobile`) diese Aufgabe. */}
+        <nav aria-label="Kategorien filtern" className="hidden lg:block">
+          <ul className="flex flex-wrap gap-space-8">
+            <li>
               <Chip selected={!category && !special && !query} onClick={() => navigate(paths.offers)}>
                 Alle Angebote
               </Chip>
             </li>
             {categories.map((item) => (
-              <li key={item.id} className="shrink-0">
+              <li key={item.id}>
                 <Chip
                   selected={item.id === category?.id}
                   aria-current={item.id === category?.id ? 'page' : undefined}
@@ -121,7 +124,7 @@ export function Angebote() {
           </div>
 
           {results.length > 0 ? (
-            <OfferGrid offers={results} />
+            <OfferResults offers={results} separator={<PremiumDealBanner />} />
           ) : (
             <EmptyState
               icon="lens/outline"

@@ -1,15 +1,26 @@
+import type { ComponentPropsWithoutRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HeaderIconButton, Icon } from '@cb/ui';
+import { Icon, IconButton } from '@cb/ui';
 import { paths } from '../lib/paths';
 import { useDialogs } from '../state/dialogs';
 import { usePortalState } from '../state/portal';
 
-/** Roter 8px-Punkt am Merkliste-Button (Figma Top-Nav v2, `status/error/300`). */
+/**
+ * Meta-Button im Header. Figma (Live-Stand 29.09.2026, `navigation/desktop` und `navigation/mobile`):
+ * `icon-button-glass` Theme=Dark — 32 pill, `surface/glass-dark` + `glass/blur`, 1px Kontur,
+ * Glyphe 20 in `icon/inverse`. In @cb/ui 0.4.0 heißt das `IconButton variant="glassDark"`; der
+ * dort eingebaute `HeaderIconButton` ist noch der ältere hellgraue Stand.
+ */
+function MetaButton(props: Omit<ComponentPropsWithoutRef<typeof IconButton>, 'variant' | 'size'>) {
+  return <IconButton variant="glassDark" size="sm" {...props} />;
+}
+
+/** Roter 8px-Punkt am Merkliste-Button (`status/error/300`). */
 function BookmarkDot() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute right-space-4 top-space-4 h-space-8 w-space-8 rounded-pill bg-status-error-300"
+      className="pointer-events-none absolute right-space-0 top-space-0 h-space-8 w-space-8 rounded-pill bg-status-error-300"
     />
   );
 }
@@ -20,7 +31,7 @@ function BookmarkButton() {
   const count = bookmarks.length;
   return (
     <span className="relative inline-flex">
-      <HeaderIconButton
+      <MetaButton
         label={count > 0 ? `Merkliste, ${count} gespeichert` : 'Merkliste'}
         icon={<Icon name={count > 0 ? 'bookmark/filled' : 'bookmark/outline'} size="md" />}
         onClick={() => navigate(paths.bookmarks)}
@@ -40,9 +51,9 @@ export function DesktopHeaderActions() {
   return (
     <>
       <BookmarkButton />
-      <HeaderIconButton label="Hilfe & FAQ" icon={<Icon name="questionmark" size="md" />} onClick={() => openDialog('faq')} />
-      <HeaderIconButton label="Feedback geben" icon={<Icon name="feedback" size="md" />} onClick={() => openDialog('feedback')} />
-      <HeaderIconButton
+      <MetaButton label="Hilfe & FAQ" icon={<Icon name="questionmark" size="md" />} onClick={() => openDialog('faq')} />
+      <MetaButton label="Feedback geben" icon={<Icon name="feedback" size="md" />} onClick={() => openDialog('feedback')} />
+      <MetaButton
         label="Mein Profil"
         icon={<Icon name="user" size="md" />}
         onClick={() => navigate(paths.profile)}
@@ -58,7 +69,7 @@ export function MobileHeaderActions() {
   return (
     <>
       <BookmarkButton />
-      <HeaderIconButton label="Mein Profil" icon={<Icon name="user" size="md" />} onClick={() => navigate(paths.profile)} />
+      <MetaButton label="Mein Profil" icon={<Icon name="user" size="md" />} onClick={() => navigate(paths.profile)} />
     </>
   );
 }

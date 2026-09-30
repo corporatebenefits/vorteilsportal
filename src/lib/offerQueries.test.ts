@@ -42,8 +42,17 @@ describe('similarOffers', () => {
   it('bevorzugt dieselbe Kategorie und enthält das Angebot selbst nicht', () => {
     const drykorn = findOffer('drykorn')!;
     const similar = similarOffers(offers, drykorn);
-    expect(similar).toHaveLength(3);
+    expect(similar).toHaveLength(2);
     expect(similar.every((offer) => offer.id !== 'drykorn')).toBe(true);
     expect(similar.every((offer) => offer.category === 'mode')).toBe(true);
+  });
+
+  it('mischt Fullsize und Bigsize nicht', () => {
+    const boden = findOffer('boden')!;
+    const similar = similarOffers(offers, boden);
+    expect(similar).toHaveLength(3);
+    expect(similar.every((offer) => offer.format === 'bigsize')).toBe(true);
+    expect(similar.slice(0, 2).every((offer) => offer.category === 'mode')).toBe(true);
+    expect(similarOffers(offers, findOffer('drykorn')!).every((offer) => offer.format === 'fullsize')).toBe(true);
   });
 });

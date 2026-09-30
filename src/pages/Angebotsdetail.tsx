@@ -16,7 +16,7 @@ import {
 import { PageContainer } from '../layout/PageContainer';
 import { DetailSidebar, OfferBewertung, OfferHinweis } from '../components/DetailSidebar';
 import { OfferCodes } from '../components/OfferCodes';
-import { OfferGrid } from '../components/OfferCards';
+import { OfferFullsizeGrid, OfferGrid } from '../components/OfferCards';
 import { ResponsiveDialog } from '../components/ResponsiveDialog';
 import { MapCanvas } from '../components/map/MapCanvas';
 import { MapMarker, PlacePin } from '../components/map/MapPins';
@@ -205,7 +205,7 @@ export function Angebotsdetail() {
   return (
     <>
       <PageContainer
-        className="pt-space-24 lg:pt-space-32"
+        className="pt-space-8 lg:pt-space-32"
         aside={isDesktop ? <DetailSidebar offer={offer} /> : undefined}
       >
         <article aria-labelledby="angebot-titel" className="flex flex-col gap-space-40">
@@ -222,6 +222,13 @@ export function Angebotsdetail() {
                 {offer.brand} – {offer.title}
               </h1>
               <MetaRow offer={offer} />
+              {!isDesktop ? (
+                <div>
+                  <Button iconRight={<Icon name="percent-discount" size="md" />} onClick={scrollToCodes}>
+                    Angebot nutzen
+                  </Button>
+                </div>
+              ) : null}
             </header>
 
             <figure className="relative">
@@ -305,29 +312,14 @@ export function Angebotsdetail() {
             <h2 id="aehnlich" className="cdx-type-heading-h2 text-text-primary">
               Das könnte Ihnen auch gefallen
             </h2>
-            <OfferGrid offers={similarOffers(offers, offer)} />
+            {offer.format === 'fullsize' ? (
+              <OfferFullsizeGrid offers={similarOffers(offers, offer)} />
+            ) : (
+              <OfferGrid offers={similarOffers(offers, offer)} />
+            )}
           </section>
         </article>
       </PageContainer>
-
-      {!isDesktop ? (
-        <aside
-          aria-label="Schnellaktionen"
-          className="fixed inset-x-space-0 bottom-[calc(85px+env(safe-area-inset-bottom,0px))] z-sticky flex gap-space-8 bg-bg-canvas px-space-16 pb-space-12 pt-space-8"
-        >
-          <Button size="lg" className="flex-1" iconRight={<Icon name="percent-discount" size="lg" />} onClick={scrollToCodes}>
-            Angebot nutzen
-          </Button>
-          <IconButton
-            variant="secondary"
-            size="lg"
-            label={bookmarked ? 'Von der Merkliste entfernen' : 'Auf die Merkliste'}
-            aria-pressed={bookmarked}
-            icon={<Icon name={bookmarked ? 'bookmark/filled' : 'bookmark/outline'} size="lg" />}
-            onClick={() => toggleBookmark(offer.id)}
-          />
-        </aside>
-      ) : null}
 
       <RateDialog key={`${offer.id}-${rateOpen}`} offer={offer} open={rateOpen} onClose={() => setRateOpen(false)} />
     </>
