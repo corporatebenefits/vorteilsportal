@@ -3,7 +3,9 @@
  * Baut aus `dist-preview/` (vite build --mode artifact) eine einzelne HTML-Datei für die Live-Preview:
  * `<title>`, das gesamte CSS inline (inkl. Schriften als data:-URIs), `<div id="root">` und das
  * Bundle als klassisches Script. Bilder stecken ebenfalls als data:-URIs im Bundle. Die Datei
- * enthält bewusst kein <html>/<head>/<body> — der Viewer ergänzt das Gerüst selbst.
+ * enthält bewusst kein <html>/<head>/<body> — der Viewer ergänzt das Gerüst selbst. Die
+ * Zeichensatz-Angabe steht trotzdem ganz vorn: Direkt geöffnet (file://) würde der Browser sonst
+ * windows-1252 annehmen und die UTF-8-Zeichen im Bundle falsch lesen.
  *
  * Ausgabe: dist-preview/vorteilsportal.html
  */
@@ -26,7 +28,8 @@ const css = readFileSync(join(assets, cssFile), 'utf8')
   .replace(/<\/style/gi, '<\\/style');
 const js = readFileSync(join(assets, jsFile), 'utf8').replace(/<\/script/gi, '<\\/script');
 
-const html = `<title>cb-Vorteilsportal</title>
+const html = `<meta charset="utf-8">
+<title>cb-Vorteilsportal</title>
 <meta name="description" content="Prototyp des corporate benefits Vorteilsportals auf Basis des CDX-Designsystems (@cb/ui)">
 <style>
 ${css}
