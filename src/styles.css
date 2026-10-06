@@ -25,21 +25,24 @@ body {
   scroll-margin-top: var(--cdx-space-24);
 }
 
-/*
- * Workaround für @cb/ui 0.4.0: `FullsizeBanner` rendert den Textblock ohne Innenabstand — der Text
- * stößt an den Kartenrand. In Figma (`fullsize-banner` 415:5281) liegt er 16 px vom Rand und vom
- * Kartenende entfernt (Regel G-1: Figma gilt). Entfernen, sobald die Bibliothek das nachzieht.
- */
+/* cdx-vorschlag: fullsize-banner-innenabstand
+   Titel: FullsizeBanner – Textblock mit 16 px Innenabstand
+   Komponente: FullsizeBanner
+   Figma: fullsize-banner 415:5281
+   Grund: @cb/ui 0.4.0 rendert den Textblock ohne Innenabstand, der Text stößt an den
+   Kartenrand. In Figma liegt er 16 px vom Rand und vom Kartenende entfernt (Regel G-1). */
 .cb-fullsize-fix .rounded-32 > .pt-space-20 {
   padding-inline: var(--cdx-space-16);
   padding-bottom: var(--cdx-space-16);
 }
+/* /cdx-vorschlag */
 
-/*
- * Workaround für @cb/ui 0.4.0: In `NavigationDesktop` liegt der 1100er-Content-Container (Logo-Zeile)
- * im Stapel über dem Eck-Tab — dort, wo sich beide überlappen, sind Merkliste, Hilfe & FAQ und
- * Feedback nicht klickbar. Der Eck-Tab muss oben liegen.
- */
+/* cdx-vorschlag: navigation-desktop-eck-tab-stapel
+   Titel: NavigationDesktop – Eck-Tab über dem Content-Container stapeln
+   Komponente: NavigationDesktop
+   Grund: In @cb/ui 0.4.0 liegt der 1100er-Content-Container (Logo-Zeile) im Stapel über dem
+   Eck-Tab. Wo sich beide überlappen, sind Merkliste, Hilfe & FAQ und Feedback nicht klickbar. */
 [data-navigation-corner] {
   z-index: 10;
 }
+/* /cdx-vorschlag */

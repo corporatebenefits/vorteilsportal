@@ -81,12 +81,13 @@ src/
 
 ## Abweichungen in @cb/ui 0.4.0
 
-Beim Nachbau aufgefallen, im Portal überbrückt und für die Bibliothek zu korrigieren:
+Beim Nachbau aufgefallen, im Portal überbrückt und für die Bibliothek zu korrigieren. Überbrückungen, die als
+`cdx-vorschlag` markiert sind, gehen automatisch als PR nach `cdx-library` (siehe unten):
 
 | Befund | Wirkung | Überbrückung |
 |---|---|---|
-| `FullsizeBanner`: Textblock ohne Innenabstand, in Figma (415:5281) sind es 16 px seitlich und unten | Text stößt an den Kartenrand | CSS in `src/styles.css` |
-| `NavigationDesktop`: Content-Container liegt im Stapel über dem Eck-Tab | Merkliste, Hilfe und Feedback im Header teils nicht klickbar | `z-index` in `src/styles.css` |
+| `FullsizeBanner`: Textblock ohne Innenabstand, in Figma (415:5281) sind es 16 px seitlich und unten | Text stößt an den Kartenrand | CSS in `src/styles.css`, als `cdx-vorschlag` markiert |
+| `NavigationDesktop`: Content-Container liegt im Stapel über dem Eck-Tab | Merkliste, Hilfe und Feedback im Header teils nicht klickbar | `z-index` in `src/styles.css`, als `cdx-vorschlag` markiert |
 | `LoginForm`: E-Mail-Feld `type="email"` mit `autocomplete="username"` | axe: `autocomplete-valid` | offen |
 | `Select`: Trigger als `button` mit `role="combobox"` (Radix) | axe: `aria-allowed-role`, `aria-required-children` | offen |
 | `ToastVariant` wird nicht über den Index exportiert | Typ muss aus `ToastProps` abgeleitet werden | `src/state/toast.tsx` |
@@ -127,3 +128,40 @@ Eingebundener Stand: `@cb/ui` 0.4.0 aus `ursschary/cdx-library@0f9d72c` (17.09.2
 `npm run build:preview` baut mit `--mode artifact` (`.env.artifact`): Der Router läuft im Speicher,
 alles liegt in einer Datei (klassisches Script, Bilder und Schriften als data:-URIs) und es gibt keine
 externen Aufrufe. Die Datei lässt sich als Claude-Artifact veröffentlichen oder direkt öffnen.
+
+## Abgleich mit dem Designsystem (CDX)
+
+Der Austausch mit `cdx-library` läuft in beide Richtungen automatisch, Entscheidungen bleiben beim
+Review in CDX. Ablauf und Einrichtung: [`docs/beitraege.md` in cdx-library](https://github.com/ursschary/cdx-library/blob/main/docs/beitraege.md).
+
+**CDX → Vorteilsportal.** Der Workflow **CDX-Sync** (`.github/workflows/cdx-sync.yml`) läuft bei jedem
+CDX-Release, wöchentlich und auf Zuruf. Er bindet den neuen Stand über `npm run update:cb-ui` ein und
+öffnet einen Pull Request. Der eingebundene Stand steht in `vendor/cb-ui.stand.json`;
+`node scripts/update-cb-ui.mjs --check` prüft ihn (Workflow **CDX-Check** in jedem PR).
+
+**Vorteilsportal → CDX.** Eine Überbrückung, die eigentlich in die Bibliothek gehört, wird als Block markiert:
+
+```css
+/* cdx-vorschlag: fullsize-banner-innenabstand
+   Titel: FullsizeBanner – Textblock mit 16 px Innenabstand
+   Komponente: FullsizeBanner
+   Figma: fullsize-banner 415:5281
+   Grund: … */
+.cb-fullsize-fix .rounded-32 > .pt-space-20 { … }
+/* /cdx-vorschlag */
+```
+
+Beim Push auf den Standard-Branch reicht der Workflow **CDX-Vorschläge einreichen** jeden neuen Block
+als Pull Request in `cdx-library` ein (Label `vorschlag`, `von:vorteilsportal`) und schreibt die
+PR-Nummer in den Marker zurück. Welche Dateien nach Blöcken durchsucht werden, steht in
+`scripts/cdx-vorschlag.json`. Lokal: `node scripts/cdx-vorschlag.mjs` (Status),
+`--einreichen --dry-run` (Vorschau).
+
+**Entscheidung aus CDX.** Wird der Vorschlag dort angenommen, entsteht hier ein Issue; der nächste
+CDX-Sync-PR entfernt den Block. Wird er abgelehnt, öffnet der Workflow **CDX-Entscheidung** einen PR,
+der den Block mit der Begründung aus dem Review entfernt. Soll die Abweichung trotzdem bleiben, wird
+dieser PR geschlossen und der Block ohne Marker als lokale Entscheidung dokumentiert.
+`node scripts/cdx-vorschlag.mjs --check` meldet abgelehnte Blöcke, die noch im Code stehen.
+
+Benötigt wird in diesem Repo das Secret `CDX_SYNC_TOKEN` (Token mit Zugriff auf Inhalte, Pull Requests
+und Issues in `cdx-library` und hier).

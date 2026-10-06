@@ -1,0 +1,13 @@
+{
+  "repo": "ursschary/vorteilsportal",
+  "kurz": "vorteilsportal",
+  "cdx": "ursschary/cdx-library",
+  "dateien": [
+    "src/styles.css",
+    "src/state/toast.tsx",
+    "src/layout/MobileHeader.tsx",
+    "src/layout/HeaderActions.tsx",
+    "src/components/EmptyState.tsx",
+    "src/components/map/MapPins.tsx"
+  ]
+}
