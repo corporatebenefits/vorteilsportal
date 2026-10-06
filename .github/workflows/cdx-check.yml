@@ -1,0 +1,36 @@
+name: CDX-Check
+
+# Prüft in Pull Requests, ob die aus cdx-library übernommenen Dateien dem eingetragenen
+# Stand entsprechen (keine Handänderungen) und ob ein abgelehnter Vorschlag noch als
+# Überbrückung im Code steht.
+# Mit dem Secret CDX_SYNC_TOKEN; ohne Token werden die Statusabfragen übersprungen.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.CDX_SYNC_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Übernommene CDX-Dateien unverändert? (gegen den eingetragenen Stand)
+        if: env.HAS_TOKEN == 'true'
+        env:
+          CDX_LIBRARY_TOKEN: ${{ secrets.CDX_SYNC_TOKEN }}
+        run: node scripts/update-cb-ui.mjs --check
+
+      - name: Vorschläge
+        env:
+          CDX_SYNC_TOKEN: ${{ secrets.CDX_SYNC_TOKEN }}
+        run: node scripts/cdx-vorschlag.mjs --check

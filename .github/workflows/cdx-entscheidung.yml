@@ -1,0 +1,102 @@
+name: CDX-Entscheidung
+
+# Reaktion auf die Entscheidung über einen Vorschlag in ursschary/cdx-library
+# (repository_dispatch "cdx-entscheidung", gesendet vom dortigen Workflow "Vorschläge").
+#   abgelehnt  → Pull Request, der die Überbrückung entfernt (mit Begründung)
+#   angenommen → Issue als Merker; die Überbrückung fällt mit dem nächsten CDX-Sync
+# Braucht das Secret CDX_SYNC_TOKEN.
+
+on:
+  repository_dispatch:
+    types: [cdx-entscheidung]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  abgelehnt:
+    if: github.event.client_payload.entscheidung == 'abgelehnt'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Überbrückung entfernen
+        env:
+          CDX_SYNC_TOKEN: ${{ secrets.CDX_SYNC_TOKEN }}
+          PR: ${{ github.event.client_payload.pr }}
+        run: node scripts/cdx-vorschlag.mjs --aufloesen "$PR" --json | tee "$RUNNER_TEMP/aufgeloest.json"
+
+      - name: PR-Text
+        id: text
+        env:
+          PR: ${{ github.event.client_payload.pr }}
+          TITEL: ${{ github.event.client_payload.titel }}
+          URL: ${{ github.event.client_payload.url }}
+          GRUND: ${{ github.event.client_payload.grund }}
+          VON: ${{ github.event.client_payload.von }}
+        run: |
+          {
+            echo "Der Vorschlag **${TITEL}** wurde in \`ursschary/cdx-library\` abgelehnt: ${URL}"
+            echo
+            echo "**Begründung** (${VON:-Review}):"
+            echo
+            printf '%s\n' "${GRUND:-_(keine Begründung im PR hinterlassen)_}" | sed 's/^/> /'
+            echo
+            echo "Dieser PR entfernt die zugehörige Überbrückung. Soll die Abweichung hier bewusst bleiben,"
+            echo "diesen PR schließen und den Block ohne \`cdx-vorschlag\`-Marker als lokale Entscheidung dokumentieren."
+            echo
+            node -e '
+              const d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+              if (d.entfernt?.length) { console.log("Entfernt:\n"); for (const e of d.entfernt) console.log(`- \`${e.datei}\` – ${e.slug}`); }
+              else console.log("_Kein markierter Block mehr vorhanden – nichts zu entfernen._");
+            ' "$RUNNER_TEMP/aufgeloest.json"
+            echo
+            echo "_Automatisch erstellt vom Workflow CDX-Entscheidung._"
+          } > "$RUNNER_TEMP/pr-body.md"
+          echo "path=$RUNNER_TEMP/pr-body.md" >> "$GITHUB_OUTPUT"
+
+      - name: Pull Request öffnen
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.CDX_SYNC_TOKEN }}
+          branch: cdx/abgelehnt-${{ github.event.client_payload.pr }}
+          delete-branch: true
+          commit-message: 'chore(cdx): Vorschlag cdx-library#${{ github.event.client_payload.pr }} abgelehnt – Überbrückung entfernen [cdx-skip]'
+          title: 'CDX-Vorschlag #${{ github.event.client_payload.pr }} abgelehnt: ${{ github.event.client_payload.titel }}'
+          body-path: ${{ steps.text.outputs.path }}
+          labels: cdx-entscheidung
+
+  angenommen:
+    if: github.event.client_payload.entscheidung == 'angenommen'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          PR: ${{ github.event.client_payload.pr }}
+          TITEL: ${{ github.event.client_payload.titel }}
+          URL: ${{ github.event.client_payload.url }}
+          GRUND: ${{ github.event.client_payload.grund }}
+        with:
+          script: |
+            const { PR, TITEL, URL, GRUND } = process.env;
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `CDX-Vorschlag #${PR} angenommen: ${TITEL}`,
+              labels: ['cdx-entscheidung'],
+              body: [
+                `Der Vorschlag **${TITEL}** wurde in \`ursschary/cdx-library\` angenommen und umgesetzt: ${URL}`,
+                '',
+                GRUND ? `**Anmerkung aus dem Review:**\n\n${GRUND.split('\n').map((z) => `> ${z}`).join('\n')}\n` : '',
+                'Die Überbrückung in diesem Repo bleibt, bis der nächste CDX-Sync (Workflow **CDX-Sync**) den Stand mit',
+                'dieser Änderung bringt. Dieser Sync-PR entfernt den markierten Block automatisch und schließt dieses Issue.',
+                '',
+                '_Automatisch erstellt vom Workflow CDX-Entscheidung._',
+              ].join('\n'),
+            });

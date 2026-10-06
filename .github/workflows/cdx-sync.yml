@@ -1,0 +1,97 @@
+name: CDX-Sync
+
+# Holt den aktuellen Stand des Designsystems (ursschary/cdx-library) und öffnet
+# einen Pull Request. Läuft, wenn cdx-library ein Release taggt (repository_dispatch
+# "cdx-release"), wöchentlich als Sicherheitsnetz und auf Zuruf.
+# Braucht das Secret CDX_SYNC_TOKEN (Lesen in cdx-library, Schreiben hier).
+
+on:
+  repository_dispatch:
+    types: [cdx-release]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Tag oder Branch von cdx-library (leer = neuester Tag, sonst main)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: cdx-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: CDX-Stand bestimmen
+        id: ref
+        env:
+          TOKEN: ${{ secrets.CDX_SYNC_TOKEN }}
+          PAYLOAD_TAG: ${{ github.event.client_payload.tag }}
+          INPUT_REF: ${{ github.event.inputs.ref }}
+        run: |
+          ref="${PAYLOAD_TAG:-$INPUT_REF}"
+          if [ -z "$ref" ]; then
+            ref=$(git ls-remote --tags --refs "https://x-access-token:${TOKEN}@github.com/ursschary/cdx-library.git" 'refs/tags/v*' \
+              | awk -F/ '{print $NF}' | sort -V | tail -n1)
+          fi
+          echo "ref=${ref:-main}" >> "$GITHUB_OUTPUT"
+          echo "CDX-Stand: ${ref:-main}"
+
+      - name: Synchronisieren
+        env:
+          CDX_LIBRARY_TOKEN: ${{ secrets.CDX_SYNC_TOKEN }}
+          CDX_REF: ${{ steps.ref.outputs.ref }}
+        run: npm run update:cb-ui
+
+      - name: Angenommene Vorschläge auflösen
+        env:
+          CDX_SYNC_TOKEN: ${{ secrets.CDX_SYNC_TOKEN }}
+          CDX_REF: ${{ steps.ref.outputs.ref }}
+        run: node scripts/cdx-vorschlag.mjs --aufloesen --angenommen --json > "$RUNNER_TEMP/aufgeloest.json"
+
+      - name: PR-Text
+        id: text
+        env:
+          REF: ${{ steps.ref.outputs.ref }}
+        run: |
+          {
+            echo "Aktualisiert die aus \`ursschary/cdx-library\` übernommenen Dateien auf **${REF}**."
+            echo
+            echo "Änderungen in der Bibliothek: https://github.com/ursschary/cdx-library/blob/${REF}/CHANGELOG.md"
+            echo
+            node -e '
+              const d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+              if (d.entfernt?.length) {
+                console.log("### Aufgelöste Vorschläge\n");
+                console.log("Diese Überbrückungen sind jetzt in der Bibliothek umgesetzt und wurden entfernt:\n");
+                for (const e of d.entfernt) console.log(`- ${e.titel} (\`${e.datei}\`, ursschary/cdx-library#${e.pr})`);
+              }
+            ' "$RUNNER_TEMP/aufgeloest.json"
+            echo
+            echo "_Automatisch erstellt vom Workflow CDX-Sync._"
+          } > "$RUNNER_TEMP/pr-body.md"
+          echo "path=$RUNNER_TEMP/pr-body.md" >> "$GITHUB_OUTPUT"
+
+      - name: Pull Request öffnen
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.CDX_SYNC_TOKEN }}
+          branch: cdx/sync
+          delete-branch: true
+          commit-message: 'chore(cdx): auf cdx-library ${{ steps.ref.outputs.ref }} aktualisieren [cdx-skip]'
+          title: 'chore(cdx): auf cdx-library ${{ steps.ref.outputs.ref }} aktualisieren'
+          body-path: ${{ steps.text.outputs.path }}
+          labels: cdx-sync

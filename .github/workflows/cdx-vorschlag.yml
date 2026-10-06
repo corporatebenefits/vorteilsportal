@@ -1,0 +1,54 @@
+name: CDX-Vorschläge einreichen
+
+# Jeder neue Block "cdx-vorschlag: <slug>" (siehe scripts/cdx-vorschlag.mjs) auf dem
+# Standard-Branch wird als Pull Request in ursschary/cdx-library eingereicht. Die
+# PR-Nummer wird in den Marker zurückgeschrieben und committet.
+# Braucht das Secret CDX_SYNC_TOKEN (Schreiben in cdx-library und hier).
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cdx-vorschlag
+  cancel-in-progress: false
+
+jobs:
+  einreichen:
+    if: github.ref_name == github.event.repository.default_branch && !contains(github.event.head_commit.message, '[cdx-skip]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.CDX_SYNC_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Einreichen
+        env:
+          CDX_SYNC_TOKEN: ${{ secrets.CDX_SYNC_TOKEN }}
+        run: node scripts/cdx-vorschlag.mjs --einreichen --json | tee "$RUNNER_TEMP/eingereicht.json"
+
+      - name: PR-Nummern in die Marker schreiben
+        run: |
+          if git diff --quiet; then echo "Keine neuen Vorschläge."; exit 0; fi
+          git config user.name "cdx-sync"
+          git config user.email "cdx-sync@users.noreply.github.com"
+          git commit -am "chore(cdx): Vorschlag eingereicht [cdx-skip]"
+          git push
+
+      - name: Zusammenfassung
+        run: |
+          node -e '
+            const d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            const out = d.eingereicht?.length
+              ? "## Eingereicht\n\n" + d.eingereicht.map(e => `- ${e.slug} → ${e.url}`).join("\n")
+              : "Keine neuen Vorschläge.";
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, out + "\n");
+          ' "$RUNNER_TEMP/eingereicht.json"
