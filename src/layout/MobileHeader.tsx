@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useMatch, useNavigate } from 'react-router-dom';
-import { Chip, CompanyLogoPlaceholder, NavigationMobile } from '@cb/ui';
+import { Chip, NavigationMobile } from '@cb/ui';
 import { categories } from '../data/categories';
-import { company, searchPlaceholder } from '../data/portal';
+import { searchPlaceholder } from '../data/portal';
 import { paths } from '../lib/paths';
 import { useBack } from '../lib/useBack';
 import { MobileHeaderActions } from './HeaderActions';
@@ -59,7 +59,7 @@ function CategoryChips() {
 
 /**
  * `navigation/mobile` für die mobile Website (Produkt=Vorteilsportal, Logo-Fokus=CB, Suche=Pill):
- * cb-Signet links, Unternehmens-Pill mittig, Merkliste + Profil rechts, weiße Suchpille über der
+ * cb-Signet links, Merkliste + Profil rechts, weiße Suchpille über der
  * Unterkante, darunter die Kategorie-Zeile. Level-2-Seiten zeigen den Zurück-Button.
  */
 export function MobileHeader({ showBack }: { showBack: boolean }) {
@@ -73,7 +73,8 @@ export function MobileHeader({ showBack }: { showBack: boolean }) {
         search="pill"
         showBack={showBack}
         onBack={back}
-        companyLogo={<CompanyLogoPlaceholder label={company.name} />}
+        // Portal von corporate benefits selbst: kein Unternehmens-Logo neben dem cb-Signet.
+        companyLogo={<></>}
         searchPlaceholder={searchPlaceholder.mobile}
         onSearch={(query) => {
           if (query.trim()) navigate(paths.search(query.trim()));

@@ -1,5 +1,5 @@
 import { categories, type CategoryId } from '../data/categories';
-import type { Offer } from '../data/offers';
+import { isRegional, type Offer } from '../data/offers';
 
 export type SortKey = 'empfohlen' | 'neu' | 'rabatt' | 'entfernung';
 
@@ -26,15 +26,17 @@ const categoryLabel = (id: CategoryId) => categories.find((category) => category
 export interface OfferFilter {
   query?: string;
   category?: CategoryId;
-  special?: string | null;
   sort?: SortKey;
 }
 
-/** Filtert und sortiert Angebote. Suche: jedes Wort muss in Marke, Titel, Text oder Kategorie vorkommen. */
-export function filterOffers(list: Offer[], { query = '', category, special, sort = 'empfohlen' }: OfferFilter): Offer[] {
+/**
+ * Filtert und sortiert Angebote. Suche: jedes Wort muss in Marke, Titel, Text oder Kategorie
+ * vorkommen. „Regionales" ist keine eigene Zuordnung, sondern alles im Umkreis von 10 km.
+ */
+export function filterOffers(list: Offer[], { query = '', category, sort = 'empfohlen' }: OfferFilter): Offer[] {
   let result = list;
-  if (category) result = result.filter((offer) => offer.category === category);
-  if (special === 'geschenke') result = result.filter((offer) => offer.gift);
+  if (category === 'regionales') result = result.filter(isRegional);
+  else if (category) result = result.filter((offer) => offer.category === category);
 
   const words = normalize(query).split(/\s+/).filter(Boolean);
   if (words.length > 0) {
@@ -47,13 +49,13 @@ export function filterOffers(list: Offer[], { query = '', category, special, sor
   const sorted = [...result];
   switch (sort) {
     case 'neu':
-      sorted.sort((a, b) => b.addedAt.localeCompare(a.addedAt));
+      sorted.sort((a, b) => b.addedAt.localeCompare(a.addedAt) || b.popularity - a.popularity);
       break;
     case 'rabatt':
       sorted.sort((a, b) => b.discountValue - a.discountValue || b.popularity - a.popularity);
       break;
     case 'entfernung':
-      sorted.sort((a, b) => (a.store?.distanceKm ?? Infinity) - (b.store?.distanceKm ?? Infinity));
+      sorted.sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity) || b.popularity - a.popularity);
       break;
     default:
       sorted.sort((a, b) => b.popularity - a.popularity);
@@ -62,12 +64,16 @@ export function filterOffers(list: Offer[], { query = '', category, special, sor
 }
 
 /**
- * Ähnliche Angebote im selben Bannerformat (Fullsize und Bigsize werden nicht gemischt): gleiche
- * Kategorie zuerst, aufgefüllt mit beliebten Angeboten. Fullsize 2 (eine Reihe), Bigsize 3.
+ * Ähnliche Angebote mit Banner im selben Format (Fullsize und Bigsize werden nicht gemischt): gleiche
+ * Kategorie zuerst, aufgefüllt mit beliebten Angeboten. Fullsize 2 (eine Reihe), Bigsize 3. Angebote
+ * ohne Banner (nur Liste) bekommen Bigsize-Vorschläge.
  */
-export function similarOffers(list: Offer[], offer: Offer, count = offer.format === 'fullsize' ? 2 : 3): Offer[] {
-  const others = list.filter((candidate) => candidate.id !== offer.id && candidate.format === offer.format);
-  const sameCategory = others.filter((candidate) => candidate.category === offer.category);
-  const rest = others.filter((candidate) => candidate.category !== offer.category).sort((a, b) => b.popularity - a.popularity);
-  return [...sameCategory.sort((a, b) => b.popularity - a.popularity), ...rest].slice(0, count);
+export function similarOffers(list: Offer[], offer: Offer): Offer[] {
+  const format = offer.format ?? 'bigsize';
+  const count = format === 'fullsize' ? 2 : 3;
+  const others = list.filter((candidate) => candidate.id !== offer.id && candidate.format === format);
+  const byPopularity = (a: Offer, b: Offer) => b.popularity - a.popularity;
+  const sameCategory = others.filter((candidate) => candidate.category === offer.category).sort(byPopularity);
+  const rest = others.filter((candidate) => candidate.category !== offer.category).sort(byPopularity);
+  return [...sameCategory, ...rest].slice(0, count);
 }

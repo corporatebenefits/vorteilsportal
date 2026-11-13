@@ -41,24 +41,14 @@ function BookmarkButton() {
   );
 }
 
-/**
- * Meta-Buttons im Eck-Tab der Desktop-Navigation wie in Figma: Merkliste · Hilfe & FAQ · Feedback.
- * Profil kommt ab 1280 dazu — darunter würde der breitere Eck-Tab das mittige Suchfeld berühren.
- */
+/** Meta-Buttons im Eck-Tab der Desktop-Navigation wie in Figma: Merkliste · Hilfe & FAQ · Feedback. */
 export function DesktopHeaderActions() {
-  const navigate = useNavigate();
   const { openDialog } = useDialogs();
   return (
     <>
       <BookmarkButton />
       <MetaButton label="Hilfe & FAQ" icon={<Icon name="questionmark" size="md" />} onClick={() => openDialog('faq')} />
       <MetaButton label="Feedback geben" icon={<Icon name="feedback" size="md" />} onClick={() => openDialog('feedback')} />
-      <MetaButton
-        label="Mein Profil"
-        icon={<Icon name="user" size="md" />}
-        onClick={() => navigate(paths.profile)}
-        className="hidden xl:inline-grid"
-      />
     </>
   );
 }

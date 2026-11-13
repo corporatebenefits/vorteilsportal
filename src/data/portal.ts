@@ -1,7 +1,14 @@
 import type { FooterColumn, FooterLink } from '@cb/ui';
 import { hashHref, paths } from '../lib/paths';
-import premiumDealImg from '../assets/portal/premium-deal.jpg';
-import specialImg from '../assets/portal/special-gutscheine.jpg';
+import adventSpecialImg from '../assets/kampagnen/adventskalender-special.jpg';
+import adventTeaserImg from '../assets/kampagnen/adventskalender-teaser.jpg';
+import giftTeaserImg from '../assets/kampagnen/geschenkgutscheine-teaser.jpg';
+import skyscraperCewe from '../assets/kampagnen/skyscraper-cewe.jpg';
+import skyscraperGStar from '../assets/kampagnen/skyscraper-g-star.jpg';
+import listTeaserMomox from '../assets/kampagnen/list-teaser-momox.jpg';
+import listTeaserRoeckl from '../assets/kampagnen/list-teaser-roeckl.jpg';
+import footerAppImg from '../assets/kampagnen/footer-app.jpg';
+import footerShareImg from '../assets/kampagnen/footer-teilen.jpg';
 import ceweLogo from '../assets/brands/cewe.png';
 import expediaLogo from '../assets/brands/expedia.png';
 import hpLogo from '../assets/brands/hp.png';
@@ -13,11 +20,12 @@ import stageLogo from '../assets/brands/stage.png';
 import tchiboLogo from '../assets/brands/tchibo.png';
 import wmfLogo from '../assets/brands/wmf.png';
 
-/** Portal-Inhaber (Platzhalter wie in Figma: „your company"). */
+/** Portal-Inhaber: die Firmenkundenplattform von corporate benefits (ihre.mitarbeiterangebote.de). */
 export const company = {
-  name: 'your company',
-  slug: 'your-company',
-  initiative: 'eine Initiative Ihres Konzernbetriebsrates',
+  name: 'corporate benefits GmbH',
+  slug: 'cb-firmenkunden',
+  portalTitle: 'Firmenkundenplattform',
+  location: '10117 Berlin',
 };
 
 export const searchPlaceholder = {
@@ -26,39 +34,101 @@ export const searchPlaceholder = {
   mobile: 'Wonach suchen Sie?',
 };
 
-/** `premium-banner` der Startseite — Texte passend zum Motiv aus Figma. */
-export const premiumDeal = {
-  id: 'premium-deal-september',
-  label: '+++ Premium Deal +++',
-  brandName: 'corporate benefits',
-  period: 'vom 15.09. – 21.09.',
-  category: 'Kategorie: Technik',
-  exclusivity: 'nur bei corporate benefits',
+/**
+ * Produktwelten von corporate benefits. Sie stehen in der Leiste über der Hauptnavigation und
+ * bündeln die Angebote der passenden Kategorien des Vorteilsportals.
+ */
+export const productWorlds = [
+  {
+    id: 'experience',
+    label: 'cb-experience',
+    title: 'cb-experience',
+    claim: 'Erlebnisse, Shows und Events zu Mitarbeiterkonditionen.',
+    categories: ['tickets', 'freizeit'],
+  },
+  {
+    id: 'mystay',
+    label: 'cb-mystay+',
+    title: 'cb-mystay+',
+    claim: 'Reisen und Übernachtungen zu Mitarbeiterkonditionen.',
+    categories: ['reisen'],
+  },
+  {
+    id: 'cars',
+    label: 'cb-cars',
+    title: 'cb-cars',
+    claim: 'Leasing, Miete und Zubehör rund ums Auto zu Mitarbeiterkonditionen.',
+    categories: ['auto'],
+  },
+] as const;
+
+export type ProductWorldId = (typeof productWorlds)[number]['id'];
+export const findProductWorld = (id: string | undefined) => productWorlds.find((world) => world.id === id);
+
+/** Special der Startseite zwischen Fullsize- und Bigsize-Bannern. */
+export const adventSpecial = {
+  title: 'Special: Adventskalender',
   description:
-    'Jeden Monat ein neuer Premium Deal – nur bei corporate benefits und nur für eine Woche. Diesen Monat aus der Kategorie Technik.',
-  cta: 'Erinnerung einschalten',
-  ctaActive: 'Erinnerung ist eingeschaltet',
-  image: premiumDealImg,
+    'Entdecken Sie die große Auswahl an Adventskalendern zu Top-Konditionen. Bereiten Sie 24 Tage lang Freude mit Kosmetik, Pflegeprodukten, Schmuck, u.v.m.',
+  cta: 'Zum Special',
+  image: adventSpecialImg,
+  imageAlt: 'Verlockende Adventskalender',
+  /** Angebote des Specials. */
+  offerIds: ['elli', 'luamaya-adventskalender'],
 };
 
-/** `sidebar/special` — Landingpage-Teaser. */
-export const special = {
-  title: 'Specials',
-  imageAlt: 'So einfach kann schenken sein: Geschenkgutscheine mit bis zu 20 % Rabatt',
-  image: specialImg,
-  landingTitle: 'Geschenkideen',
-  landingIntro: 'So einfach kann schenken sein: Gutscheine und Geschenkideen mit bis zu 25 % Rabatt.',
+/** `sidebar/special` — Landingpage-Teaser je Seite. */
+export const sidebarSpecials = {
+  start: {
+    title: 'Specials',
+    image: giftTeaserImg,
+    imageAlt: 'So einfach kann schenken sein: Geschenkgutscheine mit bis zu 20% Rabatt',
+    href: hashHref(paths.offers),
+  },
+  mode: {
+    title: 'Specials',
+    image: adventTeaserImg,
+    imageAlt: 'Verlockende Adventskalender: große Auswahl zu Top-Konditionen',
+    href: hashHref(paths.special('adventskalender')),
+  },
+};
+
+/** Listen der Sidebar wie im Portal (Stand 13.11.2026). */
+export const sidebarLists = {
+  startNew: [
+    'Mud Masters 2027',
+    'SIXDAYS BREMEN 2027',
+    'Staatsoper Unter den Linden - Festtage 2027',
+    'Basketball Löwen Braunschweig - Saison 2026/27',
+    'CRIMINAL MINDS - The Serial Killer Exhibition',
+  ],
+  startTop: ['Samsung', 'Subway', 'JYSK', 'ABOUT YOU', 'Expedia'],
+  modeNew: ['Astrid Lindgren', 'Floris van Bommel', 'Fossil', 'SHOEPASSION', 'WÖHRL'],
+  modeTop: ['ABOUT YOU', 'Tchibo', 'Fossil', 'CHRIST', 'Fielmann'],
+};
+
+/** Werbemittel: `skyscraper` (250×650) und `list-teaser` (688×58). */
+export const adSlots = {
+  skyscraperStart: { image: skyscraperCewe, alt: 'Mein CEWE FOTOBUCH', offerQuery: 'CEWE' },
+  skyscraperMode: { image: skyscraperGStar, alt: 'G-STAR: bis zu 25% Rabatt', offerId: 'g-star' },
+  listTeasers: {
+    zero: { image: listTeaserMomox, alt: 'momox fashion: 15% Rabatt', offerId: 'momox-fashion' },
+    roeckl: { image: listTeaserRoeckl, alt: 'ROECKL: 20% Rabatt', offerId: 'roeckl' },
+  } as Record<string, { image: string; alt: string; offerId: string }>,
+  footer: [
+    { image: footerAppImg, alt: 'Ihre Mitarbeiterangebote auch als App – bei Google Play und im App Store', type: 'app' as const },
+    { image: footerShareImg, alt: 'Vorteile & Angebote einfach teilen – mehr Vorteile für das ganze Team! Per E-Mail teilen', type: 'share' as const },
+  ],
 };
 
 /** Legacy-Login (Figma „Login | Vorteilsportal"): Begrüßungstext, übernommen ins CDX-Layout. */
 export const welcome = {
   title: 'Herzlich willkommen!',
-  lead: 'Beim ersten Besuch unserer Plattform für Mitarbeiterangebote ist eine Registrierung erforderlich.',
+  lead: 'Bei dem ersten Besuch unseres Portals für Mitarbeiterangebote ist eine Registrierung erforderlich.',
   paragraphs: [
-    'Die angegebenen Daten werden ausschließlich zur Darstellung der Seite und ihrer Funktionen verwendet. Bitte nehmen Sie sich eine Minute Zeit für die Registrierung.',
-    'Das Vorteilsportal können Sie jederzeit auch von zu Hause aus aufrufen: Geben Sie die Adresse Ihres Portals im Browser ein und melden Sie sich wie gewohnt an.',
+    'Die angegebenen Daten werden ausschließlich zur Darstellung der Seite und deren Funktionalitäten verwendet. Bitte nehmen Sie sich eine Minute Zeit, um die Registrierung durchzuführen.',
   ],
-  brandsTitle: 'Eine Auswahl der teilnehmenden Marken',
+  brandsTitle: 'Eine Auswahl einer Vielzahl teilnehmender Marken',
 };
 
 export const partnerBrands = [
@@ -82,12 +152,7 @@ export interface PortalEntry {
 }
 
 export const portals: PortalEntry[] = [
-  { id: 'your-company', name: 'your company GmbH', host: 'yourcompany.mitarbeiterangebote.de' },
   { id: 'cb-firmenkunden', name: 'corporate benefits GmbH – Firmenkundenplattform', host: 'ihre.mitarbeiterangebote.de' },
-  { id: 'ihr-vorteil', name: 'Ihr Vorteil', host: 'ihrvorteil.mitarbeiterangebote.de' },
-  { id: 'wache24', name: 'WACHE24', host: 'ihrewache24.mitarbeiterangebote.de' },
-  { id: 'musterverband', name: 'Musterverband e. V.', host: 'musterverband.rahmenvereinbarungen.de' },
-  { id: 'klinikum-musterstadt', name: 'Klinikum Musterstadt', host: 'klinikum-musterstadt.mitarbeiterangebote.de' },
 ];
 
 export const findPortal = (id: string | null | undefined) => portals.find((portal) => portal.id === id);
@@ -124,14 +189,13 @@ export const faqs = [
   },
 ];
 
-/** Hinweis auf jeder Angebotsdetailseite (Figma Angebotsdetail „Angebot nutzen"). */
-export const confidentialityNotice = {
-  title: 'Bitte berücksichtigen Sie,',
-  description:
-    'dass es sich bei diesem Angebot um vertrauliche Firmenkonditionen handelt. Sollten die Konditionen extern bekannt werden, wird der Anbieter das Angebot einstellen.',
-};
+/** Hinweis auf jeder Angebotsdetailseite. */
+export const confidentialityNotice =
+  'Bitte beachten Sie, dass es sich bei diesem Angebot um vertrauliche Firmenkonditionen handelt. Sollten die Konditionen extern bekannt werden, wird der Anbieter das Angebot einstellen.';
 
 /* ── Footer (Figma `footer`, Viewport Desktop/Mobile) ──────────────────────────────── */
+
+const CB_SITE = 'https://www.corporate-benefits.de';
 
 export const footerColumns: FooterColumn[] = [
   {
@@ -141,53 +205,31 @@ export const footerColumns: FooterColumn[] = [
       { label: 'Neue Angebote', href: hashHref(`${paths.offers}?sortierung=neu`) },
       { label: 'Angebote in der Nähe', href: hashHref(paths.map) },
       { label: 'Merkliste', href: hashHref(paths.bookmarks) },
-      { label: 'Mein Profil', href: hashHref(paths.profile) },
-    ],
-  },
-  {
-    heading: 'Service',
-    links: [
       { label: 'Hilfe & FAQ', href: hashHref(paths.info('hilfe')) },
-      { label: 'Kontakt', href: hashHref(paths.info('kontakt')) },
-      { label: 'Feedback geben', href: hashHref('/aktion/feedback') },
-      { label: 'Barrierefreiheit', href: hashHref(paths.info('barrierefreiheit')) },
     ],
   },
   {
-    heading: 'Unternehmen',
+    heading: 'Beliebte Kategorien',
     links: [
-      { label: 'Über corporate benefits', href: hashHref(paths.info('ueber-uns')) },
-      { label: 'Karriere', href: hashHref(paths.info('karriere')) },
-      { label: 'Presse', href: hashHref(paths.info('presse')) },
-      { label: 'Partner werden', href: hashHref(paths.info('partner-werden')) },
+      { label: 'Mode', href: hashHref(paths.category('mode')) },
+      { label: 'Wohnen', href: hashHref(paths.category('wohnen')) },
+      { label: 'Technik', href: hashHref(paths.category('technik')) },
+      { label: 'Tickets', href: hashHref(paths.category('tickets')) },
+      { label: 'Sport', href: hashHref(paths.category('sport')) },
     ],
+  },
+  {
+    heading: 'Produktwelten',
+    links: productWorlds.map((world) => ({ label: world.label, href: hashHref(paths.world(world.id)) })),
   },
 ];
 
 export const footerLegal: { claim: string; copyright: string; links: FooterLink[] } = {
   claim: 'Exklusive Vorteile für Mitarbeitende.',
-  copyright: '© 2026 corporate benefits GmbH',
+  copyright: '© 2026 corporate benefits',
   links: [
-    { label: 'Impressum', href: hashHref(paths.info('impressum')) },
-    { label: 'Datenschutz', href: hashHref(paths.info('datenschutz')) },
-    { label: 'AGB', href: hashHref(paths.info('agb')) },
-    { label: 'Cookie-Einstellungen', href: hashHref(paths.info('cookie-einstellungen')) },
+    { label: 'Kontakt', href: `${CB_SITE}/kontakt` },
+    { label: 'Impressum', href: `${CB_SITE}/impressum` },
+    { label: 'Datenschutz', href: `${CB_SITE}/datenschutz` },
   ],
-};
-
-/** Seiten, die im Prototyp nur als Platzhalter existieren. */
-export const infoPages: Record<string, string> = {
-  hilfe: 'Hilfe & FAQ',
-  kontakt: 'Kontakt',
-  barrierefreiheit: 'Barrierefreiheit',
-  'ueber-uns': 'Über corporate benefits',
-  karriere: 'Karriere',
-  presse: 'Presse',
-  'partner-werden': 'Partner werden',
-  impressum: 'Impressum',
-  datenschutz: 'Datenschutz',
-  agb: 'AGB',
-  'cookie-einstellungen': 'Cookie-Einstellungen',
-  kundenservice: 'Kundenservice des Anbieters',
-  nutzungsbedingungen: 'Nutzungsbedingungen',
 };

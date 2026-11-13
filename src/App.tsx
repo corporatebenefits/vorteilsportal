@@ -43,6 +43,8 @@ export function AppRoutes() {
             <Route index element={<Startseite />} />
             <Route path="angebote" element={<Angebote />} />
             <Route path="angebote/:kategorie" element={<Angebote />} />
+            <Route path="welt/:id" element={<Angebote scope="welt" />} />
+            <Route path="special/:id" element={<Angebote scope="special" />} />
             <Route path="angebot/:id" element={<Angebotsdetail />} />
             <Route path="karte" element={<Karte />} />
             <Route path="merkliste" element={<Merkliste />} />

@@ -26,7 +26,7 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
       onShop: () =>
         toast({
           variant: 'info',
-          description: `Hier geht es im fertigen Portal zu ${offer.website}. Der Prototyp öffnet keine externen Seiten.`,
+          description: `Der Onlineshop von ${offer.brand} öffnet sich im Portal in einem neuen Tab. In dieser Vorschau werden keine externen Seiten geöffnet.`,
         }),
     };
   });
@@ -34,8 +34,8 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
   return (
     <SidebarKaufoptionen
       className={className}
-      title="Ihre Vorteilscodes"
-      subtitle="Bei der Bestellung auf der Anbieterseite eingeben"
+      title="Angebot nutzen"
+      subtitle="Ihr persönlicher Rabattcode für die Bestellung beim Anbieter"
       options={options}
     />
   );

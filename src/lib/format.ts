@@ -1,17 +1,18 @@
-const numberFormat = new Intl.NumberFormat('de-DE');
+const numberFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const countFormat = new Intl.NumberFormat('de-DE');
 
-/** „2,5 km entfernt" */
+/** „ca. 2,5 km" */
 export function formatDistance(km: number): string {
-  return `${numberFormat.format(km)} km entfernt`;
+  return `ca. ${numberFormat.format(km)} km`;
 }
 
-/** „-15%" → „15 % Rabatt" */
-export function discountLabel(discount: string): string {
-  const value = discount.replace(/[^0-9,]/g, '');
-  return `${value} % Rabatt`;
+/** „nur noch 17 Tage" · „nur noch heute" */
+export function formatDaysLeft(days: number): string {
+  if (days <= 0) return 'nur noch heute';
+  return days === 1 ? 'nur noch 1 Tag' : `nur noch ${days} Tage`;
 }
 
 /** „1 Angebot" / „12 Angebote" */
 export function countLabel(count: number, singular: string, plural: string): string {
-  return `${numberFormat.format(count)} ${count === 1 ? singular : plural}`;
+  return `${countFormat.format(count)} ${count === 1 ? singular : plural}`;
 }

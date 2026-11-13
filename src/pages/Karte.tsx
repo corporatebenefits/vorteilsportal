@@ -5,17 +5,17 @@ import { PageContainer } from '../layout/PageContainer';
 import { MapCanvas, type MapFocus } from '../components/map/MapCanvas';
 import { ClusterPin, MapMarker, OfferPin, UserDot } from '../components/map/MapPins';
 import { OfferLocationCard } from '../components/map/OfferLocationCard';
-import { findOffer, localOffers, type Offer } from '../data/offers';
+import { findOffer, localOffers, USER_MAP_POSITION, type Offer } from '../data/offers';
 import { anchorFor, clusterPins } from '../lib/mapClusters';
-import { countLabel, discountLabel } from '../lib/format';
+import { countLabel } from '../lib/format';
 import { useIsDesktop } from '../lib/useMediaQuery';
 import { cn } from '../lib/cn';
 import { useToast } from '../state/toast';
-import mapImage from '../assets/maps/duesseldorf.jpg';
+import mapImage from '../assets/maps/berlin-mitte.jpg';
 
-const MAP = { width: 402, height: 764 };
-/** Eigener Standort (Figma: blauer Punkt an der Herzogstraße). */
-const USER_POSITION = { x: 45, y: 51 };
+const MAP = { width: 1200, height: 1200 };
+/** Eigener Standort: 10117 Berlin. */
+const USER_POSITION = USER_MAP_POSITION;
 const ZOOM_STEPS = [1, 1.5, 2, 2.5];
 
 /**
@@ -52,7 +52,7 @@ export function Karte() {
     if (!value.trim()) return;
     toast({
       variant: 'info',
-      description: `Im Prototyp ist nur der Kartenausschnitt Düsseldorf hinterlegt – „${value.trim()}“ wird hier nicht gesucht.`,
+      description: `Die Karte zeigt den Ausschnitt Berlin-Mitte rund um Ihren Standort 10117 Berlin – „${value.trim()}“ liegt außerhalb.`,
     });
   };
 
@@ -141,7 +141,7 @@ export function Karte() {
                 <MapMarker key={cluster.key} x={cluster.x} y={cluster.y} anchor={anchor} raised={isSelected}>
                   <OfferPin
                     label={offer.brand}
-                    description={discountLabel(offer.discount)}
+                    description={offer.discountText}
                     selected={isSelected}
                     onSelect={() => select(offer)}
                   />
@@ -177,7 +177,7 @@ export function Karte() {
                 Angebote in Ihrer Nähe
               </h1>
               <p className="cdx-type-body-medium text-text-secondary">
-                {countLabel(offers.length, 'Filiale', 'Filialen')} mit Vorteilen rund um Düsseldorf-Friedrichstadt.
+                {countLabel(offers.length, 'Standort', 'Standorte')} mit Vorteilen rund um 10117 Berlin.
               </p>
             </header>
             <SearchField size="md" placeholder="Stadt oder PLZ eingeben" aria-label="Stadt oder PLZ" onSearch={onSearch} />
@@ -234,7 +234,7 @@ export function Karte() {
             Angebote in Ihrer Nähe
           </h1>
           <p className="cdx-type-body-medium text-text-secondary">
-            {countLabel(offers.length, 'Filiale', 'Filialen')} mit Vorteilen rund um Düsseldorf-Friedrichstadt.
+            {countLabel(offers.length, 'Standort', 'Standorte')} mit Vorteilen rund um 10117 Berlin.
           </p>
         </header>
         <SearchField size="md" placeholder="Stadt oder PLZ eingeben" aria-label="Stadt oder PLZ" onSearch={onSearch} />

@@ -39,7 +39,7 @@ interface Offset {
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /**
- * Statische Kartenfläche aus dem Figma-Kartenmotiv: skaliert auf `cover`, lässt sich per Zeiger
+ * Statische Kartenfläche (Ausschnitt Berlin-Mitte aus OpenStreetMap): skaliert auf `cover`, lässt sich per Zeiger
  * verschieben und zoomen. Pins liegen in Prozentkoordinaten auf der Fläche und behalten ihre Größe.
  * (Im Prototyp ohne Kartendienst — die Live-Preview darf keine externen Kacheln laden.)
  */
@@ -159,6 +159,9 @@ export function MapCanvas({
         </div>
       ) : null}
       {overlay}
+      <span className="pointer-events-none absolute bottom-space-4 left-space-4 rounded-4 bg-surface-glass px-space-4 cdx-type-body-caption text-text-primary">
+        © OpenStreetMap-Mitwirkende
+      </span>
     </div>
   );
 }

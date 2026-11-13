@@ -11,6 +11,8 @@ export const paths = {
   bookmarks: '/merkliste',
   profile: '/profil',
   info: (slug: string) => `/info/${slug}`,
+  world: (id: string) => `/welt/${id}`,
+  special: (id: string) => `/special/${id}`,
 } as const;
 
 /**

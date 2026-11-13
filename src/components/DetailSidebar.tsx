@@ -1,6 +1,5 @@
 import { OfferSpecial, Sidebar, SidebarBewertung, SidebarBookmark, SidebarHinweis } from '@cb/ui';
 import type { Offer } from '../data/offers';
-import { hashHref, paths } from '../lib/paths';
 import { usePortalState } from '../state/portal';
 import { OfferCodes } from './OfferCodes';
 
@@ -8,9 +7,8 @@ import { OfferCodes } from './OfferCodes';
 export function OfferHinweis({ offer }: { offer: Offer }) {
   return (
     <SidebarHinweis
-      title="Hinweis zur Nutzung"
-      text={`Bei Fragen zu Bestellung, Lieferung oder Umtausch hilft Ihnen das Team von ${offer.brand} über die Kundenservice-Seite weiter.`}
-      link={{ label: 'Zum Kundenservice', href: hashHref(paths.info('kundenservice')) }}
+      title="Hinweis"
+      text={`Bei Rückfragen zum Angebot steht Ihnen das Team von ${offer.brand} gerne zur Verfügung.`}
     />
   );
 }

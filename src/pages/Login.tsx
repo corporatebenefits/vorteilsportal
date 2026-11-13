@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Button,
   Checkbox,
-  CompanyLogoPlaceholder,
   Icon,
   IconButton,
   Input,
@@ -15,8 +14,8 @@ import {
 } from '@cb/ui';
 import { GlobalDialogs } from '../components/GlobalDialogs';
 import { ResponsiveDialog } from '../components/ResponsiveDialog';
-import { company, findPortal, partnerBrands, portals, welcome } from '../data/portal';
-import { hashHref, paths } from '../lib/paths';
+import { findPortal, footerLegal, partnerBrands, portals, welcome } from '../data/portal';
+import { paths } from '../lib/paths';
 import { useIsDesktop } from '../lib/useMediaQuery';
 import { nameFromEmail, useAuth } from '../state/auth';
 import { useDialogs } from '../state/dialogs';
@@ -78,7 +77,7 @@ function ForgotPasswordDialog({ open, onClose, initialEmail }: { open: boolean; 
           label="E-Mail-Adresse"
           icon="mail"
           autoComplete="email"
-          placeholder="z. B. name@yourcompany.de"
+          placeholder="z. B. name@firma.de"
           value={email}
           error={error}
           onChange={(event) => {
@@ -147,7 +146,7 @@ function RegisterDialog({ open, onClose, onRegistered }: { open: boolean; onClos
           label="Dienstliche E-Mail-Adresse"
           icon="mail"
           autoComplete="email"
-          placeholder="z. B. name@yourcompany.de"
+          placeholder="z. B. name@firma.de"
           value={values.email}
           onChange={set('email')}
           error={submitted ? errors.email : undefined}
@@ -199,7 +198,7 @@ export function Login() {
   const emailValid = EMAIL_PATTERN.test(email);
   const status: LoginFormStatus = submitted && (!emailValid || !password) ? 'error' : emailValid ? 'success' : 'idle';
   const errorMessage = !emailValid
-    ? 'Bitte geben Sie eine gültige E-Mail-Adresse ein, z. B. name@yourcompany.de.'
+    ? 'Bitte geben Sie eine gültige E-Mail-Adresse ein, z. B. name@firma.de.'
     : 'Bitte geben Sie Ihr Passwort ein.';
 
   const enter = (address: string, firstName?: string, lastName?: string) => {
@@ -211,17 +210,10 @@ export function Login() {
 
   const brandHeading = (
     <div className="flex flex-col gap-space-16">
-      <CompanyLogoPlaceholder height={40} label={company.name} className="self-start" />
-      <h1 className="font-headline text-type-heading-h2 text-text-inverse sm:text-type-heading-h1">
+      <h1 className="font-headline text-type-heading-h2 text-text-inverse [overflow-wrap:anywhere] sm:text-type-heading-h1">
         Ihr Vorteilsportal für <span className="underline">{portal.name}</span>
       </h1>
-      <p className="cdx-type-body-medium text-text-inverse">{company.initiative}</p>
-      <Link asChild variant="inverted" size="sm" className="self-start">
-        <a href={hashHref(paths.portal)}>
-          Nicht Ihr Portal? Anderes Vorteilsportal wählen
-          <Icon name="arrow-right" size="sm" />
-        </a>
-      </Link>
+      <p className="cdx-type-body-medium text-text-inverse">Mitarbeiterangebote von corporate benefits</p>
     </div>
   );
 
@@ -240,7 +232,7 @@ export function Login() {
         }}
         status={status}
         errorMessage={errorMessage}
-        emailPlaceholder="z. B. name@yourcompany.de"
+        emailPlaceholder="z. B. name@firma.de"
         submitLabel="Anmelden"
         onSubmit={() => {
           setSubmitted(true);
@@ -299,17 +291,12 @@ export function Login() {
         </ul>
       </section>
       <footer className="flex flex-col gap-space-12 border-t border-divider-default pt-space-24 cdx-type-body-small text-text-secondary sm:flex-row sm:items-center sm:justify-between">
-        <span>© 2026 corporate benefits GmbH</span>
+        <span>{footerLegal.copyright}</span>
         <span className="flex flex-wrap gap-x-space-16 gap-y-space-8">
-          {['Impressum', 'Datenschutz', 'Nutzungsbedingungen', 'Barrierefreiheit'].map((label) => (
-            <button
-              key={label}
-              type="button"
-              className="cursor-pointer border-0 bg-transparent p-space-0 text-text-secondary hover:text-text-primary hover:underline"
-              onClick={() => toast({ variant: 'info', description: `„${label}“ ist im Prototyp nicht enthalten.` })}
-            >
-              {label}
-            </button>
+          {footerLegal.links.map((link) => (
+            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="text-text-secondary no-underline hover:text-text-primary hover:underline">
+              {link.label}
+            </a>
           ))}
         </span>
       </footer>

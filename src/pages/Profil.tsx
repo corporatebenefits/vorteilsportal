@@ -63,7 +63,7 @@ export function Profil() {
             <Divider spacing={16} />
             <Switch
               id="profil-premium"
-              label="Erinnerung an den nächsten Premium Deal"
+              label="Erinnerung an neue Specials"
               checked={premiumReminder}
               onCheckedChange={setPremiumReminder}
             />

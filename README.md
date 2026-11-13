@@ -1,43 +1,60 @@
 # cb-Vorteilsportal
 
 Neubau des corporate benefits Vorteilsportals auf Basis des CDX-Designsystems
-[`@cb/ui`](https://github.com/ursschary/cdx-library). Vorlage sind die Frames auf der Figma-Seite
-**CDX-Token · ↳ 📂 Pages** (Sections „cb-Vorteilsportal" und „cb-App"). Das Portal ist eine responsive
+[`@cb/ui`](https://github.com/ursschary/cdx-library). Vorlage für Inhalt und Umfang ist das laufende
+Portal (Firmenkundenplattform, Stand 13.11.2026): Login, Startseite, Kategorieseite in der Listenansicht
+und Angebotsdetailseite. Aufbau, Komponenten und Regeln kommen aus CDX. Das Portal ist eine responsive
 Website: Ab 1024 px gilt `navigation/desktop`, darunter die mobile Website mit `navigation/mobile`
-(Suchpille und Kategorie-Zeile). Eine App-Ansicht mit Tab-Bar gibt es nicht. Die App-Frames liefern nur
-Inhalte und Zustände, etwa für Karte, Login und Plattformsuche.
+(Suchpille und Kategorie-Zeile).
 
-> Prototyp mit Demo-Inhalten. Die Anmeldung akzeptiert jede E-Mail-Adresse und jedes Passwort, und es
-> wird nichts übertragen. Merkliste, Codes und Bewertungen bleiben im Browser (localStorage).
+> Die Anmeldung akzeptiert jede E-Mail-Adresse und jedes Passwort, und es wird nichts übertragen.
+> Vorteilscodes sind Beispielcodes. Merkliste, Codes und Bewertungen bleiben im Browser (localStorage).
+
+## Inhalte
+
+Angebote, Banner, Logos, Texte, Rabatte und Entfernungen sind aus dem Portal übernommen
+(`src/data/offers.ts`, `src/data/mode.ts`, `src/assets/`):
+
+- **Startseite:** 16 Fullsize- und 27 Bigsize-Banner in der Reihenfolge des Portals, das Special
+  „Adventskalender", die Sidebar-Listen „Neue Angebote" und „Top 5".
+- **Kategorie Mode:** 128 Listenzeilen in 14 Abschnitten („Angebot des Monats", „Damen & Herren-Mode",
+  „Schuhe" …) mit den Markenlogos, dazu die `list-teaser` von momox fashion und ROECKL.
+- **Angebotsdetail ABOUT YOU:** Motiv, Angebotstext, Kampagnen-Banner, Markenwand und die drei FAQ.
+- **Werbemittel:** Skyscraper (CEWE, G-STAR), Sidebar-Teaser, Footer-Banner (App, Teilen).
+- **Karte:** Ausschnitt Berlin-Mitte aus OpenStreetMap (`src/assets/bildnachweise.json`). Angebote bis
+  1,6 km Entfernung liegen als Pins darauf. Die Pin-Positionen sind aus der Entfernung abgeleitet, nicht
+  aus Adressen; nur Cirque du Soleil steht am Potsdamer Platz.
+
+Übrige Kategorien zeigen die Angebote der Startseite, die zu ihnen gehören. „Regionales" zeigt alle
+Angebote im Umkreis von 10 km. Rabatt-Schreibweise im Discount-Badge: `-15%`, `bis -46%` (im Portal
+„< 46%"), `ab -20%` (im Portal „> 20%").
 
 ## Seiten
 
-| Route | Seite | Figma-Vorlage | Aufgabe |
-|---|---|---|---|
-| `/login` | Login | „Login \| Vorteilsportal", „Login1.00–1.02" (App) | Zugang zum geschlossenen Portal: Anmeldung, Passwort vergessen, Registrierung, Markenwand |
-| `/portal` | Plattformsuche | „Platformsuche", „…_Suche1/2", „…_FAQ" (App) | Eigenes Vorteilsportal über Namen oder Adresse finden |
-| `/` | Startseite | „Vorteilsportal \| Startseite · Desktop 1440", „APP_Startseite" | Einstieg: Extra Vorteile, Premium Deal, Angebote, Sidebar (Karte, Neu, Specials, Top 5) |
-| `/angebote`, `/angebote/:kategorie`, `?q=` | Angebote | „APP_Angebot_Alle", Raster der Startseite | Alle Angebote, Kategorien, Suche, Sortierung, „Angebote in diesem Monat" |
-| `/angebot/:id` | Angebotsdetail | Detail-Sheet in „APP_Karte_Angebote", Sidebar-Konfiguration „Angebotsdetail" | Angebot verstehen und nutzen: Vorteilscodes, Hinweise, FAQ, Standort |
-| `/karte` | Karte | „APP_Karte_Angebote" (4 Zustände) | Angebote in der Nähe: Pins, Cluster, Vorschau, Filialliste |
-| `/merkliste` | Merkliste | Header-Button „Merkliste" | Gemerkte Angebote |
-| `/profil` | Profil | Header-Button „Profil" | Konto, Benachrichtigungen, Portal wechseln, Abmelden |
-| `/info/:slug` | Service/Recht | Footer-Links | Hilfe & FAQ mit Inhalt, übrige Seiten als Platzhalter |
-
-Hilfe & FAQ und Feedback öffnen sich als Dialog aus dem Header oder dem Footer: am Desktop als
-`Modal`, mobil als `DragSheet`.
+| Route | Seite | Aufbau |
+|---|---|---|
+| `/login` | Login | `LoginForm`, Passwort vergessen, Registrierung, Markenwand |
+| `/` | Startseite | `fullsize-banner` 2-spaltig, Special, `bigsize-banner` 3-spaltig, `sidebar` (Kartenvorschau, Neu, Specials, Top 5), `skyscraper` |
+| `/angebote`, `/angebote/:kategorie`, `?q=` | Kategorie und Suche (Listenansicht) | Kategorie-Chips, Sortierung, Abschnitte mit Listenzeilen, `list-teaser`, `sidebar`, `skyscraper` |
+| `/angebot/:id` | Angebotsdetail | Motiv, Logo mit `discount-badge`, Text, `detailseite-kampagnen-banner`, Markenwand, FAQ (`accordion`), `alert`, `sidebar` (Kaufoptionen, Hinweis, Merkliste, Bewertung) |
+| `/welt/:id` | Produktwelt | cb-experience (Tickets, Freizeit), cb-mystay+ (Reisen), cb-cars (Auto) als Listenansicht |
+| `/special/adventskalender` | Special | Angebote des Adventskalender-Specials |
+| `/karte` | Karte | Pins, Cluster, Vorschau, Standortliste |
+| `/merkliste` | Merkliste | Gemerkte Angebote als Liste |
+| `/profil` | Profil | Konto, Benachrichtigungen, Abmelden |
+| `/info/hilfe` | Hilfe & FAQ | Kontakt, Impressum und Datenschutz verlinkt der Footer auf corporate-benefits.de |
 
 ### Navigation
 
-- **Desktop (ab 1024 px):** `navigation/desktop` mit Unternehmens-Pill, Suche, Kategorien und den
-  Meta-Buttons Merkliste, Hilfe & FAQ, Feedback und Profil.
-- **Mobil (unter 1024 px):** `navigation/mobile` (Produkt Vorteilsportal, Logo-Fokus CB, Suche Pill):
-  cb-Signet, Unternehmens-Pill, Merkliste und Profil, darunter die Suchpille und eine horizontal
-  scrollende Kategorie-Zeile („Alle Angebote" und 13 Kategorien) nach dem Figma-Live-Stand vom 29.09.2026.
-  Level-1-Seiten sind die Startseite und die Ziele der Kategorie-Zeile. Alle anderen Seiten (Detail,
-  Karte, Merkliste, Profil, Info) zeigen den Zurück-Button.
-- Die Karte erreicht man über die Kartenvorschau der Sidebar, die mobil am Ende der Startseite steht,
-  und über den Footer („Angebote in der Nähe"). Der Footer steht auf allen Größen.
+- **Produktwelten-Leiste** (alle Größen, über der Hauptnavigation): Vorteilsportal · cb-experience ·
+  cb-mystay+ · cb-cars. Mobil scrollt sie horizontal.
+- **Desktop (ab 1024 px):** `navigation/desktop` (Produkt=Vorteilsportal, Logo-Fokus=CB) mit cb-Logo,
+  Suche, 13 Kategorien und den Meta-Buttons Merkliste, Hilfe & FAQ und Feedback. Das Portal gehört
+  corporate benefits selbst, deshalb steht im Slot des zweiten Logos die angemeldete Person (Glass-Button
+  zum Profil). Unter 1280 px rücken die Kategorien enger zusammen.
+- **Mobil (unter 1024 px):** `navigation/mobile` (Logo-Fokus CB, Suche Pill): cb-Signet, Merkliste und
+  Profil, darunter die Suchpille und die horizontal scrollende Kategorie-Zeile. Level-1-Seiten sind die
+  Startseite, die Kategorien und die Produktwelten. Alle anderen Seiten zeigen den Zurück-Button.
 
 ## Stack
 
@@ -47,12 +64,12 @@ Vite 6 · React 18 · TypeScript (strict) · Tailwind CSS 3 mit dem Preset von `
 ```
 src/
   pages/        eine Datei pro Seite
-  layout/       Portalrahmen: NavigationDesktop, NavigationMobile mit Kategorie-Zeile, Footer, Seitenraster
-  components/   Zusammensetzungen aus @cb/ui (Angebotskarten, Sidebar-Konfigurationen, Karte, Dialoge)
-  data/         Angebote, Kategorien, Portal-Texte (Demo-Inhalte)
+  layout/       Portalrahmen: Produktwelten-Leiste, NavigationDesktop, NavigationMobile mit Kategorie-Zeile, Footer, Seitenraster
+  components/   Zusammensetzungen aus @cb/ui (Angebotskarten, Listenzeilen, Sidebar-Konfigurationen, Karte, Dialoge)
+  data/         Angebote (Startseite, Mode-Liste), Kategorien, Portal-Texte
   state/        Anmeldung, Merkliste/Codes/Bewertungen, Toasts, Dialoge
   lib/          Routen, Filter und Sortierung, Karten-Cluster, Formatierung
-  assets/       Motive aus dem Figma-File und den @cb/ui-Beispielbildern, Kartenmotiv
+  assets/       Banner, Logos und Werbemittel aus dem Portal, Karte Berlin-Mitte
 ```
 
 ## Regeln für den Code
@@ -60,34 +77,40 @@ src/
 - Oberflächen entstehen nur aus `@cb/ui`-Komponenten und Token-Utilities mit Figma-Namen
   (`bg-bg-surface`, `gap-space-24`, `rounded-24`, `cdx-type-heading-h2`). Keine Hex-Werte, keine
   eigenen Schatten oder Schriftgrößen.
-- **Fullsize- und Bigsize-Banner werden nie gemischt.** Jede Angebotsliste folgt dem Aufbau der
-  Startseite: Fullsize-Raster, dann `premium-banner` als Trenner, dann Bigsize-Raster (`OfferResults` in
-  `components/OfferCards.tsx`). Das gilt für Kategorien, Suche, Specials und die Merkliste. Auf der
-  Merkliste trennt der Premium Deal die Formate auch dann, wenn er selbst nicht gemerkt ist. „Das könnte
-  Ihnen auch gefallen" zeigt nur Angebote im Format des Angebots.
+- **Fullsize- und Bigsize-Banner werden nie gemischt.** Die Startseite zeigt erst das Fullsize-Raster,
+  dann das Special als Trenner, dann das Bigsize-Raster. „Das könnte Ihnen auch gefallen" zeigt nur
+  Angebote im Format des Angebots. Kategorien, Suche und Merkliste nutzen die Listenansicht.
 - Die Bilder einer Reihe stehen auf einer Linie. Eine Karte ohne Offer-Special-Reiter reserviert dessen
   sichtbare Höhe (29 px), wenn eine andere Karte derselben Reihe einen Reiter trägt. Die Banner
-  beschneiden Bilder nie. Deshalb liegen die Motive im Seitenverhältnis des Slots vor: Fullsize
-  318 : 151, Bigsize 196 : 151.
-- Für drei Stellen gibt es in `@cb/ui` noch keine Komponente, obwohl Figma sie zeigt. Sie sind aus
-  Tokens und `@cb/ui`-Bausteinen gebaut und Kandidaten für die Bibliothek: die **Kategorie-Zeile unter
-  `navigation/mobile`** (`layout/MobileHeader.tsx`), die **Kartenpins und die Kartenfläche**
-  (`components/map/`) und der **Leerzustand** (`components/EmptyState.tsx`).
+  beschneiden Bilder nie: Die Motive liegen im Seitenverhältnis des Slots vor (Fullsize 318 : 151,
+  Bigsize 196 : 151).
+- Das Raster ist das der Figma-Startseite: Rand 170 · Content 736 · Gap 24 · Sidebar 340. Der
+  `skyscraper` passt dort nicht neben die Sidebar und erscheint erst ab 1680 px Viewport rechts neben
+  dem Raster.
+- Für diese Stellen gibt es in `@cb/ui` noch keine Komponente. Sie sind aus Tokens und
+  `@cb/ui`-Bausteinen gebaut und Kandidaten für die Bibliothek:
+  - **Produktwelten-Leiste** (`layout/ProductWorldBar.tsx`)
+  - **Listenzeile eines Angebots** mit Abschnittstiteln (`components/OfferList.tsx`)
+  - **Special-Teaser** zwischen den Bannerformaten (`components/SpecialTeaser.tsx`)
+  - **Kategorie-Zeile unter `navigation/mobile`** (`layout/MobileHeader.tsx`)
+  - **Kartenpins und Kartenfläche** (`components/map/`) und der **Leerzustand** (`components/EmptyState.tsx`)
 - Der Dark Mode von `@cb/ui` ist laut Regelwerk ein Platzhalter. Beim Build wird der Selektor von
   `[data-theme="dark"]` auf `[data-cdx-theme="dark"]` umbenannt (`vite.config.ts`). Sonst würde das
   Portal in Umgebungen, die `data-theme` selbst setzen, ungefragt dunkel.
 - Die Schriften sind selbst gehostet (`src/fonts.ts`, @fontsource). Damit gibt es beim Seitenaufruf
   keinen Aufruf des Google-CDN, und der Google-Fonts-Import der Bibliothek wird beim Build entfernt.
 
-## Abweichungen in @cb/ui 0.4.0
+## Abweichungen in @cb/ui 0.4.1
 
-Beim Nachbau aufgefallen, im Portal überbrückt und für die Bibliothek zu korrigieren. Überbrückungen, die als
-`cdx-vorschlag` markiert sind, gehen automatisch als PR nach `cdx-library` (siehe unten):
+Beim Nachbau aufgefallen und im Portal überbrückt. Die Vorschläge #19 (FullsizeBanner-Innenabstand) und
+#20 (Eck-Tab-Stapel) sind in 0.4.1 umgesetzt, die Überbrückungen dafür sind entfernt.
 
 | Befund | Wirkung | Überbrückung |
 |---|---|---|
-| `FullsizeBanner`: Textblock ohne Innenabstand, in Figma (415:5281) sind es 16 px seitlich und unten | Text stößt an den Kartenrand | CSS in `src/styles.css`, als `cdx-vorschlag` markiert |
-| `NavigationDesktop`: Content-Container liegt im Stapel über dem Eck-Tab | Merkliste, Hilfe und Feedback im Header teils nicht klickbar | `z-index` in `src/styles.css`, als `cdx-vorschlag` markiert |
+| `NavigationDesktop`: keine Produktwelten, kein Slot für die angemeldete Person | Produktwelten und Nutzername fehlen im Header | eigene Leiste über der Navigation; Nutzer-Button im `companyLogo`-Slot (`layout/DesktopHeader.tsx`) |
+| `NavigationDesktop`: Kategorie-Zeile ist für 1100 px Content gebaut | 13 Kategorien laufen bei 1024 px über | engere Abstände unter 1280 px per Klasse am Header |
+| `NavigationMobile`: ohne `companyLogo` erscheint der Platzhalter „your company" | Portale ohne Unternehmens-Logo zeigen einen Platzhalter | leeres Fragment als `companyLogo` (`layout/MobileHeader.tsx`) |
+| `BigsizeBanner`/`FullsizeBanner`: Karte füllt die Rasterzeile nicht | CTAs einer Reihe stehen bei unterschiedlich langen Texten nicht auf einer Linie | offen |
 | `LoginForm`: E-Mail-Feld `type="email"` mit `autocomplete="username"` | axe: `autocomplete-valid` | offen |
 | `Select`: Trigger als `button` mit `role="combobox"` (Radix) | axe: `aria-allowed-role`, `aria-required-children` | offen |
 | `ToastVariant` wird nicht über den Index exportiert | Typ muss aus `ToastProps` abgeleitet werden | `src/state/toast.tsx` |
@@ -121,7 +144,7 @@ CDX_LIBRARY_TOKEN=… npm run update:cb-ui
 Das Skript baut die Bibliothek, packt sie nach `vendor/`, stellt `package.json` um und installiert neu.
 Danach die Workarounds oben prüfen.
 
-Eingebundener Stand: `@cb/ui` 0.4.0 aus `ursschary/cdx-library@0f9d72c` (17.09.2026).
+Eingebundener Stand: `@cb/ui` 0.4.1 aus `ursschary/cdx-library@91abe18` (07.10.2026).
 
 ### Live-Preview
 

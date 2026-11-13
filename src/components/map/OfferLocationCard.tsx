@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Button, Icon, IconButton } from '@cb/ui';
 import type { Offer } from '../../data/offers';
-import { discountLabel, formatDistance } from '../../lib/format';
+import { formatDistance } from '../../lib/format';
 import { paths } from '../../lib/paths';
 import { cn } from '../../lib/cn';
 
@@ -36,7 +36,7 @@ export function OfferLocationCard({
 
   return (
     <article
-      aria-label={`${offer.brand}, ${store.street}`}
+      aria-label={`${offer.brand}, ${formatDistance(store.distanceKm)}`}
       className={cn(
         'relative flex flex-col gap-space-12',
         isPreview
@@ -50,9 +50,9 @@ export function OfferLocationCard({
     >
       <div className="flex gap-space-12">
         <img
-          src={offer.image}
+          src={offer.logo ?? offer.image}
           alt=""
-          className={cn('shrink-0 rounded-8 object-cover', isPreview ? 'h-space-64 w-space-96' : 'h-space-56 w-space-84')}
+          className={cn('shrink-0 rounded-8 border border-border-subtle bg-bg-surface object-contain p-space-4', isPreview ? 'h-space-64 w-space-96' : 'h-space-56 w-space-84')}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-space-4 pr-space-32">
           <Heading className="cdx-type-heading-h4 text-text-primary">
@@ -69,19 +69,16 @@ export function OfferLocationCard({
               offer.brand
             )}
           </Heading>
-          <p className="flex items-start gap-space-4 cdx-type-body-small text-text-primary">
-            <Icon name="location-pin/outline" size="sm" className="mt-px shrink-0" />
-            <span>
-              {store.street}, {store.zipCity}
-            </span>
+          <p className="flex items-center gap-space-4 cdx-type-body-small text-text-primary">
+            <Icon name="location-pin/outline" size="sm" className="shrink-0" />
+            <span>{formatDistance(store.distanceKm)} entfernt</span>
           </p>
-          <p className="cdx-type-body-small text-text-secondary">{formatDistance(store.distanceKm)}</p>
         </div>
       </div>
       <div className="relative flex items-center justify-between gap-space-12">
         <span className="flex items-center gap-space-4 cdx-type-label-strong text-text-primary">
           <Icon name="percent-discount" size="md" />
-          {discountLabel(offer.discount)}
+          {offer.discountText}
         </span>
         <Button
           size="sm"

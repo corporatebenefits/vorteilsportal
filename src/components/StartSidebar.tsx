@@ -1,16 +1,19 @@
 import { useNavigate } from 'react-router-dom';
 import { Sidebar, SidebarAngebotsliste, SidebarKartenVorschau, SidebarSpecial } from '@cb/ui';
-import { localOffers, newestOffers, offerLabel, topOffers } from '../data/offers';
-import { special } from '../data/portal';
+import { localOffers } from '../data/offers';
+import { sidebarLists, sidebarSpecials } from '../data/portal';
 import { hashHref, paths } from '../lib/paths';
-import mapImage from '../assets/maps/duesseldorf.jpg';
+import mapImage from '../assets/maps/berlin-vorschau.jpg';
 
 /**
- * Sidebar der Startseite (Figma `sidebar`, Konfiguration „Startseite Vorteilsportal"):
- * Kartenvorschau · Neue Angebote · Specials · Top 5 Angebote Ihrer Kolleg:innen.
+ * Sidebar der Start- und Kategorieseiten (Figma `sidebar`, Konfiguration „Startseite Vorteilsportal"):
+ * Kartenvorschau · Neue Angebote · Specials · Top 5. Die Kategorie Mode zeigt ihre eigenen Listen
+ * und das Adventskalender-Special.
  */
-export function StartSidebar({ className }: { className?: string }) {
+export function StartSidebar({ variant = 'start', className }: { variant?: 'start' | 'mode'; className?: string }) {
   const navigate = useNavigate();
+  const isMode = variant === 'mode';
+  const special = isMode ? sidebarSpecials.mode : sidebarSpecials.start;
   return (
     <Sidebar aria-label="Entdecken" className={className}>
       <SidebarKartenVorschau
@@ -21,16 +24,17 @@ export function StartSidebar({ className }: { className?: string }) {
       />
       <SidebarAngebotsliste
         title="Neue Angebote"
-        items={newestOffers().map(offerLabel)}
-        link={{ label: 'Alle neuen Angebote', href: hashHref(`${paths.offers}?sortierung=neu`) }}
+        items={isMode ? sidebarLists.modeNew : sidebarLists.startNew}
+        link={{
+          label: 'Alle neuen Angebote',
+          href: hashHref(`${isMode ? paths.category('mode') : paths.offers}?sortierung=neu`),
+        }}
       />
-      <SidebarSpecial
-        title={special.title}
-        imageSrc={special.image}
-        imageAlt={special.imageAlt}
-        href={hashHref(`${paths.offers}?special=geschenke`)}
+      <SidebarSpecial title={special.title} imageSrc={special.image} imageAlt={special.imageAlt} href={special.href} />
+      <SidebarAngebotsliste
+        title="Top 5 Angebote Ihrer Kolleg:innen"
+        items={isMode ? sidebarLists.modeTop : sidebarLists.startTop}
       />
-      <SidebarAngebotsliste title="Top 5 Angebote Ihrer Kolleg:innen" items={topOffers().map((offer) => offer.brand)} />
     </Sidebar>
   );
 }
