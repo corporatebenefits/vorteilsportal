@@ -29,6 +29,13 @@ export const company = {
   location: '10117 Berlin',
 };
 
+/**
+ * Unternehmen (UN), dessen Logo und Name auf der Loginseite stehen. Solange kein Kundenunternehmen
+ * hinterlegt ist, gilt das Standard-Artwork „your company" der `CompanyLogo`-Komponente; Name und
+ * Logo werden hier gemeinsam getauscht (`logo` = Bilddatei).
+ */
+export const unternehmen: { name: string; logo?: string } = { name: 'your company' };
+
 export const searchPlaceholder = 'Marken, Angebote und Aktionen suchen';
 
 /**

@@ -16,7 +16,7 @@ import {
 import { GlobalDialogs } from '../components/GlobalDialogs';
 import stageImage from '../assets/hero/buehne-start.jpg';
 import { ResponsiveDialog } from '../components/ResponsiveDialog';
-import { company, findPortal, footerLegal, loginBenefits, partnerBrands, portals, welcome } from '../data/portal';
+import { findPortal, footerLegal, loginBenefits, partnerBrands, portals, unternehmen, welcome } from '../data/portal';
 import { paths } from '../lib/paths';
 import { nameFromEmail, useAuth } from '../state/auth';
 import { useDialogs } from '../state/dialogs';
@@ -222,7 +222,7 @@ export function Login() {
         <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-24 px-space-24 py-space-32 lg:justify-center lg:gap-space-16 lg:py-space-16">
           <div className="flex items-center justify-between gap-space-16">
             {/* Unternehmens-Logo (`company-logo`) des Portals. */}
-            <CompanyLogo height={40} />
+            <CompanyLogo height={40} alt={unternehmen.name} {...(unternehmen.logo ? { src: unternehmen.logo } : {})} />
             <IconButton
               variant="glass"
               theme="dark"
@@ -236,7 +236,7 @@ export function Login() {
           <div className="flex flex-col gap-space-12">
             <h1 className="cdx-type-heading-h2 text-text-inverse">{welcome.title}</h1>
             <p className="cdx-type-body-large text-text-inverse">
-              Ihr Vorteilsportal für <span className="underline underline-offset-4">{company.name}</span>
+              Ihr cb-Vorteilsportal für <span className="underline underline-offset-4">{unternehmen.name}</span>
             </p>
           </div>
 
