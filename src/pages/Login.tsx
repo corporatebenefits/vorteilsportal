@@ -10,11 +10,10 @@ import {
   PageLayout,
   PasswordField,
   SectionHeader,
-  Sidenav,
-  SidenavSection,
   type LoginFormStatus,
 } from '@cb/ui';
 import { GlobalDialogs } from '../components/GlobalDialogs';
+import stageImage from '../assets/hero/buehne-start.jpg';
 import { PortalNavigation } from '../layout/PortalNavigation';
 import { ResponsiveDialog } from '../components/ResponsiveDialog';
 import { findPortal, footerLegal, partnerBrands, portals, welcome } from '../data/portal';
@@ -177,8 +176,8 @@ function RegisterDialog({ open, onClose, onRegistered }: { open: boolean; onClos
 
 /**
  * Login | Vorteilsportal nach der Seitenvorlage von @cb/ui (Figma 1035:49545): Gruppen-Navigation in
- * der Login-Ausführung (nur Logo und Produkte), Willkommenstext links, Login-Box als Sidenav rechts,
- * darunter die Markenwand. Unter 1100 fällt die Login-Box unter den Text.
+ * der Login-Ausführung (nur Logo und Produkte), Willkommenstext links, Login-Karte rechts, darunter die
+ * Markenwand – auf dem CI-Bühnenbild. Unter 1100 steht die Login-Karte vor dem Text.
  */
 export function Login() {
   const navigate = useNavigate();
@@ -210,13 +209,18 @@ export function Login() {
   return (
     <div className="flex min-h-screen flex-col bg-bg-canvas text-text-primary">
       <PortalNavigation variant="login" />
-      <div className="flex-1">
+      {/* Bühne (Regelwerk §3.0d): CI-Bühnenbild `cover` über `gradient/hero`, darüber `gradient/stage-scrim`. */}
+      <div className="relative flex-1 bg-gradient-hero bg-cover bg-center" style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
         <PageLayout
           // Unter 1100 steht die Login-Box vor dem Willkommenstext.
-          className="max-lg:[&>div>aside]:order-first"
+          className="relative max-lg:[&>div>aside]:order-first"
           aside={
-            <Sidenav aria-label="Anmeldung" role="region" className="w-full md:w-full lg:w-[340px]">
-              <SidenavSection title="Login" headingTag="h2">
+            // Ohne Sidenav-Karte: Die Login-Karte (`text-field/form/login`) steht direkt auf der Bühne.
+            <section aria-labelledby="login-titel" className="flex w-full flex-col gap-space-12 lg:w-[340px]">
+              <h2 id="login-titel" className="cdx-type-heading-h3 text-text-inverse">
+                Login
+              </h2>
                 <LoginForm
                   email={email}
                   password={password}
@@ -236,32 +240,32 @@ export function Login() {
                     setSubmitted(true);
                     if (emailValid && password) enter(email);
                   }}
+                  className="bg-bg-surface"
                 />
-                <Button variant="tertiary" size="sm" className="self-center" onClick={() => setForgotOpen(true)}>
-                  Passwort vergessen?
-                </Button>
-              </SidenavSection>
-              <p className="cdx-type-body-small text-text-secondary">
+              <Button variant="tertiary" theme="dark" size="sm" className="self-center" onClick={() => setForgotOpen(true)}>
+                Passwort vergessen?
+              </Button>
+              <p className="cdx-type-body-small text-text-inverse">
                 Vorschau: Die Anmeldung akzeptiert jede E-Mail-Adresse und jedes Passwort. Es werden keine Daten übertragen.
               </p>
-            </Sidenav>
+            </section>
           }
         >
           <div className="flex flex-col gap-space-44">
             <div className="flex max-w-[600px] flex-col items-start gap-space-24">
-              <SectionHeader as="h1" kicker={portal.name} title={welcome.title} lead={welcome.lead} className="mb-0" />
+              <SectionHeader as="h1" onDark kicker={portal.name} title={welcome.title} lead={welcome.lead} className="mb-0" />
               {welcome.paragraphs.map((paragraph) => (
-                <p key={paragraph} className="cdx-type-body-medium text-text-secondary">
+                <p key={paragraph} className="cdx-type-body-medium text-text-inverse">
                   {paragraph}
                 </p>
               ))}
-              <Button size="lg" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => setRegisterOpen(true)}>
+              <Button size="lg" theme="dark" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => setRegisterOpen(true)}>
                 Jetzt neu registrieren!
               </Button>
             </div>
 
             <section aria-labelledby="marken" className="flex flex-col">
-              <SectionHeader as="h2" id="marken" title={welcome.brandsTitle} />
+              <SectionHeader as="h2" onDark id="marken" title={welcome.brandsTitle} />
               <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-5">
                 {partnerBrands.map((brand) => (
                   <li
@@ -277,7 +281,6 @@ export function Login() {
         </PageLayout>
       </div>
       <Footer
-        className="mt-space-32"
         columns={[]}
         claim={footerLegal.claim}
         legalNote={footerLegal.copyright}
