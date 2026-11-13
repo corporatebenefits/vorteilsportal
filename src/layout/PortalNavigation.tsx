@@ -32,7 +32,7 @@ const PRODUCTS: (GroupProduct & { path: string })[] = [
  * (nur das cb-Logo, kein Unternehmens-Logo). Zeile 1: Logo, Suche, Merkliste, Hilfe & Kontakt,
  * Profil mit Namen. Zeile 2: die 13 Kategorien und dahinter die Produktwelten cb-experience,
  * cb-mystay+ und cb-cars. In einer Produktwelt stehen links ihr Lock-up und als Navigationspunkte
- * ihre Kategorien. `variant="login"` zeigt nur Logo und Produkte.
+ * ihre Kategorien. `variant="login"` zeigt nur das Logo und die Hilfe.
  */
 export function PortalNavigation({ variant = 'default' }: { variant?: 'default' | 'login' }) {
   const navigate = useNavigate();
@@ -61,7 +61,9 @@ export function PortalNavigation({ variant = 'default' }: { variant?: 'default' 
   if (variant === 'login') {
     return (
       <GroupNavigation
-        products={products.map((product) => ({ ...product, href: hashHref(paths.login), onClick: (event: React.MouseEvent) => event.preventDefault() }))}
+        // Login: nur das cb-Logo – keine Produktwelten, solange niemand angemeldet ist.
+        products={products.slice(0, 1)}
+        className="[&>div:nth-of-type(3)]:hidden"
         activeProductId="vorteilsportal"
         focus="cb"
         items={[]}
