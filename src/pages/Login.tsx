@@ -293,7 +293,6 @@ export function Login() {
       <aside aria-label="Ihre Vorteile" className="flex flex-col bg-bg-surface">
         <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 lg:justify-center lg:px-space-48 lg:py-space-24">
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
-            <Logo design="dark" height={32} className="mb-space-24 self-start" />
             <SectionHeader as="h2" id="vorteile-titel" title={loginBenefits.title} lead={loginBenefits.lead} />
             <TrustBar
               light
