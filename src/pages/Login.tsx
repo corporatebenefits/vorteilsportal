@@ -210,7 +210,7 @@ export function Login() {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-bg-canvas lg:grid-cols-[minmax(420px,36%)_minmax(0,1fr)]">
+    <div className="grid min-h-screen grid-cols-1 bg-bg-canvas lg:grid-cols-2">
       {/* Am Desktop passt alles in einen Viewport: kompakte Abstände, beide Hälften vertikal mittig. */}
       {/* Links – Bühne (Regelwerk §3.0d): Willkommen, Login und Registrierung. */}
       <main
