@@ -313,7 +313,7 @@ export function Login() {
               {partnerBrands.map((brand) => (
                 <li
                   key={brand.name}
-                  className="flex h-space-72 items-center justify-center rounded-16 border border-border-subtle bg-bg-surface p-space-8"
+                  className="flex h-space-64 items-center justify-center p-space-8"
                 >
                   <img src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain" />
                 </li>
