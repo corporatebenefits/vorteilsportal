@@ -1,4 +1,7 @@
-/** Die 13 Kategorien der Hauptnavigation (Figma `navigation/desktop`, Kategorie-Zeile). */
+/**
+ * Die 12 Kategorien der Hauptnavigation (`group-navigation`, Regelwerk §4.11d: höchstens 12 Punkte im
+ * Vorteilsportal). „Regionales" entfällt als Kategorie – dafür gibt es den Filter „Entfernung" und die Karte.
+ */
 export const categories = [
   { id: 'auto', label: 'Auto' },
   { id: 'finanzen', label: 'Finanzen' },
@@ -12,7 +15,6 @@ export const categories = [
   { id: 'technik', label: 'Technik' },
   { id: 'mobilfunk', label: 'Mobilfunk' },
   { id: 'beauty-gesundheit', label: 'Beauty & Gesundheit' },
-  { id: 'regionales', label: 'Regionales' },
 ] as const;
 
 export type CategoryId = (typeof categories)[number]['id'];

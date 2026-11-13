@@ -37,12 +37,6 @@ describe('filterOffers', () => {
     expect(result.map((offer) => offer.id).sort()).toEqual(['1und1', 'klarmobil']);
   });
 
-  it('zeigt unter „Regionales" alles im Umkreis von 10 km', () => {
-    const result = filterOffers(offers, { category: 'regionales' });
-    expect(result.length).toBeGreaterThan(10);
-    expect(result.every((offer) => offer.distanceKm! <= 10)).toBe(true);
-  });
-
   it('findet Angebote unabhängig von Groß-/Kleinschreibung und Akzenten', () => {
     expect(normalize('Café Mëtz')).toBe('cafe metz');
     expect(filterOffers(offers, { query: 'SENNHEISER' }).map((offer) => offer.id)).toEqual(['sennheiser']);

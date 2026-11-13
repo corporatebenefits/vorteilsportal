@@ -24,7 +24,7 @@ const signIn = () =>
 describe('Vorteilsportal', () => {
   it('führt ohne Anmeldung zum Login und ist barrierefrei aufgebaut', async () => {
     const { container } = renderAt('/');
-    expect(await screen.findByRole('heading', { level: 1, name: /Ihr Vorteilsportal für/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Herzlich willkommen!' })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -34,19 +34,19 @@ describe('Vorteilsportal', () => {
 
     await user.type(screen.getByLabelText('E-Mail-Adresse'), 'urs.schary@firma.de');
     await user.type(screen.getByLabelText('Passwort'), 'geheim123');
-    await user.click(screen.getByRole('button', { name: 'Anmelden' }));
+    await user.click(screen.getByRole('button', { name: 'Jetzt einloggen' }));
 
     // Zurück auf die ursprünglich aufgerufene Seite
     expect(await screen.findByRole('heading', { level: 1, name: 'Merkliste' })).toBeInTheDocument();
     expect(screen.getByText('Ihre Merkliste ist noch leer')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Angebote entdecken' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Alle Angebote' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Alle Angebote/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Sennheiser merken' }));
     expect(await screen.findByText('Sennheiser ist jetzt auf Ihrer Merkliste.')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Merkliste, 1 gespeichert/ }));
+    await user.click(screen.getByRole('button', { name: 'Merkliste' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Merkliste' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sennheiser' })).toBeInTheDocument();
   });
@@ -59,21 +59,16 @@ describe('Vorteilsportal', () => {
     expect(screen.getByRole('heading', { name: 'PALAZZO - Die Dinner-Show im Spiegelpalast' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Special: Adventskalender' })).toBeInTheDocument();
 
-    const worlds = screen.getByRole('navigation', { name: 'Produktwelten' });
-    expect(within(worlds).getAllByRole('link').map((link) => link.textContent)).toEqual([
-      'Vorteilsportal',
-      'cb-experience',
-      'cb-mystay+',
-      'cb-cars',
-    ]);
-    expect(within(worlds).getByRole('link', { name: 'Vorteilsportal' })).toHaveAttribute('aria-current', 'page');
+    const worlds = screen.getByRole('navigation', { name: 'Weitere Produkte' });
+    expect(within(worlds).getAllByRole('link').map((link) => link.textContent)).toEqual(['cb-experience', 'cb-mystay+', 'cb-cars']);
+    expect(within(screen.getByRole('navigation', { name: 'Hauptnavigation' })).getAllByRole('link')).toHaveLength(12);
   });
 
   it('gliedert die Kategorie Mode als Liste', async () => {
     signIn();
     const { container } = renderAt('/angebote/mode');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Mode' })).toBeInTheDocument();
-    expect(screen.getByText('122 Angebote')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Mode/ })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('122 Angebote');
     expect(screen.getByRole('heading', { level: 2, name: 'Angebot des Monats' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Streetwear & Sneakers' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'ABOUT YOU' })).toBeInTheDocument();
@@ -85,20 +80,24 @@ describe('Vorteilsportal', () => {
     renderAt('/angebot/about-you');
     expect(await screen.findByRole('heading', { level: 1, name: 'ABOUT YOU' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Erhalten Sie 15% Rabatt bei ABOUT YOU!' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Unsere Marken' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'BIRKENSTOCK' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Häufige Fragen, schnell beantwortet' })).toBeInTheDocument();
     expect(screen.getAllByText('Online 15%').length).toBeGreaterThan(0);
+
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Über die Marke' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Unsere Marken' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'BIRKENSTOCK' })).toBeInTheDocument();
   });
 
   it('öffnet eine Produktwelt', async () => {
     signIn();
     renderAt('/welt/experience');
-    expect(await screen.findByRole('heading', { level: 1, name: 'cb-experience' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^cb-experience/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Cirque du Soleil ALIZÉ' })).toBeInTheDocument();
-    expect(within(screen.getByRole('navigation', { name: 'Produktwelten' })).getByRole('link', { name: 'cb-experience' })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
+    // In der Produktwelt stehen die übrigen Produkte in der Navigation, das Vorteilsportal zuerst.
+    expect(within(screen.getByRole('navigation', { name: 'Weitere Produkte' })).getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Vorteilsportal',
+      'cb-mystay+',
+      'cb-cars',
+    ]);
   });
 });

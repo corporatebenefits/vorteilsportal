@@ -18,7 +18,7 @@ export function Merkliste() {
     .filter((offer): offer is Offer => Boolean(offer));
 
   return (
-    <PageContainer className="pt-space-8 lg:pt-space-32">
+    <PageContainer>
       <div className="mx-auto flex max-w-[736px] flex-col gap-space-32">
         <header className="flex flex-col gap-space-8">
           <h1 className="font-headline text-type-heading-h3 text-text-primary sm:text-type-heading-h2">Merkliste</h1>

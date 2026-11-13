@@ -1,8 +1,8 @@
-import { BigsizeBanner, FullsizeBanner, OfferSpecial } from '@cb/ui';
+import { BannerGrid, BigsizeBanner, FullsizeBanner, OfferSpecial } from '@cb/ui';
 import type { Offer } from '../data/offers';
 import { formatDaysLeft, formatDistance } from '../lib/format';
 import { hashHref, paths } from '../lib/paths';
-import { useIsTablet } from '../lib/useMediaQuery';
+import { useIsTablet, useMediaQuery } from '../lib/useMediaQuery';
 import { usePortalState } from '../state/portal';
 
 const rider = (offer: Offer) =>
@@ -22,6 +22,7 @@ export function OfferFullsize({ offer, className }: { offer: Offer; className?: 
       imageSrc={offer.image}
       discount={offer.discount || undefined}
       offerSpecial={rider(offer)}
+      showOfferSpecial={Boolean(offer.special)}
       distance={distanceOf(offer)}
       duration={durationOf(offer)}
       cta="Zum Angebot"
@@ -33,20 +34,24 @@ export function OfferFullsize({ offer, className }: { offer: Offer; className?: 
 }
 
 /**
- * `bigsize-banner` — ab 768 im vertikalen Desktop-Aufbau (Device=Desktop), darunter horizontal
+ * `bigsize-banner` — ab 760 im vertikalen Desktop-Aufbau (Device=Desktop), darunter horizontal
  * mit Bildspalte 140 (Device=Mobile).
  */
 export function OfferBigsize({ offer, layout }: { offer: Offer; layout?: 'desktop' | 'mobile' }) {
   const { isBookmarked, toggleBookmark } = usePortalState();
   const isTablet = useIsTablet();
+  // Unter 360 px reicht die Textspalte neben dem 140er-Bild nicht für den CTA: Karte gestapelt.
+  const isNarrow = !useMediaQuery('(min-width: 360px)');
   return (
     <BigsizeBanner
-      layout={layout ?? (isTablet ? 'desktop' : 'mobile')}
+      layout={layout ?? (isTablet || isNarrow ? 'desktop' : 'mobile')}
+      badgeBorder="canvas"
       title={offer.brand}
       description={offer.teaser}
       imageSrc={offer.image}
       discount={offer.discount || undefined}
       offerSpecial={rider(offer)}
+      showOfferSpecial={Boolean(offer.special)}
       distance={distanceOf(offer)}
       duration={durationOf(offer)}
       cta="Zum Angebot"
@@ -57,42 +62,24 @@ export function OfferBigsize({ offer, layout }: { offer: Offer; layout?: 'deskto
   );
 }
 
-/**
- * Sichtbare Höhe des Offer-Special-Reiters über der Karte: 56 (Padding 8/16/32/16 + `label/badge` 16)
- * minus 27 Überlappung (Regelwerk §4.10) = 29. Eine Karte ohne Reiter reserviert diesen Platz nur,
- * wenn eine andere Karte derselben Reihe einen hat: So stehen die Bilder einer Reihe auf einer Linie,
- * ohne Leerraum über Reihen ganz ohne Reiter. Einspaltig (mobil) gibt es nichts auszurichten.
- */
-function itemClass(offers: Offer[], index: number, columns: number): string {
-  const base = 'min-w-0';
-  if (offers[index]?.special) return base;
-  const start = index - (index % columns);
-  const rowHasRider = offers.slice(start, start + columns).some((offer) => Boolean(offer.special));
-  return `${base} ${rowHasRider ? 'md:pt-[29px]' : 'md:pt-0'}`;
-}
-
-/** Raster aus Fullsize-Karten: mobil untereinander, ab 768 zwei Spalten (Figma 2×2, Gutter 32). */
-export function OfferFullsizeGrid({ offers }: { offers: Offer[] }) {
+/** Fullsize-Raster (`BannerGrid`, 2 Spalten ab 760, Abstand 24). */
+export function OfferFullsizeGrid({ offers, label }: { offers: Offer[]; label: string }) {
   return (
-    <ul className="grid grid-cols-1 gap-x-space-32 gap-y-space-44 md:grid-cols-2">
-      {offers.map((offer, index) => (
-        <li key={offer.id} className={itemClass(offers, index, 2)}>
-          <OfferFullsize offer={offer} />
-        </li>
+    <BannerGrid cols={2} role="region" aria-label={label}>
+      {offers.map((offer) => (
+        <OfferFullsize key={offer.id} offer={offer} />
       ))}
-    </ul>
+    </BannerGrid>
   );
 }
 
-/** Raster aus Bigsize-Karten: mobil untereinander, ab 768 drei Spalten (Figma 3×2, Gutter 32). */
-export function OfferGrid({ offers }: { offers: Offer[] }) {
+/** Bigsize-Raster (`BannerGrid`, 3 Spalten ab 760, Abstand 24). */
+export function OfferGrid({ offers, label }: { offers: Offer[]; label: string }) {
   return (
-    <ul className="grid grid-cols-1 gap-x-space-32 gap-y-space-44 md:grid-cols-3">
-      {offers.map((offer, index) => (
-        <li key={offer.id} className={itemClass(offers, index, 3)}>
-          <OfferBigsize offer={offer} />
-        </li>
+    <BannerGrid cols={3} role="region" aria-label={label}>
+      {offers.map((offer) => (
+        <OfferBigsize key={offer.id} offer={offer} />
       ))}
-    </ul>
+    </BannerGrid>
   );
 }

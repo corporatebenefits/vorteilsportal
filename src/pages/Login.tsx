@@ -4,21 +4,22 @@ import {
   Button,
   Checkbox,
   Icon,
-  IconButton,
+  Footer,
   Input,
-  Link,
-  Logo,
   LoginForm,
+  PageLayout,
   PasswordField,
+  SectionHeader,
+  Sidenav,
+  SidenavSection,
   type LoginFormStatus,
 } from '@cb/ui';
 import { GlobalDialogs } from '../components/GlobalDialogs';
+import { PortalNavigation } from '../layout/PortalNavigation';
 import { ResponsiveDialog } from '../components/ResponsiveDialog';
 import { findPortal, footerLegal, partnerBrands, portals, welcome } from '../data/portal';
 import { paths } from '../lib/paths';
-import { useIsDesktop } from '../lib/useMediaQuery';
 import { nameFromEmail, useAuth } from '../state/auth';
-import { useDialogs } from '../state/dialogs';
 import { useToast } from '../state/toast';
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -175,17 +176,15 @@ function RegisterDialog({ open, onClose, onRegistered }: { open: boolean; onClos
 }
 
 /**
- * Login | Vorteilsportal. Grundlage: Figma „Login | Vorteilsportal" (Desktop, Altstand mit
- * Begrüßung und Markenwand) und „Login1.00–1.02" der App (Marken-Verlauf, Login-Karte
- * `text-field/form/login`, Zustände leer/Fehler/Erfolg) — zusammengeführt im CDX-Look.
+ * Login | Vorteilsportal nach der Seitenvorlage von @cb/ui (Figma 1035:49545): Gruppen-Navigation in
+ * der Login-Ausführung (nur Logo und Produkte), Willkommenstext links, Login-Box als Sidenav rechts,
+ * darunter die Markenwand. Unter 1100 fällt die Login-Box unter den Text.
  */
 export function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
-  const isDesktop = useIsDesktop();
   const { login } = useAuth();
-  const { openDialog } = useDialogs();
   const state = (location.state as LocationState | null) ?? {};
   const portal = findPortal(state.portalId) ?? portals[0]!;
 
@@ -208,139 +207,82 @@ export function Login() {
     navigate(state.from && state.from !== paths.login ? state.from : paths.home, { replace: true });
   };
 
-  const brandHeading = (
-    <div className="flex flex-col gap-space-16">
-      <h1 className="font-headline text-type-heading-h2 text-text-inverse [overflow-wrap:anywhere] sm:text-type-heading-h1">
-        Ihr Vorteilsportal für <span className="underline">{portal.name}</span>
-      </h1>
-      <p className="cdx-type-body-medium text-text-inverse">Mitarbeiterangebote von corporate benefits</p>
-    </div>
-  );
-
-  const form = (
-    <div className="flex flex-col gap-space-16">
-      <LoginForm
-        email={email}
-        password={password}
-        onEmailChange={(value) => {
-          setEmail(value);
-          setSubmitted(false);
-        }}
-        onPasswordChange={(value) => {
-          setPassword(value);
-          setSubmitted(false);
-        }}
-        status={status}
-        errorMessage={errorMessage}
-        emailPlaceholder="z. B. name@firma.de"
-        submitLabel="Anmelden"
-        onSubmit={() => {
-          setSubmitted(true);
-          if (emailValid && password) enter(email);
-        }}
-        className="bg-bg-surface"
-      />
-      <div className="flex justify-center">
-        <Link asChild variant="inverted" size="sm">
-          <button type="button" onClick={() => setForgotOpen(true)} className="cursor-pointer border-0 bg-transparent p-space-0">
-            Haben Sie Ihr Passwort vergessen?
-          </button>
-        </Link>
-      </div>
-      <Button variant="glassDark" className="w-full" onClick={() => setRegisterOpen(true)}>
-        Kein Account? Jetzt registrieren!
-      </Button>
-      <p className="rounded-16 bg-surface-glass-dark px-space-16 py-space-12 cdx-type-body-small text-text-inverse">
-        <strong>Prototyp:</strong> Melden Sie sich mit einer beliebigen E-Mail-Adresse und einem
-        beliebigen Passwort an. Es werden keine Daten übertragen.
-      </p>
-    </div>
-  );
-
-  const welcomeSection = (
-    <div className="flex flex-col gap-space-32">
-      <section aria-labelledby="willkommen" className="flex flex-col gap-space-12">
-        <h2 id="willkommen" className="cdx-type-heading-h2 text-text-primary">
-          {welcome.title}
-        </h2>
-        <p className="cdx-type-body-large-strong text-text-primary">{welcome.lead}</p>
-        {welcome.paragraphs.map((paragraph) => (
-          <p key={paragraph} className="cdx-type-body-medium text-text-secondary">
-            {paragraph}
-          </p>
-        ))}
-        <div className="pt-space-8">
-          <Button variant="secondary" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => setRegisterOpen(true)}>
-            Jetzt neu registrieren
-          </Button>
-        </div>
-      </section>
-      <section aria-labelledby="marken" className="flex flex-col gap-space-16">
-        <h2 id="marken" className="cdx-type-heading-h4 text-text-primary">
-          {welcome.brandsTitle}
-        </h2>
-        <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-5">
-          {partnerBrands.map((brand) => (
-            <li
-              key={brand.name}
-              className="flex h-space-72 items-center justify-center rounded-16 border border-border-subtle bg-bg-surface p-space-8"
-            >
-              <img src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain" />
-            </li>
-          ))}
-        </ul>
-      </section>
-      <footer className="flex flex-col gap-space-12 border-t border-divider-default pt-space-24 cdx-type-body-small text-text-secondary sm:flex-row sm:items-center sm:justify-between">
-        <span>{footerLegal.copyright}</span>
-        <span className="flex flex-wrap gap-x-space-16 gap-y-space-8">
-          {footerLegal.links.map((link) => (
-            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="text-text-secondary no-underline hover:text-text-primary hover:underline">
-              {link.label}
-            </a>
-          ))}
-        </span>
-      </footer>
-    </div>
-  );
-
-  const cornerTab = (
-    <div className="absolute right-space-0 top-space-0 z-10 flex h-[56px] items-center gap-space-8 rounded-bl-32 bg-neutral-900 px-space-16">
-      <IconButton
-        variant="glassDark"
-        size="sm"
-        label="Hilfe & FAQ"
-        icon={<Icon name="questionmark" size="md" />}
-        onClick={() => openDialog('faq')}
-      />
-      <Logo design="light" height={32} />
-    </div>
-  );
-
   return (
-    <main className="min-h-screen bg-bg-canvas">
-      {isDesktop ? (
-        <div className="relative grid min-h-screen grid-cols-2">
-          <section aria-label="Anmeldung" className="flex items-center justify-center bg-gradient-brand px-space-64 py-space-96">
-            <div className="flex w-full max-w-[420px] flex-col gap-space-32">
-              {brandHeading}
-              {form}
+    <div className="flex min-h-screen flex-col bg-bg-canvas text-text-primary">
+      <PortalNavigation variant="login" />
+      <div className="flex-1">
+        <PageLayout
+          // Unter 1100 steht die Login-Box vor dem Willkommenstext.
+          className="max-lg:[&>div>aside]:order-first"
+          aside={
+            <Sidenav aria-label="Anmeldung" role="region" className="w-full md:w-full lg:w-[340px]">
+              <SidenavSection title="Login" headingTag="h2">
+                <LoginForm
+                  email={email}
+                  password={password}
+                  onEmailChange={(value) => {
+                    setEmail(value);
+                    setSubmitted(false);
+                  }}
+                  onPasswordChange={(value) => {
+                    setPassword(value);
+                    setSubmitted(false);
+                  }}
+                  status={status}
+                  errorMessage={errorMessage}
+                  emailPlaceholder="z. B. name@firma.de"
+                  submitLabel="Jetzt einloggen"
+                  onSubmit={() => {
+                    setSubmitted(true);
+                    if (emailValid && password) enter(email);
+                  }}
+                />
+                <Button variant="tertiary" size="sm" className="self-center" onClick={() => setForgotOpen(true)}>
+                  Passwort vergessen?
+                </Button>
+              </SidenavSection>
+              <p className="cdx-type-body-small text-text-secondary">
+                Vorschau: Die Anmeldung akzeptiert jede E-Mail-Adresse und jedes Passwort. Es werden keine Daten übertragen.
+              </p>
+            </Sidenav>
+          }
+        >
+          <div className="flex flex-col gap-space-44">
+            <div className="flex flex-col items-start gap-space-24">
+              <SectionHeader as="h1" kicker={portal.name} title={welcome.title} lead={welcome.lead} className="mb-0" />
+              {welcome.paragraphs.map((paragraph) => (
+                <p key={paragraph} className="cdx-type-body-medium text-text-secondary">
+                  {paragraph}
+                </p>
+              ))}
+              <Button size="lg" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => setRegisterOpen(true)}>
+                Jetzt neu registrieren!
+              </Button>
             </div>
-          </section>
-          <div className="relative flex items-center justify-center px-space-64 py-space-96">
-            {cornerTab}
-            <div className="w-full max-w-[560px]">{welcomeSection}</div>
+
+            <section aria-labelledby="marken" className="flex flex-col">
+              <SectionHeader as="h2" id="marken" title={welcome.brandsTitle} />
+              <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-5">
+                {partnerBrands.map((brand) => (
+                  <li
+                    key={brand.name}
+                    className="flex h-space-72 items-center justify-center rounded-16 border border-border-subtle bg-bg-surface p-space-8"
+                  >
+                    <img src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain" />
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
-        </div>
-      ) : (
-        <>
-          <section aria-label="Anmeldung" className="relative flex flex-col gap-space-32 bg-gradient-brand px-space-16 pb-space-40 pt-[calc(env(safe-area-inset-top,0px)+var(--cdx-space-80))]">
-            {cornerTab}
-            {brandHeading}
-            {form}
-          </section>
-          <div className="px-space-16 py-space-40">{welcomeSection}</div>
-        </>
-      )}
+        </PageLayout>
+      </div>
+      <Footer
+        className="mt-space-32"
+        columns={[]}
+        claim={footerLegal.claim}
+        legalNote={footerLegal.copyright}
+        legalLinks={footerLegal.links}
+      />
 
       <ForgotPasswordDialog key={`forgot-${forgotOpen}`} open={forgotOpen} onClose={() => setForgotOpen(false)} initialEmail={email} />
       <RegisterDialog
@@ -353,6 +295,6 @@ export function Login() {
         }}
       />
       <GlobalDialogs />
-    </main>
+    </div>
   );
 }

@@ -7,7 +7,7 @@ import { paths } from '../lib/paths';
 export function NotFound() {
   const navigate = useNavigate();
   return (
-    <PageContainer className="pt-space-32">
+    <PageContainer>
       <EmptyState
         icon="warning"
         title="Diese Seite gibt es nicht"

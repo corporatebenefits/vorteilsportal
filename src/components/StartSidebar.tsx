@@ -1,12 +1,12 @@
 import { useNavigate } from 'react-router-dom';
-import { Sidebar, SidebarAngebotsliste, SidebarKartenVorschau, SidebarSpecial } from '@cb/ui';
+import { Sidenav, SidebarAngebotsliste, SidebarKartenVorschau, SidebarSpecial } from '@cb/ui';
 import { localOffers } from '../data/offers';
 import { sidebarLists, sidebarSpecials } from '../data/portal';
 import { hashHref, paths } from '../lib/paths';
 import mapImage from '../assets/maps/berlin-vorschau.jpg';
 
 /**
- * Sidebar der Start- und Kategorieseiten (Figma `sidebar`, Konfiguration „Startseite Vorteilsportal"):
+ * Sidenav der Start- und Kategorieseiten (Figma `sidenav`, Konfiguration „Startseite Vorteilsportal"):
  * Kartenvorschau · Neue Angebote · Specials · Top 5. Die Kategorie Mode zeigt ihre eigenen Listen
  * und das Adventskalender-Special.
  */
@@ -15,7 +15,7 @@ export function StartSidebar({ variant = 'start', className }: { variant?: 'star
   const isMode = variant === 'mode';
   const special = isMode ? sidebarSpecials.mode : sidebarSpecials.start;
   return (
-    <Sidebar aria-label="Entdecken" className={className}>
+    <Sidenav aria-label="Entdecken" role="region" className={className ?? 'w-full md:w-full lg:w-[340px]'}>
       <SidebarKartenVorschau
         count={localOffers().length}
         imageSrc={mapImage}
@@ -35,6 +35,6 @@ export function StartSidebar({ variant = 'start', className }: { variant?: 'star
         title="Top 5 Angebote Ihrer Kolleg:innen"
         items={isMode ? sidebarLists.modeTop : sidebarLists.startTop}
       />
-    </Sidebar>
+    </Sidenav>
   );
 }

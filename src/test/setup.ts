@@ -14,7 +14,7 @@ afterEach(() => {
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: (query: string) => ({
-    matches: /min-width:\s*(1024|768)px/.test(query) ? window.innerWidth >= Number(query.match(/(\d+)px/)?.[1] ?? 0) : false,
+    matches: /min-width:\s*(1100|760)px/.test(query) ? window.innerWidth >= Number(query.match(/(\d+)px/)?.[1] ?? 0) : false,
     media: query,
     onchange: null,
     addEventListener: () => undefined,

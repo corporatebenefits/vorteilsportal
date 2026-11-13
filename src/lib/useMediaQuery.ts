@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/** Reagiert auf eine CSS-Media-Query (z. B. `(min-width: 1024px)`). */
+/** Reagiert auf eine CSS-Media-Query (z. B. `(min-width: 1100px)`). */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (onChange) => {
@@ -14,10 +14,10 @@ export function useMediaQuery(query: string): boolean {
 }
 
 /**
- * Ab `lg` (1024) gilt das Desktop-Layout aus Figma (`navigation/desktop`, Sidebar 340, Footer);
- * darunter die mobile Website (`navigation/mobile` mit Suchpille und Kategorie-Zeile, Footer).
+ * Ab `lg` (1100, Breakpoints von @cb/ui 0.5.0) steht die Sidenav neben dem Content; darunter
+ * fällt sie unter den Content.
  */
-export const useIsDesktop = () => useMediaQuery('(min-width: 1024px)');
+export const useIsDesktop = () => useMediaQuery('(min-width: 1100px)');
 
-/** Ab `md` (768) liegen Bigsize-Karten im vertikalen Desktop-Aufbau nebeneinander. */
-export const useIsTablet = () => useMediaQuery('(min-width: 768px)');
+/** Ab `sm` (760) liegen die Banner im Raster nebeneinander (`BannerGrid`). */
+export const useIsTablet = () => useMediaQuery('(min-width: 760px)');

@@ -1,10 +1,10 @@
-import { SidebarKaufoptionen, type KaufoptionProps } from '@cb/ui';
+import { Kaufoption, SidenavSection, type KaufoptionProps } from '@cb/ui';
 import type { Offer } from '../data/offers';
 import { usePortalState } from '../state/portal';
 import { useToast } from '../state/toast';
 
 /**
- * `sidebar/kaufoptionen` mit den Codes eines Angebots. Ablauf nach Regelwerk §4.17: „Generieren"
+ * Kaufoptionen eines Angebots (je Option ein `.sidebar/kaufoption`, Layout Compact) in der Sidenav. Ablauf nach Regelwerk §4.17: „Generieren"
  * zeigt den Code an derselben Stelle (und kopiert ihn), „kopieren" kopiert erneut, „Zum Shop" führt
  * zum Anbieter. Pro Option nur eine Generierung — der Status bleibt gespeichert.
  */
@@ -32,11 +32,12 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
   });
 
   return (
-    <SidebarKaufoptionen
-      className={className}
-      title="Angebot nutzen"
-      subtitle="Ihr persönlicher Rabattcode für die Bestellung beim Anbieter"
-      options={options}
-    />
+    <SidenavSection title="Angebot nutzen" className={className}>
+      <div className="flex flex-col gap-space-24">
+        {options.map((option) => (
+          <Kaufoption key={option.name} layout="compact" headingTag="h4" {...option} />
+        ))}
+      </div>
+    </SidenavSection>
   );
 }

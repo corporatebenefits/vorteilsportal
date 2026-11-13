@@ -1,6 +1,7 @@
 import type { FooterColumn, FooterLink } from '@cb/ui';
 import { hashHref, paths } from '../lib/paths';
 import adventSpecialImg from '../assets/kampagnen/adventskalender-special.jpg';
+import adventPremiumImg from '../assets/kampagnen/adventskalender-premium.jpg';
 import adventTeaserImg from '../assets/kampagnen/adventskalender-teaser.jpg';
 import giftTeaserImg from '../assets/kampagnen/geschenkgutscheine-teaser.jpg';
 import skyscraperCewe from '../assets/kampagnen/skyscraper-cewe.jpg';
@@ -28,19 +29,16 @@ export const company = {
   location: '10117 Berlin',
 };
 
-export const searchPlaceholder = {
-  desktop: 'Marken, Shops oder Angebote suchen',
-  /** Figma `navigation/mobile` Suche=Pill */
-  mobile: 'Wonach suchen Sie?',
-};
+export const searchPlaceholder = 'Marken, Angebote und Aktionen suchen';
 
 /**
- * Produktwelten von corporate benefits. Sie stehen in der Leiste über der Hauptnavigation und
- * bündeln die Angebote der passenden Kategorien des Vorteilsportals.
+ * Produktwelten von corporate benefits. Sie stehen in der Gruppen-Navigation hinter den Kategorien
+ * (`company` = Lock-up des Produkts) und bündeln die Angebote der passenden Kategorien.
  */
 export const productWorlds = [
   {
     id: 'experience',
+    company: 'tickets',
     label: 'cb-experience',
     title: 'cb-experience',
     claim: 'Erlebnisse, Shows und Events zu Mitarbeiterkonditionen.',
@@ -48,6 +46,7 @@ export const productWorlds = [
   },
   {
     id: 'mystay',
+    company: 'mystay+',
     label: 'cb-mystay+',
     title: 'cb-mystay+',
     claim: 'Reisen und Übernachtungen zu Mitarbeiterkonditionen.',
@@ -55,6 +54,7 @@ export const productWorlds = [
   },
   {
     id: 'cars',
+    company: 'mitarbeiterautohaus',
     label: 'cb-cars',
     title: 'cb-cars',
     claim: 'Leasing, Miete und Zubehör rund ums Auto zu Mitarbeiterkonditionen.',
@@ -65,13 +65,16 @@ export const productWorlds = [
 export type ProductWorldId = (typeof productWorlds)[number]['id'];
 export const findProductWorld = (id: string | undefined) => productWorlds.find((world) => world.id === id);
 
-/** Special der Startseite zwischen Fullsize- und Bigsize-Bannern. */
+/** Special der Startseite im `premium-banner` zwischen Fullsize- und Bigsize-Raster. */
 export const adventSpecial = {
   title: 'Special: Adventskalender',
   description:
     'Entdecken Sie die große Auswahl an Adventskalendern zu Top-Konditionen. Bereiten Sie 24 Tage lang Freude mit Kosmetik, Pflegeprodukten, Schmuck, u.v.m.',
   cta: 'Zum Special',
-  image: adventSpecialImg,
+  /** Motiv im Bildslot des `premium-banner` (358:272). */
+  image: adventPremiumImg,
+  /** Motiv der Special-Seite (318:151). */
+  heroImage: adventSpecialImg,
   imageAlt: 'Verlockende Adventskalender',
   /** Angebote des Specials. */
   offerIds: ['elli', 'luamaya-adventskalender'],

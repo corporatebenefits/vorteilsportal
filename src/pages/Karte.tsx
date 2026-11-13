@@ -169,7 +169,7 @@ export function Karte() {
   /* ── Desktop: Liste links, Karte rechts (im Seitenverhältnis des Motivs, ganz sichtbar) ── */
   if (isDesktop) {
     return (
-      <PageContainer className="pt-space-32">
+      <PageContainer>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-space-24">
           <section aria-labelledby="karte-titel" className="flex min-w-0 flex-col gap-space-16">
             <header className="flex flex-col gap-space-8">
@@ -227,7 +227,7 @@ export function Karte() {
 
   /* ── Mobil (Website): Titel, Suche, Karte als Fläche im Seitenfluss, Filialliste darunter ── */
   return (
-    <PageContainer className="pt-space-8">
+    <PageContainer>
       <div className="flex flex-col gap-space-24">
         <header className="flex flex-col gap-space-8">
           <h1 id="karte-titel" className="font-headline text-type-heading-h3 text-text-primary sm:text-type-heading-h2">

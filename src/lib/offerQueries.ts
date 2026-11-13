@@ -1,5 +1,5 @@
 import { categories, type CategoryId } from '../data/categories';
-import { isRegional, type Offer } from '../data/offers';
+import type { Offer } from '../data/offers';
 
 export type SortKey = 'empfohlen' | 'neu' | 'rabatt' | 'entfernung';
 
@@ -31,12 +31,11 @@ export interface OfferFilter {
 
 /**
  * Filtert und sortiert Angebote. Suche: jedes Wort muss in Marke, Titel, Text oder Kategorie
- * vorkommen. „Regionales" ist keine eigene Zuordnung, sondern alles im Umkreis von 10 km.
+ * vorkommen.
  */
 export function filterOffers(list: Offer[], { query = '', category, sort = 'empfohlen' }: OfferFilter): Offer[] {
   let result = list;
-  if (category === 'regionales') result = result.filter(isRegional);
-  else if (category) result = result.filter((offer) => offer.category === category);
+  if (category) result = result.filter((offer) => offer.category === category);
 
   const words = normalize(query).split(/\s+/).filter(Boolean);
   if (words.length > 0) {

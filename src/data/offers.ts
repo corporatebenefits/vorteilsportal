@@ -403,6 +403,3 @@ export const topOffers = (category?: CategoryId): Offer[] =>
 
 /** Angebote mit Standort auf dem Kartenausschnitt (Karte, Kartenvorschau). */
 export const localOffers = (): Offer[] => offers.filter((offer) => offer.store);
-
-/** „Regionales": alles im Umkreis von 10 km. */
-export const isRegional = (offer: Offer) => offer.distanceKm !== undefined && offer.distanceKm <= 10;

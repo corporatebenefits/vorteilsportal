@@ -5,16 +5,20 @@ import {
   AccordionItem,
   AccordionTrigger,
   Alert,
+  BackLink,
   Button,
   DetailKampagnenBanner,
   DiscountBadge,
   Icon,
   IconButton,
-  OfferSpecial,
+  SectionHeader,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from '@cb/ui';
 import { PageContainer } from '../layout/PageContainer';
-import { DetailSidebar, OfferBewertung, OfferHinweis } from '../components/DetailSidebar';
-import { OfferCodes } from '../components/OfferCodes';
+import { DetailSidebar } from '../components/DetailSidebar';
 import { OfferFullsizeGrid, OfferGrid } from '../components/OfferCards';
 import { MapCanvas } from '../components/map/MapCanvas';
 import { MapMarker, PlacePin } from '../components/map/MapPins';
@@ -23,15 +27,15 @@ import { findOffer, offers, type Offer } from '../data/offers';
 import { confidentialityNotice } from '../data/portal';
 import { formatDaysLeft, formatDistance } from '../lib/format';
 import { similarOffers } from '../lib/offerQueries';
-import { paths } from '../lib/paths';
-import { useIsDesktop } from '../lib/useMediaQuery';
+import { hashHref, paths } from '../lib/paths';
 import { useBack } from '../lib/useBack';
+import { useIsDesktop } from '../lib/useMediaQuery';
 import { usePortalState } from '../state/portal';
 import mapImage from '../assets/maps/berlin-mitte.jpg';
 import { NotFound } from './NotFound';
 
 function MetaRow({ offer }: { offer: Offer }) {
-  const category = findCategory(offer.category);
+  if (offer.daysLeft === undefined && offer.distanceKm === undefined) return null;
   return (
     <ul className="flex flex-wrap items-center gap-x-space-16 gap-y-space-8 cdx-type-meta-strong text-text-primary">
       {offer.daysLeft !== undefined ? (
@@ -46,12 +50,6 @@ function MetaRow({ offer }: { offer: Offer }) {
           {formatDistance(offer.distanceKm)}
         </li>
       ) : null}
-      {category ? (
-        <li className="flex items-center gap-space-4">
-          <Icon name="label" size="sm" />
-          {category.label}
-        </li>
-      ) : null}
     </ul>
   );
 }
@@ -64,7 +62,7 @@ function Hero({ offer }: { offer: Offer }) {
   if (!src) return null;
   const aspect = offer.detail?.hero ? 'aspect-[280/170]' : offer.format === 'bigsize' ? 'aspect-[196/151]' : 'aspect-[318/151]';
   return (
-    <figure className={offer.format === 'bigsize' && !offer.detail?.hero ? 'relative max-w-[480px]' : 'relative'}>
+    <figure className={offer.format === 'bigsize' && !offer.detail?.hero ? 'relative max-w-[480px]' : 'relative max-w-[640px]'}>
       <img src={src} alt={`Motiv zum Angebot von ${offer.brand}`} className={`block w-full rounded-24 object-cover ${aspect}`} />
       <IconButton
         variant="glass"
@@ -92,10 +90,10 @@ function Intro({ offer }: { offer: Offer }) {
             <img src={offer.logo} alt={`Logo ${offer.brand}`} className="max-h-full max-w-full object-contain" />
           </div>
         ) : null}
-        {offer.discount ? <DiscountBadge discount={offer.discount} size="lg" className="ring-0" /> : null}
+        {offer.discount ? <DiscountBadge discount={offer.discount} size="lg" border="canvas" /> : null}
       </div>
       <div className="flex flex-col gap-space-12">
-        <h2 id="beschreibung" className="cdx-type-heading-h3 text-text-primary">
+        <h2 id="beschreibung" className="cdx-type-heading-h2 text-text-primary">
           {headline}
         </h2>
         {offer.description.map((paragraph) => (
@@ -128,7 +126,7 @@ function Standort({ offer }: { offer: Offer }) {
   return (
     <section aria-labelledby="standort" className="flex flex-col gap-space-16">
       <div className="flex flex-wrap items-center justify-between gap-space-12">
-        <h2 id="standort" className="cdx-type-heading-h3 text-text-primary">
+        <h2 id="standort" className="cdx-type-heading-h2 text-text-primary">
           In Ihrer Nähe: {formatDistance(store.distanceKm)}
         </h2>
         <Button
@@ -162,10 +160,10 @@ function Standort({ offer }: { offer: Offer }) {
 }
 
 /**
- * Angebotsdetail: Marke, Motiv, Logo mit Rabatt und Angebotstext, Kampagnen-Banner, Markenwand,
- * „Häufige Fragen, schnell beantwortet" und der Hinweis auf vertrauliche Konditionen. Rechts die
- * Sidebar-Konfiguration „Angebotsdetail Vorteilsportal" (Kaufoptionen, Hinweis, Merkliste,
- * Bewertung); mobil stehen die Vorteilscodes direkt unter dem Angebotstext.
+ * Angebotsdetail nach der Seitenvorlage von @cb/ui: `BackLink` → `SectionHeader` (h1 mit Kicker) →
+ * Motiv → Tabs „Angebot" (Logo mit Rabatt, Text, Kampagnen-Banner, Häufige Fragen), „Über die Marke"
+ * (Markenwand, wenn vorhanden) und „Bedingungen" → weitere Angebote. Rechts die Sidenav
+ * (Kaufoptionen, Hinweis, Merkliste, Bewertung); unter 1100 steht sie direkt unter dem Motiv.
  */
 export function Angebotsdetail() {
   const { id } = useParams();
@@ -176,97 +174,95 @@ export function Angebotsdetail() {
   if (!offer) return <NotFound />;
 
   const similar = similarOffers(offers, offer);
+  const category = findCategory(offer.category);
+  const conditions = offer.faqs.find((faq) => faq.question.startsWith('Welche Bedingungen'));
+  const brands = offer.detail?.brands;
 
   return (
-    <PageContainer className="pt-space-8 lg:pt-space-32" aside={isDesktop ? <DetailSidebar offer={offer} /> : undefined}>
-      <article aria-labelledby="angebot-titel" className="flex flex-col gap-space-40">
-        <div className="flex flex-col gap-space-24">
-          {isDesktop ? (
-            <div>
-              <Button variant="tertiary" size="sm" iconLeft={<Icon name="arrow-left" size="sm" />} onClick={back}>
-                Zurück
-              </Button>
-            </div>
-          ) : null}
-          <header className="flex flex-col items-start gap-space-12">
-            {offer.special && !isDesktop ? (
-              <div className="-mb-space-8 [&>*]:pb-space-8">
-                <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial>
-              </div>
-            ) : null}
-            <h1 id="angebot-titel" className="font-headline text-type-heading-h2 text-text-primary sm:text-type-heading-h1">
-              {offer.title}
-            </h1>
-            <MetaRow offer={offer} />
-          </header>
-          <Hero offer={offer} />
+    <PageContainer aside={isDesktop ? <DetailSidebar offer={offer} /> : undefined}>
+      <article aria-labelledby="angebot-titel" className="flex flex-col gap-space-32">
+        <BackLink
+          href={hashHref(paths.category(offer.category))}
+          onBack={(event) => {
+            event.preventDefault();
+            back();
+          }}
+        />
+
+        <div className="flex flex-col gap-space-12">
+          <SectionHeader as="h1" id="angebot-titel" kicker={category?.label ?? 'Angebot'} title={offer.title} className="mb-0" />
+          <MetaRow offer={offer} />
         </div>
 
-        <Intro offer={offer} />
+        <Hero offer={offer} />
 
-        {!isDesktop ? (
-          <section
-            id="angebot-nutzen"
-            aria-label="Angebot nutzen"
-            className="flex flex-col gap-space-24 rounded-24 border border-border-subtle bg-bg-surface p-space-16"
-          >
-            <OfferCodes offer={offer} />
-            <OfferHinweis offer={offer} />
-          </section>
-        ) : null}
+        {/* Unter 1100 steht „Angebot nutzen" direkt unter dem Motiv statt am Seitenende. */}
+        {!isDesktop ? <DetailSidebar offer={offer} /> : null}
 
-        {offer.detail?.campaign ? (
-          <DetailKampagnenBanner imageSrc={offer.detail.campaign} imageAlt={`${offer.brand}: ${offer.discountText}`} />
-        ) : null}
+        <Tabs defaultValue="angebot">
+          <TabsList size="md" className="max-w-full overflow-x-auto">
+            <TabsTrigger value="angebot">Angebot</TabsTrigger>
+            {brands ? <TabsTrigger value="marken">Über die Marke</TabsTrigger> : null}
+            <TabsTrigger value="bedingungen">Bedingungen</TabsTrigger>
+          </TabsList>
 
-        {offer.detail?.brands ? (
-          <section aria-labelledby="marken" className="flex flex-col gap-space-16">
-            <h2 id="marken" className="cdx-type-heading-h3 text-text-primary">
-              Unsere Marken
-            </h2>
-            <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-3 md:grid-cols-5">
-              {offer.detail.brands.map((brand) => (
-                <li
-                  key={brand.name}
-                  className="flex h-space-64 items-center justify-center rounded-8 border border-border-subtle bg-bg-surface p-space-12"
-                >
-                  <img src={brand.logo} alt={brand.name} loading="lazy" className="max-h-full max-w-full object-contain" />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+          <TabsContent value="angebot" className="flex flex-col gap-space-32 pt-space-24">
+            <Intro offer={offer} />
 
-        <section aria-labelledby="faq" className="flex flex-col gap-space-16">
-          <h2 id="faq" className="cdx-type-heading-h3 text-text-primary">
-            Häufige Fragen, schnell beantwortet
-          </h2>
-          <Accordion type="single" collapsible defaultValue="faq-0">
-            {offer.faqs.map((faq, index) => (
-              <AccordionItem key={faq.question} value={`faq-${index}`}>
-                <AccordionTrigger>{faq.question}</AccordionTrigger>
-                <AccordionContent>{faq.answer}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </section>
+            {offer.detail?.campaign ? (
+              <DetailKampagnenBanner imageSrc={offer.detail.campaign} imageAlt={`${offer.brand}: ${offer.discountText}`} />
+            ) : null}
 
-        <Alert variant="info" description={confidentialityNotice} role="note" />
+            <section aria-labelledby="faq" className="flex flex-col">
+              <SectionHeader as="h2" id="faq" title="Häufige Fragen, schnell beantwortet" />
+              <Accordion type="single" collapsible defaultValue="faq-0">
+                {offer.faqs.map((faq, index) => (
+                  <AccordionItem key={faq.question} value={`faq-${index}`}>
+                    <AccordionTrigger>{faq.question}</AccordionTrigger>
+                    <AccordionContent>{faq.answer}</AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </section>
+          </TabsContent>
+
+          {brands ? (
+            <TabsContent value="marken" className="flex flex-col pt-space-24">
+              <SectionHeader as="h2" title="Unsere Marken" />
+              <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-3 md:grid-cols-5">
+                {brands.map((brand) => (
+                  <li
+                    key={brand.name}
+                    className="flex h-space-64 items-center justify-center rounded-8 border border-border-subtle bg-bg-surface p-space-12"
+                  >
+                    <img src={brand.logo} alt={brand.name} loading="lazy" className="max-h-full max-w-full object-contain" />
+                  </li>
+                ))}
+              </ul>
+            </TabsContent>
+          ) : null}
+
+          <TabsContent value="bedingungen" className="flex flex-col gap-space-24 pt-space-24">
+            <Alert variant="info" title="Vertrauliche Firmenkonditionen" description={confidentialityNotice} role="note" />
+            {conditions ? <p className="cdx-type-body-medium text-text-secondary">{conditions.answer}</p> : null}
+          </TabsContent>
+        </Tabs>
 
         <Standort offer={offer} />
 
-        {!isDesktop ? (
-          <div className="rounded-24 bg-neutral-50 px-space-16 py-space-24">
-            <OfferBewertung offer={offer} />
-          </div>
-        ) : null}
-
         {similar.length > 0 ? (
-          <section aria-labelledby="aehnlich" className="flex flex-col gap-space-24">
-            <h2 id="aehnlich" className="cdx-type-heading-h3 text-text-primary">
-              Das könnte Ihnen auch gefallen
-            </h2>
-            {similar[0]!.format === 'fullsize' ? <OfferFullsizeGrid offers={similar} /> : <OfferGrid offers={similar} />}
+          <section aria-labelledby="aehnlich">
+            <SectionHeader
+              as="h2"
+              id="aehnlich"
+              title="Das könnte Ihnen auch gefallen"
+              action={{ label: category ? `Alle Angebote in ${category.label}` : 'Alle Angebote', href: hashHref(paths.category(offer.category)) }}
+            />
+            {similar[0]!.format === 'fullsize' ? (
+              <OfferFullsizeGrid offers={similar} label="Das könnte Ihnen auch gefallen" />
+            ) : (
+              <OfferGrid offers={similar} label="Das könnte Ihnen auch gefallen" />
+            )}
           </section>
         ) : null}
       </article>

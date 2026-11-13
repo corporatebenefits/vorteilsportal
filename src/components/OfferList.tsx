@@ -25,7 +25,7 @@ function OfferThumb({ offer }: { offer: Offer }) {
         {src ? (
           <img src={src} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
         ) : (
-          <span className="cdx-type-heading-h5 text-center text-text-primary">{offer.brand}</span>
+          <span className="cdx-type-heading-h4 text-center text-text-primary">{offer.brand}</span>
         )}
       </div>
     </div>
@@ -33,7 +33,7 @@ function OfferThumb({ offer }: { offer: Offer }) {
 }
 
 /**
- * Listenzeile eines Angebots (Kategorie- und Suchseiten, Merkliste): Logo · Titel `heading/h4`,
+ * Listenzeile eines Angebots (Kategorie- und Suchseiten, Merkliste): Logo · Titel `heading/h3`,
  * Meta `meta/strong` mit Icon 16, Text `body/small` · Merken, Discount-Badge S und Primary-CTA.
  * Mobil rückt die Aktionszeile unter den Text. Für die Zeile gibt es in @cb/ui noch keine
  * Komponente — sie ist aus Tokens und Bibliotheks-Bausteinen gebaut.
@@ -49,7 +49,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
       <div className="flex min-w-0 flex-1 items-start gap-space-12 sm:items-center sm:gap-space-16">
         <OfferThumb offer={offer} />
         <div className="flex min-w-0 flex-1 flex-col gap-space-4 pr-space-40 sm:pr-space-0">
-          <Heading className="cdx-type-heading-h4 text-text-primary">
+          <Heading className="cdx-type-heading-h3 text-text-primary">
             <Link
               to={paths.offer(offer.id)}
               className="text-inherit no-underline before:absolute before:inset-0 before:content-[''] hover:underline"
@@ -79,7 +79,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
 
       <div className="flex shrink-0 items-center justify-between gap-space-12 sm:w-[168px] sm:flex-col sm:items-end sm:justify-center">
         {offer.discount ? (
-          <DiscountBadge discount={offer.discount} size="sm" className="ring-0" />
+          <DiscountBadge discount={offer.discount} size="sm" border="canvas" />
         ) : (
           <span className="cdx-type-meta-strong text-text-primary">Sonderkonditionen</span>
         )}
@@ -104,7 +104,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
 }
 
 /**
- * Listenansicht: Abschnitte mit Titel `heading/h3`, Zeilen durch `divider/default` getrennt. Hinter
+ * Listenansicht: Abschnitte mit Titel `heading/h2`, Zeilen durch `divider/default` getrennt. Hinter
  * einzelnen Angeboten steht wie im Portal ein `list-teaser` (688×58) als Werbemittel.
  */
 export function OfferList({ sections }: { sections: OfferSection[] }) {
@@ -115,7 +115,7 @@ export function OfferList({ sections }: { sections: OfferSection[] }) {
         return (
           <section key={section.title ?? index} aria-labelledby={section.title ? headingId : undefined} aria-label={section.title ? undefined : 'Angebote'}>
             {section.title ? (
-              <h2 id={headingId} className="cdx-type-heading-h3 border-b border-divider-default pb-space-12 text-text-primary">
+              <h2 id={headingId} className="cdx-type-heading-h2 border-b border-divider-default pb-space-12 text-text-primary">
                 {section.title}
               </h2>
             ) : null}

@@ -20,7 +20,7 @@ export function Profil() {
   const initials = `${user?.firstName.charAt(0) ?? ''}${user?.lastName.charAt(0) ?? ''}`.toUpperCase() || 'CB';
 
   return (
-    <PageContainer className="pt-space-8 lg:pt-space-32">
+    <PageContainer>
       <div className="mx-auto flex max-w-[736px] flex-col gap-space-32">
         <h1 className="font-headline text-type-heading-h3 text-text-primary sm:text-type-heading-h2">Mein Profil</h1>
 
@@ -99,7 +99,7 @@ export function Profil() {
 
         <div>
           <Button
-            variant="secondary-ghost"
+            variant="secondary"
             size="lg"
             onClick={() => {
               logout();
