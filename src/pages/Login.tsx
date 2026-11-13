@@ -178,7 +178,7 @@ function RegisterDialog({ open, onClose, onRegistered }: { open: boolean; onClos
 /**
  * Login | Vorteilsportal, zweigeteilt: links auf der Bühne Willkommen, Login-Karte
  * (`text-field/form/login`, Zustände leer/Fehler/Erfolg) und Registrierung; rechts auf heller Fläche
- * die Vorteilskommunikation (`TrustBar`) und die Markenwand. Unter 1100 stehen die Hälften
+ * die Vorteilskommunikation (`TrustBar`) und die Markenwand. Unter 760 stehen die Hälften
  * untereinander, Login zuerst.
  */
 export function Login() {
@@ -210,8 +210,8 @@ export function Login() {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-bg-canvas lg:grid-cols-2">
-      {/* Am Desktop passt alles in einen Viewport: kompakte Abstände, beide Hälften vertikal mittig. */}
+    <div className="grid min-h-screen grid-cols-1 bg-bg-canvas sm:grid-cols-2">
+      {/* Zweispaltig ab 760 px (Tablet quer und Desktop), darunter gestapelt. Am Desktop passt alles in einen Viewport. */}
       {/* Links – Bühne (Regelwerk §3.0d): Willkommen, Login und Registrierung. */}
       <main
         id="main"
@@ -219,7 +219,7 @@ export function Login() {
         style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
-        <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-24 px-space-24 py-space-32 lg:justify-center lg:gap-space-12 lg:py-space-16">
+        <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-24 px-space-24 py-space-32 sm:justify-center sm:gap-space-12 sm:py-space-16">
           <div className="flex items-center justify-between gap-space-16">
             {/* Unternehmens-Logo (`company-logo`) des Portals. */}
             <CompanyLogo height={40} alt={unternehmen.name} {...(unternehmen.logo ? { src: unternehmen.logo } : {})} />
@@ -295,7 +295,7 @@ export function Login() {
 
       {/* Rechts – helle Fläche: Vorteilskommunikation und Marken. */}
       <aside aria-label="Ihre Vorteile" className="flex flex-col bg-bg-surface">
-        <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 lg:justify-center lg:px-space-48 lg:py-space-24">
+        <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 sm:justify-center sm:py-space-24 lg:px-space-48">
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
             <SectionHeader as="h2" id="vorteile-titel" title={loginBenefits.title} lead={loginBenefits.lead} />
             <TrustBar
@@ -311,7 +311,7 @@ export function Login() {
 
           <section aria-labelledby="marken-titel" className="flex flex-col">
             <SectionHeader as="h2" id="marken-titel" title={welcome.brandsTitle} />
-            <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5">
+            <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-3 xl:grid-cols-5">
               {partnerBrands.map((brand) => (
                 <li
                   key={brand.name}
