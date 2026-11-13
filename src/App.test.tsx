@@ -24,7 +24,7 @@ const signIn = () =>
 describe('Vorteilsportal', () => {
   it('führt ohne Anmeldung zum Login und ist barrierefrei aufgebaut', async () => {
     const { container } = renderAt('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Herzlich willkommen!' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /Ihr Vorteilsportal für/ })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -34,7 +34,7 @@ describe('Vorteilsportal', () => {
 
     await user.type(screen.getByLabelText('E-Mail-Adresse'), 'urs.schary@firma.de');
     await user.type(screen.getByLabelText('Passwort'), 'geheim123');
-    await user.click(screen.getByRole('button', { name: 'Jetzt einloggen' }));
+    await user.click(screen.getByRole('button', { name: 'Anmelden' }));
 
     // Zurück auf die ursprünglich aufgerufene Seite
     expect(await screen.findByRole('heading', { level: 1, name: 'Merkliste' })).toBeInTheDocument();

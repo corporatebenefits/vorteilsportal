@@ -33,7 +33,7 @@ Angebote, Banner, Logos, Texte, Rabatte und Entfernungen sind aus dem Portal üb
 
 | Route | Seite | Aufbau aus `@cb/ui` |
 |---|---|---|
-| `/login` | Login | Gruppen-Navigation (Login-Ausführung), `PageLayout`, `SectionHeader`, Markenwand, `Sidenav` mit `LoginForm` |
+| `/login` | Login | Eine Spalte auf dem CI-Bühnenbild nach Figma „Login1.00–1.02": Hilfe-Knopf, `Logo`, Überschrift, `LoginForm`, Passwort vergessen, Registrieren. Keine Navigation, kein Footer |
 | `/` | Startseite | `SectionHeader`, `BannerGrid` 2-spaltig mit `FullsizeBanner`, `PremiumBanner` (Special), `BannerGrid` 3-spaltig mit `BigsizeBanner`, `Sidenav` (Kartenvorschau, Neu, Specials, Top 5), `Skyscraper` |
 | `/angebote`, `/angebote/:kategorie`, `?q=` | Kategorie und Suche (Listenansicht) | `SectionHeader` (Kicker, Zähler), `FilterBar` (Rabatt, Entfernung, Sortierung), Abschnitte mit Listenzeilen, `ListTeaser`, `Sidenav`, `Skyscraper` |
 | `/angebot/:id` | Angebotsdetail | `BackLink`, `SectionHeader`, Motiv, `Tabs` (Angebot · Über die Marke · Bedingungen) mit `DiscountBadge`, `DetailKampagnenBanner`, `Accordion`, `Alert`; `Sidenav` (Kaufoptionen, Hinweis, Merkliste, Bewertung) |
