@@ -10,7 +10,6 @@ import {
   LoginForm,
   SectionHeader,
   TrustBar,
-  Logo,
   PasswordField,
   type LoginFormStatus,
 } from '@cb/ui';
@@ -211,7 +210,7 @@ export function Login() {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-bg-canvas lg:grid-cols-2">
+    <div className="grid min-h-screen grid-cols-1 bg-bg-canvas lg:grid-cols-[minmax(440px,2fr)_3fr]">
       {/* Am Desktop passt alles in einen Viewport: kompakte Abstände, beide Hälften vertikal mittig. */}
       {/* Links – Bühne (Regelwerk §3.0d): Willkommen, Login und Registrierung. */}
       <main
@@ -220,7 +219,7 @@ export function Login() {
         style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
-        <div className="relative mx-auto flex w-full max-w-[480px] flex-1 flex-col gap-space-24 px-space-24 py-space-32 lg:justify-center lg:gap-space-16 lg:py-space-16">
+        <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-24 px-space-24 py-space-32 lg:justify-center lg:gap-space-16 lg:py-space-16">
           <div className="flex items-center justify-between gap-space-16">
             {/* Unternehmens-Logo (`company-logo`) des Portals. */}
             <CompanyLogo height={40} />
@@ -235,7 +234,7 @@ export function Login() {
           </div>
 
           <div className="flex flex-col gap-space-12">
-            <h1 className="font-headline text-type-heading-h1 text-text-inverse">{welcome.title}</h1>
+            <h1 className="cdx-type-heading-h2 text-text-inverse">{welcome.title}</h1>
             <p className="cdx-type-body-large text-text-inverse">
               Ihr Vorteilsportal für <span className="underline underline-offset-4">{company.name}</span>
             </p>
@@ -297,7 +296,11 @@ export function Login() {
             <TrustBar
               light
               className="mx-0 sm:grid-cols-1"
-              items={loginBenefits.items.map((item) => ({ ...item, icon: <Logo signetOnly design="dark" height={24} alt="" /> }))}
+              items={loginBenefits.items.map((item) => ({ ...item, icon: (
+                  // Aufzählungszeichen „+" als Schriftzeichen (heading/h2); im Icon-Set von @cb/ui gibt es kein Plus.
+                  <span className="cdx-type-heading-h2 text-text-primary">+</span>
+                ),
+              }))}
             />
           </section>
 
