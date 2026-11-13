@@ -219,7 +219,7 @@ export function Login() {
         style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
-        <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-24 px-space-24 py-space-32 lg:justify-center lg:gap-space-16 lg:py-space-16">
+        <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-24 px-space-24 py-space-32 lg:justify-center lg:gap-space-12 lg:py-space-16">
           <div className="flex items-center justify-between gap-space-16">
             {/* Unternehmens-Logo (`company-logo`) des Portals. */}
             <CompanyLogo height={40} alt={unternehmen.name} {...(unternehmen.logo ? { src: unternehmen.logo } : {})} />
@@ -233,14 +233,14 @@ export function Login() {
             />
           </div>
 
-          <div className="flex flex-col gap-space-12">
+          <div className="flex flex-col gap-space-4">
             <h1 className="cdx-type-heading-h2 text-text-inverse">{welcome.title}</h1>
-            <p className="cdx-type-body-large text-text-inverse">
+            <p className="cdx-type-body-medium text-text-inverse">
               Ihr cb-Vorteilsportal für <span className="underline underline-offset-4">{unternehmen.name}</span>
             </p>
           </div>
 
-          <section aria-labelledby="login-titel" className="flex flex-col gap-space-8">
+          <section aria-labelledby="login-titel" className="flex flex-col gap-space-4">
             <h2 id="login-titel" className="sr-only">
               Login
             </h2>
@@ -263,7 +263,8 @@ export function Login() {
                 setSubmitted(true);
                 if (emailValid && password) enter(email);
               }}
-              className="bg-bg-surface text-text-primary"
+              // Kompakter als der Standard (Abstand 16 → 8), damit die linke Hälfte weniger Höhe braucht.
+              className="!gap-space-8 bg-bg-surface text-text-primary"
             />
             <Button variant="tertiary" theme="dark" size="sm" className="self-center underline underline-offset-4" onClick={() => setForgotOpen(true)}>
               Haben Sie Ihr Passwort vergessen?
@@ -271,7 +272,7 @@ export function Login() {
           </section>
 
           {/* Registrierung: eine Frage, ein Knopf. */}
-          <section aria-labelledby="registrierung-titel" className="flex flex-col gap-space-8 border-0 border-t border-solid border-glass-white-30 pt-space-24">
+          <section aria-labelledby="registrierung-titel" className="flex flex-col gap-space-4 border-0 border-t border-solid border-glass-white-30 pt-space-16">
             <h2 id="registrierung-titel" className="cdx-type-heading-h3 text-text-inverse">
               Noch kein Account?
             </h2>
