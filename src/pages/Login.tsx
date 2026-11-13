@@ -271,23 +271,24 @@ export function Login() {
           </section>
 
           {/* Registrierung: eine Frage, ein Knopf. */}
-          <section aria-labelledby="registrierung-titel" className="flex flex-col gap-space-12 border-0 border-t border-solid border-glass-white-30 pt-space-24">
+          <section aria-labelledby="registrierung-titel" className="flex flex-col gap-space-8 border-0 border-t border-solid border-glass-white-30 pt-space-24">
             <h2 id="registrierung-titel" className="cdx-type-heading-h3 text-text-inverse">
               Noch kein Account?
             </h2>
+            <p className="cdx-type-body-small text-text-inverse">
+              Beim ersten Besuch ist eine einmalige Registrierung erforderlich – sie dauert nur eine Minute.
+            </p>
             <Button
-              variant="secondary"
+              variant="primary"
               theme="dark"
               size="lg"
-              className="w-full"
+              className="mt-space-4 w-full"
               iconRight={<Icon name="arrow-right" size="md" />}
               onClick={() => setRegisterOpen(true)}
             >
               Hier registrieren
             </Button>
           </section>
-
-          <p className="cdx-type-body-small text-text-inverse">Vorschau: Jede E-Mail-Adresse und jedes Passwort funktionieren.</p>
         </div>
       </main>
 
