@@ -248,7 +248,7 @@ export function Login() {
           }
         >
           <div className="flex flex-col gap-space-44">
-            <div className="flex flex-col items-start gap-space-24">
+            <div className="flex max-w-[600px] flex-col items-start gap-space-24">
               <SectionHeader as="h1" kicker={portal.name} title={welcome.title} lead={welcome.lead} className="mb-0" />
               {welcome.paragraphs.map((paragraph) => (
                 <p key={paragraph} className="cdx-type-body-medium text-text-secondary">
