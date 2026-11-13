@@ -7,18 +7,20 @@ import {
   Footer,
   Input,
   LoginForm,
+  Logo,
   PageLayout,
   PasswordField,
   SectionHeader,
   type LoginFormStatus,
 } from '@cb/ui';
 import { GlobalDialogs } from '../components/GlobalDialogs';
+import { PAGE_CONTAINER } from '../layout/PageContainer';
 import stageImage from '../assets/hero/buehne-start.jpg';
-import { PortalNavigation } from '../layout/PortalNavigation';
 import { ResponsiveDialog } from '../components/ResponsiveDialog';
 import { findPortal, footerLegal, partnerBrands, portals, welcome } from '../data/portal';
 import { paths } from '../lib/paths';
 import { nameFromEmail, useAuth } from '../state/auth';
+import { useDialogs } from '../state/dialogs';
 import { useToast } from '../state/toast';
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -175,8 +177,8 @@ function RegisterDialog({ open, onClose, onRegistered }: { open: boolean; onClos
 }
 
 /**
- * Login | Vorteilsportal nach der Seitenvorlage von @cb/ui (Figma 1035:49545): Gruppen-Navigation in
- * der Login-Ausführung (nur Logo und Produkte), Willkommenstext links, Login-Karte rechts, darunter die
+ * Login | Vorteilsportal nach der Seitenvorlage von @cb/ui (Figma 1035:49545): keine Kopfzeile, cb-Logo
+ * und Willkommenstext links, Login-Karte rechts, darunter die
  * Markenwand – auf dem CI-Bühnenbild. Unter 1100 steht die Login-Karte vor dem Text.
  */
 export function Login() {
@@ -184,6 +186,7 @@ export function Login() {
   const location = useLocation();
   const toast = useToast();
   const { login } = useAuth();
+  const { openDialog } = useDialogs();
   const state = (location.state as LocationState | null) ?? {};
   const portal = findPortal(state.portalId) ?? portals[0]!;
 
@@ -208,10 +211,13 @@ export function Login() {
 
   return (
     <div className="flex min-h-screen flex-col bg-bg-canvas text-text-primary">
-      <PortalNavigation variant="login" />
       {/* Bühne (Regelwerk §3.0d): CI-Bühnenbild `cover` über `gradient/hero`, darüber `gradient/stage-scrim`. */}
       <div className="relative flex-1 bg-gradient-hero bg-cover bg-center" style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
+        {/* Keine Kopfzeile auf der Loginseite: Das cb-Logo steht direkt auf der Bühne, bündig mit dem Seitenraster. */}
+        <div className={`relative pt-space-32 ${PAGE_CONTAINER}`}>
+          <Logo design="light" height={40} />
+        </div>
         <PageLayout
           // Unter 1100 steht die Login-Box vor dem Willkommenstext.
           className="relative max-lg:[&>div>aside]:order-first"
@@ -244,6 +250,9 @@ export function Login() {
                 />
               <Button variant="tertiary" theme="dark" size="sm" className="self-center" onClick={() => setForgotOpen(true)}>
                 Passwort vergessen?
+              </Button>
+              <Button variant="tertiary" theme="dark" size="sm" className="self-center" onClick={() => openDialog('faq')}>
+                Hilfe & FAQ
               </Button>
               <p className="cdx-type-body-small text-text-inverse">
                 Vorschau: Die Anmeldung akzeptiert jede E-Mail-Adresse und jedes Passwort. Es werden keine Daten übertragen.

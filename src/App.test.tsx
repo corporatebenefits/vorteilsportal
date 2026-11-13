@@ -64,6 +64,13 @@ describe('Vorteilsportal', () => {
     expect(within(screen.getByRole('navigation', { name: 'Hauptnavigation' })).getAllByRole('link')).toHaveLength(12);
   });
 
+  it('führt über das Logo zur Startseite', async () => {
+    signIn();
+    renderAt('/angebote/mode');
+    await userEvent.setup().click((await screen.findAllByRole('link', { name: 'corporate benefits – zur Startseite' }))[0]!);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Willkommen, Urs!' })).toBeInTheDocument();
+  });
+
   it('gliedert die Kategorie Mode als Liste', async () => {
     signIn();
     const { container } = renderAt('/angebote/mode');
