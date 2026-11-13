@@ -6,7 +6,10 @@ import {
   Icon,
   IconButton,
   Input,
+  CompanyLogo,
   LoginForm,
+  SectionHeader,
+  TrustBar,
   Logo,
   PasswordField,
   type LoginFormStatus,
@@ -14,7 +17,7 @@ import {
 import { GlobalDialogs } from '../components/GlobalDialogs';
 import stageImage from '../assets/hero/buehne-start.jpg';
 import { ResponsiveDialog } from '../components/ResponsiveDialog';
-import { company, findPortal, footerLegal, portals } from '../data/portal';
+import { company, findPortal, footerLegal, loginBenefits, partnerBrands, portals, welcome } from '../data/portal';
 import { paths } from '../lib/paths';
 import { nameFromEmail, useAuth } from '../state/auth';
 import { useDialogs } from '../state/dialogs';
@@ -174,10 +177,10 @@ function RegisterDialog({ open, onClose, onRegistered }: { open: boolean; onClos
 }
 
 /**
- * Login | Vorteilsportal nach der Figma-Vorlage „Login1.00–1.02": eine Spalte auf der Bühne – Hilfe
- * oben rechts, Logo, „Ihr Vorteilsportal für …", Login-Karte (`text-field/form/login`, Zustände
- * leer/Fehler/Erfolg), „Passwort vergessen?" und unten „Kein Account? Jetzt registrieren!". Mobil
- * füllt die Spalte die Höhe, ab 760 steht sie mittig.
+ * Login | Vorteilsportal, zweigeteilt: links auf der Bühne Willkommen, Login-Karte
+ * (`text-field/form/login`, Zustände leer/Fehler/Erfolg) und Registrierung; rechts auf heller Fläche
+ * die Vorteilskommunikation (`TrustBar`) und die Markenwand. Unter 1100 stehen die Hälften
+ * untereinander, Login zuerst.
  */
 export function Login() {
   const navigate = useNavigate();
@@ -208,78 +211,125 @@ export function Login() {
   };
 
   return (
-    // Bühne (Regelwerk §3.0d): CI-Bühnenbild `cover` über `gradient/hero`, darüber `gradient/stage-scrim`.
-    <div
-      className="relative flex min-h-screen flex-col bg-gradient-hero bg-cover bg-center text-text-inverse"
-      style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}
-    >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
+    <div className="grid min-h-screen grid-cols-1 bg-bg-canvas lg:grid-cols-2">
+      {/* Am Desktop passt alles in einen Viewport: kompakte Abstände, beide Hälften vertikal mittig. */}
+      {/* Links – Bühne (Regelwerk §3.0d): Willkommen, Login und Registrierung. */}
+      <main
+        id="main"
+        className="relative flex flex-col bg-gradient-hero bg-cover bg-center text-text-inverse"
+        style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
+        <div className="relative mx-auto flex w-full max-w-[480px] flex-1 flex-col gap-space-24 px-space-24 py-space-32 lg:justify-center lg:gap-space-16 lg:py-space-16">
+          <div className="flex items-center justify-between gap-space-16">
+            {/* Unternehmens-Logo (`company-logo`) des Portals. */}
+            <CompanyLogo height={40} />
+            <IconButton
+              variant="glass"
+              theme="dark"
+              size="md"
+              label="Hilfe & FAQ"
+              icon={<Icon name="questionmark" size="md" />}
+              onClick={() => openDialog('faq')}
+            />
+          </div>
 
-      <main id="main" className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-32 px-space-24 pb-space-32 pt-space-24 sm:justify-center">
-        <div className="flex justify-end">
-          <IconButton
-            variant="glass"
-            theme="dark"
-            size="md"
-            label="Hilfe & FAQ"
-            icon={<Icon name="questionmark" size="md" />}
-            onClick={() => openDialog('faq')}
-          />
-        </div>
+          <div className="flex flex-col gap-space-12">
+            <h1 className="font-headline text-type-heading-h1 text-text-inverse">{welcome.title}</h1>
+            <p className="cdx-type-body-large text-text-inverse">
+              Ihr Vorteilsportal für <span className="underline underline-offset-4">{company.name}</span>
+            </p>
+          </div>
 
-        <div className="flex flex-col items-start gap-space-12">
-          <Logo design="light" height={40} />
-          <h1 className="font-headline text-type-heading-h1 text-text-inverse [overflow-wrap:anywhere]">
-            Ihr Vorteilsportal für <span className="underline underline-offset-4">{company.name}</span>
-          </h1>
-          <p className="cdx-type-body-large text-text-inverse">{company.portalTitle} – Mitarbeiterangebote von corporate benefits</p>
-        </div>
+          <section aria-labelledby="login-titel" className="flex flex-col gap-space-8">
+            <h2 id="login-titel" className="sr-only">
+              Login
+            </h2>
+            <LoginForm
+              email={email}
+              password={password}
+              onEmailChange={(value) => {
+                setEmail(value);
+                setSubmitted(false);
+              }}
+              onPasswordChange={(value) => {
+                setPassword(value);
+                setSubmitted(false);
+              }}
+              status={status}
+              errorMessage={errorMessage}
+              emailPlaceholder="z. B. name@firma.de"
+              submitLabel="Anmelden"
+              onSubmit={() => {
+                setSubmitted(true);
+                if (emailValid && password) enter(email);
+              }}
+              className="bg-bg-surface text-text-primary"
+            />
+            <Button variant="tertiary" theme="dark" size="sm" className="self-center underline underline-offset-4" onClick={() => setForgotOpen(true)}>
+              Haben Sie Ihr Passwort vergessen?
+            </Button>
+          </section>
 
-        <div className="flex flex-col gap-space-24">
-          <LoginForm
-            email={email}
-            password={password}
-            onEmailChange={(value) => {
-              setEmail(value);
-              setSubmitted(false);
-            }}
-            onPasswordChange={(value) => {
-              setPassword(value);
-              setSubmitted(false);
-            }}
-            status={status}
-            errorMessage={errorMessage}
-            emailPlaceholder="z. B. name@firma.de"
-            submitLabel="Anmelden"
-            onSubmit={() => {
-              setSubmitted(true);
-              if (emailValid && password) enter(email);
-            }}
-            className="bg-bg-surface text-text-primary"
-          />
-          <Button variant="tertiary" theme="dark" size="sm" className="self-center underline underline-offset-4" onClick={() => setForgotOpen(true)}>
-            Haben Sie Ihr Passwort vergessen?
-          </Button>
-        </div>
+          <section aria-labelledby="registrierung-titel" className="flex flex-col gap-space-8 border-0 border-t border-solid border-glass-white-30 pt-space-16">
+            <h2 id="registrierung-titel" className="cdx-type-heading-h3 text-text-inverse">
+              Neu hier?
+            </h2>
+            <p className="cdx-type-body-small text-text-inverse">
+              {welcome.lead} {welcome.paragraphs.join(' ')}
+            </p>
+            <Button variant="secondary" theme="dark" size="lg" className="mt-space-4 w-full" onClick={() => setRegisterOpen(true)}>
+              Kein Account? Jetzt registrieren!
+            </Button>
+          </section>
 
-        <div className="mt-auto flex flex-col gap-space-16 sm:mt-space-16">
-          <Button variant="secondary" theme="dark" size="xl" className="w-full" onClick={() => setRegisterOpen(true)}>
-            Kein Account? Jetzt registrieren!
-          </Button>
-          <p className="text-center cdx-type-body-small text-text-inverse">
+          <p className="cdx-type-body-small text-text-inverse">
             Vorschau: Die Anmeldung akzeptiert jede E-Mail-Adresse und jedes Passwort. Es werden keine Daten übertragen.
           </p>
-          <ul className="flex flex-wrap justify-center gap-x-space-16 gap-y-space-8 cdx-type-body-small">
-            {footerLegal.links.map((link) => (
-              <li key={link.label}>
-                <a href={link.href} target="_blank" rel="noreferrer" className="text-text-inverse underline decoration-dashed underline-offset-4 hover:decoration-solid">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
       </main>
+
+      {/* Rechts – helle Fläche: Vorteilskommunikation und Marken. */}
+      <aside aria-label="Ihre Vorteile" className="flex flex-col bg-bg-surface">
+        <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 lg:justify-center lg:px-space-48 lg:py-space-24">
+          <section aria-labelledby="vorteile-titel" className="flex flex-col">
+            <Logo design="dark" height={32} className="mb-space-24 self-start" />
+            <SectionHeader as="h2" id="vorteile-titel" title={loginBenefits.title} lead={loginBenefits.lead} />
+            <TrustBar
+              light
+              className="mx-0 sm:grid-cols-1"
+              items={loginBenefits.items.map((item) => ({ ...item, icon: <Logo signetOnly design="dark" height={24} alt="" /> }))}
+            />
+          </section>
+
+          <section aria-labelledby="marken-titel" className="flex flex-col">
+            <SectionHeader as="h2" id="marken-titel" title={welcome.brandsTitle} />
+            <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5">
+              {partnerBrands.map((brand) => (
+                <li
+                  key={brand.name}
+                  className="flex h-space-72 items-center justify-center rounded-16 border border-border-subtle bg-bg-surface p-space-8"
+                >
+                  <img src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain" />
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <footer className="flex flex-wrap items-center justify-between gap-x-space-16 gap-y-space-8 border-0 border-t border-solid border-divider-default pt-space-16 cdx-type-body-small text-text-secondary">
+            <span>{footerLegal.copyright}</span>
+            <ul className="flex flex-wrap gap-x-space-16 gap-y-space-8">
+              {footerLegal.links.map((link) => (
+                <li key={link.label}>
+                  <a href={link.href} target="_blank" rel="noreferrer" className="text-text-primary underline decoration-dashed underline-offset-4 hover:decoration-solid">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </footer>
+        </div>
+      </aside>
 
       <ForgotPasswordDialog key={`forgot-${forgotOpen}`} open={forgotOpen} onClose={() => setForgotOpen(false)} initialEmail={email} />
       <RegisterDialog

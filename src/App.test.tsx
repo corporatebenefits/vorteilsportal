@@ -24,7 +24,7 @@ const signIn = () =>
 describe('Vorteilsportal', () => {
   it('führt ohne Anmeldung zum Login und ist barrierefrei aufgebaut', async () => {
     const { container } = renderAt('/');
-    expect(await screen.findByRole('heading', { level: 1, name: /Ihr Vorteilsportal für/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Herzlich willkommen!' })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 

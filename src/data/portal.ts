@@ -134,6 +134,17 @@ export const welcome = {
   brandsTitle: 'Eine Auswahl einer Vielzahl teilnehmender Marken',
 };
 
+/** Vorteilskommunikation der Loginseite (Texte aus der Login-Vorlage von @cb/ui). */
+export const loginBenefits = {
+  title: 'Ihre Vorteile',
+  lead: 'Exklusive Mitarbeiterangebote starker Marken – an einem Ort.',
+  items: [
+    { id: 'marken', title: 'Über 1.500 Marken', text: 'Exklusive Nachlässe in allen Kategorien – von Mode bis Reisen.' },
+    { id: 'kostenlos', title: 'Kostenlos für Mitarbeitende', text: 'Keine Gebühren, keine Verpflichtungen – Ihr Unternehmen stellt das Portal bereit.' },
+    { id: 'sicher', title: 'Sicher und datensparsam', text: 'Ihre Daten dienen nur dem Zugang zur Plattform.' },
+  ],
+};
+
 export const partnerBrands = [
   { name: 'WMF', logo: wmfLogo },
   { name: 'Expedia', logo: expediaLogo },
