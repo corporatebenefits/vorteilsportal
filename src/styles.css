@@ -105,6 +105,32 @@ header nav[aria-label='Weitere Produkte'] a {
 .cb-category-chips[data-fit] ul .cdx-chip {
   padding-inline: 10px;
 }
+/* Mobil und Tablet (unter 1000 px): Die erste Kopfzeile (Logo, Merkliste, Kontakt, Profil) dockt nicht an –
+   der Kopf rückt um ihre Höhe nach oben aus dem Bild, angedockt bleiben Suche und Kategorie-Zeile. Beim
+   Herunterscrollen blenden beide nach oben aus (`data-nav-hidden`), beim Hochscrollen wieder ein. */
+@media (max-width: 999px) {
+  header.cdx-group-nav {
+    top: calc(-1 * var(--cb-head-row, 60px));
+  }
+  header.cdx-group-nav,
+  .cb-category-row {
+    transition:
+      transform 240ms ease,
+      opacity 240ms ease;
+  }
+  html[data-nav-hidden] header.cdx-group-nav,
+  html[data-nav-hidden] .cb-category-row {
+    transform: translateY(-140px);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (max-width: 999px) and (prefers-reduced-motion: reduce) {
+  header.cdx-group-nav,
+  .cb-category-row {
+    transition: none;
+  }
+}
 /* Sprungziele (Abschnitte der Liste) liegen unter Kopfzeile und Kategorie-Zeile frei. */
 [id^='abschnitt-'] {
   scroll-margin-top: 160px;

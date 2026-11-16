@@ -352,7 +352,7 @@ export function CategoryBar({
       ref={rootRef}
       // Angedockt unter der Kopfzeile, auf der Seitenfläche – der Inhalt läuft darunter durch.
       // `before`: Seitenfläche hinter den runden Unterkanten der mobilen Kopfzeile, damit dort kein Inhalt durchscheint.
-      className={`sticky z-[calc(var(--cdx-z-sticky)-1)] bg-bg-canvas before:absolute before:inset-x-0 before:bottom-full before:h-space-40 before:bg-bg-canvas before:content-[''] ${PAGE_CONTAINER} ${chipsFit ? "" : "!pr-space-0"}`}
+      className={`cb-category-row sticky z-[calc(var(--cdx-z-sticky)-1)] bg-bg-canvas before:absolute before:inset-x-0 before:bottom-full before:h-space-40 before:bg-bg-canvas before:content-[''] ${PAGE_CONTAINER} ${chipsFit ? "" : "!pr-space-0"}`}
       style={{ top: stickyTop }}
     >
       {/* Die Chip-Reihe läuft rechts bis an den Bildschirmrand und darüber hinaus (seitlich wischen). */}

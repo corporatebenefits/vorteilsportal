@@ -95,6 +95,9 @@ export function PortalNavigation() {
   // Kategorie-Zeile darunter. Gemessen wird, ob die Punktreihe der Bibliothek sichtbar ist.
   const [navCollapsed, setNavCollapsed] = useState(true);
   const [headerHeight, setHeaderHeight] = useState(0);
+  // Mobil und Tablet (unter 1000 px): Höhe der ersten Kopfzeile (Logo, Merkliste, Kontakt, Profil). Sie dockt
+  // dort nicht an – angedockt bleiben nur Suche und Kategorie-Zeile.
+  const [headRow, setHeadRow] = useState(0);
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
@@ -109,6 +112,10 @@ export function PortalNavigation() {
       );
       setNavCollapsed(!visible);
       setHeaderHeight(header.getBoundingClientRect().height);
+      const mobileRow = header.querySelector<HTMLElement>(":scope > div:nth-of-type(2)");
+      const rowHeight = mobileRow?.getBoundingClientRect().height ?? 0;
+      setHeadRow(rowHeight);
+      document.documentElement.style.setProperty("--cb-head-row", `${rowHeight}px`);
     };
     measure();
     const resize = new ResizeObserver(measure);
@@ -122,6 +129,28 @@ export function PortalNavigation() {
     return () => {
       resize.disconnect();
       mutation.disconnect();
+    };
+  }, []);
+
+  // Mobil und Tablet: Suche und Kategorie-Zeile blenden beim Herunterscrollen nach oben aus und beim
+  // Hochscrollen wieder ein. Am Seitenanfang sind sie immer da; ein offenes Menü bleibt stehen.
+  useEffect(() => {
+    const root = document.documentElement;
+    const compact = window.matchMedia("(max-width: 999px)");
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - last;
+      if (Math.abs(delta) < 6) return;
+      last = y;
+      const menuOpen = Boolean(document.querySelector('.cb-category-row [aria-expanded="true"]'));
+      if (compact.matches && delta > 0 && y > 160 && !menuOpen) root.setAttribute("data-nav-hidden", "");
+      else root.removeAttribute("data-nav-hidden");
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      root.removeAttribute("data-nav-hidden");
     };
   }, []);
 
@@ -315,7 +344,7 @@ export function PortalNavigation() {
           allCount={scopeOffers.length}
           onSelect={select}
           onSelectAll={() => navigate(world ? paths.world(world.id) : paths.offers)}
-          stickyTop={headerHeight}
+          stickyTop={headerHeight - headRow}
           products={PRODUCTS.filter((product) => product.id !== (world?.id ?? 'vorteilsportal')).map((product) => ({
             id: product.id,
             company: product.company,
