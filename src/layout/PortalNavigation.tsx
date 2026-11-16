@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   useLocation,
   useMatch,
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
-import { GroupNavigation, Icon, type GroupProduct } from "@cb/ui";
+import { GroupNavigation, Icon, IconButton, type GroupProduct } from '@cb/ui';
 import { categories, findCategory } from "../data/categories";
-import { offers } from "../data/offers";
+import { katNavTeasers, offers } from "../data/offers";
 import { CategoryBar } from "./CategoryBar";
 import { productWorlds, searchPlaceholder } from "../data/portal";
 import { hashHref, paths } from "../lib/paths";
@@ -122,6 +123,23 @@ export function PortalNavigation() {
     };
   }, []);
 
+  // Unter 1000 px zeigt die Bibliothek nur den Burger und legt Merkliste, Kontakt und Profil ins Menü.
+  // Ohne Menü stehen die drei als Icon-Buttons rechts in der mobilen Kopfzeile: Sie werden in einen
+  // eigenen Knoten gerendert, der an die rechte Gruppe dieser Zeile angehängt ist.
+  const [mobileMetaNode, setMobileMetaNode] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const group = headerRef.current?.querySelector<HTMLElement>(':scope > div.md\\:hidden .justify-end');
+    if (!group) return;
+    const node = document.createElement('span');
+    node.className = 'flex items-center gap-space-8';
+    group.appendChild(node);
+    setMobileMetaNode(node);
+    return () => {
+      node.remove();
+      setMobileMetaNode(null);
+    };
+  }, []);
+
   // Das Vollbildmenü schließt bei jedem Seitenwechsel (Kategorie, Produktwelt, Merkliste, Profil).
   useEffect(() => setMenuOpen(false), [location.pathname, location.search]);
 
@@ -169,6 +187,9 @@ export function PortalNavigation() {
     <>
       <GroupNavigation
         ref={headerRef}
+        // Kein Menü-Knopf: Kategorien und Produkte stehen in der Kategorie-Zeile darunter, Merkliste, Kontakt
+        // und Profil bleiben in der Kopfzeile sichtbar (mobil eigene Icon-Buttons, siehe `mobileMeta`).
+        className="[&_button[aria-haspopup=dialog]]:hidden"
         products={products}
         activeProductId={world?.id ?? "vorteilsportal"}
         focus="cb"
@@ -203,18 +224,56 @@ export function PortalNavigation() {
           items={items.map((item) => ({
             id: item.id,
             label: item.label,
-            count: scopeOffers.filter((offer) => offer.category === item.id)
-              .length,
+            count: scopeOffers.filter((offer) => offer.category === item.id).length,
+            teasers: katNavTeasers(item.id).map((offer) => ({
+              id: offer.id,
+              image: offer.image!,
+              alt: `${offer.brand}: ${offer.discountText}`,
+              onSelect: () => navigate(paths.offer(offer.id)),
+            })),
           }))}
           activeId={activeItemId}
           allLabel={world ? `Alle Angebote in ${world.label}` : "Alle Angebote"}
           allCount={scopeOffers.length}
           onSelect={select}
-          onSelectAll={() =>
-            navigate(world ? paths.world(world.id) : paths.offers)
-          }
+          onSelectAll={() => navigate(world ? paths.world(world.id) : paths.offers)}
+          products={PRODUCTS.filter((product) => product.id !== (world?.id ?? 'vorteilsportal')).map((product) => ({
+            id: product.id,
+            label: product.label ?? product.id,
+            description: product.description ?? '',
+            onSelect: () => navigate(product.path),
+          }))}
         />
       ) : null}
+      {mobileMetaNode
+        ? createPortal(
+            <>
+              <IconButton
+                variant="secondary"
+                size="md"
+                label="Merkliste"
+                aria-pressed={bookmarks.length > 0 || Boolean(bookmarksMatch)}
+                icon={<Icon name={bookmarks.length > 0 || bookmarksMatch ? 'bookmark/filled' : 'bookmark/outline'} size="md" />}
+                onClick={() => navigate(paths.bookmarks)}
+              />
+              <IconButton
+                variant="secondary"
+                size="md"
+                label="Hilfe & Kontakt"
+                icon={<Icon name="headset" size="md" />}
+                onClick={() => openDialog('faq')}
+              />
+              <IconButton
+                variant="secondary"
+                size="md"
+                label={userName ? `Profil – ${userName}` : 'Profil'}
+                icon={<Icon name="user" size="md" />}
+                onClick={() => navigate(paths.profile)}
+              />
+            </>,
+            mobileMetaNode
+          )
+        : null}
     </>
   );
 }

@@ -75,3 +75,12 @@ body {
 .cb-banner-card button[aria-pressed] {
   display: none;
 }
+
+/*
+ * Die Karten füllen ihre Rasterspalte in jeder Breite. Die Banner von @cb/ui sind sonst auf ihre
+ * Figma-Breite begrenzt (Fullsize 353, Bigsize 227) – in breiteren Spalten entstünden Lücken zur
+ * Nachbarkarte und zur Sidenav.
+ */
+.cb-banner-card {
+  max-width: none;
+}

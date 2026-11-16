@@ -46,7 +46,7 @@ describe('Vorteilsportal', () => {
     await user.click(screen.getByRole('button', { name: 'Sennheiser merken' }));
     expect(await screen.findByText('Sennheiser ist jetzt auf Ihrer Merkliste.')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Merkliste' }));
+    await user.click(screen.getAllByRole('button', { name: 'Merkliste' })[0]!);
     expect(await screen.findByRole('heading', { level: 1, name: 'Merkliste' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sennheiser' })).toBeInTheDocument();
   });

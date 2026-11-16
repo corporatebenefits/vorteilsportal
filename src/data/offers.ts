@@ -403,3 +403,14 @@ export const topOffers = (category?: CategoryId): Offer[] =>
 
 /** Angebote mit Standort auf dem Kartenausschnitt (Karte, Kartenvorschau). */
 export const localOffers = (): Offer[] => offers.filter((offer) => offer.store);
+
+/**
+ * `kat-nav-banner` einer Kategorie (176×146, im Navigations-Dropdown der Kategorie): bis zu zwei
+ * Angebote der Kategorie mit Banner, Bigsize-Motive zuerst (ihr Format liegt dem Slot am nächsten),
+ * dann nach Beliebtheit.
+ */
+export const katNavTeasers = (category: string): Offer[] =>
+  offers
+    .filter((offer) => offer.category === category && offer.image)
+    .sort((a, b) => Number(b.format === 'bigsize') - Number(a.format === 'bigsize') || b.popularity - a.popularity)
+    .slice(0, 2);

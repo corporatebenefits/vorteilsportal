@@ -54,12 +54,13 @@ Eine Navigation für alle Größen: die **Gruppen-Navigation** (`group-navigatio
 - **Zeile 2:** die 12 Kategorien, dahinter durch einen Trenner abgesetzt die **Produktwelten**
   cb-experience, cb-mystay+ und cb-cars. In einer Produktwelt steht links ihr Lock-up, die Navigation
   zeigt ihre Kategorien, und das Vorteilsportal steht bei den Produkten.
-- **Kategorie-Zeile:** Passt Zeile 2 nicht in die Breite (unter etwa 1290 px und mobil), klappt die Bibliothek sie in den
-  Knopf „Menü". Dann steht unter der Navigation eine eigene Zeile (`layout/CategoryBar.tsx`): Knopf „Alle Kategorien",
-  Trenner, je Kategorie ein Chip. Der Knopf öffnet ein Mega-Menü über die Content-Breite mit allen Kategorien und
-  Angebotszahlen.
-- **Adaptiv:** Der Knopf „Menü" der Bibliothek bleibt für Produktwelten, Merkliste und Profil.
-  Am Smartphone stehen Suche, Kategorien, Funktionen und Produktwelten im Vollbildmenü.
+- **Kategorie-Zeile:** Passt Zeile 2 nicht in die Breite (unter etwa 1290 px und mobil), blendet die Bibliothek sie aus.
+  Dann steht unter der Navigation eine eigene Zeile (`layout/CategoryBar.tsx`): Knopf „Alle Kategorien", Trenner, je
+  Kategorie ein Chip, dahinter die Produktwelten. Die Chip-Reihe läuft rechts aus dem Bildschirm und lässt sich wischen.
+  Der Knopf öffnet ein Mega-Menü über die Content-Breite: alle Kategorien mit Angebotszahl, die `kat-nav-banner` der
+  Kategorie, auf die man zeigt, und die Produktwelten.
+- **Kein Menü-Knopf:** Der Burger der Bibliothek ist ausgeblendet. Merkliste, Hilfe & Kontakt und Profil bleiben in jeder
+  Breite in der Kopfzeile (unter 1000 px als eigene Icon-Buttons).
 - „Regionales" ist keine Kategorie mehr (höchstens 12 Punkte). Dafür gibt es den Filter „Entfernung"
   und die Karte.
 
@@ -115,7 +116,8 @@ Beim Umstieg auf 0.5.0 aufgefallen und im Portal überbrückt:
 | Befund | Wirkung | Überbrückung |
 |---|---|---|
 | `PageLayout` legt die Sidenav in ein `aside`, `Sidenav` ist selbst ein `aside` | axe: `landmark-complementary-is-top-level` (verschachteltes Landmark) | `role="region"` an der `Sidenav` |
-| `GroupNavigation`: Zeile 2 fasst 12 Kategorien und drei Produkte erst ab etwa 1290 px | Darunter stehen Kategorien und Produktwelten nur im Menü | keine (Verhalten der Bibliothek) |
+| `GroupNavigation`: Zeile 2 fasst 12 Kategorien und drei Produkte erst ab etwa 1290 px, darunter nur Burger-Menü; kein Slot für Meta-Buttons unter 1000 px | Kategorien, Produkte und Meta-Funktionen verschwinden im Menü | eigene Kategorie-Zeile, Menü-Knopf per CSS ausgeblendet, Meta-Buttons in die mobile Kopfzeile eingehängt (`layout/PortalNavigation.tsx`) |
+| `FullsizeBanner`/`BigsizeBanner`: Karte auf 353 bzw. 227 px begrenzt, füllt die Rasterzeile nicht, Lesezeichen nur als Glass-Knopf auf dem Bild | Lücken in breiten Spalten, ungleiche Höhen, kein Merken-Knopf neben dem CTA | `cb-banner-cell`/`cb-banner-card` in `styles.css`, eigener Icon-Button (`components/OfferCards.tsx`) |
 | `Sidenav` hat ab 1000 px fest 340 px Breite | Unter 1100 px, wenn sie unter den Content fällt, bleibt sie schmal | Breitenklassen an der `Sidenav` |
 | `BigsizeBanner` `layout="mobile"`: CTA passt unter 360 px nicht neben das Bild | horizontaler Überlauf bei 320 px | unter 360 px gestapeltes Layout (`components/OfferCards.tsx`) |
 | `Tabs`: Leiste läuft bei 320 px über | horizontaler Überlauf | `overflow-x-auto` an der `TabsList` |
