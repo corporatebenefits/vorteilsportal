@@ -8,8 +8,6 @@ import skyscraperCewe from '../assets/kampagnen/skyscraper-cewe.jpg';
 import skyscraperGStar from '../assets/kampagnen/skyscraper-g-star.jpg';
 import listTeaserMomox from '../assets/kampagnen/list-teaser-momox.jpg';
 import listTeaserRoeckl from '../assets/kampagnen/list-teaser-roeckl.jpg';
-import footerAppImg from '../assets/kampagnen/footer-app.jpg';
-import footerShareImg from '../assets/kampagnen/footer-teilen.jpg';
 import ceweLogo from '../assets/brands/cewe.png';
 import expediaLogo from '../assets/brands/expedia.png';
 import hpLogo from '../assets/brands/hp.png';
@@ -125,10 +123,6 @@ export const adSlots = {
     zero: { image: listTeaserMomox, alt: 'momox fashion: 15% Rabatt', offerId: 'momox-fashion' },
     roeckl: { image: listTeaserRoeckl, alt: 'ROECKL: 20% Rabatt', offerId: 'roeckl' },
   } as Record<string, { image: string; alt: string; offerId: string }>,
-  footer: [
-    { image: footerAppImg, alt: 'Ihre Mitarbeiterangebote auch als App – bei Google Play und im App Store', type: 'app' as const },
-    { image: footerShareImg, alt: 'Vorteile & Angebote einfach teilen – mehr Vorteile für das ganze Team! Per E-Mail teilen', type: 'share' as const },
-  ],
 };
 
 /** Legacy-Login (Figma „Login | Vorteilsportal"): Begrüßungstext, übernommen ins CDX-Layout. */

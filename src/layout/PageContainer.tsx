@@ -21,7 +21,3 @@ export function PageContainer({
     </PageLayout>
   );
 }
-
-/** Seitencontainer wie `PAGE_CONTAINER` in @cb/ui (dort nicht exportiert): bündig mit Navigation und Footer. */
-export const PAGE_CONTAINER =
-  'mx-auto w-full px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))]';

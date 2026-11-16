@@ -21,7 +21,7 @@ Angebote, Banner, Logos, Texte, Rabatte und Entfernungen sind aus dem Portal üb
 - **Kategorie Mode:** 128 Listenzeilen in 14 Abschnitten („Angebot des Monats", „Damen & Herren-Mode",
   „Schuhe" …) mit den Markenlogos, dazu die `list-teaser` von momox fashion und ROECKL.
 - **Angebotsdetail ABOUT YOU:** Motiv, Angebotstext, Kampagnen-Banner, Markenwand und die drei FAQ.
-- **Werbemittel:** Skyscraper (CEWE, G-STAR), Sidenav-Teaser, Footer-Banner (App, Teilen).
+- **Werbemittel:** Skyscraper (CEWE, G-STAR), Sidenav-Teaser.
 - **Karte:** Ausschnitt Berlin-Mitte aus OpenStreetMap (`src/assets/bildnachweise.json`). Angebote bis
   1,6 km Entfernung liegen als Pins darauf. Die Pin-Positionen sind aus der Entfernung abgeleitet, nicht
   aus Adressen; nur Cirque du Soleil steht am Potsdamer Platz.
@@ -67,7 +67,7 @@ Vite 6 · React 18 · TypeScript (strict) · Tailwind CSS 3 mit dem Preset von `
 ```
 src/
   pages/        eine Datei pro Seite
-  layout/       Portalrahmen: Gruppen-Navigation, Seitenraster (PageLayout), Footer mit Footer-Bannern
+  layout/       Portalrahmen: Gruppen-Navigation, Seitenraster (PageLayout), Footer
   components/   Zusammensetzungen aus @cb/ui (Angebotskarten, Listenzeilen, Sidenav-Konfigurationen, Karte, Dialoge)
   data/         Angebote (Startseite, Mode-Liste), Kategorien, Portal-Texte
   state/        Anmeldung, Merkliste/Codes/Bewertungen, Toasts, Dialoge
@@ -87,6 +87,9 @@ src/
   dann den `premium-banner` als Trenner, dann das Bigsize-Raster (`BannerGrid`). „Das könnte Ihnen auch
   gefallen" zeigt nur Angebote im Format des Angebots. Kategorien, Suche und Merkliste nutzen die
   Listenansicht.
+- **Banner einer Reihe sind gleich hoch**, ihre CTAs stehen auf einer Linie (`cb-banner-cell`/`cb-banner-card` in
+  `styles.css`). Der Offer-Special-Reiter ragt 29 px über die Karte; eine Karte ohne Reiter hält diesen Platz frei,
+  wenn eine andere Karte derselben Reihe einen trägt.
 - Die Banner beschneiden Bilder nie: Die Motive liegen im Seitenverhältnis des Slots vor (Fullsize
   318 : 151, Bigsize 196 : 151, Premium 358 : 272).
 - Für diese Stellen gibt es in `@cb/ui` noch keine Komponente. Sie sind aus Tokens und
@@ -107,7 +110,6 @@ Beim Umstieg auf 0.5.0 aufgefallen und im Portal überbrückt:
 | Befund | Wirkung | Überbrückung |
 |---|---|---|
 | `PageLayout` legt die Sidenav in ein `aside`, `Sidenav` ist selbst ein `aside` | axe: `landmark-complementary-is-top-level` (verschachteltes Landmark) | `role="region"` an der `Sidenav` |
-| `PAGE_CONTAINER` wird nicht exportiert | Eigene Bereiche (Footer-Banner) können nicht bündig mit Navigation und Footer schließen | Klasse in `layout/PageContainer.tsx` nachgebaut |
 | `GroupNavigation`: Zeile 2 fasst 12 Kategorien und drei Produkte erst ab etwa 1290 px | Darunter stehen Kategorien und Produktwelten nur im Menü | keine (Verhalten der Bibliothek) |
 | `Sidenav` hat ab 1000 px fest 340 px Breite | Unter 1100 px, wenn sie unter den Content fällt, bleibt sie schmal | Breitenklassen an der `Sidenav` |
 | `BigsizeBanner` `layout="mobile"`: CTA passt unter 360 px nicht neben das Bild | horizontaler Überlauf bei 320 px | unter 360 px gestapeltes Layout (`components/OfferCards.tsx`) |

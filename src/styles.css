@@ -24,3 +24,33 @@ body {
 [id] {
   scroll-margin-top: var(--cdx-space-24);
 }
+
+/*
+ * Banner-Raster: Karten einer Reihe sind gleich hoch, die CTAs stehen auf einer Linie. Die Zelle füllt
+ * die Rasterzeile, die Karte (`cb-banner-card` = className von Fullsize-/BigsizeBanner) füllt die
+ * Zelle, der Textblock füllt die Karte und schiebt den Knopf ans Kartenende. Ab 760 px (Raster
+ * mehrspaltig); darunter stehen die Banner einzeln untereinander.
+ */
+@media (min-width: 760px) {
+  .cb-banner-cell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .cb-banner-cell > * {
+    flex: 1 1 auto;
+  }
+  .cb-banner-card {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+  .cb-banner-card > :last-child {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+  .cb-banner-card > :last-child > .cdx-button {
+    margin-top: auto;
+  }
+}
