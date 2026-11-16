@@ -1,4 +1,4 @@
-import { BannerGrid, BigsizeBanner, FullsizeBanner, OfferSpecial } from '@cb/ui';
+import { BannerGrid, BigsizeBanner, FullsizeBanner, Icon, IconButton, OfferSpecial } from '@cb/ui';
 import type { Offer } from '../data/offers';
 import { formatDaysLeft, formatDistance } from '../lib/format';
 import { hashHref, paths } from '../lib/paths';
@@ -76,13 +76,37 @@ function cellClass(offers: Offer[], index: number, columns: number): string {
   return rowHasRider && !offers[index]?.special ? 'cb-banner-cell sm:pt-[29px]' : 'cb-banner-cell';
 }
 
+/**
+ * Merken-Knopf der Banner: Icon-Button Secondary (Outline) links neben „Zum Angebot", so hoch wie der
+ * CTA (Fullsize 48, Bigsize 40). Die Banner von @cb/ui setzen das Lesezeichen als Glass-Knopf auf das
+ * Bild und haben keinen Slot neben dem CTA – der Knopf liegt deshalb als Geschwister über der Karte,
+ * und der CTA rückt per CSS um Knopfbreite + 8 px nach rechts (styles.css).
+ */
+function BannerBookmark({ offer, size, className }: { offer: Offer; size: 'md' | 'lg'; className: string }) {
+  const { isBookmarked, toggleBookmark } = usePortalState();
+  const bookmarked = isBookmarked(offer.id);
+  return (
+    <IconButton
+      variant="secondary"
+      size={size}
+      label={bookmarked ? `${offer.brand} von der Merkliste entfernen` : `${offer.brand} merken`}
+      aria-pressed={bookmarked}
+      icon={<Icon name={bookmarked ? 'bookmark/filled' : 'bookmark/outline'} size="md" />}
+      onClick={() => toggleBookmark(offer.id)}
+      className={`absolute z-10 ${className}`}
+    />
+  );
+}
+
 /** Fullsize-Raster (`BannerGrid`, 2 Spalten ab 760, Abstand 24). */
 export function OfferFullsizeGrid({ offers, label }: { offers: Offer[]; label: string }) {
   return (
     <BannerGrid cols={2} role="region" aria-label={label}>
       {offers.map((offer, index) => (
-        <div key={offer.id} className={cellClass(offers, index, 2)}>
+        <div key={offer.id} className={`${cellClass(offers, index, 2)} cb-banner-cell--lg`}>
           <OfferFullsize offer={offer} className="cb-banner-card" />
+          {/* Karte: 1 px Rahmen + 16 px Innenabstand. Der Knopf ist 48 hoch wie der CTA (Large). */}
+          <BannerBookmark offer={offer} size="lg" className="bottom-[17px] left-[17px] !h-space-48 !w-space-48" />
         </div>
       ))}
     </BannerGrid>
@@ -91,11 +115,16 @@ export function OfferFullsizeGrid({ offers, label }: { offers: Offer[]; label: s
 
 /** Bigsize-Raster (`BannerGrid`, 3 Spalten ab 760, Abstand 24). */
 export function OfferGrid({ offers, label }: { offers: Offer[]; label: string }) {
+  const isTablet = useIsTablet();
+  const isNarrow = !useMediaQuery('(min-width: 360px)');
+  // Device=Mobile (760 > Breite ≥ 360): Bildspalte 140 + Abstand 12, der CTA steht in der Textspalte.
+  const horizontal = !isTablet && !isNarrow;
   return (
     <BannerGrid cols={3} role="region" aria-label={label}>
       {offers.map((offer, index) => (
-        <div key={offer.id} className={cellClass(offers, index, 3)}>
+        <div key={offer.id} className={`${cellClass(offers, index, 3)} cb-banner-cell--md`}>
           <OfferBigsize offer={offer} className="cb-banner-card" />
+          <BannerBookmark offer={offer} size="md" className={horizontal ? 'bottom-space-0 left-[152px]' : 'bottom-space-0 left-space-0'} />
         </div>
       ))}
     </BannerGrid>

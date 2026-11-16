@@ -54,3 +54,24 @@ body {
     margin-top: auto;
   }
 }
+
+/*
+ * Merken-Knopf neben dem CTA: Die Zelle trägt den Knopf (absolut, unten links in der Karte), der CTA
+ * rückt um Knopfbreite + 8 px nach rechts. Das Glass-Lesezeichen der Bibliothek auf dem Bild entfällt.
+ */
+.cb-banner-cell {
+  position: relative;
+}
+.cb-banner-cell--lg {
+  --cb-bookmark: var(--cdx-space-48);
+}
+.cb-banner-cell--md {
+  --cb-bookmark: var(--cdx-space-40);
+}
+.cb-banner-card .cdx-button {
+  width: calc(100% - var(--cb-bookmark) - var(--cdx-space-8));
+  margin-left: auto;
+}
+.cb-banner-card button[aria-pressed] {
+  display: none;
+}
