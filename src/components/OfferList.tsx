@@ -42,7 +42,8 @@ function OfferThumb({ offer }: { offer: Offer }) {
 
 /**
  * Listenzeile eines Angebots (Kategorie- und Suchseiten, Merkliste): Bild mit Discount-Badge · Titel
- * `heading/h3`, Meta `meta/strong` mit Icon 16, Text `body/small` · Merken (Secondary-Icon-Button) links neben
+ * `heading/h3` in 18/22 (Abweichung: zwischen h3 = 16 und h2 = 24 gibt es keine Stufe), Meta `label/strong`
+ * mit Icon 20, Text `body/medium` · Merken (Secondary-Icon-Button) links neben
  * dem Primary-CTA. Die Oberkante des Bilds liegt auf Höhe der Überschrift (ein Reiter steht darüber). Merken
  * und CTA stehen rechts unter dem Text, der so die ganze Zeilenbreite nutzt. Für die Zeile gibt es in @cb/ui noch keine Komponente — sie ist aus
  * Tokens und Bibliotheks-Bausteinen gebaut.
@@ -61,7 +62,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
         className={`flex min-w-0 flex-1 flex-col gap-space-12 ${offer.special ? 'pt-[29px]' : ''}`}
       >
         <div className="flex min-w-0 flex-col gap-space-4">
-          <Heading className="cdx-type-heading-h3 text-text-primary">
+          <Heading className="cdx-type-heading-h3 !text-[18px] !leading-[22px] text-text-primary">
             <Link
               to={paths.offer(offer.id)}
               className="text-inherit no-underline before:absolute before:inset-0 before:content-[''] hover:underline"
@@ -70,22 +71,22 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
             </Link>
           </Heading>
           {hasMeta ? (
-            <p className="flex flex-wrap items-center gap-x-space-12 gap-y-space-4 cdx-type-meta-strong text-text-primary">
+            <p className="flex flex-wrap items-center gap-x-space-12 gap-y-space-4 cdx-type-label-strong text-text-primary">
               {offer.daysLeft !== undefined ? (
                 <span className="flex items-center gap-space-4">
-                  <Icon name="alarm" size="sm" />
+                  <Icon name="alarm" size="md" />
                   {formatDaysLeft(offer.daysLeft)}
                 </span>
               ) : null}
               {offer.distanceKm !== undefined ? (
                 <span className="flex items-center gap-space-4">
-                  <Icon name="location-pin/outline" size="sm" />
+                  <Icon name="location-pin/outline" size="md" />
                   {formatDistance(offer.distanceKm)}
                 </span>
               ) : null}
             </p>
           ) : null}
-          <p className="cdx-type-body-small text-text-primary">{offer.teaser}</p>
+          <p className="cdx-type-body-medium text-text-primary">{offer.teaser}</p>
         </div>
 
         {/* Merken als Secondary-Icon-Button (Outline) links neben dem CTA, gleiche Höhe – wie bei den Bannern. */}
