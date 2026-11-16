@@ -8,36 +8,44 @@ import { hashHref, paths } from '../lib/paths';
 import { usePortalState } from '../state/portal';
 
 /**
- * Logo-Kachel einer Listenzeile: Markenlogo (oder das Banner, wenn kein Logo vorliegt) auf weißer
- * Fläche, 1px `border/subtle`, `radius/8`. Ein Offer-Special-Reiter sitzt wie bei den Bannern
- * hinter der Kachel (Überlappung 27, sichtbar 29) und ist so breit wie sie.
+ * Bild einer Listenzeile, angelehnt an das mobile `bigsize-banner`: Markenlogo (oder das Banner, wenn kein Logo
+ * vorliegt) auf weißer Fläche mit `radius/16`, ohne Rahmen. Ein Offer-Special-Reiter sitzt wie bei den Bannern
+ * hinter dem Bild (Überlappung 27, sichtbar 29) und ist so breit wie es. Das Discount-Badge liegt rechts unten
+ * auf dem Bild.
  */
 function OfferThumb({ offer }: { offer: Offer }) {
   const src = offer.logo ?? offer.image;
   return (
-    <div className="w-[116px] shrink-0 sm:w-[132px]">
+    <div className="w-[116px] shrink-0 sm:w-[140px]">
       {offer.special ? (
         <div className="-mb-[27px] [&>*]:w-full [&>*]:max-w-none">
           <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
-      <div className="relative flex h-space-72 items-center justify-center overflow-hidden rounded-8 border border-border-subtle bg-bg-surface p-space-8">
-        {src ? (
-          <img src={src} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
-        ) : (
-          <span className="cdx-type-heading-h4 text-center text-text-primary">{offer.brand}</span>
-        )}
+      <div className="relative">
+        <div className="flex h-[96px] items-center justify-center overflow-hidden rounded-16 bg-bg-surface px-space-12 pb-space-24 pt-space-12 sm:h-[104px]">
+          {src ? (
+            <img src={src} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+          ) : (
+            <span className="cdx-type-heading-h4 text-center text-text-primary">{offer.brand}</span>
+          )}
+        </div>
+        {offer.discount ? (
+          <span className="absolute -bottom-space-8 -right-space-4">
+            <DiscountBadge discount={offer.discount} size="sm" border="canvas" />
+          </span>
+        ) : null}
       </div>
     </div>
   );
 }
 
 /**
- * Listenzeile eines Angebots (Kategorie- und Suchseiten, Merkliste): Logo · Titel `heading/h3`,
- * Meta `meta/strong` mit Icon 16, Text `body/small` · Discount-Badge S, darunter Merken (Secondary-Icon-Button)
- * links neben dem Primary-CTA.
- * Mobil rückt die Aktionszeile unter den Text. Für die Zeile gibt es in @cb/ui noch keine
- * Komponente — sie ist aus Tokens und Bibliotheks-Bausteinen gebaut.
+ * Listenzeile eines Angebots (Kategorie- und Suchseiten, Merkliste): Bild mit Discount-Badge · Titel
+ * `heading/h3`, Meta `meta/strong` mit Icon 16, Text `body/small` · Merken (Secondary-Icon-Button) links neben
+ * dem Primary-CTA. Die Oberkante des Bilds liegt auf Höhe der Überschrift (ein Reiter steht darüber). Mobil
+ * rücken Merken und CTA unter den Text. Für die Zeile gibt es in @cb/ui noch keine Komponente — sie ist aus
+ * Tokens und Bibliotheks-Bausteinen gebaut.
  */
 export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headingLevel?: 2 | 3 }) {
   const { isBookmarked, toggleBookmark } = usePortalState();
@@ -46,10 +54,13 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
   const hasMeta = offer.daysLeft !== undefined || offer.distanceKm !== undefined;
 
   return (
-    <article className="relative flex flex-col gap-space-12 py-space-16 sm:flex-row sm:items-center sm:gap-space-16">
-      <div className="flex min-w-0 flex-1 items-start gap-space-12 sm:items-center sm:gap-space-16">
-        <OfferThumb offer={offer} />
-        <div className="flex min-w-0 flex-1 flex-col gap-space-4">
+    <article className="relative flex items-start gap-space-12 py-space-16 sm:gap-space-16">
+      <OfferThumb offer={offer} />
+      {/* Mit Reiter beginnt der Text 29 px tiefer – so liegt die Überschrift auf Höhe der Bildoberkante. */}
+      <div
+        className={`flex min-w-0 flex-1 flex-col gap-space-12 sm:flex-row sm:items-end sm:gap-space-16 ${offer.special ? 'pt-[29px]' : ''}`}
+      >
+        <div className="flex min-w-0 flex-1 flex-col gap-space-4 sm:self-start">
           <Heading className="cdx-type-heading-h3 text-text-primary">
             <Link
               to={paths.offer(offer.id)}
@@ -76,13 +87,9 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
           ) : null}
           <p className="cdx-type-body-small text-text-primary">{offer.teaser}</p>
         </div>
-      </div>
 
-      <div className="flex shrink-0 items-center justify-between gap-space-12 sm:flex-col sm:items-end sm:justify-center">
-        {/* Ohne Rabattwert steht kein Ersatz-Element – nur Merken und CTA. */}
-        {offer.discount ? <DiscountBadge discount={offer.discount} size="sm" border="canvas" /> : null}
         {/* Merken als Secondary-Icon-Button (Outline) links neben dem CTA, gleiche Höhe – wie bei den Bannern. */}
-        <div className="relative z-10 ml-auto flex items-center gap-space-8">
+        <div className="relative z-10 flex shrink-0 items-center gap-space-8 self-end">
           <IconButton
             variant="secondary"
             size="sm"
