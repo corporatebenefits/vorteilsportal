@@ -8,7 +8,7 @@ import { SidebarOfferList } from './SidebarOfferList';
 
 /**
  * Sidenav der Start- und Kategorieseiten (Figma `sidenav`, Konfiguration „Startseite Vorteilsportal"):
- * Das Special-Banner steht ohne Überschrift und ohne Trennlinien darüber und darunter.
+ * Die Abschnitte stehen ohne Trennlinien untereinander; das Special-Banner hat keine Überschrift.
  * Karten-Teaser (illustrierte Karte) · Neue Angebote · Specials · Top 5. Die Kategorie Mode zeigt ihre eigenen Listen
  * und das Adventskalender-Special.
  */
@@ -17,7 +17,7 @@ export function StartSidebar({ variant = 'start', className }: { variant?: 'star
   const isMode = variant === 'mode';
   const special = isMode ? sidebarSpecials.mode : sidebarSpecials.start;
   return (
-    <Sidenav aria-label="Entdecken" role="region" className={`[&>div]:!border-0 [&>div]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] [&>div>div:nth-child(3)>hr]:hidden [&>div>div:nth-child(4)>hr]:hidden [&>div>div:nth-child(3)_:is(h2,h3,h4)]:hidden ${className ?? 'w-full md:w-full lg:w-[340px]'}`}>
+    <Sidenav aria-label="Entdecken" role="region" className={`[&>div]:!border-0 [&>div]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] [&>div>div>hr]:hidden [&>div>div:nth-child(3)_:is(h2,h3,h4)]:hidden ${className ?? 'w-full md:w-full lg:w-[340px]'}`}>
       <MapTeaser count={localOffers().length} onOpenMap={() => navigate(paths.map)} />
       <SidebarOfferList
         title="Neue Angebote"
