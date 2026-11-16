@@ -16,7 +16,7 @@ import { usePortalState } from '../state/portal';
 function OfferThumb({ offer }: { offer: Offer }) {
   const src = offer.logo ?? offer.image;
   return (
-    <div className="w-[116px] shrink-0 sm:w-[140px]">
+    <div className={`w-[116px] shrink-0 self-start sm:w-[140px] ${offer.discount ? 'pb-space-16' : ''}`}>
       {offer.special ? (
         <div className="-mb-[27px] [&>*]:w-full [&>*]:max-w-none">
           <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial>
@@ -55,8 +55,10 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
   const hasMeta = offer.daysLeft !== undefined || offer.distanceKm !== undefined;
 
   return (
-    <article className="relative flex items-start gap-space-12 py-space-24 sm:gap-space-16">
+    <article className="relative flex items-stretch gap-space-12 py-space-24 sm:gap-space-16">
       <OfferThumb offer={offer} />
+      {/* Die Zeile endet unten immer bündig: Das Bild samt überstehendem Badge (16 px) und die Buttons schließen auf
+          einer Linie ab (Buttons am Fuß der Textspalte), so ist der Abstand zur Trennlinie in jeder Zeile gleich. */}
       {/* Mit Reiter beginnt der Text 29 px tiefer – so liegt die Überschrift auf Höhe der Bildoberkante. */}
       <div
         className={`flex min-w-0 flex-1 flex-col gap-space-8 ${offer.special ? 'pt-[29px]' : ''}`}
@@ -90,7 +92,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
         </div>
 
         {/* Merken als Secondary-Icon-Button (Outline) links neben dem CTA, gleiche Höhe – wie bei den Bannern. */}
-        <div className="relative z-10 flex shrink-0 items-center gap-space-8 self-end">
+        <div className="relative z-10 mt-auto flex shrink-0 items-center gap-space-8 self-end">
           <IconButton
             variant="secondary"
             size="sm"
