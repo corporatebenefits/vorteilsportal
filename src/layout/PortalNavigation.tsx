@@ -6,13 +6,13 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
-import { GroupNavigation, Icon, IconButton, type GroupProduct } from '@cb/ui';
+import { CompanyLogo, GroupNavigation, Icon, IconButton, type GroupProduct } from '@cb/ui';
 import { categories, findCategory, subcategoryProposals, type CategoryId } from '../data/categories';
 import { katNavTeasers, offers } from '../data/offers';
 import { modeSections } from '../data/mode';
 import { CategoryBar } from "./CategoryBar";
 import { UserMenu } from "./UserMenu";
-import { productWorlds, searchPlaceholder } from "../data/portal";
+import { productWorlds, searchPlaceholder, unternehmen } from "../data/portal";
 import { hashHref, paths } from "../lib/paths";
 import { useAuth } from "../state/auth";
 import { useDialogs } from "../state/dialogs";
@@ -282,7 +282,17 @@ export function PortalNavigation() {
         className="[&>div:nth-of-type(3)]:hidden [&_button[aria-haspopup=dialog]]:hidden"
         products={products}
         activeProductId={world?.id ?? "vorteilsportal"}
-        focus="cb"
+        // Basis-Zeile: cb-Signet und rechts daneben das Logo des Unternehmens (Fokus `company` der Bibliothek).
+        focus="company"
+        companyLogo={
+          <CompanyLogo
+            height={40}
+            // Die Pille der Bibliothek ist fest 240 breit; hier schließt das Logo direkt an das Signet an.
+            className="!w-auto !bg-transparent !px-space-0 [&_img]:!w-auto"
+            alt={unternehmen.name}
+            {...(unternehmen.logo ? { src: unternehmen.logo } : {})}
+          />
+        }
         search="text"
         menuOpen={menuOpen}
         onMenuOpenChange={setMenuOpen}
