@@ -161,7 +161,17 @@ function Sprungmarken({ items }: { items: { id: string; label: string }[] }) {
               onClick={(event) => {
                 // HashRouter: die Sprungmarke darf die Route nicht ändern.
                 event.preventDefault();
-                document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const section = document.getElementById(item.id);
+                if (!section) return;
+                // Der Abschnitt beginnt 16 px unter der angedockten Leiste – nie darunter verdeckt. Mobil blenden
+                // Suche und Kategorien beim Herunterscrollen aus; die Leiste steht dann ganz oben.
+                const bar = barRef.current?.offsetHeight ?? 48;
+                const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+                const compact = window.matchMedia('(max-width: 999px)').matches;
+                const docked = (hidden: boolean) => (hidden ? bar : top + bar) + 16;
+                let target = sectionTop - docked(false);
+                if (compact && target > window.scrollY) target = sectionTop - docked(true);
+                window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
               }}
               className={`block border-0 border-b-[3px] border-solid py-space-12 cdx-type-label-button-m no-underline ${
                 active === item.id
