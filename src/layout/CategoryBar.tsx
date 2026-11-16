@@ -218,7 +218,7 @@ export function CategoryBar({
 
       {/* Drei Spalten: zwei Listen mit Unterkategorien (die zweite nur bei genügend Einträgen), rechts die vier
           Kat-Nav-Teaser als Block aus zwei mal zwei. */}
-      <div className="grid grid-cols-1 gap-space-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.7fr)]">
+      <div className="grid grid-cols-1 gap-space-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,min(424px,46%))]">
         {subColumns(item.sub ?? []).map((column, index) => (
           <ul
             key={index}
