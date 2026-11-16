@@ -1,0 +1,189 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import qrcode from 'qrcode-generator';
+import { Button, Divider, Icon, Switch } from '@cb/ui';
+import { ResponsiveDialog } from '../components/ResponsiveDialog';
+import { company, findPortal } from '../data/portal';
+import { paths } from '../lib/paths';
+import { readJson, writeJson } from '../lib/storage';
+import { useAuth } from '../state/auth';
+import { usePortalState } from '../state/portal';
+
+/** QR-Code als SVG (Fehlerkorrektur M). Die Module sind ein Pfad in `currentColor`. */
+function QrCode({ value, size, label }: { value: string; size: number; label: string }) {
+  const { count, path } = useMemo(() => {
+    const qr = qrcode(0, 'M');
+    qr.addData(value);
+    qr.make();
+    const modules = qr.getModuleCount();
+    let d = '';
+    for (let row = 0; row < modules; row += 1) {
+      for (let col = 0; col < modules; col += 1) {
+        if (qr.isDark(row, col)) d += `M${col} ${row}h1v1h-1z`;
+      }
+    }
+    return { count: modules, path: d };
+  }, [value]);
+  // Ruhezone von vier Modulen rundum (QR-Standard), weiße Fläche für den Kontrast.
+  return (
+    <svg
+      role="img"
+      aria-label={label}
+      width={size}
+      height={size}
+      viewBox={`-4 -4 ${count + 8} ${count + 8}`}
+      shapeRendering="crispEdges"
+      className="shrink-0 rounded-8 bg-neutral-0 text-neutral-900"
+    >
+      <path d={path} fill="currentColor" />
+    </svg>
+  );
+}
+
+const rowClass =
+  'flex w-full cursor-pointer items-center gap-space-12 rounded-8 border-0 bg-transparent px-space-8 py-space-8 text-left cdx-type-body-medium text-text-primary hover:bg-bg-hover';
+
+/**
+ * Nutzer-Dropdown am Profil-Knopf der Kopfzeile (statt einer eigenen Profilseite): Name, „Persönliche
+ * Daten", „Benachrichtigungen", der QR-Code des Portals für die App und „Abmelden". Es erscheint beim
+ * Überfahren, per Klick oder Tastatur; die beiden Punkte öffnen je einen Dialog (`modal` bzw. mobil
+ * `drag-sheet`). Position: unter dem Knopf, rechtsbündig mit ihm.
+ */
+export function UserMenu({
+  anchor,
+  onClose,
+  onPointerEnter,
+  onPointerLeave,
+}: {
+  /** Rechteck des Profil-Knopfs; `null` = geschlossen. */
+  anchor: DOMRect | null;
+  onClose: () => void;
+  onPointerEnter: () => void;
+  onPointerLeave: () => void;
+}) {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const { premiumReminder, setPremiumReminder } = usePortalState();
+  const [newsletter, setNewsletter] = useState(() => readJson('newsletter', true));
+  const [dialog, setDialog] = useState<'daten' | 'benachrichtigungen' | null>(null);
+  const portal = findPortal(user?.portalId);
+  const host = portal?.host ?? 'ihre.mitarbeiterangebote.de';
+  const name = user ? [user.firstName, user.lastName].filter(Boolean).join(' ') : '';
+
+  useEffect(() => {
+    if (!anchor) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [anchor, onClose]);
+
+  const openDialog = (next: 'daten' | 'benachrichtigungen') => {
+    onClose();
+    setDialog(next);
+  };
+
+  return (
+    <>
+      {anchor ? (
+        <div
+          role="dialog"
+          aria-label="Mein Konto"
+          data-user-menu
+          onPointerEnter={onPointerEnter}
+          onPointerLeave={onPointerLeave}
+          className="fixed z-overlay flex w-[320px] max-w-[calc(100vw-32px)] flex-col gap-space-12 rounded-24 border border-border-subtle bg-bg-surface p-space-16 shadow-elevation-overlay"
+          style={{ top: anchor.bottom + 8, right: Math.max(16, window.innerWidth - anchor.right) }}
+        >
+          <div className="flex flex-col gap-space-4 px-space-8">
+            <p className="cdx-type-heading-h3 text-text-primary">{name}</p>
+            <p className="truncate cdx-type-body-small text-text-secondary">{user?.email}</p>
+          </div>
+          <ul className="m-0 flex list-none flex-col p-0">
+            <li>
+              <button type="button" className={rowClass} onClick={() => openDialog('daten')}>
+                <Icon name="user" size="md" />
+                Persönliche Daten
+              </button>
+            </li>
+            <li>
+              <button type="button" className={rowClass} onClick={() => openDialog('benachrichtigungen')}>
+                <Icon name="notification" size="md" />
+                Benachrichtigungen
+              </button>
+            </li>
+          </ul>
+          <div className="flex items-center gap-space-12 rounded-16 bg-bg-canvas p-space-12">
+            <QrCode value={`https://${host}`} size={96} label={`QR-Code für ${host}`} />
+            <div className="flex min-w-0 flex-col gap-space-4">
+              <p className="cdx-type-heading-h4 text-text-primary">Ihr Portal in der App</p>
+              <p className="cdx-type-body-small text-text-secondary">
+                Scannen Sie den Code mit der App „corporate benefits“ – sie öffnet direkt Ihr Vorteilsportal.
+              </p>
+            </div>
+          </div>
+          <Divider spacing={0} />
+          <Button
+            variant="tertiary"
+            size="sm"
+            className="self-start"
+            onClick={() => {
+              onClose();
+              logout();
+              navigate(paths.login, { replace: true });
+            }}
+          >
+            Abmelden
+          </Button>
+        </div>
+      ) : null}
+
+      <ResponsiveDialog
+        open={dialog === 'daten'}
+        onOpenChange={(next) => !next && setDialog(null)}
+        title="Persönliche Daten"
+        sheetHeight="m"
+        footer={<Button onClick={() => setDialog(null)}>Schließen</Button>}
+      >
+        <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-space-16 gap-y-space-8 cdx-type-body-medium">
+          <dt className="text-text-secondary">Name</dt>
+          <dd className="m-0 text-text-primary">{name}</dd>
+          <dt className="text-text-secondary">E-Mail-Adresse</dt>
+          <dd className="m-0 truncate text-text-primary">{user?.email}</dd>
+          <dt className="text-text-secondary">Vorteilsportal</dt>
+          <dd className="m-0 text-text-primary">{portal?.name ?? company.name}</dd>
+          <dt className="text-text-secondary">Adresse</dt>
+          <dd className="m-0 text-text-primary">{host}</dd>
+        </dl>
+      </ResponsiveDialog>
+
+      <ResponsiveDialog
+        open={dialog === 'benachrichtigungen'}
+        onOpenChange={(next) => !next && setDialog(null)}
+        title="Benachrichtigungen"
+        sheetHeight="m"
+        footer={<Button onClick={() => setDialog(null)}>Fertig</Button>}
+      >
+        <div className="flex flex-col">
+          <Switch
+            id="konto-newsletter"
+            label="E-Mail bei neuen Angeboten"
+            checked={newsletter}
+            onCheckedChange={(checked) => {
+              setNewsletter(checked);
+              writeJson('newsletter', checked);
+            }}
+          />
+          <Divider spacing={16} />
+          <Switch
+            id="konto-specials"
+            label="Erinnerung an neue Specials"
+            checked={premiumReminder}
+            onCheckedChange={setPremiumReminder}
+          />
+        </div>
+      </ResponsiveDialog>
+    </>
+  );
+}

@@ -41,7 +41,6 @@ Angebote, Banner, Logos, Texte, Rabatte und Entfernungen sind aus dem Portal üb
 | `/special/adventskalender` | Special | Angebote des Adventskalender-Specials |
 | `/karte` | Karte | Pins, Cluster, Vorschau, Standortliste |
 | `/merkliste` | Merkliste | Gemerkte Angebote als Liste |
-| `/profil` | Profil | Konto, Benachrichtigungen, Abmelden |
 | `/info/hilfe` | Hilfe & FAQ | Kontakt, Impressum und Datenschutz verlinkt der Footer auf corporate-benefits.de |
 
 ### Navigation
@@ -59,6 +58,10 @@ Eine Navigation für alle Größen: die **Gruppen-Navigation** (`group-navigatio
   Kategorie ein Chip, dahinter die Produktwelten. Die Chip-Reihe läuft rechts aus dem Bildschirm und lässt sich wischen.
   Der Knopf öffnet ein Mega-Menü über die Content-Breite: links alle Kategorien untereinander, rechts bis zu vier
   `kat-nav-banner` und die beliebtesten Angebote der gewählten Kategorie, unten die Produktwelten.
+- **Nutzer-Dropdown** (`layout/UserMenu.tsx`): Der Profil-Knopf öffnet beim Überfahren, per Klick oder Tastatur ein
+  Overlay mit Persönliche Daten, Benachrichtigungen (je ein Dialog), dem QR-Code des Portals für die App und Abmelden.
+  Eine eigene Profilseite gibt es nicht.
+- **Chip-Reihe:** Auf Touch-Geräten wird gewischt; mit Maus erscheinen Pfeil-Knöpfe, sobald die Reihe nicht passt.
 - **Kein Menü-Knopf:** Der Burger der Bibliothek ist ausgeblendet. Merkliste, Hilfe & Kontakt und Profil bleiben in jeder
   Breite in der Kopfzeile (unter 1000 px als eigene Icon-Buttons).
 - „Regionales" ist keine Kategorie mehr (höchstens 12 Punkte). Dafür gibt es den Filter „Entfernung"

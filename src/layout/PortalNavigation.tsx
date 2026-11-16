@@ -10,11 +10,11 @@ import { GroupNavigation, Icon, IconButton, type GroupProduct } from '@cb/ui';
 import { categories, findCategory } from "../data/categories";
 import { katNavTeasers, offers } from "../data/offers";
 import { CategoryBar } from "./CategoryBar";
+import { UserMenu } from "./UserMenu";
 import { productWorlds, searchPlaceholder } from "../data/portal";
 import { hashHref, paths } from "../lib/paths";
 import { useAuth } from "../state/auth";
 import { useDialogs } from "../state/dialogs";
-import { usePortalState } from "../state/portal";
 
 /** Produkte der Gruppe: das Vorteilsportal zuerst, dann die Produktwelten. */
 const PRODUCTS: (GroupProduct & { path: string })[] = [
@@ -45,11 +45,9 @@ const PRODUCTS: (GroupProduct & { path: string })[] = [
 export function PortalNavigation() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { bookmarks } = usePortalState();
   const { openDialog } = useDialogs();
   const categoryMatch = useMatch("/angebote/:kategorie");
   const worldMatch = useMatch("/welt/:id");
-  const bookmarksMatch = useMatch(paths.bookmarks);
   const [params] = useSearchParams();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -140,6 +138,66 @@ export function PortalNavigation() {
     };
   }, []);
 
+  const userName = user
+    ? [user.firstName, user.lastName].filter(Boolean).join(" ")
+    : undefined;
+
+  // Nutzer-Dropdown: öffnet beim Überfahren des Profil-Knopfs (Desktop), per Klick oder Tastatur.
+  // Die Bibliothek rendert den Knopf selbst – er wird am Namen bzw. an der Beschriftung erkannt.
+  const [userAnchor, setUserAnchor] = useState<DOMRect | null>(null);
+  const userCloseTimer = useRef<number | undefined>(undefined);
+  const keepUserMenu = () => window.clearTimeout(userCloseTimer.current);
+  const closeUserMenuSoon = () => {
+    keepUserMenu();
+    userCloseTimer.current = window.setTimeout(() => setUserAnchor(null), 250);
+  };
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const profileButton = (target: EventTarget | null) => {
+      const button = (target as Element | null)?.closest?.('button');
+      if (!button) return null;
+      const label = button.getAttribute('aria-label') ?? '';
+      const isProfile = button.hasAttribute('data-user-button') || label.startsWith('Profil') || (userName !== undefined && button.textContent?.trim() === userName);
+      return isProfile ? button : null;
+    };
+    const onOver = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      const button = profileButton(event.target);
+      if (!button) return;
+      window.clearTimeout(userCloseTimer.current);
+      setUserAnchor(button.getBoundingClientRect());
+    };
+    const onOut = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || !profileButton(event.target)) return;
+      window.clearTimeout(userCloseTimer.current);
+      userCloseTimer.current = window.setTimeout(() => setUserAnchor(null), 250);
+    };
+    const onClick = (event: MouseEvent) => {
+      const button = profileButton(event.target);
+      if (!button) return;
+      window.clearTimeout(userCloseTimer.current);
+      // Klick (Touch, Tastatur) schaltet um; mit der Maus ist das Menü durch das Überfahren schon offen.
+      setUserAnchor((current) => (current && event.detail === 0 ? null : button.getBoundingClientRect()));
+    };
+    const onOutside = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest?.('[data-user-menu]') || profileButton(target)) return;
+      setUserAnchor(null);
+    };
+    header.addEventListener('pointerover', onOver);
+    header.addEventListener('pointerout', onOut);
+    header.addEventListener('click', onClick);
+    document.addEventListener('pointerdown', onOutside);
+    return () => {
+      header.removeEventListener('pointerover', onOver);
+      header.removeEventListener('pointerout', onOut);
+      header.removeEventListener('click', onClick);
+      document.removeEventListener('pointerdown', onOutside);
+    };
+  }, [userName]);
+  useEffect(() => setUserAnchor(null), [location.pathname, location.search]);
+
   // Das Vollbildmenü schließt bei jedem Seitenwechsel (Kategorie, Produktwelt, Merkliste, Profil).
   useEffect(() => setMenuOpen(false), [location.pathname, location.search]);
 
@@ -169,9 +227,6 @@ export function PortalNavigation() {
   const activeItemId = world
     ? (params.get("kategorie") ?? undefined)
     : categoryMatch?.params.kategorie;
-  const userName = user
-    ? [user.firstName, user.lastName].filter(Boolean).join(" ")
-    : undefined;
 
   const select = (id: string) =>
     navigate(
@@ -214,9 +269,8 @@ export function PortalNavigation() {
             },
           },
         ]}
-        bookmarkActive={bookmarks.length > 0 || Boolean(bookmarksMatch)}
         onBookmarkClick={() => navigate(paths.bookmarks)}
-        onProfileClick={() => navigate(paths.profile)}
+        onProfileClick={() => undefined}
         userName={userName}
       />
       {navCollapsed ? (
@@ -262,8 +316,7 @@ export function PortalNavigation() {
                 variant="secondary"
                 size="md"
                 label="Merkliste"
-                aria-pressed={bookmarks.length > 0 || Boolean(bookmarksMatch)}
-                icon={<Icon name={bookmarks.length > 0 || bookmarksMatch ? 'bookmark/filled' : 'bookmark/outline'} size="md" />}
+                icon={<Icon name="bookmark/outline" size="md" />}
                 onClick={() => navigate(paths.bookmarks)}
               />
               <IconButton
@@ -278,12 +331,13 @@ export function PortalNavigation() {
                 size="md"
                 label={userName ? `Profil – ${userName}` : 'Profil'}
                 icon={<Icon name="user" size="md" />}
-                onClick={() => navigate(paths.profile)}
+                data-user-button=""
               />
             </>,
             mobileMetaNode
           )
         : null}
+      <UserMenu anchor={userAnchor} onClose={() => setUserAnchor(null)} onPointerEnter={keepUserMenu} onPointerLeave={closeUserMenuSoon} />
     </>
   );
 }

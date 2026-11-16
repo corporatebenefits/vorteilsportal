@@ -9,7 +9,6 @@ export const paths = {
   offer: (id: string) => `/angebot/${id}`,
   map: '/karte',
   bookmarks: '/merkliste',
-  profile: '/profil',
   info: (slug: string) => `/info/${slug}`,
   world: (id: string) => `/welt/${id}`,
   special: (id: string) => `/special/${id}`,

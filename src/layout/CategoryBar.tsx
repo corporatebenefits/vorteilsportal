@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Button, Chip, Icon, KatNavBanner, Logo } from '@cb/ui';
+import { Button, Chip, Icon, IconButton, KatNavBanner, Logo } from '@cb/ui';
+import { useMediaQuery } from '../lib/useMediaQuery';
 
 export interface CategoryBarItem {
   id: string;
@@ -101,6 +102,32 @@ export function CategoryBar({
     };
   }, [open]);
 
+  // Geräte mit Maus (Desktop) bekommen Pfeil-Knöpfe, sobald die Reihe nicht in die Breite passt; auf
+  // Touch-Geräten (Smartphone, Tablet) wird gewischt. Erkannt wird das Eingabegerät, nicht die Breite.
+  const hasMouse = useMediaQuery('(hover: hover) and (pointer: fine)');
+  const [canScroll, setCanScroll] = useState({ left: false, right: false });
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const update = () =>
+      setCanScroll({
+        left: scroller.scrollLeft > 4,
+        right: scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 4,
+      });
+    update();
+    scroller.addEventListener('scroll', update, { passive: true });
+    const resize = new ResizeObserver(update);
+    resize.observe(scroller);
+    return () => {
+      scroller.removeEventListener('scroll', update);
+      resize.disconnect();
+    };
+  }, [items.length, products.length]);
+  const scrollBy = (direction: -1 | 1) => {
+    const scroller = scrollerRef.current;
+    scroller?.scrollBy({ left: direction * Math.max(160, scroller.clientWidth * 0.7), behavior: 'smooth' });
+  };
+
   // Die aktive Kategorie rückt in den sichtbaren Bereich der Chip-Reihe.
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -128,6 +155,16 @@ export function CategoryBar({
           Alle Kategorien
         </Button>
         <span aria-hidden="true" className="h-space-24 w-px shrink-0 bg-divider-default" />
+        {hasMouse && canScroll.left ? (
+          <IconButton
+            variant="secondary"
+            size="sm"
+            className="shrink-0"
+            label="Kategorien zurückblättern"
+            icon={<Icon name="chevron-left" size="sm" />}
+            onClick={() => scrollBy(-1)}
+          />
+        ) : null}
         <ul
           ref={scrollerRef}
           className="m-0 flex min-w-0 flex-1 list-none gap-space-8 overflow-x-auto p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -157,6 +194,16 @@ export function CategoryBar({
           {/* Abstand am Ende der Reihe, damit der letzte Chip nicht am Bildschirmrand klebt. */}
           <li aria-hidden="true" className="w-space-16 shrink-0" />
         </ul>
+        {hasMouse && canScroll.right ? (
+          <IconButton
+            variant="secondary"
+            size="sm"
+            className="mr-space-16 shrink-0 md:mr-space-32"
+            label="Kategorien weiterblättern"
+            icon={<Icon name="chevron-right" size="sm" />}
+            onClick={() => scrollBy(1)}
+          />
+        ) : null}
       </nav>
 
       {open ? (

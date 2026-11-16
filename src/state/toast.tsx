@@ -70,7 +70,8 @@ export function ToastHost({ children }: { children: ReactNode }) {
           </Toast>
         ))}
         <ToastViewport
-          className={isDesktop ? undefined : 'inset-x-0 pb-[calc(env(safe-area-inset-bottom,0px)+var(--cdx-space-16))] items-center'}
+          // Desktop: unter der Kopfzeile, damit Merkliste, Kontakt und Profil bedienbar bleiben.
+          className={isDesktop ? '!top-[72px]' : 'inset-x-0 pb-[calc(env(safe-area-inset-bottom,0px)+var(--cdx-space-16))] items-center'}
         />
       </ToastProvider>
     </ToastContext.Provider>

@@ -184,7 +184,6 @@ function RegisterDialog({ open, onClose, onRegistered }: { open: boolean; onClos
 export function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const toast = useToast();
   const { login } = useAuth();
   const { openDialog } = useDialogs();
   const state = (location.state as LocationState | null) ?? {};
@@ -205,7 +204,6 @@ export function Login() {
   const enter = (address: string, firstName?: string, lastName?: string) => {
     const name = firstName ? { firstName, lastName: lastName ?? '' } : nameFromEmail(address);
     login({ email: address, portalId: portal.id, ...name });
-    toast({ variant: 'success', description: `Willkommen im Vorteilsportal, ${name.firstName}!` });
     navigate(state.from && state.from !== paths.login ? state.from : paths.home, { replace: true });
   };
 

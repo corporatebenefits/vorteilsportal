@@ -14,7 +14,6 @@ import { Angebote } from './pages/Angebote';
 import { Angebotsdetail } from './pages/Angebotsdetail';
 import { Karte } from './pages/Karte';
 import { Merkliste } from './pages/Merkliste';
-import { Profil } from './pages/Profil';
 import { InfoSeite } from './pages/InfoSeite';
 import { NotFound } from './pages/NotFound';
 
@@ -48,7 +47,6 @@ export function AppRoutes() {
             <Route path="angebot/:id" element={<Angebotsdetail />} />
             <Route path="karte" element={<Karte />} />
             <Route path="merkliste" element={<Merkliste />} />
-            <Route path="profil" element={<Profil />} />
             <Route path="info/:slug" element={<InfoSeite />} />
             <Route path="startseite" element={<Navigate to="/" replace />} />
             <Route path="*" element={<NotFound />} />
