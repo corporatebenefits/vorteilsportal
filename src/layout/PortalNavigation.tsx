@@ -299,8 +299,9 @@ export function PortalNavigation() {
             <CompanyLogo
               height={compactLogo ? 32 : 40}
               alt=""
-              // Das Artwork füllt die Pille ganz aus – wie im Figma-Knoten (6:1, ohne Innenabstand).
-              className="!px-space-0 [&_img]:!py-space-0"
+              // Das Artwork füllt die Pille ganz aus – wie im Figma-Knoten (6:1, ohne Innenabstand). Ohne weiße Fläche
+              // dahinter: Sie schimmerte an den runden Ecken als heller Rand durch.
+              className="!bg-transparent !px-space-0 [&_img]:rounded-36 [&_img]:!py-space-0"
               {...(unternehmen.logo ? { src: unternehmen.logo } : {})}
             />
           </Link>
