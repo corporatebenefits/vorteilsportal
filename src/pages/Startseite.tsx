@@ -1,4 +1,4 @@
-import { Logo, OfferSpecial, PremiumBanner, SectionHeader } from "@cb/ui";
+import { Icon, Logo, OfferSpecial, PremiumBanner, SectionHeader } from "@cb/ui";
 import { PageContainer } from "../layout/PageContainer";
 import { OfferFullsizeGrid, OfferGrid } from "../components/OfferCards";
 import { StartSidebar } from "../components/StartSidebar";
@@ -64,12 +64,15 @@ export function Startseite() {
               reminder ? premiumDeal.reminderText : premiumDeal.description
             }
             imageSrc={premiumDeal.image}
-            // Im Reiter steht neben „Premium-Deal" die Laufzeit des Deals.
+            // Die Laufzeit steht rechts neben dem Reiter (nicht darin), auf der Höhe seines Textes.
             offerSpecial={
-              <OfferSpecial level="high">
-                Premium-Deal{" "}
-                <span className="font-normal">· {premiumDeal.period}</span>
-              </OfferSpecial>
+              <span className="flex items-start gap-space-12">
+                <OfferSpecial level="high">Premium-Deal</OfferSpecial>
+                <span className="flex items-center gap-space-4 pt-space-8 cdx-type-label-badge text-text-primary">
+                  <Icon name="alarm" size="sm" />
+                  {premiumDeal.period}
+                </span>
+              </span>
             }
             cta={reminder ? premiumDeal.ctaActive : premiumDeal.cta}
             onClick={toggleReminder}
