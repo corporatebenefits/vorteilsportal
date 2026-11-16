@@ -10,7 +10,6 @@ import {
   DetailKampagnenBanner,
   DiscountBadge,
   Icon,
-  IconButton,
   SectionHeader,
   Tabs,
   TabsContent,
@@ -19,11 +18,12 @@ import {
 } from '@cb/ui';
 import { PageContainer } from '../layout/PageContainer';
 import { DetailSidebar } from '../components/DetailSidebar';
+import { OfferGallery } from '../components/OfferGallery';
 import { OfferFullsizeGrid, OfferGrid } from '../components/OfferCards';
 import { MapCanvas } from '../components/map/MapCanvas';
 import { MapMarker, PlacePin } from '../components/map/MapPins';
 import { findCategory } from '../data/categories';
-import { findOffer, offers, type Offer } from '../data/offers';
+import { findOffer, offerImages, offers, type Offer } from '../data/offers';
 import { confidentialityNotice } from '../data/portal';
 import { formatDaysLeft, formatDistance } from '../lib/format';
 import { similarOffers } from '../lib/offerQueries';
@@ -54,26 +54,16 @@ function MetaRow({ offer }: { offer: Offer }) {
   );
 }
 
-/** Motiv der Detailseite: eigenes Motiv, sonst das Banner in seinem Format — nie beschnitten. */
+/** Bilder der Detailseite als Galerie: gewähltes Bild groß, alle Bilder daneben, Wechsel wie ein Karussell. */
 function Hero({ offer }: { offer: Offer }) {
   const { isBookmarked, toggleBookmark } = usePortalState();
-  const bookmarked = isBookmarked(offer.id);
-  const src = offer.detail?.hero ?? offer.image;
-  if (!src) return null;
-  const aspect = offer.detail?.hero ? 'aspect-[280/170]' : offer.format === 'bigsize' ? 'aspect-[196/151]' : 'aspect-[318/151]';
   return (
-    <figure className={offer.format === 'bigsize' && !offer.detail?.hero ? 'relative max-w-[480px]' : 'relative max-w-[640px]'}>
-      <img src={src} alt={`Motiv zum Angebot von ${offer.brand}`} className={`block w-full rounded-24 object-cover ${aspect}`} />
-      <IconButton
-        variant="glass"
-        size="sm"
-        label={bookmarked ? 'Von der Merkliste entfernen' : 'Auf die Merkliste'}
-        aria-pressed={bookmarked}
-        icon={<Icon name={bookmarked ? 'bookmark/filled' : 'bookmark/outline'} size="md" />}
-        onClick={() => toggleBookmark(offer.id)}
-        className="absolute right-space-16 top-space-16"
-      />
-    </figure>
+    <OfferGallery
+      images={offerImages(offer)}
+      brand={offer.brand}
+      bookmarked={isBookmarked(offer.id)}
+      onToggleBookmark={() => toggleBookmark(offer.id)}
+    />
   );
 }
 

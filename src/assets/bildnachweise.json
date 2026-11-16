@@ -257,5 +257,19 @@
     "author": "Markeninhaber",
     "license": "Markenzeichen des Anbieters",
     "source": "https://www.warehouse-one.de/"
+  },
+  {
+    "file": "galerie/subway-1.jpg",
+    "title": "File:Subway Footlong Signature Sandwiches.jpg",
+    "author": "Provided by Subway",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Subway_Footlong_Signature_Sandwiches.jpg"
+  },
+  {
+    "file": "galerie/subway-2.jpg",
+    "title": "File:Subway The Beast Footlong Sub.jpg",
+    "author": "Gerardo Moya for Getty Images",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Subway_The_Beast_Footlong_Sub.jpg"
   }
 ]

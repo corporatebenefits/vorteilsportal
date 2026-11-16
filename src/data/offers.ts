@@ -68,6 +68,27 @@ export interface Offer {
 const bannerFiles = import.meta.glob<string>('../assets/angebote/*.jpg', { eager: true, import: 'default' });
 const logoFiles = import.meta.glob<string>('../assets/logos/*.png', { eager: true, import: 'default' });
 const detailFiles = import.meta.glob<string>('../assets/detail/*.{jpg,png}', { eager: true, import: 'default' });
+const galleryFiles = import.meta.glob<string>('../assets/galerie/*.jpg', { eager: true, import: 'default' });
+/** Weitere Bilder eines Angebots für die Galerie der Detailseite: `assets/galerie/<id>-<n>.jpg`. */
+const gallery = (id: string) =>
+  Object.keys(galleryFiles)
+    .filter((file) => file.startsWith(`../assets/galerie/${id}-`))
+    .sort()
+    .map((file) => galleryFiles[file]!);
+/** Alle Bilder eines Angebots: Motiv oder Banner zuerst, dann weitere Bilder, Kampagnenmotiv und Markenlogo. */
+export const offerImages = (offer: Offer): string[] => [
+  ...new Set(
+    [
+      offer.detail?.hero ?? offer.image,
+      ...gallery(offer.id),
+      offer.detail?.hero ? offer.image : undefined,
+      offer.detail?.campaign,
+      offer.logo,
+    ].filter(
+      (src): src is string => Boolean(src)
+    )
+  ),
+];
 const banner = (id: string) => bannerFiles[`../assets/angebote/${id}.jpg`];
 const logo = (id: string) => logoFiles[`../assets/logos/${id}.png`];
 const detailFile = (name: string) => detailFiles[`../assets/detail/${name}`]!;

@@ -179,3 +179,21 @@ header nav[aria-label='Weitere Produkte'] > ul {
 :root:root {
   --cdx-layout-container-max: 1400px;
 }
+
+/* Galerie der Detailseite: Der aktive Abschnitt der Pagination füllt sich; an seinem Ende wechselt das Bild. */
+@keyframes cb-gallery-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.cb-gallery-progress {
+  animation: cb-gallery-progress linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-gallery-progress {
+    animation: none;
+  }
+}

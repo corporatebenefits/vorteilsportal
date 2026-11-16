@@ -353,7 +353,7 @@ export function CategoryBar({
       // Angedockt unter der Kopfzeile – der Inhalt läuft darunter durch. Desktop: weiße Fläche wie die Kopfzeile,
       // oben eine dezente Trennlinie über die Content-Breite (`after`). Mobil und Tablet: Seitenfläche.
       // `before`: Seitenfläche hinter den runden Unterkanten der mobilen Kopfzeile, damit dort kein Inhalt durchscheint.
-      className={`cb-category-row sticky z-[calc(var(--cdx-z-sticky)-1)] bg-bg-canvas before:absolute before:inset-x-0 before:bottom-full before:h-space-40 before:bg-bg-canvas before:content-[''] md:bg-bg-surface md:before:bg-bg-surface md:after:absolute md:after:inset-x-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:after:top-0 md:after:h-px md:after:bg-divider-default md:after:content-[''] ${PAGE_CONTAINER} ${chipsFit ? "" : "!pr-space-0"}`}
+      className={`cb-category-row sticky z-[calc(var(--cdx-z-sticky)-1)] bg-bg-canvas before:absolute before:inset-x-0 before:bottom-full before:h-space-40 before:bg-bg-canvas before:content-[''] md:bg-bg-surface md:before:bg-bg-surface md:after:absolute md:after:inset-x-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:after:top-0 md:after:h-px md:after:bg-neutral-100 md:after:content-[''] ${PAGE_CONTAINER} ${chipsFit ? "" : "!pr-space-0"}`}
       style={{ top: stickyTop }}
     >
       {/* Die Chip-Reihe läuft rechts bis an den Bildschirmrand und darüber hinaus (seitlich wischen). */}
