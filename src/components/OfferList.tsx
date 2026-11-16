@@ -10,7 +10,7 @@ import { usePortalState } from '../state/portal';
 /**
  * Bild einer Listenzeile, angelehnt an das mobile `bigsize-banner`: Markenlogo (oder das Banner, wenn kein Logo
  * vorliegt) auf weißer Fläche mit `radius/16`, ohne Rahmen. Ein Offer-Special-Reiter sitzt wie bei den Bannern
- * hinter dem Bild (Überlappung 27, sichtbar 29) und ist so breit wie es. Das Discount-Badge liegt rechts unten
+ * hinter dem Bild (Überlappung 27, sichtbar 29) und ist so breit wie es. Das Discount-Badge liegt rechts unten zur Hälfte
  * auf dem Bild.
  */
 function OfferThumb({ offer }: { offer: Offer }) {
@@ -23,7 +23,7 @@ function OfferThumb({ offer }: { offer: Offer }) {
         </div>
       ) : null}
       <div className="relative">
-        <div className="flex h-[96px] items-center justify-center overflow-hidden rounded-16 bg-bg-surface px-space-12 pb-space-24 pt-space-12 sm:h-[104px]">
+        <div className="flex h-[96px] items-center justify-center overflow-hidden rounded-16 bg-bg-surface px-space-12 pb-space-16 pt-space-12 sm:h-[104px]">
           {src ? (
             <img src={src} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
           ) : (
@@ -31,7 +31,7 @@ function OfferThumb({ offer }: { offer: Offer }) {
           )}
         </div>
         {offer.discount ? (
-          <span className="absolute -bottom-space-8 -right-space-4">
+          <span className="absolute bottom-space-0 right-space-0 translate-y-1/2">
             <DiscountBadge discount={offer.discount} size="sm" border="canvas" />
           </span>
         ) : null}
