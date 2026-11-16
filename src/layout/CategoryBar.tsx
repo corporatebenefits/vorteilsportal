@@ -233,21 +233,21 @@ export function CategoryBar({
       aria-label={item.label}
       className={`flex min-w-0 flex-col gap-space-24 bg-neutral-50 p-space-16 md:p-space-32 ${className}`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-space-12">
-        <h2 className="cdx-type-heading-h2 text-text-primary">{item.label}</h2>
-        <button
-          type="button"
-          className={`${linkClass} cdx-type-label-button-m`}
-          onClick={() => onSelect(item.id)}
-        >
-          Alle Angebote in {item.label}
-          <Icon name="arrow-right" size="sm" />
-        </button>
-      </div>
-
       {/* Drei Spalten: links die Unterkategorien als Liste, daneben die beliebten Marken als Namensliste (ohne Logo),
-          rechts die vier Kat-Nav-Teaser als Block aus zwei mal zwei. */}
-      <div className="grid grid-cols-1 gap-space-24 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,min(424px,46%))]">
+          rechts die vier Kat-Nav-Teaser als Block aus zwei mal zwei – der Block beginnt oben auf Höhe des Kopfs. */}
+      <div className="grid grid-cols-1 gap-space-24 lg:grid-rows-[auto_1fr] sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,min(424px,46%))]">
+        {/* Kopf: Kategoriename, direkt daneben der Verweis auf alle Angebote. */}
+        <div className="flex flex-wrap items-baseline gap-x-space-16 gap-y-space-4 sm:col-span-2">
+          <h2 className="cdx-type-heading-h2 text-text-primary">{item.label}</h2>
+          <button
+            type="button"
+            className={`${linkClass} cdx-type-label-button-m`}
+            onClick={() => onSelect(item.id)}
+          >
+            Alle Angebote in {item.label}
+            <Icon name="arrow-right" size="sm" />
+          </button>
+        </div>
         {item.sub?.length ? (
           <div className="flex min-w-0 flex-col gap-space-12">
             <p className="cdx-type-heading-h3 border-0 border-b border-solid border-divider-default pb-space-12 text-text-primary">
@@ -293,7 +293,7 @@ export function CategoryBar({
           <div />
         )}
         {item.teasers?.length ? (
-          <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 sm:col-span-2 lg:col-span-1 lg:col-start-3">
+          <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
             {item.teasers.map((teaser) => (
               <li key={teaser.id}>
                 <KatNavBanner
