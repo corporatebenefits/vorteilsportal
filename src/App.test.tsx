@@ -60,7 +60,7 @@ describe('Vorteilsportal', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Special: Adventskalender' })).toBeInTheDocument();
 
     const worlds = screen.getByRole('navigation', { name: 'Weitere Produkte' });
-    expect(within(worlds).getAllByRole('link').map((link) => link.textContent)).toEqual(['cb-experience', 'cb-mystay+', 'cb-cars']);
+    expect(within(worlds).getAllByRole('link').map((link) => link.textContent)).toEqual(['Tickets', 'mystay+', 'Mitarbeiterautohaus']);
     expect(within(screen.getByRole('navigation', { name: 'Hauptnavigation' })).getAllByRole('link')).toHaveLength(12);
   });
 
@@ -103,8 +103,8 @@ describe('Vorteilsportal', () => {
     // In der Produktwelt stehen die übrigen Produkte in der Navigation, das Vorteilsportal zuerst.
     expect(within(screen.getByRole('navigation', { name: 'Weitere Produkte' })).getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Vorteilsportal',
-      'cb-mystay+',
-      'cb-cars',
+      'mystay+',
+      'Mitarbeiterautohaus',
     ]);
   });
 });

@@ -84,3 +84,57 @@ body {
 .cb-banner-card {
   max-width: none;
 }
+
+/*
+ * Navigation in Montserrat: die Chips der Kategorie-Zeile und die Navigationspunkte der
+ * Gruppen-Navigation (in @cb/ui Open Sans).
+ */
+.cb-category-chips .cdx-chip,
+.cb-category-chips .cdx-chip *,
+header nav[aria-label='Hauptnavigation'] a,
+header nav[aria-label='Weitere Produkte'] a {
+  font-family: var(--cdx-font-family-headline);
+}
+/* Sprungziele (Abschnitte der Liste) liegen unter Kopfzeile und Kategorie-Zeile frei. */
+[id^='abschnitt-'] {
+  scroll-margin-top: 160px;
+}
+
+/*
+ * Produkte in der Gruppen-Navigation („Weitere Produkte"): cb-Signet + Appendix des Produkts in
+ * seiner Markenfarbe und in Versalien, ohne Schriftzug. Markenfarben der Produkt-Logos sind
+ * Artwork-Werte (Regelwerk §3.4), keine UI-Token.
+ */
+:root {
+  --cb-produkt-tickets: #9d69e6;
+  --cb-produkt-mystay: #b28a5b;
+  --cb-produkt-autohaus: #11a629;
+}
+/* Appendix: Montserrat ExtraBold 12/16 (Größe von `label/badge`), Versalien, leicht gesperrt. */
+.cb-produkt-appendix,
+header nav[aria-label='Weitere Produkte'] a[href*='/welt/'] {
+  font: 800 var(--cdx-font-size-12, 12px) / var(--cdx-line-height-16, 16px) var(--cdx-font-family-headline);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+header nav[aria-label='Weitere Produkte'] a[href$='/welt/experience'] {
+  color: var(--cb-produkt-tickets);
+}
+header nav[aria-label='Weitere Produkte'] a[href$='/welt/mystay'] {
+  color: var(--cb-produkt-mystay);
+}
+header nav[aria-label='Weitere Produkte'] a[href$='/welt/cars'] {
+  color: var(--cb-produkt-autohaus);
+}
+
+/*
+ * Montserrat läuft breiter als Open Sans: Mit den Abständen der Bibliothek bräuchte Zeile 2 rund
+ * 1320 px und würde in jeder Breite einklappen (Inhalt max. 1280). Etwas engere Abstände halten die
+ * zwölf Kategorien und drei Produkte bei voller Inhaltsbreite in einer Reihe.
+ */
+header nav[aria-label='Hauptnavigation'] > ul {
+  column-gap: var(--cdx-space-8);
+}
+header nav[aria-label='Weitere Produkte'] > ul {
+  gap: var(--cdx-space-16);
+}

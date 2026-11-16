@@ -8,7 +8,8 @@ import {
 } from "react-router-dom";
 import { GroupNavigation, Icon, IconButton, type GroupProduct } from '@cb/ui';
 import { categories, findCategory } from "../data/categories";
-import { katNavTeasers, offers } from "../data/offers";
+import { katNavTeasers, offers } from '../data/offers';
+import { modeSections } from '../data/mode';
 import { CategoryBar } from "./CategoryBar";
 import { UserMenu } from "./UserMenu";
 import { productWorlds, searchPlaceholder } from "../data/portal";
@@ -28,7 +29,8 @@ const PRODUCTS: (GroupProduct & { path: string })[] = [
   ...productWorlds.map((world) => ({
     id: world.id,
     company: world.company,
-    label: world.label,
+    // In der Navigation steht das Appendix des Produkts (Signet + Name in Markenfarbe).
+    label: world.appendix,
     description: world.claim,
     path: paths.world(world.id),
   })),
@@ -284,19 +286,24 @@ export function PortalNavigation() {
             top: scopeOffers
               .filter((offer) => offer.category === item.id)
               .sort((a, b) => b.popularity - a.popularity)
-              .slice(0, 6)
-              .map((offer) => ({
-                id: offer.id,
-                label: offer.brand,
-                discount: offer.discount || 'Sonderkonditionen',
-                onSelect: () => navigate(paths.offer(offer.id)),
-              })),
+              .slice(0, 5)
+              .map((offer) => ({ id: offer.id, label: offer.brand, onSelect: () => navigate(paths.offer(offer.id)) })),
             teasers: katNavTeasers(item.id).map((offer) => ({
               id: offer.id,
               image: offer.image!,
-              alt: `${offer.brand}: ${offer.discountText}`,
+              brand: offer.brand,
+              text: offer.discountText,
               onSelect: () => navigate(paths.offer(offer.id)),
             })),
+            // Mode ist wie im Portal gegliedert: Die Abschnitte der Listenansicht sind die Unterkategorien.
+            ...(item.id === 'mode' && !world
+              ? {
+                  sub: modeSections.map((section, index) => ({
+                    label: section.title,
+                    onSelect: () => navigate(paths.category('mode'), { state: { section: index } }),
+                  })),
+                }
+              : {}),
           }))}
           activeId={activeItemId}
           allLabel={world ? `Alle Angebote in ${world.label}` : "Alle Angebote"}

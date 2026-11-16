@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, Chip, FilterBar, SectionHeader, type ActiveFilter, type FilterGroup } from '@cb/ui';
 import { PageContainer } from '../layout/PageContainer';
 import { OfferList } from '../components/OfferList';
@@ -28,6 +28,14 @@ export function Angebote({ scope = 'kategorie' }: { scope?: 'kategorie' | 'welt'
   const { kategorie, id } = useParams();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Sprung aus dem Mega-Menü zu einem Abschnitt der gegliederten Liste (Unterkategorie).
+  const targetSection = (location.state as { section?: number } | null)?.section;
+  useEffect(() => {
+    if (targetSection === undefined) return;
+    const frame = requestAnimationFrame(() => document.getElementById(`abschnitt-${targetSection}`)?.scrollIntoView({ block: 'start' }));
+    return () => cancelAnimationFrame(frame);
+  }, [targetSection, location.key]);
   const [minDiscount, setMinDiscount] = useState<number | null>(null);
   const [maxDistance, setMaxDistance] = useState<number | null>(null);
 

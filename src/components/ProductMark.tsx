@@ -1,0 +1,33 @@
+import { Logo } from '@cb/ui';
+
+/**
+ * Appendix der Produkte wie im Logo-Set von @cb/ui (Tickets, mystay+, Mitarbeiterautohaus) mit der
+ * Markenfarbe des jeweiligen Produkt-Logos. Logo-Farben sind Artwork-Werte und von der Token-Regel
+ * ausgenommen (Regelwerk §3.4) – sie stehen in `styles.css` als `--cb-produkt-*`.
+ */
+const MARKS: Record<string, { name: string; color: string }> = {
+  experience: { name: 'Tickets', color: 'var(--cb-produkt-tickets)' },
+  mystay: { name: 'mystay+', color: 'var(--cb-produkt-mystay)' },
+  cars: { name: 'Mitarbeiterautohaus', color: 'var(--cb-produkt-autohaus)' },
+};
+
+export const hasProductMark = (id: string) => id in MARKS;
+
+/**
+ * Produkt-Kennzeichnung: cb-Signet, rechts daneben das Appendix des Produkts in Versalien und in
+ * seiner Farbe – ohne den Schriftzug „corporate benefits".
+ */
+export function ProductMark({ id, height = 16 }: { id: string; height?: number }) {
+  const mark = MARKS[id];
+  if (!mark) return null;
+  return (
+    <span className="inline-flex items-center gap-space-8">
+      <span aria-hidden="true" className="inline-flex">
+        <Logo signetOnly design="dark" height={height} />
+      </span>
+      <span className="cb-produkt-appendix" style={{ color: mark.color }}>
+        {mark.name}
+      </span>
+    </span>
+  );
+}
