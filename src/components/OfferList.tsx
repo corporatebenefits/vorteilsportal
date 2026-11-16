@@ -59,7 +59,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
       <OfferThumb offer={offer} />
       {/* Mit Reiter beginnt der Text 29 px tiefer – so liegt die Überschrift auf Höhe der Bildoberkante. */}
       <div
-        className={`flex min-w-0 flex-1 flex-col gap-space-12 ${offer.special ? 'pt-[29px]' : ''}`}
+        className={`flex min-w-0 flex-1 flex-col gap-space-8 ${offer.special ? 'pt-[29px]' : ''}`}
       >
         <div className="flex min-w-0 flex-col gap-space-4">
           <Heading className="cdx-type-heading-h3 !text-[18px] !leading-[22px] text-text-primary">
