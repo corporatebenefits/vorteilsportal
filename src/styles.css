@@ -288,3 +288,22 @@ html[data-nav-hidden] .cb-anchor-bar {
     transform: translateY(20px);
   }
 }
+
+/* Premium-Deal ab 760 px: mindestens so hoch wie die höchsten Fullsize-Banner (356 px). Panel und Bildbereich füllen die
+   Höhe, der CTA steht am Fuß des Panels. */
+@media (min-width: 760px) {
+  .cb-premium-deal {
+    display: flex;
+    min-height: 356px;
+  }
+  .cb-premium-deal > div {
+    flex: 1 1 auto;
+  }
+  .cb-premium-deal > div > div:first-child > .cdx-button,
+  .cb-premium-deal > div > div:first-child > :last-child {
+    margin-top: auto;
+  }
+  .cb-premium-deal > div > div:last-child {
+    aspect-ratio: auto;
+  }
+}
