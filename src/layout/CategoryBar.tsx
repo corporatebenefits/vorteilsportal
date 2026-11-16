@@ -199,8 +199,8 @@ export function CategoryBar({
       resize.disconnect();
     };
   }, [items.length, products.length]);
-  // Der Knopf „Alle Kategorien" erscheint nur, wenn die Kategorie-Chips nicht mehr nebeneinander in die
-  // Content-Breite (höchstens 1400 px) passen. Gemessen wird die natürliche Breite der Kategorie-Chips.
+  // Der Knopf „Alle Kategorien" erscheint nur, wenn die Chips (Kategorien und Produkte) nicht mehr nebeneinander in die
+  // Content-Breite (höchstens 1400 px) passen. Gemessen wird die natürliche Breite der Chip-Reihe.
   const [chipsFit, setChipsFit] = useState(false);
   useEffect(() => {
     const root = rootRef.current;
@@ -220,7 +220,7 @@ export function CategoryBar({
     resize.observe(root);
     void document.fonts?.ready.then(update);
     return () => resize.disconnect();
-  }, [items.length]);
+  }, [items.length, products.length]);
   useEffect(() => {
     if (chipsFit) setOpen(false);
   }, [chipsFit]);
@@ -427,6 +427,7 @@ export function CategoryBar({
           {products.map((product) => (
             <li
               key={product.id}
+              data-category-chip
               className="shrink-0"
               {...(hasMouse
                 ? {
