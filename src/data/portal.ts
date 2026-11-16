@@ -47,7 +47,7 @@ export const productWorlds = [
     label: 'Experiences',
     appendix: 'Experiences',
     title: 'Experiences',
-    claim: 'Erlebnisse, Shows und Events zu Mitarbeiterkonditionen.',
+    claim: 'Redaktionell ausgewählte Angebote in Ihrer Stadt erkunden: Events, Shows und Erlebnisse zu Mitarbeiterkonditionen.',
     categories: ['tickets', 'freizeit'],
   },
   {
@@ -56,7 +56,7 @@ export const productWorlds = [
     label: 'mystay+',
     appendix: 'mystay+',
     title: 'mystay+',
-    claim: 'Reisen und Übernachtungen zu Mitarbeiterkonditionen.',
+    claim: 'Rabattierte Hotels finden und die passende Reise direkt buchen.',
     categories: ['reisen'],
   },
   {
@@ -65,7 +65,7 @@ export const productWorlds = [
     label: 'Cars',
     appendix: 'Cars',
     title: 'Cars',
-    claim: 'Leasing, Miete und Zubehör rund ums Auto zu Mitarbeiterkonditionen.',
+    claim: 'Neuwagen zu Mitarbeiterkonditionen konfigurieren und kaufen.',
     categories: ['auto'],
   },
 ] as const;
