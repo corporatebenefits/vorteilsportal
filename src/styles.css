@@ -249,3 +249,30 @@ html[data-nav-hidden] .cb-anchor-bar {
   border-radius: 999px;
   background: var(--cdx-color-neutral-300);
 }
+
+/* Premium-Deal: CI-Hintergrundbild über die ganze Karte, darüber eine Abdunklung für lesbaren hellen Text. Panel
+   und Bildbereich sind durchsichtig; rechts steht nur die Illustration (eingepasst). Der CTA ist ein Primary-Button
+   im Dark-Design (Light Sky auf dunklem Grund). */
+.cb-premium-deal,
+.cb-premium-deal > div:last-child {
+  background:
+    linear-gradient(rgba(20, 20, 26, 0.5), rgba(20, 20, 26, 0.5)),
+    var(--cb-premium-bg) center / cover no-repeat !important;
+}
+.cb-premium-deal > div > div,
+.cb-premium-deal > div:last-child > div > div {
+  background: transparent !important;
+}
+.cb-premium-deal > div > div:last-child img {
+  object-fit: contain !important;
+  padding: 16px;
+}
+.cb-premium-deal .cdx-button {
+  background: var(--cdx-color-brand-light-sky-300) !important;
+  color: var(--cdx-color-brand-jet-black-300) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.cb-premium-deal .cdx-button:hover {
+  background: var(--cdx-color-brand-light-sky-100) !important;
+}

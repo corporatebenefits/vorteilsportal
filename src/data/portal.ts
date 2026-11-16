@@ -1,4 +1,5 @@
-import premiumDealImg from '../assets/kampagnen/premium-deal.png';
+import premiumDealImg from '../assets/kampagnen/premium-deal-technik.svg';
+import ciBackground from '../assets/hero/buehne-start.jpg';
 import mercedesBenzLogo from '../assets/unternehmen/mercedes-benz.png';
 import type { FooterColumn, FooterLink } from '@cb/ui';
 import { hashHref, paths } from '../lib/paths';
@@ -83,7 +84,8 @@ export const findProductWorld = (id: string | undefined) => productWorlds.find((
 /** Special der Startseite im `premium-banner` zwischen Fullsize- und Bigsize-Raster. */
 /**
  * Premium-Deal der Startseite (`premium-banner`), Inhalte und Motiv nach der Figma-Vorlage (826:3): Ankündigung des
- * monatlichen Deals mit Erinnerung – kein Produktbild. Laufzeit und Kategorie entsprechen dem Motiv.
+ * monatlichen Deals mit Erinnerung – kein Produktbild. Die Karte liegt auf dem CI-Hintergrundbild, rechts steht nur
+ * eine Illustration der Kategorie.
  */
 export const premiumDeal = {
   period: 'vom 15.09. - 21.09.',
@@ -95,8 +97,10 @@ export const premiumDeal = {
   reminderText: 'Ihre Erinnerung ist eingeschaltet. Wir benachrichtigen Sie, sobald der Premium Deal live ist.',
   cta: 'Erinnerung einschalten',
   ctaActive: 'Erinnerung ausschalten',
+  /** Illustration im Bildbereich: nur einige Elektronikartikel (Linienzeichnung, transparent). */
   image: premiumDealImg,
-  imageAlt: 'Premium Deal: Ankündigung des Deals aus der Kategorie Technik',
+  /** CI-Hintergrundbild der ganzen Karte. */
+  background: ciBackground,
 };
 
 export const adventSpecial = {

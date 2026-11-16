@@ -1,13 +1,13 @@
-import { Logo, OfferSpecial, PremiumBanner, SectionHeader } from '@cb/ui';
-import { PageContainer } from '../layout/PageContainer';
-import { OfferFullsizeGrid, OfferGrid } from '../components/OfferCards';
-import { StartSidebar } from '../components/StartSidebar';
-import { PortalSkyscraper } from '../components/PortalSkyscraper';
-import { pickOffers, startBigsizeIds, startFullsizeIds } from '../data/offers';
-import { useState } from 'react';
-import { premiumDeal, unternehmen } from '../data/portal';
-import { readJson, writeJson } from '../lib/storage';
-import { useAuth } from '../state/auth';
+import { Logo, OfferSpecial, PremiumBanner, SectionHeader } from "@cb/ui";
+import { PageContainer } from "../layout/PageContainer";
+import { OfferFullsizeGrid, OfferGrid } from "../components/OfferCards";
+import { StartSidebar } from "../components/StartSidebar";
+import { PortalSkyscraper } from "../components/PortalSkyscraper";
+import { pickOffers, startBigsizeIds, startFullsizeIds } from "../data/offers";
+import { useState } from "react";
+import { premiumDeal, unternehmen } from "../data/portal";
+import { readJson, writeJson } from "../lib/storage";
+import { useAuth } from "../state/auth";
 
 /**
  * Vorteilsportal | Startseite nach der Seitenvorlage von @cb/ui (Figma 1026:2):
@@ -18,10 +18,12 @@ import { useAuth } from '../state/auth';
 export function Startseite() {
   const { user } = useAuth();
   // Erinnerung an den Premium-Deal: bleibt im Browser gespeichert.
-  const [reminder, setReminder] = useState(() => readJson('premium-deal-erinnerung', false));
+  const [reminder, setReminder] = useState(() =>
+    readJson("premium-deal-erinnerung", false),
+  );
   const toggleReminder = () =>
     setReminder((value) => {
-      writeJson('premium-deal-erinnerung', !value);
+      writeJson("premium-deal-erinnerung", !value);
       return !value;
     });
 
@@ -32,30 +34,53 @@ export function Startseite() {
         <div className="flex flex-col gap-space-16">
           <SectionHeader
             as="h1"
-            title={user ? `Willkommen, ${user.firstName}!` : 'Willkommen!'}
+            title={user ? `Willkommen, ${user.firstName}!` : "Willkommen!"}
             lead={`Ihre Mitarbeiterangebote bei ${unternehmen.name} – hier sind die aktuellen Vorteile.`}
             className="mb-0"
           />
 
-          <OfferFullsizeGrid offers={pickOffers(startFullsizeIds)} label="Aktuelle Angebote" />
+          <OfferFullsizeGrid
+            offers={pickOffers(startFullsizeIds)}
+            label="Aktuelle Angebote"
+          />
         </div>
 
         {/* Premium-Deal nach der Figma-Vorlage: Ankündigung mit Erinnerung statt eines Links zum Angebot. */}
-        <PremiumBanner
-          brandName="corporate benefits"
-          brandLogo={<Logo design="light" height={32} />}
-          period={premiumDeal.period}
-          category={premiumDeal.category}
-          exclusivity={premiumDeal.exclusivity}
-          description={reminder ? premiumDeal.reminderText : premiumDeal.description}
-          imageSrc={premiumDeal.image}
-          offerSpecial={<OfferSpecial level="high">Premium-Deal</OfferSpecial>}
-          cta={reminder ? premiumDeal.ctaActive : premiumDeal.cta}
-          onClick={toggleReminder}
-          bookmark={false}
-        />
+        <div
+          style={{
+            ["--cb-premium-bg" as string]: `url(${premiumDeal.background})`,
+          }}
+        >
+          <PremiumBanner
+            // CI-Hintergrundbild über die ganze Karte (mit Abdunklung für die Lesbarkeit); Panel und Bildbereich sind
+            // dafür durchsichtig, rechts steht nur die Illustration.
+            className="cb-premium-deal"
+            brandName="corporate benefits"
+            brandLogo={<Logo design="light" height={32} />}
+            period={premiumDeal.period}
+            category={premiumDeal.category}
+            exclusivity={premiumDeal.exclusivity}
+            description={
+              reminder ? premiumDeal.reminderText : premiumDeal.description
+            }
+            imageSrc={premiumDeal.image}
+            // Im Reiter steht neben „Premium-Deal" die Laufzeit des Deals.
+            offerSpecial={
+              <OfferSpecial level="high">
+                Premium-Deal{" "}
+                <span className="font-normal">· {premiumDeal.period}</span>
+              </OfferSpecial>
+            }
+            cta={reminder ? premiumDeal.ctaActive : premiumDeal.cta}
+            onClick={toggleReminder}
+            bookmark={false}
+          />
+        </div>
 
-        <OfferGrid offers={pickOffers(startBigsizeIds)} label="Weitere Angebote" />
+        <OfferGrid
+          offers={pickOffers(startBigsizeIds)}
+          label="Weitere Angebote"
+        />
       </div>
     </PageContainer>
   );
