@@ -115,7 +115,7 @@ export function CategoryBar({
     ? items.find((item) => item.id === flyoutId)
     : undefined;
   const rowClass = (highlighted: boolean) =>
-    `flex w-full cursor-pointer items-center justify-between gap-space-8 rounded-12 border-0 px-space-16 py-space-8 text-left cdx-type-label-button-l text-text-primary hover:bg-bg-hover ${
+    `flex w-full cursor-pointer items-center justify-between gap-space-8 rounded-12 border-0 px-space-16 py-space-12 text-left cdx-type-label-button-l text-text-primary hover:bg-bg-hover ${
       highlighted ? "bg-neutral-100 font-extrabold" : "bg-transparent"
     }`;
   const linkClass =
@@ -190,12 +190,19 @@ export function CategoryBar({
       offset - (scroller.clientWidth - chip.offsetWidth) / 2;
   }, [activeId]);
 
+  // Unterkategorien auf zwei Listen-Spalten verteilt; bis sechs Einträge genügt die erste.
+  const subColumns = <T,>(entries: T[]): T[][] => {
+    if (entries.length <= 6) return [entries, []];
+    const half = Math.ceil(entries.length / 2);
+    return [entries.slice(0, half), entries.slice(half)];
+  };
+
   // Inhalt zu einer Kategorie: Kat-Nav-Teaser, Unterkategorien, beliebte Marken. Steht rechts im Mega-Menü
   // und allein im Flyout, das beim Überfahren eines Kategorie-Chips aufgeht.
   const pane = (item: CategoryBarItem, className: string) => (
     <section
       aria-label={item.label}
-      className={`flex min-w-0 flex-col gap-space-12 bg-neutral-50 p-space-16 md:px-space-32 md:py-space-12 ${className}`}
+      className={`flex min-w-0 flex-col gap-space-24 bg-neutral-50 p-space-16 md:p-space-32 ${className}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-space-12">
         <h2 className="cdx-type-heading-h2 text-text-primary">{item.label}</h2>
@@ -209,38 +216,42 @@ export function CategoryBar({
         </button>
       </div>
 
-      {/* Kat-Nav-Teaser direkt unter Titel und „Alle Angebote": immer vier nebeneinander (mobil zwei pro Reihe). */}
-      {item.teasers?.length ? (
-        <ul className="m-0 grid list-none grid-cols-2 gap-space-12 p-0 lg:grid-cols-4">
-          {item.teasers.map((teaser) => (
-            <li key={teaser.id}>
-              <KatNavBanner
-                fluid
-                imageSrc={teaser.image}
-                imageAlt={teaser.alt}
-                onClick={teaser.onSelect}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {/* Unterkategorien spaltenweise in fester Reihenfolge; Hover und Fokus hinterlegen den Eintrag. */}
-      {item.sub?.length ? (
-        <ul className="-mx-space-12 m-0 list-none columns-1 gap-x-space-8 p-0 sm:columns-2 lg:columns-3">
-          {item.sub.map((entry) => (
-            <li key={entry.label} className="break-inside-avoid">
-              <button
-                type="button"
-                onClick={entry.onSelect}
-                className="w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 py-space-8 text-left cdx-type-body-medium text-text-primary hover:bg-neutral-200 focus-visible:bg-neutral-200"
-              >
-                {entry.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {/* Drei Spalten: zwei Listen mit Unterkategorien (die zweite nur bei genügend Einträgen), rechts die vier
+          Kat-Nav-Teaser als Block aus zwei mal zwei. */}
+      <div className="grid grid-cols-1 gap-space-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.7fr)]">
+        {subColumns(item.sub ?? []).map((column, index) => (
+          <ul
+            key={index}
+            className="-mx-space-12 m-0 list-none content-start p-0"
+          >
+            {column.map((entry) => (
+              <li key={entry.label}>
+                <button
+                  type="button"
+                  onClick={entry.onSelect}
+                  className="w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 py-space-8 text-left cdx-type-body-medium text-text-primary hover:bg-neutral-200 focus-visible:bg-neutral-200"
+                >
+                  {entry.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ))}
+        {item.teasers?.length ? (
+          <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 lg:col-start-3">
+            {item.teasers.map((teaser) => (
+              <li key={teaser.id}>
+                <KatNavBanner
+                  fluid
+                  imageSrc={teaser.image}
+                  imageAlt={teaser.alt}
+                  onClick={teaser.onSelect}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
 
       {/* Beliebte Marken: die Markenlogos selbst über die ganze Breite (fünf pro Reihe, weitere darunter);
           ausschließlich Bilder, nie der Name als Text. */}
@@ -405,7 +416,7 @@ export function CategoryBar({
           >
             {/* Links: alle Kategorien untereinander (Montserrat, Pfeil rechts), die gewählte fett auf heller Fläche.
                 Ein kurzes Verweilen (60 ms) oder der Fokus wählt die Vorschau rechts. */}
-            <div className="flex flex-col gap-space-8 p-space-16 md:px-space-24 md:py-space-12">
+            <div className="flex flex-col gap-space-8 p-space-16 md:p-space-24">
               <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-4 p-0 md:grid-cols-1 md:gap-space-0">
                 {items.map((item) => (
                   <li key={item.id}>
@@ -455,32 +466,29 @@ export function CategoryBar({
                 )
               : null}
 
-            {/* Fuß über die ganze Breite: die übrigen Produkte nebeneinander, je mit großem Logo und Appendix. */}
+            {/* Fuß über die ganze Breite: die übrigen Produkte nebeneinander, ohne Karten und Trennlinien. Je Produkt
+                oben das Original-Logo, darunter die Erklärung, unten rechts der Hinweis – die ganze Fläche führt zur Produktseite. */}
             {products.length > 0 ? (
-              <div className="flex flex-col gap-space-8 border-0 border-t border-solid border-divider-default p-space-16 md:col-span-2 md:px-space-24 md:py-space-12">
-                {/* Ohne Karten: Trennlinien zwischen den Produkten. Logo, kurze Erklärung und Hinweis – die ganze Fläche führt zur Produktseite. */}
-                <ul className="m-0 grid list-none grid-cols-1 divide-y divide-divider-default p-0 md:grid-cols-3 md:divide-x md:divide-y-0">
+              <div className="border-0 border-t border-solid border-divider-default p-space-16 md:col-span-2 md:px-space-24 md:py-space-16">
+                <ul className="m-0 grid list-none grid-cols-1 gap-space-8 p-0 md:grid-cols-3 md:gap-space-24">
                   {products.map((product) => (
                     <li key={product.id} className="flex">
                       <button
                         type="button"
                         onClick={product.onSelect}
-                        className="group flex w-full cursor-pointer items-center gap-space-16 rounded-8 border-0 bg-transparent px-space-16 py-space-8 text-left hover:bg-bg-hover"
+                        className="group flex w-full cursor-pointer flex-col items-start gap-space-12 rounded-12 border-0 bg-transparent px-space-16 py-space-12 text-left hover:bg-bg-hover"
                       >
-                        {/* Original-Logo des Produkts aus dem Logo-Set von @cb/ui. */}
                         <Logo
                           company={product.company}
                           design="dark"
-                          height={32}
+                          height={40}
                         />
-                        <span className="flex min-w-0 flex-col gap-space-4">
-                          <span className="cdx-type-body-small text-text-secondary">
-                            {product.description}
-                          </span>
-                          <span className="inline-flex items-center gap-space-4 cdx-type-label-button-m text-text-primary group-hover:underline group-hover:underline-offset-4">
-                            Zur Produktseite
-                            <Icon name="arrow-right" size="sm" />
-                          </span>
+                        <span className="cdx-type-body-small text-text-secondary">
+                          {product.description}
+                        </span>
+                        <span className="mt-auto inline-flex items-center gap-space-4 self-end cdx-type-label-button-m text-text-primary group-hover:underline group-hover:underline-offset-4">
+                          Zur Produktseite
+                          <Icon name="arrow-right" size="sm" />
                         </span>
                       </button>
                     </li>
