@@ -18,7 +18,7 @@ const DISTANCE_STEPS = [2, 5, 10];
 
 /**
  * Angebotsliste in der Listenansicht nach der Seitenvorlage „Kategorie" von @cb/ui: `SectionHeader`
- * (h1 mit Kicker und Zähler) → `FilterBar` (Rabatt, Entfernung, Sortierung) → Angebote als Zeilen
+ * (h1 mit Zähler) und `FilterBar` (Rabatt, Entfernung, Sortierung) kompakt in einer Zeile → Angebote als Zeilen
  * (Logo, Text, Rabatt, CTA). Die Kategorie wählt man in der Gruppen-Navigation. Die Kategorie Mode
  * ist wie im Portal in Abschnitte gegliedert („Angebot des Monats", „Damen & Herren-Mode" …); ein
  * Filter, eine andere Sortierung oder eine Suche lösen die Gliederung auf. Dieselbe Seite deckt
@@ -63,7 +63,6 @@ export function Angebote({ scope = 'kategorie' }: { scope?: 'kategorie' | 'welt'
     ? `Suchergebnisse für „${query}“`
     : (world?.title ?? special?.title ?? category?.label ?? 'Alle Angebote');
   const intro = world?.claim ?? special?.description;
-  const kicker = query ? 'Suche' : world ? 'Produktwelt' : special ? 'Special' : category ? 'Kategorie' : 'Vorteilsportal';
 
   // Mode ohne Filter in der Standardsortierung: Gliederung des Portals. Sonst eine durchgehende Liste.
   const isMode = category?.id === 'mode';
@@ -108,31 +107,30 @@ export function Angebote({ scope = 'kategorie' }: { scope?: 'kategorie' | 'welt'
       aside={<StartSidebar variant={isMode ? 'mode' : 'start'} />}
       skyscraper={<PortalSkyscraper variant={isMode ? 'mode' : 'start'} />}
     >
-      <div className="flex flex-col gap-space-32">
-        <SectionHeader
-          as="h1"
-          kicker={kicker}
-          title={title}
-          count={results.length}
-          {...(intro ? { lead: intro } : {})}
-          className="mb-0"
-        />
+      <div className="flex flex-col gap-space-16">
+        {/* Kopf kompakt: Titel mit Zähler und Filterleiste in einer Zeile (umbrechend), ohne eigene Fläche. */}
+        <div className="flex flex-col gap-space-8">
+          <div className="flex flex-wrap items-center gap-x-space-24 gap-y-space-8">
+            <SectionHeader as="h1" title={title} count={results.length} className="mb-0" />
+            <FilterBar
+              className="min-w-0 flex-1 basis-[320px] [&>div>div]:!bg-transparent [&>div>div]:!py-space-0"
+              groups={groups}
+              active={active}
+              onRemove={(filterId) => (filterId === 'rabatt' ? setMinDiscount(null) : setMaxDistance(null))}
+              onReset={resetFilters}
+              sortOptions={SORT_OPTIONS}
+              sortValue={sort}
+              onSortChange={setSort}
+              resultCount={results.length}
+              resultLabel={results.length === 1 ? 'Angebot' : 'Angebote'}
+            />
+          </div>
+          {intro ? <p className="cdx-type-body-medium text-text-secondary">{intro}</p> : null}
+        </div>
 
         {special ? (
           <img src={special.heroImage} alt={special.imageAlt} className="block aspect-[318/151] w-full max-w-[480px] rounded-16 object-cover" />
         ) : null}
-
-        <FilterBar
-          groups={groups}
-          active={active}
-          onRemove={(filterId) => (filterId === 'rabatt' ? setMinDiscount(null) : setMaxDistance(null))}
-          onReset={resetFilters}
-          sortOptions={SORT_OPTIONS}
-          sortValue={sort}
-          onSortChange={setSort}
-          resultCount={results.length}
-          resultLabel={results.length === 1 ? 'Angebot' : 'Angebote'}
-        />
 
         {results.length > 0 ? (
           <OfferList sections={sections} />

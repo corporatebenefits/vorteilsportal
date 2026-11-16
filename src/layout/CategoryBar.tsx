@@ -106,7 +106,8 @@ export function CategoryBar({
     const scroller = scrollerRef.current;
     const chip = scroller?.querySelector<HTMLElement>('[data-active-chip]');
     if (!scroller || !chip) return;
-    scroller.scrollLeft = chip.offsetLeft - (scroller.clientWidth - chip.offsetWidth) / 2;
+    const offset = chip.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft;
+    scroller.scrollLeft = offset - (scroller.clientWidth - chip.offsetWidth) / 2;
   }, [activeId]);
 
   const tileClass =
