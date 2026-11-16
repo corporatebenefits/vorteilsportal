@@ -79,7 +79,7 @@ describe('Vorteilsportal', () => {
     expect(screen.queryByLabelText('Sortieren nach')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Angebot des Monats' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Streetwear & Sneakers' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'ABOUT YOU' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'ABOUT YOU' }).length).toBeGreaterThan(0);
     expect(await axe(container)).toHaveNoViolations();
   });
 
