@@ -259,5 +259,6 @@ export const footerLegal: { claim: string; copyright: string; links: FooterLink[
     { label: 'Kontakt', href: `${CB_SITE}/kontakt` },
     { label: 'Impressum', href: `${CB_SITE}/impressum` },
     { label: 'Datenschutz', href: `${CB_SITE}/datenschutz` },
+    { label: 'Barrierefreiheit', href: `${CB_SITE}/barrierefreiheit` },
   ],
 };

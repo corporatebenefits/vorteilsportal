@@ -9,6 +9,7 @@ import {
   CompanyLogo,
   LoginForm,
   SectionHeader,
+  SegmentedControl,
   TrustBar,
   PasswordField,
   type LoginFormStatus,
@@ -16,7 +17,8 @@ import {
 import { GlobalDialogs } from '../components/GlobalDialogs';
 import stageImage from '../assets/hero/buehne-start.jpg';
 import { ResponsiveDialog } from '../components/ResponsiveDialog';
-import { findPortal, footerLegal, loginBenefits, partnerBrands, portals, unternehmen, welcome } from '../data/portal';
+import { findPortal, footerLegal, loginBenefits, partnerBrands, portals, unternehmen } from '../data/portal';
+import { useLanguage } from '../lib/language';
 import { paths } from '../lib/paths';
 import { nameFromEmail, useAuth } from '../state/auth';
 import { useDialogs } from '../state/dialogs';
@@ -175,6 +177,58 @@ function RegisterDialog({ open, onClose, onRegistered }: { open: boolean; onClos
   );
 }
 
+/** Texte des Login-Screens je Sprache. Die Dialoge (Passwort vergessen, Registrierung) und das Portal sind deutsch. */
+const TEXTS = {
+  de: {
+    welcome: 'Herzlich willkommen!',
+    portal: (name: string) => `Ihr Vorteilsportal von ${name}`,
+    initiative: 'Eine Initiative Ihres Konzernbetriebsrats',
+    email: 'E-Mail-Adresse',
+    emailPlaceholder: 'z. B. name@firma.de',
+    password: 'Passwort',
+    submit: 'Anmelden',
+    forgot: 'Haben Sie Ihr Passwort vergessen?',
+    help: 'Hilfe & FAQ',
+    noAccount: 'Noch kein Account?',
+    registerHint: 'Beim ersten Besuch ist eine einmalige Registrierung erforderlich – sie dauert nur eine Minute.',
+    register: 'Hier registrieren',
+    benefitsTitle: 'Ihre Vorteile',
+    benefitsLead: 'Exklusive Mitarbeiterangebote starker Marken – an einem Ort.',
+    benefits: [
+      { title: 'Über 1.500 Marken', text: 'Exklusive Nachlässe in allen Kategorien – von Mode bis Reisen.' },
+      { title: 'Kostenlos für Mitarbeitende', text: 'Keine Gebühren, keine Verpflichtungen – Ihr Unternehmen stellt das Portal bereit.' },
+      { title: 'Sicher und datensparsam', text: 'Ihre Daten dienen nur dem Zugang zur Plattform.' },
+    ],
+    brandsTitle: 'Eine Auswahl einer Vielzahl teilnehmender Marken',
+    legal: ['Kontakt', 'Impressum', 'Datenschutz', 'Barrierefreiheit'],
+    language: 'Sprache',
+  },
+  en: {
+    welcome: 'Welcome!',
+    portal: (name: string) => `Your benefits portal from ${name}`,
+    initiative: 'An initiative of your Group Works Council',
+    email: 'Email address',
+    emailPlaceholder: 'e.g. name@company.com',
+    password: 'Password',
+    submit: 'Sign in',
+    forgot: 'Forgot your password?',
+    help: 'Help & FAQ',
+    noAccount: 'No account yet?',
+    registerHint: 'Your first visit requires a one-time registration – it only takes a minute.',
+    register: 'Register here',
+    benefitsTitle: 'Your benefits',
+    benefitsLead: 'Exclusive employee offers from strong brands – all in one place.',
+    benefits: [
+      { title: 'More than 1,500 brands', text: 'Exclusive discounts in every category – from fashion to travel.' },
+      { title: 'Free for employees', text: 'No fees, no obligations – your company provides the portal.' },
+      { title: 'Secure and privacy-friendly', text: 'Your data is only used to access the platform.' },
+    ],
+    brandsTitle: 'A selection of our many participating brands',
+    legal: ['Contact', 'Legal notice', 'Privacy', 'Accessibility'],
+    language: 'Language',
+  },
+} as const;
+
 /**
  * Login | Vorteilsportal, zweigeteilt: links auf der Bühne Willkommen, Login-Karte
  * (`text-field/form/login`, Zustände leer/Fehler/Erfolg) und Registrierung; rechts auf heller Fläche
@@ -188,6 +242,23 @@ export function Login() {
   const { openDialog } = useDialogs();
   const state = (location.state as LocationState | null) ?? {};
   const portal = findPortal(state.portalId) ?? portals[0]!;
+
+  const [language, setLanguage] = useLanguage();
+  const t = TEXTS[language];
+  // Sprachwechsel DE/EN; die Wahl bleibt im Browser gespeichert.
+  const languageSwitch = (theme: 'light' | 'dark') => (
+    <SegmentedControl
+      size="sm"
+      theme={theme}
+      aria-label={t.language}
+      value={language}
+      onValueChange={(value) => setLanguage(value === 'en' ? 'en' : 'de')}
+      options={[
+        { value: 'de', label: 'DE' },
+        { value: 'en', label: 'EN' },
+      ]}
+    />
+  );
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -209,7 +280,8 @@ export function Login() {
 
   return (
     <div className="grid min-h-screen grid-cols-1 bg-bg-canvas sm:grid-cols-2">
-      {/* Zweispaltig ab 760 px (Tablet quer und Desktop), darunter gestapelt. Am Desktop passt alles in einen Viewport. */}
+      {/* Zweispaltig ab 760 px (Tablet quer und Desktop), darunter gestapelt. Am Desktop passt alles in einen Viewport;
+          mobil ist Platz – dort stehen die Elemente der Bühne mit größeren Abständen. */}
       {/* Links – Bühne (Regelwerk §3.0d): Willkommen, Login und Registrierung. */}
       <main
         id="main"
@@ -217,7 +289,10 @@ export function Login() {
         style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
-        <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-24 px-space-24 py-space-32 sm:justify-center sm:gap-space-12 sm:py-space-16">
+        <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-40 px-space-24 py-space-40 sm:justify-center sm:gap-space-12 sm:py-space-16">
+          {/* Mobil steht der Sprachwechsel als eigene Zeile oben rechts auf der Bühne (neben dem 240 breiten Logo ist
+              kein Platz); ab 760 px rechts oben auf der hellen Fläche. */}
+          <div className="-mb-space-24 flex justify-end sm:hidden">{languageSwitch('dark')}</div>
           <div className="flex items-center justify-between gap-space-16">
             {/* Unternehmens-Logo (`company-logo`) des Portals. */}
             <CompanyLogo
@@ -227,26 +302,28 @@ export function Login() {
               className="!px-space-0 [&_img]:!py-space-0"
               {...(unternehmen.logo ? { src: unternehmen.logo } : {})}
             />
-            <IconButton
-              variant="glass"
-              theme="dark"
-              size="md"
-              label="Hilfe & FAQ"
-              icon={<Icon name="questionmark" size="md" />}
-              onClick={() => openDialog('faq')}
-            />
+            <div className="flex shrink-0 items-center gap-space-8">
+              <IconButton
+                variant="glass"
+                theme="dark"
+                size="md"
+                label={t.help}
+                icon={<Icon name="questionmark" size="md" />}
+                onClick={() => openDialog('faq')}
+              />
+            </div>
           </div>
 
           <div className="flex flex-col gap-space-4">
-            <h1 className="cdx-type-heading-h2 text-text-inverse">{welcome.title}</h1>
+            <h1 className="cdx-type-heading-h2 text-text-inverse">{t.welcome}</h1>
             <p className="cdx-type-body-medium text-text-inverse">
-              Ihr Vorteilsportal von {unternehmen.name}
+              {t.portal(unternehmen.name)}
               <br />
-              {unternehmen.initiative}
+              {t.initiative}
             </p>
           </div>
 
-          <section aria-labelledby="login-titel" className="flex flex-col gap-space-4">
+          <section aria-labelledby="login-titel" className="flex flex-col gap-space-16 sm:gap-space-4">
             <h2 id="login-titel" className="sr-only">
               Login
             </h2>
@@ -263,51 +340,58 @@ export function Login() {
               }}
               status={status}
               errorMessage={errorMessage}
-              emailPlaceholder="z. B. name@firma.de"
-              submitLabel="Anmelden"
+              emailLabel={t.email}
+              passwordLabel={t.password}
+              emailPlaceholder={t.emailPlaceholder}
+              submitLabel={t.submit}
               onSubmit={() => {
                 setSubmitted(true);
                 if (emailValid && password) enter(email);
               }}
               // Kompakter als der Standard (Abstand 16 → 8), damit die linke Hälfte weniger Höhe braucht.
-              className="!gap-space-8 bg-bg-surface text-text-primary"
+              className="bg-bg-surface text-text-primary sm:!gap-space-8"
             />
             <Button variant="tertiary" theme="dark" size="sm" className="self-center underline underline-offset-4" onClick={() => setForgotOpen(true)}>
-              Haben Sie Ihr Passwort vergessen?
+              {t.forgot}
             </Button>
           </section>
 
           {/* Registrierung: eine Frage, ein Knopf. */}
-          <section aria-labelledby="registrierung-titel" className="flex flex-col gap-space-4 border-0 border-t border-solid border-glass-white-30 pt-space-16">
+          <section
+            aria-labelledby="registrierung-titel"
+            className="flex flex-col gap-space-12 border-0 border-t border-solid border-glass-white-30 pt-space-32 sm:gap-space-4 sm:pt-space-16"
+          >
             <h2 id="registrierung-titel" className="cdx-type-heading-h3 text-text-inverse">
-              Noch kein Account?
+              {t.noAccount}
             </h2>
             <p className="cdx-type-body-small text-text-inverse">
-              Beim ersten Besuch ist eine einmalige Registrierung erforderlich – sie dauert nur eine Minute.
+              {t.registerHint}
             </p>
             <Button
               variant="primary"
               theme="dark"
               size="lg"
-              className="mt-space-4 w-full"
+              className="mt-space-12 w-full sm:mt-space-4"
               iconRight={<Icon name="arrow-right" size="md" />}
               onClick={() => setRegisterOpen(true)}
             >
-              Hier registrieren
+              {t.register}
             </Button>
           </section>
         </div>
       </main>
 
       {/* Rechts – helle Fläche: Vorteilskommunikation und Marken. */}
-      <aside aria-label="Ihre Vorteile" className="flex flex-col bg-bg-surface">
+      <aside aria-label={t.benefitsTitle} className="relative flex flex-col bg-bg-surface">
+        {/* Sprachwechsel rechts oben (ab 760 px; mobil auf der Bühne). */}
+        <div className="absolute right-space-0 top-space-0 hidden px-space-24 pt-space-16 sm:block lg:px-space-48">{languageSwitch('light')}</div>
         <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 sm:justify-center sm:py-space-24 lg:px-space-48">
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
-            <SectionHeader as="h2" id="vorteile-titel" title={loginBenefits.title} lead={loginBenefits.lead} />
+            <SectionHeader as="h2" id="vorteile-titel" title={t.benefitsTitle} lead={t.benefitsLead} />
             <TrustBar
               light
               className="mx-0 sm:grid-cols-1"
-              items={loginBenefits.items.map((item) => ({ ...item, icon: (
+              items={loginBenefits.items.map((item, index) => ({ ...item, ...t.benefits[index], icon: (
                   // Aufzählungszeichen „+" als Schriftzeichen (heading/h2); im Icon-Set von @cb/ui gibt es kein Plus.
                   <span className="cdx-type-heading-h2 text-text-primary">+</span>
                 ),
@@ -316,7 +400,7 @@ export function Login() {
           </section>
 
           <section aria-labelledby="marken-titel" className="flex flex-col">
-            <SectionHeader as="h2" id="marken-titel" title={welcome.brandsTitle} />
+            <SectionHeader as="h2" id="marken-titel" title={t.brandsTitle} />
             <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-3 xl:grid-cols-5">
               {partnerBrands.map((brand) => (
                 <li
@@ -329,19 +413,20 @@ export function Login() {
             </ul>
           </section>
 
-          <footer className="flex flex-wrap items-center justify-between gap-x-space-16 gap-y-space-8 border-0 border-t border-solid border-divider-default pt-space-16 cdx-type-body-small text-text-secondary">
-            <span>{footerLegal.copyright}</span>
-            <ul className="flex flex-wrap gap-x-space-16 gap-y-space-8">
-              {footerLegal.links.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href} target="_blank" rel="noreferrer" className="text-text-primary underline decoration-dashed underline-offset-4 hover:decoration-solid">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </footer>
         </div>
+        {/* Copyright und Rechtliches laufen am unteren Rand über die ganze Breite der rechten Fläche – nicht unter der Bühne. */}
+        <footer className="flex flex-wrap items-center justify-between gap-x-space-16 gap-y-space-8 border-0 border-t border-solid border-divider-default px-space-24 py-space-16 cdx-type-body-small text-text-secondary lg:px-space-48">
+          <span>{footerLegal.copyright}</span>
+          <ul className="flex flex-wrap gap-x-space-16 gap-y-space-8">
+            {footerLegal.links.map((link, index) => (
+              <li key={link.label}>
+                <a href={link.href} target="_blank" rel="noreferrer" className="text-text-primary underline decoration-dashed underline-offset-4 hover:decoration-solid">
+                  {t.legal[index] ?? link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </footer>
       </aside>
 
       <ForgotPasswordDialog key={`forgot-${forgotOpen}`} open={forgotOpen} onClose={() => setForgotOpen(false)} initialEmail={email} />
