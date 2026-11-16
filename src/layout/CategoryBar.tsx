@@ -20,7 +20,7 @@ export interface CategoryBarItem {
   /** `kat-nav-banner` der Kategorie (höchstens vier), erscheinen im Mega-Menü. */
   teasers?: CategoryBarTeaser[];
   /** Beliebte Marken der Kategorie (Chips am Fuß des Mega-Menüs). */
-  top?: { id: string; label: string; logo: string; onSelect: () => void }[];
+  top?: { id: string; label: string; onSelect: () => void }[];
   /** Unterkategorien, sofern die Kategorie gegliedert ist. */
   sub?: { label: string; onSelect: () => void }[];
 }
@@ -190,13 +190,6 @@ export function CategoryBar({
       offset - (scroller.clientWidth - chip.offsetWidth) / 2;
   }, [activeId]);
 
-  // Unterkategorien auf zwei Listen-Spalten verteilt; bis sechs Einträge genügt die erste.
-  const subColumns = <T,>(entries: T[]): T[][] => {
-    if (entries.length <= 6) return [entries, []];
-    const half = Math.ceil(entries.length / 2);
-    return [entries.slice(0, half), entries.slice(half)];
-  };
-
   // Inhalt zu einer Kategorie: Kat-Nav-Teaser, Unterkategorien, beliebte Marken. Steht rechts im Mega-Menü
   // und allein im Flyout, das beim Überfahren eines Kategorie-Chips aufgeht.
   const pane = (item: CategoryBarItem, className: string) => (
@@ -216,29 +209,55 @@ export function CategoryBar({
         </button>
       </div>
 
-      {/* Drei Spalten: zwei Listen mit Unterkategorien (die zweite nur bei genügend Einträgen), rechts die vier
-          Kat-Nav-Teaser als Block aus zwei mal zwei. */}
-      <div className="grid grid-cols-1 gap-space-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,min(424px,46%))]">
-        {subColumns(item.sub ?? []).map((column, index) => (
-          <ul
-            key={index}
-            className="-mx-space-12 m-0 list-none content-start p-0"
-          >
-            {column.map((entry) => (
-              <li key={entry.label}>
-                <button
-                  type="button"
-                  onClick={entry.onSelect}
-                  className="w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 py-space-8 text-left cdx-type-body-medium text-text-primary hover:bg-neutral-200 focus-visible:bg-neutral-200"
-                >
-                  {entry.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ))}
+      {/* Drei Spalten: links die Unterkategorien als Liste, daneben die beliebten Marken als Namensliste (ohne Logo),
+          rechts die vier Kat-Nav-Teaser als Block aus zwei mal zwei. */}
+      <div className="grid grid-cols-1 gap-space-24 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,min(424px,46%))]">
+        {item.sub?.length ? (
+          <div className="flex min-w-0 flex-col gap-space-4">
+            <p className="cdx-type-label-badge uppercase tracking-[0.08em] text-text-secondary">
+              Unterkategorien
+            </p>
+            <ul className="-mx-space-12 m-0 list-none p-0">
+              {item.sub.map((entry) => (
+                <li key={entry.label}>
+                  <button
+                    type="button"
+                    onClick={entry.onSelect}
+                    className="w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 py-space-8 text-left cdx-type-body-medium text-text-primary hover:bg-neutral-200 focus-visible:bg-neutral-200"
+                  >
+                    {entry.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div />
+        )}
+        {item.top?.length ? (
+          <div className="flex min-w-0 flex-col gap-space-4">
+            <p className="cdx-type-label-badge uppercase tracking-[0.08em] text-text-secondary">
+              Beliebte Marken
+            </p>
+            <ul className="-mx-space-12 m-0 list-none p-0">
+              {item.top.map((entry) => (
+                <li key={entry.id}>
+                  <button
+                    type="button"
+                    onClick={entry.onSelect}
+                    className="w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 py-space-8 text-left cdx-type-body-medium text-text-primary hover:bg-neutral-200 focus-visible:bg-neutral-200"
+                  >
+                    {entry.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div />
+        )}
         {item.teasers?.length ? (
-          <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 lg:col-start-3">
+          <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 sm:col-span-2 lg:col-span-1 lg:col-start-3">
             {item.teasers.map((teaser) => (
               <li key={teaser.id}>
                 <KatNavBanner
@@ -252,35 +271,6 @@ export function CategoryBar({
           </ul>
         ) : null}
       </div>
-
-      {/* Beliebte Marken: die Markenlogos selbst über die ganze Breite (fünf pro Reihe, weitere darunter);
-          ausschließlich Bilder, nie der Name als Text. */}
-      {item.top?.length ? (
-        <div className="flex flex-col gap-space-8">
-          <p className="cdx-type-label-badge uppercase tracking-[0.08em] text-text-secondary">
-            Beliebte Marken
-          </p>
-          <ul className="m-0 grid list-none grid-cols-3 gap-space-8 p-0 sm:grid-cols-5">
-            {item.top.map((entry) => (
-              <li key={entry.id}>
-                <button
-                  type="button"
-                  onClick={entry.onSelect}
-                  aria-label={entry.label}
-                  className="flex h-space-64 w-full cursor-pointer items-center justify-center rounded-12 border border-solid border-border-subtle bg-bg-surface px-space-12 py-space-8 hover:border-border-strong"
-                >
-                  <img
-                    src={entry.logo}
-                    alt=""
-                    loading="lazy"
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
     </section>
   );
 
