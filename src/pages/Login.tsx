@@ -4,7 +4,6 @@ import {
   Button,
   Checkbox,
   Icon,
-  IconButton,
   Input,
   CompanyLogo,
   LoginForm,
@@ -180,9 +179,8 @@ function RegisterDialog({ open, onClose, onRegistered }: { open: boolean; onClos
 /** Texte des Login-Screens je Sprache. Die Dialoge (Passwort vergessen, Registrierung) und das Portal sind deutsch. */
 const TEXTS = {
   de: {
-    welcome: 'Herzlich willkommen!',
-    portal: (name: string) => `Ihr Vorteilsportal von ${name}`,
-    initiative: 'Eine Initiative Ihres Konzernbetriebsrats',
+    portalPrefix: 'Ihr Vorteilsportal für',
+    initiative: 'Eine Initiative Ihres Konzernbetriebsrates',
     email: 'E-Mail-Adresse',
     emailPlaceholder: 'z. B. name@firma.de',
     password: 'Passwort',
@@ -204,8 +202,7 @@ const TEXTS = {
     language: 'Sprache',
   },
   en: {
-    welcome: 'Welcome!',
-    portal: (name: string) => `Your benefits portal from ${name}`,
+    portalPrefix: 'Your benefits portal for',
     initiative: 'An initiative of your Group Works Council',
     email: 'Email address',
     emailPlaceholder: 'e.g. name@company.com',
@@ -245,6 +242,18 @@ export function Login() {
 
   const [language, setLanguage] = useLanguage();
   const t = TEXTS[language];
+  // Hilfe & FAQ: Secondary-Button mit Icon und Text, oben rechts links neben der Sprachwahl.
+  const helpButton = (theme: 'light' | 'dark') => (
+    <Button
+      variant="secondary"
+      size="sm"
+      theme={theme}
+      iconLeft={<Icon name="questionmark" size="sm" />}
+      onClick={() => openDialog('faq')}
+    >
+      {t.help}
+    </Button>
+  );
   // Sprachwechsel DE/EN; die Wahl bleibt im Browser gespeichert.
   const languageSwitch = (theme: 'light' | 'dark') => (
     <SegmentedControl
@@ -292,7 +301,10 @@ export function Login() {
         <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-40 px-space-24 py-space-40 sm:justify-center sm:gap-space-12 sm:py-space-16">
           {/* Mobil steht der Sprachwechsel als eigene Zeile oben rechts auf der Bühne (neben dem 240 breiten Logo ist
               kein Platz); ab 760 px rechts oben auf der hellen Fläche. */}
-          <div className="-mb-space-24 flex justify-end sm:hidden">{languageSwitch('dark')}</div>
+          <div className="-mb-space-24 flex items-center justify-end gap-space-8 sm:hidden">
+            {helpButton('dark')}
+            {languageSwitch('dark')}
+          </div>
           <div className="flex items-center justify-between gap-space-16">
             {/* Unternehmens-Logo (`company-logo`) des Portals. */}
             <CompanyLogo
@@ -302,28 +314,17 @@ export function Login() {
               className="!px-space-0 [&_img]:!py-space-0"
               {...(unternehmen.logo ? { src: unternehmen.logo } : {})}
             />
-            <div className="flex shrink-0 items-center gap-space-8">
-              <IconButton
-                variant="glass"
-                theme="dark"
-                size="md"
-                label={t.help}
-                icon={<Icon name="questionmark" size="md" />}
-                onClick={() => openDialog('faq')}
-              />
-            </div>
           </div>
 
           <div className="flex flex-col gap-space-4">
-            <h1 className="cdx-type-heading-h2 text-text-inverse">{t.welcome}</h1>
-            <p className="cdx-type-body-medium text-text-inverse">
-              {t.portal(unternehmen.name)}
-              <br />
-              {t.initiative}
-            </p>
+            {/* Headline mit unterstrichenem Unternehmensnamen, darunter die Initiative als Subline. */}
+            <h1 className="cdx-type-heading-h2 text-text-inverse">
+              {t.portalPrefix} <span className="underline decoration-2 underline-offset-4">{unternehmen.name}</span>
+            </h1>
+            <p className="cdx-type-body-medium text-text-inverse">{t.initiative}</p>
           </div>
 
-          <section aria-labelledby="login-titel" className="flex flex-col gap-space-16 sm:gap-space-4">
+          <section aria-labelledby="login-titel" className="flex flex-col gap-space-16 sm:gap-space-12">
             <h2 id="login-titel" className="sr-only">
               Login
             </h2>
@@ -359,7 +360,7 @@ export function Login() {
           {/* Registrierung: eine Frage, ein Knopf. */}
           <section
             aria-labelledby="registrierung-titel"
-            className="flex flex-col gap-space-12 border-0 border-t border-solid border-glass-white-30 pt-space-32 sm:gap-space-4 sm:pt-space-16"
+            className="mt-space-8 flex flex-col gap-space-12 border-0 border-t border-solid border-glass-white-30 pt-space-32 sm:mt-space-16 sm:gap-space-4 sm:pt-space-24"
           >
             <h2 id="registrierung-titel" className="cdx-type-heading-h3 text-text-inverse">
               {t.noAccount}
@@ -379,12 +380,19 @@ export function Login() {
             </Button>
           </section>
         </div>
+        {/* Copyright ganz links unten auf der Bühne (ab 760 px). */}
+        <p className="relative hidden px-space-24 py-space-16 cdx-type-body-small text-text-inverse sm:block lg:px-space-48">
+          {footerLegal.copyright}
+        </p>
       </main>
 
       {/* Rechts – helle Fläche: Vorteilskommunikation und Marken. */}
       <aside aria-label={t.benefitsTitle} className="relative flex flex-col bg-bg-surface">
         {/* Sprachwechsel rechts oben (ab 760 px; mobil auf der Bühne). */}
-        <div className="absolute right-space-0 top-space-0 hidden px-space-24 pt-space-16 sm:block lg:px-space-48">{languageSwitch('light')}</div>
+        <div className="absolute right-space-0 top-space-0 hidden items-center gap-space-8 px-space-24 pt-space-16 sm:flex lg:px-space-48">
+          {helpButton('light')}
+          {languageSwitch('light')}
+        </div>
         <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 sm:justify-center sm:py-space-24 lg:px-space-48">
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
             <SectionHeader as="h2" id="vorteile-titel" title={t.benefitsTitle} lead={t.benefitsLead} />
@@ -414,9 +422,10 @@ export function Login() {
           </section>
 
         </div>
-        {/* Copyright und Rechtliches laufen am unteren Rand über die ganze Breite der rechten Fläche – nicht unter der Bühne. */}
-        <footer className="flex flex-wrap items-center justify-between gap-x-space-16 gap-y-space-8 border-0 border-t border-solid border-divider-default px-space-24 py-space-16 cdx-type-body-small text-text-secondary lg:px-space-48">
-          <span>{footerLegal.copyright}</span>
+        {/* Rechtliches am unteren Rand der rechten Fläche, ohne Trennlinie. */}
+        <footer className="flex flex-wrap items-center justify-between gap-x-space-16 gap-y-space-8 px-space-24 py-space-16 cdx-type-body-small text-text-secondary sm:justify-end lg:px-space-48">
+          {/* Ab 760 px steht das Copyright ganz links unten auf der Bühne; mobil hier am Seitenende. */}
+          <span className="sm:hidden">{footerLegal.copyright}</span>
           <ul className="flex flex-wrap gap-x-space-16 gap-y-space-8">
             {footerLegal.links.map((link, index) => (
               <li key={link.label}>

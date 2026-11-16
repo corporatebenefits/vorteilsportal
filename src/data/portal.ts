@@ -37,7 +37,7 @@ export const unternehmen: { name: string; logo?: string; initiative: string } = 
   name: 'Mercedes-Benz',
   // Artwork der Komponente `company-logo` aus Figma (CDX-Token, 2216:21572), 600×100.
   logo: mercedesBenzLogo,
-  initiative: 'Eine Initiative Ihres Konzernbetriebsrats',
+  initiative: 'Eine Initiative Ihres Konzernbetriebsrates',
 };
 
 export const searchPlaceholder = 'Marken, Angebote und Aktionen suchen';
