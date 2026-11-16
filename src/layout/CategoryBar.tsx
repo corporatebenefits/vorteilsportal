@@ -231,7 +231,6 @@ export function CategoryBar({
             {/* Links: alle Kategorien untereinander (Montserrat, Pfeil rechts), die gewählte fett auf heller Fläche.
                 Ein kurzes Verweilen (60 ms) oder der Fokus wählt die Vorschau rechts. */}
             <div className="flex flex-col gap-space-8 p-space-16 md:px-space-24 md:py-space-12">
-              <p className="cdx-type-label-badge uppercase tracking-[0.08em] px-space-16 text-text-secondary">Alle Kategorien</p>
               <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-4 p-0 md:grid-cols-1 md:gap-space-0">
                 {items.map((item) => (
                   <li key={item.id}>
@@ -337,7 +336,6 @@ export function CategoryBar({
             {/* Fuß über die ganze Breite: die übrigen Produkte nebeneinander, je mit großem Logo und Appendix. */}
             {products.length > 0 ? (
               <div className="flex flex-col gap-space-8 border-0 border-t border-solid border-divider-default p-space-16 md:col-span-2 md:px-space-24 md:py-space-12">
-                <p className="cdx-type-label-badge px-space-16 uppercase tracking-[0.08em] text-text-secondary">Weitere Produkte</p>
                 {/* Ohne Karten: Trennlinien zwischen den Produkten. Logo, kurze Erklärung und Hinweis – die ganze Fläche führt zur Produktseite. */}
                 <ul className="m-0 grid list-none grid-cols-1 divide-y divide-divider-default p-0 md:grid-cols-3 md:divide-x md:divide-y-0">
                   {products.map((product) => (
