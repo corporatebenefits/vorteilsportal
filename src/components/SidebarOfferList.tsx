@@ -20,12 +20,12 @@ export function SidebarOfferList({ title, items, link }: { title: string; items:
   return (
     <SidenavSection title={title}>
       <div className="flex flex-col gap-space-16">
-        <ul className="-mx-space-8 m-0 flex list-none flex-col gap-space-4 p-0">
+        <ul className="-mx-space-8 m-0 flex list-none flex-col p-0">
           {items.slice(0, 5).map((name) => (
             <li key={name}>
               <Link
                 to={targetOf(name)}
-                className="group flex items-center justify-between gap-space-8 rounded-8 px-space-8 py-space-8 cdx-type-body-medium text-text-primary no-underline transition-colors duration-standard ease-standard hover:bg-neutral-100 focus-visible:bg-neutral-100"
+                className="group flex items-center justify-between gap-space-8 rounded-8 px-space-8 py-[6px] cdx-type-body-medium text-text-primary no-underline transition-colors duration-standard ease-standard hover:bg-neutral-100 focus-visible:bg-neutral-100"
               >
                 <span className="min-w-0">{name}</span>
                 <Icon
