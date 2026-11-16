@@ -14,6 +14,7 @@ import { CategoryBar } from "./CategoryBar";
 import { UserMenu } from "./UserMenu";
 import { productWorlds, searchPlaceholder, unternehmen } from "../data/portal";
 import { hashHref, paths } from "../lib/paths";
+import { useMediaQuery } from "../lib/useMediaQuery";
 import { useAuth } from "../state/auth";
 import { useDialogs } from "../state/dialogs";
 
@@ -53,6 +54,8 @@ export function PortalNavigation() {
   const [params] = useSearchParams();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Schmale Fenster: Unternehmens-Logo in der kleineren festen Größe der Komponente (192×32).
+  const compactLogo = useMediaQuery("(max-width: 759px)");
 
   // Das Logo der Navigation führt zur Startseite. `GroupNavigation` rendert es als Grafik ohne Link,
   // deshalb bekommt es hier Rolle, Fokus und Tastaturbedienung eines Links.
@@ -285,10 +288,10 @@ export function PortalNavigation() {
         // Basis-Zeile: cb-Signet und rechts daneben das Logo des Unternehmens (Fokus `company` der Bibliothek).
         focus="company"
         companyLogo={
+          // Unverändert so, wie die Komponente `company-logo` angelegt ist: weiße Pille in fester Größe
+          // (240×40, schmal 192×32), das Logo darin eingepasst.
           <CompanyLogo
-            height={40}
-            // Die Pille der Bibliothek ist fest 240 breit; hier schließt das Logo direkt an das Signet an.
-            className="!w-auto !bg-transparent !px-space-0 [&_img]:!w-auto"
+            height={compactLogo ? 32 : 40}
             alt={unternehmen.name}
             {...(unternehmen.logo ? { src: unternehmen.logo } : {})}
           />
