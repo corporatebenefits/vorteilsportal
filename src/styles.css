@@ -131,6 +131,17 @@ header nav[aria-label='Weitere Produkte'] a {
     transition: none;
   }
 }
+/* Aktive Kategorie in der Kategorie-Zeile: nicht wie ein Primary-CTA, sondern mit kräftigem Rahmen in Jet Black
+   (2 px, nach innen gezeichnet – die Chip-Größe bleibt) und der Hover-Fläche des Secondary-Buttons. */
+.cb-category-chips li[data-active-chip] .cdx-chip {
+  background: var(--cdx-color-action-secondary-hover) !important;
+  border-color: var(--cdx-color-action-secondary-border) !important;
+  box-shadow: inset 0 0 0 1px var(--cdx-color-action-secondary-border);
+  color: var(--cdx-color-action-secondary-text) !important;
+}
+.cb-category-chips li[data-active-chip] .cdx-chip * {
+  color: inherit !important;
+}
 /* Sprungziele (Abschnitte der Liste) liegen unter Kopfzeile und Kategorie-Zeile frei. */
 [id^='abschnitt-'] {
   scroll-margin-top: 160px;
