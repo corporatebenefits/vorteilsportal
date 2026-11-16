@@ -20,14 +20,17 @@ export function Startseite() {
   return (
     <PageContainer aside={<StartSidebar />} skyscraper={<PortalSkyscraper />}>
       <div className="flex flex-col gap-space-44">
-        <SectionHeader
-          as="h1"
-          title={user ? `Willkommen, ${user.firstName}!` : 'Willkommen!'}
-          lead="Ihre Mitarbeiterangebote bei corporate benefits – hier sind die aktuellen Vorteile."
-          className="mb-0"
-        />
+        {/* Begrüßung und erstes Raster stehen enger zusammen als die übrigen Sektionen. */}
+        <div className="flex flex-col gap-space-16">
+          <SectionHeader
+            as="h1"
+            title={user ? `Willkommen, ${user.firstName}!` : 'Willkommen!'}
+            lead="Ihre Mitarbeiterangebote bei corporate benefits – hier sind die aktuellen Vorteile."
+            className="mb-0"
+          />
 
-        <OfferFullsizeGrid offers={pickOffers(startFullsizeIds)} label="Aktuelle Angebote" />
+          <OfferFullsizeGrid offers={pickOffers(startFullsizeIds)} label="Aktuelle Angebote" />
+        </div>
 
         <PremiumBanner
           brandName="corporate benefits"

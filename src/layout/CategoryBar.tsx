@@ -48,6 +48,7 @@ export function CategoryBar({
   allCount,
   onSelect,
   onSelectAll,
+  stickyTop,
   products,
 }: {
   items: CategoryBarItem[];
@@ -57,6 +58,8 @@ export function CategoryBar({
   allCount: number;
   onSelect: (id: string) => void;
   onSelectAll: () => void;
+  /** Höhe der angedockten Kopfzeile: Die Zeile dockt beim Scrollen direkt darunter an. */
+  stickyTop: number;
   /** Die übrigen Produkte der Gruppe: hinter den Kategorien und im Mega-Menü. */
   products: CategoryBarProduct[];
 }) {
@@ -141,7 +144,13 @@ export function CategoryBar({
     'flex w-full cursor-pointer flex-col gap-space-4 rounded-16 border-0 bg-transparent p-space-12 text-left hover:bg-bg-hover';
 
   return (
-    <div ref={rootRef} className={`relative ${PAGE_CONTAINER} !pr-space-0`}>
+    <div
+      ref={rootRef}
+      // Angedockt unter der Kopfzeile, auf der Seitenfläche – der Inhalt läuft darunter durch.
+      // `before`: Seitenfläche hinter den runden Unterkanten der mobilen Kopfzeile, damit dort kein Inhalt durchscheint.
+      className={`sticky z-[calc(var(--cdx-z-sticky)-1)] bg-bg-canvas before:absolute before:inset-x-0 before:bottom-full before:h-space-40 before:bg-bg-canvas before:content-[''] ${PAGE_CONTAINER} !pr-space-0`}
+      style={{ top: stickyTop }}
+    >
       {/* Die Chip-Reihe läuft rechts bis an den Bildschirmrand und darüber hinaus (seitlich wischen). */}
       <nav aria-label="Kategorien" className="flex items-center gap-space-12 py-space-12">
         <Button

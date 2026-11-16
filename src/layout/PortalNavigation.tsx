@@ -92,6 +92,7 @@ export function PortalNavigation() {
   // Klappt die Bibliothek ihre Hauptnavigation in den Menü-Knopf (zu schmal oder mobil), übernimmt die
   // Kategorie-Zeile darunter. Gemessen wird, ob die Punktreihe der Bibliothek sichtbar ist.
   const [navCollapsed, setNavCollapsed] = useState(true);
+  const [headerHeight, setHeaderHeight] = useState(0);
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
@@ -105,6 +106,7 @@ export function PortalNavigation() {
         getComputedStyle(nav).visibility === "visible",
       );
       setNavCollapsed(!visible);
+      setHeaderHeight(header.getBoundingClientRect().height);
     };
     measure();
     const resize = new ResizeObserver(measure);
@@ -301,6 +303,7 @@ export function PortalNavigation() {
           allCount={scopeOffers.length}
           onSelect={select}
           onSelectAll={() => navigate(world ? paths.world(world.id) : paths.offers)}
+          stickyTop={headerHeight}
           products={PRODUCTS.filter((product) => product.id !== (world?.id ?? 'vorteilsportal')).map((product) => ({
             id: product.id,
             label: product.label ?? product.id,

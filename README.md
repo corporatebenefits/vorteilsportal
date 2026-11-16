@@ -62,6 +62,7 @@ Eine Navigation für alle Größen: die **Gruppen-Navigation** (`group-navigatio
   Overlay mit Persönliche Daten, Benachrichtigungen (je ein Dialog), dem QR-Code des Portals für die App und Abmelden.
   Eine eigene Profilseite gibt es nicht.
 - **Chip-Reihe:** Auf Touch-Geräten wird gewischt; mit Maus erscheinen Pfeil-Knöpfe, sobald die Reihe nicht passt.
+- **Andocken:** Kopfzeile und Kategorie-Zeile bleiben beim Scrollen oben stehen.
 - **Kein Menü-Knopf:** Der Burger der Bibliothek ist ausgeblendet. Merkliste, Hilfe & Kontakt und Profil bleiben in jeder
   Breite in der Kopfzeile (unter 1000 px als eigene Icon-Buttons).
 - „Regionales" ist keine Kategorie mehr (höchstens 12 Punkte). Dafür gibt es den Filter „Entfernung"
