@@ -57,7 +57,7 @@ describe('Vorteilsportal', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Willkommen, Urs!' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Fossil' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'PALAZZO - Die Dinner-Show im Spiegelpalast' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Special: Adventskalender' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Erinnerung einschalten/ })).toBeInTheDocument();
 
     const worlds = screen.getByRole('navigation', { name: 'Weitere Produkte' });
     expect(within(worlds).getAllByRole('link').map((link) => link.textContent)).toEqual(['Experiences', 'mystay+', 'Cars']);

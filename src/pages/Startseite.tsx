@@ -4,18 +4,26 @@ import { OfferFullsizeGrid, OfferGrid } from '../components/OfferCards';
 import { StartSidebar } from '../components/StartSidebar';
 import { PortalSkyscraper } from '../components/PortalSkyscraper';
 import { pickOffers, startBigsizeIds, startFullsizeIds } from '../data/offers';
-import { adventSpecial, unternehmen } from '../data/portal';
-import { hashHref, paths } from '../lib/paths';
+import { useState } from 'react';
+import { premiumDeal, unternehmen } from '../data/portal';
+import { readJson, writeJson } from '../lib/storage';
 import { useAuth } from '../state/auth';
 
 /**
  * Vorteilsportal | Startseite nach der Seitenvorlage von @cb/ui (Figma 1026:2):
  * `PageLayout` (Content · Sidenav · Skyscraper) → `SectionHeader` (h1) → Fullsize-Raster
- * (`BannerGrid` 2 Spalten) → `PremiumBanner` mit dem Special → Bigsize-Raster (3 Spalten).
+ * (`BannerGrid` 2 Spalten) → `PremiumBanner` mit dem Premium-Deal → Bigsize-Raster (3 Spalten).
  * Sektionsabstand `space/44`. Unter 1100 fällt die Sidenav unter den Content.
  */
 export function Startseite() {
   const { user } = useAuth();
+  // Erinnerung an den Premium-Deal: bleibt im Browser gespeichert.
+  const [reminder, setReminder] = useState(() => readJson('premium-deal-erinnerung', false));
+  const toggleReminder = () =>
+    setReminder((value) => {
+      writeJson('premium-deal-erinnerung', !value);
+      return !value;
+    });
 
   return (
     <PageContainer aside={<StartSidebar />} skyscraper={<PortalSkyscraper />}>
@@ -32,18 +40,18 @@ export function Startseite() {
           <OfferFullsizeGrid offers={pickOffers(startFullsizeIds)} label="Aktuelle Angebote" />
         </div>
 
+        {/* Premium-Deal nach der Figma-Vorlage: Ankündigung mit Erinnerung statt eines Links zum Angebot. */}
         <PremiumBanner
           brandName="corporate benefits"
           brandLogo={<Logo design="light" height={32} />}
-          title={adventSpecial.title}
-          period={adventSpecial.period}
-          category={adventSpecial.category}
-          exclusivity={adventSpecial.exclusivity}
-          description={adventSpecial.description}
-          imageSrc={adventSpecial.image}
+          period={premiumDeal.period}
+          category={premiumDeal.category}
+          exclusivity={premiumDeal.exclusivity}
+          description={reminder ? premiumDeal.reminderText : premiumDeal.description}
+          imageSrc={premiumDeal.image}
           offerSpecial={<OfferSpecial level="high">Premium-Deal</OfferSpecial>}
-          cta={adventSpecial.cta}
-          href={hashHref(paths.special('adventskalender'))}
+          cta={reminder ? premiumDeal.ctaActive : premiumDeal.cta}
+          onClick={toggleReminder}
           bookmark={false}
         />
 

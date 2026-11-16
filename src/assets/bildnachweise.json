@@ -278,5 +278,12 @@
     "author": "Markeninhaber",
     "license": "Markenzeichen des Unternehmens",
     "source": "Figma CDX-Token, Knoten 2216:21572"
+  },
+  {
+    "file": "kampagnen/premium-deal.png",
+    "title": "Motiv des premium-banner (Ankündigung Premium Deal)",
+    "author": "corporate benefits",
+    "license": "Vorlage aus dem Designsystem",
+    "source": "Figma CDX-Token, Knoten 826:3"
   }
 ]
