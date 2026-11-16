@@ -405,12 +405,15 @@ export const topOffers = (category?: CategoryId): Offer[] =>
 export const localOffers = (): Offer[] => offers.filter((offer) => offer.store);
 
 /**
- * `kat-nav-banner` einer Kategorie (176×146, im Navigations-Dropdown der Kategorie): bis zu vier
- * Angebote der Kategorie mit Banner, Bigsize-Motive zuerst (ihr Format liegt dem Slot am nächsten),
- * dann nach Beliebtheit.
+ * `kat-nav-banner` einer Kategorie (176×146, im Navigations-Dropdown der Kategorie): immer vier.
+ * Zuerst die Angebote der Kategorie mit Banner (Bigsize-Motive zuerst, ihr Format liegt dem Slot am
+ * nächsten, dann nach Beliebtheit); fehlen welche, füllen die beliebtesten Banner des Portals auf.
  */
-export const katNavTeasers = (category: string): Offer[] =>
-  offers
-    .filter((offer) => offer.category === category && offer.image)
-    .sort((a, b) => Number(b.format === 'bigsize') - Number(a.format === 'bigsize') || b.popularity - a.popularity)
-    .slice(0, 4);
+export function katNavTeasers(category: string): Offer[] {
+  const byFit = (a: Offer, b: Offer) =>
+    Number(b.format === 'bigsize') - Number(a.format === 'bigsize') || b.popularity - a.popularity;
+  const withBanner = offers.filter((offer) => offer.image);
+  const own = withBanner.filter((offer) => offer.category === category).sort(byFit);
+  const fill = withBanner.filter((offer) => offer.category !== category).sort((a, b) => b.popularity - a.popularity);
+  return [...own, ...fill].slice(0, 4);
+}

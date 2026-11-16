@@ -56,9 +56,10 @@ Eine Navigation für alle Größen: die **Gruppen-Navigation** (`group-navigatio
 - **Kategorie-Zeile:** Passt Zeile 2 nicht in die Breite (unter etwa 1290 px und mobil), blendet die Bibliothek sie aus.
   Dann steht unter der Navigation eine eigene Zeile (`layout/CategoryBar.tsx`): Knopf „Alle Kategorien", Trenner, je
   Kategorie ein Chip, dahinter die Produktwelten. Die Chip-Reihe läuft rechts aus dem Bildschirm und lässt sich wischen.
-  Der Knopf öffnet ein Mega-Menü über die Content-Breite: links alle Kategorien untereinander und die Produkte,
-  rechts die gewählte Kategorie mit Unterkategorien (Mode: die Abschnitte der Liste), bis zu vier Partner-Highlights
-  (als „Anzeige" gekennzeichnet) und beliebten Marken.
+  Der Knopf öffnet ein Mega-Menü über die Content-Breite: links alle Kategorien untereinander, rechts die gewählte
+  Kategorie mit Unterkategorien, vier `kat-nav-banner` und den Logos beliebter Marken, unten die Produkte mit ihren
+  Original-Logos. Unterkategorien: Mode nutzt die Abschnitte der Liste aus dem Portal; für die übrigen Kategorien sind
+  sie ein Vorschlag (`subcategoryProposals` in `data/categories.ts`) und führen auf die Kategorieseite.
 - **Schrift und Produkte:** Navigationspunkte und Chips stehen in Montserrat. Die Produkte erscheinen als cb-Signet mit
   Appendix in Versalien und Markenfarbe (EXPERIENCES, MYSTAY+, CARS; `components/ProductMark.tsx`).
 - **Nutzer-Dropdown** (`layout/UserMenu.tsx`): Der Profil-Knopf öffnet beim Überfahren, per Klick oder Tastatur ein

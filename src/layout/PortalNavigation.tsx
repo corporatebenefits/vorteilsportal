@@ -7,7 +7,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { GroupNavigation, Icon, IconButton, type GroupProduct } from '@cb/ui';
-import { categories, findCategory } from "../data/categories";
+import { categories, findCategory, subcategoryProposals, type CategoryId } from '../data/categories';
 import { katNavTeasers, offers } from '../data/offers';
 import { modeSections } from '../data/mode';
 import { CategoryBar } from "./CategoryBar";
@@ -283,27 +283,31 @@ export function PortalNavigation() {
             id: item.id,
             label: item.label,
             count: scopeOffers.filter((offer) => offer.category === item.id).length,
+            // Beliebte Marken: Angebote mit Logo zuerst, dann nach Beliebtheit.
             top: scopeOffers
               .filter((offer) => offer.category === item.id)
-              .sort((a, b) => b.popularity - a.popularity)
+              .sort((a, b) => Number(Boolean(b.logo)) - Number(Boolean(a.logo)) || b.popularity - a.popularity)
               .slice(0, 5)
-              .map((offer) => ({ id: offer.id, label: offer.brand, onSelect: () => navigate(paths.offer(offer.id)) })),
+              .map((offer) => ({
+                id: offer.id,
+                label: offer.brand,
+                ...(offer.logo ? { logo: offer.logo } : {}),
+                onSelect: () => navigate(paths.offer(offer.id)),
+              })),
             teasers: katNavTeasers(item.id).map((offer) => ({
               id: offer.id,
               image: offer.image!,
-              brand: offer.brand,
-              text: offer.discountText,
+              alt: `${offer.brand}: ${offer.discountText}`,
               onSelect: () => navigate(paths.offer(offer.id)),
             })),
             // Mode ist wie im Portal gegliedert: Die Abschnitte der Listenansicht sind die Unterkategorien.
-            ...(item.id === 'mode' && !world
-              ? {
-                  sub: modeSections.map((section, index) => ({
+            sub:
+              item.id === 'mode' && !world
+                ? modeSections.map((section, index) => ({
                     label: section.title,
                     onSelect: () => navigate(paths.category('mode'), { state: { section: index } }),
-                  })),
-                }
-              : {}),
+                  }))
+                : (subcategoryProposals[item.id as CategoryId] ?? []).map((label) => ({ label, onSelect: () => select(item.id) })),
           }))}
           activeId={activeItemId}
           allLabel={world ? `Alle Angebote in ${world.label}` : "Alle Angebote"}
@@ -313,6 +317,7 @@ export function PortalNavigation() {
           stickyTop={headerHeight}
           products={PRODUCTS.filter((product) => product.id !== (world?.id ?? 'vorteilsportal')).map((product) => ({
             id: product.id,
+            company: product.company,
             label: product.label ?? product.id,
             description: product.description ?? '',
             onSelect: () => navigate(product.path),
