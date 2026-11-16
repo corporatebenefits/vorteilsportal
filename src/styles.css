@@ -191,12 +191,12 @@ header nav[aria-label='Weitere Produkte'] > ul {
   --cdx-layout-container-max: 1400px;
 }
 
-/* Seitenfläche zwei Stufen dunkler als in der Bibliothek (neutral/200 statt neutral/50): Karten und Seitenleiste
+/* Seitenfläche eine Stufe dunkler als in der Bibliothek (neutral/100 = #EFEFF1 statt neutral/50): Karten und Seitenleiste
    haben keinen Rahmen mehr und heben sich so von der Fläche ab. Das Portal ist nur hell gestaltet; die Regel gilt
    deshalb unabhängig davon, welches Theme der Host am Wurzelelement setzt. */
 :root:root,
 :root:root[data-theme] {
-  --cdx-color-bg-canvas: var(--cdx-color-neutral-200);
+  --cdx-color-bg-canvas: var(--cdx-color-neutral-100);
 }
 
 /* Galerie der Detailseite: Der aktive Abschnitt der Pagination füllt sich; an seinem Ende wechselt das Bild. */
