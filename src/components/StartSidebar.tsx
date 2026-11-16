@@ -1,13 +1,13 @@
 import { useNavigate } from 'react-router-dom';
-import { Sidenav, SidebarAngebotsliste, SidebarKartenVorschau, SidebarSpecial } from '@cb/ui';
+import { Sidenav, SidebarAngebotsliste, SidebarSpecial } from '@cb/ui';
 import { localOffers } from '../data/offers';
 import { sidebarLists, sidebarSpecials } from '../data/portal';
 import { hashHref, paths } from '../lib/paths';
-import mapImage from '../assets/maps/berlin-vorschau.jpg';
+import { MapTeaser } from './MapTeaser';
 
 /**
  * Sidenav der Start- und Kategorieseiten (Figma `sidenav`, Konfiguration „Startseite Vorteilsportal"):
- * Kartenvorschau · Neue Angebote · Specials · Top 5. Die Kategorie Mode zeigt ihre eigenen Listen
+ * Karten-Teaser (illustrierte Karte) · Neue Angebote · Specials · Top 5. Die Kategorie Mode zeigt ihre eigenen Listen
  * und das Adventskalender-Special.
  */
 export function StartSidebar({ variant = 'start', className }: { variant?: 'start' | 'mode'; className?: string }) {
@@ -16,12 +16,7 @@ export function StartSidebar({ variant = 'start', className }: { variant?: 'star
   const special = isMode ? sidebarSpecials.mode : sidebarSpecials.start;
   return (
     <Sidenav aria-label="Entdecken" role="region" className={`[&>div]:!border-0 [&>div]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] ${className ?? 'w-full md:w-full lg:w-[340px]'}`}>
-      <SidebarKartenVorschau
-        count={localOffers().length}
-        imageSrc={mapImage}
-        buttonLabel="Angebote entdecken"
-        onOpenMap={() => navigate(paths.map)}
-      />
+      <MapTeaser count={localOffers().length} onOpenMap={() => navigate(paths.map)} />
       <SidebarAngebotsliste
         title="Neue Angebote"
         items={isMode ? sidebarLists.modeNew : sidebarLists.startNew}

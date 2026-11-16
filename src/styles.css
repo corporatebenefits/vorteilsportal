@@ -276,3 +276,15 @@ html[data-nav-hidden] .cb-anchor-bar {
 .cb-premium-deal .cdx-button:hover {
   background: var(--cdx-color-brand-light-sky-100) !important;
 }
+
+/* Bigsize-Banner im Desktop-Aufbau (ab 760 px): Discount-Badge größer – 40 statt 32 hoch, Schrift 20 statt 16. Es
+   sitzt weiter zur Hälfte auf der Bildunterkante. */
+@media (min-width: 760px) {
+  .cb-banner-cell--md .cb-banner-card .bg-discount-bg {
+    height: 40px;
+    padding-inline: 14px;
+    font-size: 20px;
+    line-height: 24px;
+    transform: translateY(20px);
+  }
+}
