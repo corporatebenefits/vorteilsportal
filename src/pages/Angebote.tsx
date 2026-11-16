@@ -84,7 +84,13 @@ export function Angebote({ scope = 'kategorie' }: { scope?: 'kategorie' | 'welt'
         {/* Kopf kompakt: Titel mit Zähler und Filterleiste in einer Zeile (umbrechend), ohne eigene Fläche; die Sortierung steht rechtsbündig. */}
         <div className="flex flex-col gap-space-8">
           <div className="flex flex-wrap items-center gap-x-space-24 gap-y-space-8">
-            <SectionHeader as="h1" title={title} count={results.length} className="mb-0" />
+            {/* Kategorieseiten zeigen ihren Namen nicht – die gewählte Kategorie steht in der Kategorie-Zeile.
+                Die Überschrift bleibt für Screenreader erhalten. */}
+            {category && !query ? (
+              <h1 className="sr-only">{title}</h1>
+            ) : (
+              <SectionHeader as="h1" title={title} count={results.length} className="mb-0" />
+            )}
             <FilterBar
               className="min-w-0 flex-1 basis-[320px] [&>div>div]:!bg-transparent [&>div>div]:!py-space-0 [&>div:first-child>div]:!justify-end [&>div:first-child_.cdx-sort-pill]:!ml-space-0 [&>div:last-child_.cdx-button]:hidden [&>div:last-child>div]:justify-between"
               groups={[]}

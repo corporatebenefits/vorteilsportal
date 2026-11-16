@@ -121,7 +121,7 @@ export function OfferList({ sections }: { sections: OfferSection[] }) {
         return (
           <section key={section.title ?? index} aria-labelledby={section.title ? headingId : undefined} aria-label={section.title ? undefined : 'Angebote'}>
             {section.title ? (
-              <h2 id={headingId} className="cdx-type-heading-h2 w-fit border-0 border-b-[3px] border-solid border-text-primary pb-space-8 text-text-primary">
+              <h2 id={headingId} className="cdx-type-heading-h2 w-fit border-0 border-b-[5px] border-solid border-text-primary pb-space-4 text-text-primary">
                 {section.title}
               </h2>
             ) : null}
