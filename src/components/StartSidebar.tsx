@@ -15,7 +15,7 @@ export function StartSidebar({ variant = 'start', className }: { variant?: 'star
   const isMode = variant === 'mode';
   const special = isMode ? sidebarSpecials.mode : sidebarSpecials.start;
   return (
-    <Sidenav aria-label="Entdecken" role="region" className={`[&>div]:!border-0 ${className ?? 'w-full md:w-full lg:w-[340px]'}`}>
+    <Sidenav aria-label="Entdecken" role="region" className={`[&>div]:!border-0 [&>div]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] ${className ?? 'w-full md:w-full lg:w-[340px]'}`}>
       <SidebarKartenVorschau
         count={localOffers().length}
         imageSrc={mapImage}

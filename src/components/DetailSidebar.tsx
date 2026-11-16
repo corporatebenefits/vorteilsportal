@@ -46,7 +46,8 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
       aria-label="Angebot nutzen"
       // Ohne den 1-px-Rahmen der Bibliothek.
       // Die Karte wirft einen Schatten nach unten auf die Bewertungsfläche – sie liegt sichtbar darüber.
-      className="w-full md:w-full lg:w-[340px] [&>div]:!border-0 [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)]"
+      // Desktop: Die Seitenleiste bleibt beim Scrollen unter Kopf- und Kategorie-Zeile im Fenster stehen.
+      className="w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)]"
       {...(offer.special ? { offerSpecial: <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial> } : {})}
       footer={<OfferBewertung offer={offer} />}
     >

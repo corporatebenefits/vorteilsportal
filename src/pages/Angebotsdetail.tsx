@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Accordion,
@@ -68,7 +68,11 @@ function Intro({ offer }: { offer: Offer }) {
     : `Ihr Angebot bei ${offer.brand}`;
   const [subline, ...more] = offer.description;
   return (
-    <section id="angebot" aria-labelledby="beschreibung" className="flex flex-col gap-space-16 sm:flex-row sm:items-start sm:gap-space-24">
+    <section
+      id="angebot"
+      aria-labelledby="beschreibung"
+      className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-16 sm:flex-row sm:items-start sm:gap-space-24"
+    >
       <OfferThumb offer={offer} rider={false} />
       <div className="flex min-w-0 flex-1 flex-col gap-space-12">
         <h2 id="beschreibung" className="cdx-type-heading-h2 text-text-primary">
@@ -103,9 +107,52 @@ function Intro({ offer }: { offer: Offer }) {
  */
 function Sprungmarken({ items }: { items: { id: string; label: string }[] }) {
   const [active, setActive] = useState(items[0]?.id);
+  const barRef = useRef<HTMLElement>(null);
+  // Die Leiste dockt beim Scrollen direkt unter Kopf- und Kategorie-Zeile an; der gewählte Punkt folgt dem
+  // Abschnitt, der gerade oben im Fenster steht.
+  const [top, setTop] = useState(132);
+  const ids = items.map((item) => item.id).join(',');
+  useEffect(() => {
+    const measure = () => {
+      const row = document.querySelector<HTMLElement>('.cb-category-row');
+      const offset = row ? (parseFloat(getComputedStyle(row).top) || 0) + row.offsetHeight : 0;
+      setTop(offset);
+      const bar = barRef.current?.offsetHeight ?? 48;
+      document.documentElement.style.setProperty('--cb-anchor-offset', `${offset + bar}px`);
+      return offset + bar;
+    };
+    let line = measure();
+    const onScroll = () => {
+      // Am Seitenende gilt der letzte Abschnitt, auch wenn er die Linie nicht mehr erreicht.
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let current = ids.split(',')[0];
+      for (const id of ids.split(',')) {
+        const section = document.getElementById(id);
+        if (section && section.getBoundingClientRect().top <= line + 32) current = id;
+      }
+      void atEnd;
+      setActive(current);
+    };
+    const onResize = () => {
+      line = measure();
+      onScroll();
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [ids]);
   return (
-    <nav aria-label="Abschnitte" className="border-0 border-b border-solid border-divider-default">
-      <ul className="m-0 flex list-none gap-space-24 overflow-x-auto p-0">
+    <nav
+      ref={barRef}
+      aria-label="Abschnitte"
+      className="cb-anchor-bar sticky z-[calc(var(--cdx-z-sticky)-2)] border-0 border-b border-solid border-divider-default bg-bg-canvas"
+      style={{ top }}
+    >
+      <ul className="m-0 flex list-none gap-space-24 overflow-x-auto overflow-y-hidden p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {items.map((item) => (
           <li key={item.id} className="shrink-0">
             <a
@@ -114,12 +161,11 @@ function Sprungmarken({ items }: { items: { id: string; label: string }[] }) {
               onClick={(event) => {
                 // HashRouter: die Sprungmarke darf die Route nicht ändern.
                 event.preventDefault();
-                setActive(item.id);
                 document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
-              className={`-mb-px block border-0 border-b-2 border-solid py-space-12 cdx-type-label-button-m no-underline ${
+              className={`block border-0 border-b-[3px] border-solid py-space-12 cdx-type-label-button-m no-underline ${
                 active === item.id
-                  ? 'border-text-primary text-text-primary'
+                  ? 'border-text-primary !font-extrabold text-text-primary'
                   : 'border-transparent text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -197,19 +243,19 @@ export function Angebotsdetail() {
         aria-labelledby="angebot-titel"
         className={`flex flex-col gap-space-32 ${offer.special && isDesktop ? 'pt-[26px]' : ''}`}
       >
+        {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
-          <SectionHeader as="h1" id="angebot-titel" kicker={category?.label ?? 'Angebot'} title={offer.title} className="mb-0" />
+          <SectionHeader as="h1" id="angebot-titel" kicker={category?.label ?? 'Angebot'} title={offer.title} className="!mb-space-0" />
           <MetaRow offer={offer} />
+          <Hero offer={offer} />
         </div>
-
-        <Hero offer={offer} />
 
         {/* Unter 1100 steht „Angebot nutzen" direkt unter dem Motiv statt am Seitenende. */}
         {!isDesktop ? <DetailSidebar offer={offer} /> : null}
 
         <Sprungmarken
           items={[
-            { id: 'angebot', label: 'Angebot' },
+            { id: 'angebot', label: 'Angebotsdetails' },
             { id: 'bedingungen', label: 'Bedingungen' },
             ...(brands ? [{ id: 'marken', label: 'Über die Marke' }] : []),
             { id: 'fragen', label: 'Häufige Fragen' },
@@ -218,10 +264,10 @@ export function Angebotsdetail() {
 
         <Intro offer={offer} />
 
-        <section id="bedingungen" aria-labelledby="bedingungen-titel" className="flex flex-col gap-space-12">
-          <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="mb-0" />
+        <section id="bedingungen" aria-labelledby="bedingungen-titel" className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12">
+          <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="!mb-space-0" />
           {conditions ? <p className="cdx-type-body-medium text-text-secondary">{conditions.answer}</p> : null}
-          <Alert variant="info" title="Vertrauliche Firmenkonditionen" description={confidentialityNotice} role="note" />
+          <Alert variant="warning" title="Vertrauliche Firmenkonditionen" description={confidentialityNotice} role="note" />
         </section>
 
         {offer.detail?.campaign ? (
@@ -229,7 +275,7 @@ export function Angebotsdetail() {
         ) : null}
 
         {brands ? (
-          <section id="marken" aria-labelledby="marken-titel" className="flex flex-col">
+          <section id="marken" aria-labelledby="marken-titel" className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col">
             <SectionHeader as="h2" id="marken-titel" title="Unsere Marken" />
             <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-3 md:grid-cols-5">
               {brands.map((brand) => (
@@ -241,7 +287,7 @@ export function Angebotsdetail() {
           </section>
         ) : null}
 
-        <section id="fragen" aria-labelledby="faq" className="flex flex-col">
+        <section id="fragen" aria-labelledby="faq" className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col">
           <SectionHeader as="h2" id="faq" title="Häufige Fragen, schnell beantwortet" />
           <Accordion type="single" collapsible defaultValue="faq-0">
             {offer.faqs.map((faq, index) => (

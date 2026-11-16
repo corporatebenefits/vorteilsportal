@@ -10,6 +10,7 @@ import { UserMenu } from "./UserMenu";
 import { productWorlds, searchPlaceholder, unternehmen } from "../data/portal";
 import { hashHref, paths } from "../lib/paths";
 import { useMediaQuery } from "../lib/useMediaQuery";
+import { SearchSuggestions } from "./SearchSuggestions";
 import { useAuth } from "../state/auth";
 import { useDialogs } from "../state/dialogs";
 
@@ -403,6 +404,7 @@ export function PortalNavigation() {
             mobileMetaNode
           )
         : null}
+      <SearchSuggestions headerRef={headerRef} />
       <UserMenu anchor={userAnchor} onClose={() => setUserAnchor(null)} onPointerEnter={keepUserMenu} onPointerLeave={closeUserMenuSoon} />
     </>
   );
