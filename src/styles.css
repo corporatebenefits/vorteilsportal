@@ -191,6 +191,12 @@ header nav[aria-label='Weitere Produkte'] > ul {
   --cdx-layout-container-max: 1400px;
 }
 
+/* Seitenfläche eine Stufe dunkler als in der Bibliothek (neutral/100 statt neutral/50): Karten und Seitenleiste
+   haben keinen Rahmen mehr und heben sich so von der Fläche ab. Nur im hellen Theme. */
+:root:root:not([data-theme='dark']) {
+  --cdx-color-bg-canvas: var(--cdx-color-neutral-100);
+}
+
 /* Galerie der Detailseite: Der aktive Abschnitt der Pagination füllt sich; an seinem Ende wechselt das Bild. */
 @keyframes cb-gallery-progress {
   from {
