@@ -34,7 +34,8 @@ function OfferThumb({ offer }: { offer: Offer }) {
 
 /**
  * Listenzeile eines Angebots (Kategorie- und Suchseiten, Merkliste): Logo · Titel `heading/h3`,
- * Meta `meta/strong` mit Icon 16, Text `body/small` · Merken, Discount-Badge S und Primary-CTA.
+ * Meta `meta/strong` mit Icon 16, Text `body/small` · Discount-Badge S, darunter Merken (Secondary-Icon-Button)
+ * links neben dem Primary-CTA.
  * Mobil rückt die Aktionszeile unter den Text. Für die Zeile gibt es in @cb/ui noch keine
  * Komponente — sie ist aus Tokens und Bibliotheks-Bausteinen gebaut.
  */
@@ -48,7 +49,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
     <article className="relative flex flex-col gap-space-12 py-space-16 sm:flex-row sm:items-center sm:gap-space-16">
       <div className="flex min-w-0 flex-1 items-start gap-space-12 sm:items-center sm:gap-space-16">
         <OfferThumb offer={offer} />
-        <div className="flex min-w-0 flex-1 flex-col gap-space-4 pr-space-40 sm:pr-space-0">
+        <div className="flex min-w-0 flex-1 flex-col gap-space-4">
           <Heading className="cdx-type-heading-h3 text-text-primary">
             <Link
               to={paths.offer(offer.id)}
@@ -77,28 +78,26 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center justify-between gap-space-12 sm:w-[168px] sm:flex-col sm:items-end sm:justify-center">
-        {offer.discount ? (
-          <DiscountBadge discount={offer.discount} size="sm" border="canvas" />
-        ) : (
-          <span className="cdx-type-meta-strong text-text-primary">Sonderkonditionen</span>
-        )}
-        <Button asChild size="sm" iconRight={<Icon name="arrow-right" size="sm" />} className="relative z-10">
-          <a href={hashHref(paths.offer(offer.id))} aria-label={`Zum Angebot von ${offer.brand}`}>
-            Zum Angebot
-          </a>
-        </Button>
+      <div className="flex shrink-0 items-center justify-between gap-space-12 sm:flex-col sm:items-end sm:justify-center">
+        {/* Ohne Rabattwert steht kein Ersatz-Element – nur Merken und CTA. */}
+        {offer.discount ? <DiscountBadge discount={offer.discount} size="sm" border="canvas" /> : null}
+        {/* Merken als Secondary-Icon-Button (Outline) links neben dem CTA, gleiche Höhe – wie bei den Bannern. */}
+        <div className="relative z-10 ml-auto flex items-center gap-space-8">
+          <IconButton
+            variant="secondary"
+            size="sm"
+            label={bookmarked ? `${offer.brand} von der Merkliste entfernen` : `${offer.brand} merken`}
+            aria-pressed={bookmarked}
+            icon={<Icon name={bookmarked ? 'bookmark/filled' : 'bookmark/outline'} size="sm" />}
+            onClick={() => toggleBookmark(offer.id)}
+          />
+          <Button asChild size="sm" iconRight={<Icon name="arrow-right" size="sm" />}>
+            <a href={hashHref(paths.offer(offer.id))} aria-label={`Zum Angebot von ${offer.brand}`}>
+              Zum Angebot
+            </a>
+          </Button>
+        </div>
       </div>
-
-      <IconButton
-        variant="ghost"
-        size="sm"
-        label={bookmarked ? `${offer.brand} von der Merkliste entfernen` : `${offer.brand} merken`}
-        aria-pressed={bookmarked}
-        icon={<Icon name={bookmarked ? 'bookmark/filled' : 'bookmark/outline'} size="md" />}
-        onClick={() => toggleBookmark(offer.id)}
-        className="absolute right-space-0 top-space-12 z-10 sm:static sm:order-last sm:self-start"
-      />
     </article>
   );
 }
