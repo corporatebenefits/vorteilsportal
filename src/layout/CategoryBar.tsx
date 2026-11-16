@@ -77,14 +77,14 @@ export function CategoryBar({
   const cancelHover = () => window.clearTimeout(hoverTimer.current);
   const hoverPreview = (id: string) => {
     cancelHover();
-    hoverTimer.current = window.setTimeout(() => setPreviewId(id), 150);
+    hoverTimer.current = window.setTimeout(() => setPreviewId(id), 60);
   };
   useEffect(() => cancelHover, []);
   useEffect(() => {
     if (!open) setPreviewId(null);
   }, [open]);
   const rowClass = (highlighted: boolean) =>
-    `flex w-full cursor-pointer items-center justify-between gap-space-8 rounded-12 border-0 px-space-16 py-space-12 text-left cdx-type-label-button-l text-text-primary hover:bg-bg-hover ${
+    `flex w-full cursor-pointer items-center justify-between gap-space-8 rounded-12 border-0 px-space-16 py-space-8 text-left cdx-type-label-button-l text-text-primary hover:bg-bg-hover ${
       highlighted ? 'bg-neutral-100 font-extrabold' : 'bg-transparent'
     }`;
   const linkClass =
@@ -225,13 +225,14 @@ export function CategoryBar({
             id={menuId}
             role="region"
             aria-label="Alle Kategorien"
-            className="grid max-h-[80vh] grid-cols-1 overflow-y-auto rounded-24 border border-border-subtle bg-bg-surface shadow-elevation-overlay md:grid-cols-[minmax(240px,1fr)_2fr]"
+            // Höhe: was unter Kopf- und Kategorie-Zeile frei ist – bei üblichen Fensterhöhen passt alles ohne Scrollen.
+            className="grid max-h-[calc(100dvh-152px)] grid-cols-1 overflow-y-auto rounded-24 border border-border-subtle bg-bg-surface shadow-elevation-overlay md:grid-cols-[minmax(300px,2fr)_3fr]"
           >
             {/* Links: alle Kategorien untereinander (Montserrat, Pfeil rechts), die gewählte fett auf heller Fläche.
-                Ein kurzes Verweilen (150 ms) oder der Fokus wählt die Vorschau rechts. */}
-            <div className="flex flex-col gap-space-16 p-space-16 md:px-space-24 md:py-space-32">
+                Ein kurzes Verweilen (60 ms) oder der Fokus wählt die Vorschau rechts. */}
+            <div className="flex flex-col gap-space-8 p-space-16 md:px-space-24 md:py-space-16">
               <p className="cdx-type-label-badge uppercase tracking-[0.08em] px-space-16 text-text-secondary">Alle Kategorien</p>
-              <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-4 p-0 md:grid-cols-1 md:gap-space-8">
+              <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-4 p-0 md:grid-cols-1 md:gap-space-0">
                 {items.map((item) => (
                   <li key={item.id}>
                     <button
@@ -261,7 +262,7 @@ export function CategoryBar({
             {preview ? (
               <section
                 aria-label={preview.label}
-                className="flex min-w-0 flex-col gap-space-24 border-0 border-t border-solid border-divider-default bg-neutral-50 p-space-16 md:border-l md:border-t-0 md:p-space-32"
+                className="flex min-w-0 flex-col gap-space-16 border-0 border-t border-solid border-divider-default bg-neutral-50 p-space-16 md:border-l md:border-t-0 md:px-space-32 md:py-space-16"
               >
                 <div className="flex flex-wrap items-center justify-between gap-space-12">
                   <h2 className="cdx-type-heading-h2 text-text-primary">{preview.label}</h2>
@@ -271,26 +272,9 @@ export function CategoryBar({
                   </button>
                 </div>
 
-                {/* Unterkategorien spaltenweise in fester Reihenfolge; Hover und Fokus hinterlegen den Eintrag. */}
-                {preview.sub?.length ? (
-                  <ul className="-mx-space-12 m-0 list-none columns-1 gap-x-space-8 p-0 sm:columns-2 lg:columns-3">
-                    {preview.sub.map((entry) => (
-                      <li key={entry.label} className="break-inside-avoid">
-                        <button
-                          type="button"
-                          onClick={entry.onSelect}
-                          className="w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 py-space-8 text-left cdx-type-body-large text-text-primary hover:bg-neutral-200 focus-visible:bg-neutral-200"
-                        >
-                          {entry.label}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-
-                {/* Kat-Nav-Teaser: immer vier `kat-nav-banner` nebeneinander (mobil zwei pro Reihe). */}
+                {/* Kat-Nav-Teaser direkt unter Titel und „Alle Angebote": immer vier nebeneinander (mobil zwei pro Reihe). */}
                 {preview.teasers?.length ? (
-                  <ul className="m-0 grid list-none grid-cols-2 gap-space-12 border-0 border-t border-solid border-divider-default p-0 pt-space-24 lg:grid-cols-4">
+                  <ul className="m-0 grid list-none grid-cols-2 gap-space-12 p-0 lg:grid-cols-4">
                     {preview.teasers.map((teaser) => (
                       <li key={teaser.id}>
                         <KatNavBanner fluid imageSrc={teaser.image} imageAlt={teaser.alt} onClick={teaser.onSelect} />
@@ -299,11 +283,29 @@ export function CategoryBar({
                   </ul>
                 ) : null}
 
-                {/* Beliebte Marken: die Markenlogos selbst; ohne vorliegendes Logo der Name als Chip. */}
+                {/* Unterkategorien spaltenweise in fester Reihenfolge; Hover und Fokus hinterlegen den Eintrag. */}
+                {preview.sub?.length ? (
+                  <ul className="-mx-space-12 m-0 list-none columns-1 gap-x-space-8 border-0 border-t border-solid border-divider-default p-0 pt-space-12 sm:columns-2 lg:columns-3">
+                    {preview.sub.map((entry) => (
+                      <li key={entry.label} className="break-inside-avoid">
+                        <button
+                          type="button"
+                          onClick={entry.onSelect}
+                          className="w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 py-space-4 text-left cdx-type-body-medium text-text-primary hover:bg-neutral-200 focus-visible:bg-neutral-200"
+                        >
+                          {entry.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+
+                {/* Beliebte Marken: die Markenlogos selbst über die ganze Breite (fünf pro Reihe, weitere darunter);
+                    ohne vorliegendes Logo der Name als Chip. */}
                 {preview.top?.length ? (
-                  <div className="flex flex-col gap-space-12 border-0 border-t border-solid border-divider-default pt-space-24">
+                  <div className="flex flex-col gap-space-8 border-0 border-t border-solid border-divider-default pt-space-16">
                     <p className="cdx-type-label-badge uppercase tracking-[0.08em] text-text-secondary">Beliebte Marken</p>
-                    <ul className="m-0 flex list-none flex-wrap items-center gap-space-8 p-0">
+                    <ul className="m-0 grid list-none grid-cols-3 gap-space-8 p-0 sm:grid-cols-5">
                       {preview.top.map((entry) => (
                         <li key={entry.id}>
                           {entry.logo ? (
@@ -311,14 +313,18 @@ export function CategoryBar({
                               type="button"
                               onClick={entry.onSelect}
                               aria-label={entry.label}
-                              className="flex h-space-48 w-[112px] cursor-pointer items-center justify-center rounded-8 border border-solid border-border-subtle bg-bg-surface p-space-8 hover:border-border-strong"
+                              className="flex h-space-64 w-full cursor-pointer items-center justify-center rounded-12 border border-solid border-border-subtle bg-bg-surface px-space-12 py-space-8 hover:border-border-strong"
                             >
                               <img src={entry.logo} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
                             </button>
                           ) : (
-                            <Chip size="md" onClick={entry.onSelect}>
+                            <button
+                              type="button"
+                              onClick={entry.onSelect}
+                              className="flex h-space-64 w-full cursor-pointer items-center justify-center rounded-12 border border-solid border-border-subtle bg-bg-surface px-space-12 py-space-8 text-center cdx-type-heading-h4 text-text-primary hover:border-border-strong"
+                            >
                               {entry.label}
-                            </Chip>
+                            </button>
                           )}
                         </li>
                       ))}
@@ -330,19 +336,24 @@ export function CategoryBar({
 
             {/* Fuß über die ganze Breite: die übrigen Produkte nebeneinander, je mit großem Logo und Appendix. */}
             {products.length > 0 ? (
-              <div className="flex flex-col gap-space-12 border-0 border-t border-solid border-divider-default p-space-16 md:col-span-2 md:px-space-32 md:py-space-24">
-                <p className="cdx-type-label-badge uppercase tracking-[0.08em] text-text-secondary">Weitere Produkte</p>
-                <ul className="m-0 grid list-none grid-cols-1 gap-space-12 p-0 sm:grid-cols-3">
+              <div className="flex flex-col gap-space-8 border-0 border-t border-solid border-divider-default p-space-16 md:col-span-2 md:flex-row md:items-center md:gap-space-24 md:px-space-24 md:py-space-12">
+                <p className="cdx-type-label-badge shrink-0 uppercase tracking-[0.08em] text-text-secondary">Weitere Produkte</p>
+                {/* Ohne Karten: Trennlinien zwischen den Produkten; jede Fläche führt mit kleinem Hinweis zur Produktseite. */}
+                <ul className="m-0 grid flex-1 list-none grid-cols-1 divide-y divide-divider-default p-0 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   {products.map((product) => (
                     <li key={product.id} className="flex">
                       <button
                         type="button"
                         onClick={product.onSelect}
-                        className="flex w-full cursor-pointer flex-col items-start gap-space-8 rounded-16 border border-solid border-border-subtle bg-bg-surface p-space-16 text-left hover:border-border-strong"
+                        title={product.description}
+                        className="group flex w-full cursor-pointer items-center justify-between gap-space-12 rounded-8 border-0 bg-transparent px-space-16 py-space-8 text-left hover:bg-bg-hover"
                       >
                         {/* Original-Logo des Produkts aus dem Logo-Set von @cb/ui. */}
-                        <Logo company={product.company} design="dark" height={40} />
-                        <span className="cdx-type-body-small text-text-secondary">{product.description}</span>
+                        <Logo company={product.company} design="dark" height={32} />
+                        <span className="inline-flex shrink-0 items-center gap-space-4 cdx-type-label-button-m text-text-primary group-hover:underline group-hover:underline-offset-4">
+                          Zur Produktseite
+                          <Icon name="arrow-right" size="sm" />
+                        </span>
                       </button>
                     </li>
                   ))}
