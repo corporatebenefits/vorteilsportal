@@ -231,3 +231,21 @@ header nav[aria-label='Weitere Produkte'] > ul {
 html[data-nav-hidden] .cb-anchor-bar {
   top: 0 !important;
 }
+
+/* Unauffällige Scrollbar (Vorschau-Spalte der Galerie): nur der schmale Griff ist zu sehen, die Bahn bleibt
+   durchsichtig. */
+.cb-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cdx-color-neutral-300) transparent;
+}
+.cb-thin-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.cb-thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cb-thin-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--cdx-color-neutral-300);
+}

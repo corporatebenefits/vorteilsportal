@@ -267,7 +267,20 @@ export function Angebotsdetail() {
         <section id="bedingungen" aria-labelledby="bedingungen-titel" className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12">
           <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="!mb-space-0" />
           {conditions ? <p className="cdx-type-body-medium text-text-secondary">{conditions.answer}</p> : null}
-          <Alert variant="warning" title="Vertrauliche Firmenkonditionen" description={confidentialityNotice} role="note" />
+          <Alert
+            variant="warning"
+            title="Vertrauliche Firmenkonditionen"
+            description={confidentialityNotice}
+            role="note"
+            // Weiches, rundes Hinweis-Icon (Kreis mit Ausrufezeichen) statt des kantigen Warndreiecks.
+            icon={
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-icon-primary">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M12 7.5v5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <circle cx="12" cy="16.4" r="1.1" fill="currentColor" />
+              </svg>
+            }
+          />
         </section>
 
         {offer.detail?.campaign ? (

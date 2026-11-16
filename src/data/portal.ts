@@ -85,6 +85,10 @@ export const adventSpecial = {
   description:
     'Entdecken Sie die große Auswahl an Adventskalendern zu Top-Konditionen. Bereiten Sie 24 Tage lang Freude mit Kosmetik, Pflegeprodukten, Schmuck, u.v.m.',
   cta: 'Zum Special',
+  /** Meta-Zeilen des `premium-banner` nach der Figma-Vorlage: Laufzeit · Kategorie · Exklusivität. */
+  period: 'vom 16.11. - 24.12.',
+  category: 'Kategorie: Specials',
+  exclusivity: 'nur bei corporate benefits',
   /** Motiv im Bildslot des `premium-banner` (358:272). */
   image: adventPremiumImg,
   /** Motiv der Special-Seite (318:151). */

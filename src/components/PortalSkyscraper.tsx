@@ -6,8 +6,8 @@ import { hashHref, paths } from '../lib/paths';
 export function PortalSkyscraper({ variant = 'start' }: { variant?: 'start' | 'mode' }) {
   if (variant === 'mode') {
     const ad = adSlots.skyscraperMode;
-    return <Skyscraper imageSrc={ad.image} imageAlt={ad.alt} href={hashHref(paths.offer(ad.offerId))} />;
+    return <Skyscraper className="overflow-hidden rounded-16 [&_img]:rounded-16" imageSrc={ad.image} imageAlt={ad.alt} href={hashHref(paths.offer(ad.offerId))} />;
   }
   const ad = adSlots.skyscraperStart;
-  return <Skyscraper imageSrc={ad.image} imageAlt={ad.alt} href={hashHref(paths.search(ad.offerQuery))} />;
+  return <Skyscraper className="overflow-hidden rounded-16 [&_img]:rounded-16" imageSrc={ad.image} imageAlt={ad.alt} href={hashHref(paths.search(ad.offerQuery))} />;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon, IconButton } from '@cb/ui';
 import { useMediaQuery } from '../lib/useMediaQuery';
 
 const INTERVAL_MS = 5000;
@@ -8,8 +9,8 @@ const INTERVAL_MS = 5000;
  * Bilder des Angebots als Vorschau in einer Spalte so hoch wie das Hauptbild – ab vier Bildern scrollbar (mobil
  * als Reihe darunter). Unter dem Hauptbild steht die Pagination als Fortschrittsanzeige – der aktive
  * Abschnitt füllt sich, danach wechselt das Bild wie in einem Karussell zum nächsten. Überfahren, Fokus und
- * „Bewegung reduzieren" halten den Wechsel an. Für die Galerie gibt es in @cb/ui noch keine Komponente – sie
- * ist aus Tokens und Bibliotheks-Bausteinen gebaut. Bilder werden nie beschnitten.
+ * „Bewegung reduzieren" halten den Wechsel an; daneben ein Knopf für Pause und Wiedergabe. Für die Galerie gibt es in @cb/ui noch keine Komponente – sie
+ * ist aus Tokens und Bibliotheks-Bausteinen gebaut. Bilder füllen ihre Fläche immer ganz aus (beschnitten, nicht eingepasst).
  */
 export function OfferGallery({
   images,
@@ -19,7 +20,10 @@ export function OfferGallery({
   brand: string;
 }) {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  // `hovering`: Überfahren oder Fokus hält den Wechsel kurz an; `stopped`: mit dem Pause-Knopf dauerhaft angehalten.
+  const [hovering, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const paused = hovering || stopped;
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   useEffect(() => setIndex(0), [images]);
   // Die Vorschau des gewählten Bilds rückt in den sichtbaren Bereich der Liste (ohne die Seite zu bewegen).
@@ -58,7 +62,7 @@ export function OfferGallery({
               src={src}
               alt={position === current ? `Bild ${position + 1} von ${images.length} zum Angebot von ${brand}` : ''}
               aria-hidden={position === current ? undefined : true}
-              className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-standard ease-standard ${
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-standard ease-standard ${
                 position === current ? 'opacity-100' : 'opacity-0'
               }`}
             />
@@ -96,6 +100,18 @@ export function OfferGallery({
                 </button>
               );
             })}
+            {/* Pause/Wiedergabe des automatischen Wechsels; entfällt, wenn das System Bewegung reduziert. */}
+            {reducedMotion ? null : (
+              <IconButton
+                variant="tertiary"
+                size="sm"
+                label={stopped ? 'Bildwechsel fortsetzen' : 'Bildwechsel anhalten'}
+                aria-pressed={stopped}
+                icon={<Icon name={stopped ? 'play' : 'pause'} size="sm" />}
+                onClick={() => setStopped((value) => !value)}
+                className="ml-space-4"
+              />
+            )}
           </div>
         ) : null}
 
@@ -105,7 +121,7 @@ export function OfferGallery({
         <ul
           ref={listRef}
           aria-label="Alle Bilder"
-          className="m-0 flex list-none gap-space-8 overflow-x-auto p-0 sm:absolute sm:inset-0 sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden"
+          className="m-0 flex list-none gap-space-8 overflow-x-auto p-0 sm:absolute sm:inset-0 sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden cb-thin-scroll"
         >
           {images.map((src, position) => {
             const active = position === current;
@@ -123,7 +139,7 @@ export function OfferGallery({
                     active ? 'border-text-primary' : 'border-transparent hover:border-border-strong'
                   }`}
                 >
-                  <img src={src} alt="" loading="lazy" className="block h-full w-full object-contain" />
+                  <img src={src} alt="" loading="lazy" className="block h-full w-full object-cover" />
                 </button>
               </li>
             );

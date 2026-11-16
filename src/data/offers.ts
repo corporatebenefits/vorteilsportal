@@ -75,7 +75,8 @@ const gallery = (id: string) =>
     .filter((file) => file.startsWith(`../assets/galerie/${id}-`))
     .sort()
     .map((file) => galleryFiles[file]!);
-/** Alle Bilder eines Angebots: Motiv oder Banner zuerst, dann weitere Bilder, Kampagnenmotiv und Markenlogo. */
+/** Alle Bilder eines Angebots: Motiv oder Banner zuerst, dann weitere Bilder und das Kampagnenmotiv. Das
+ * Markenlogo gehört nicht dazu: Galeriebilder füllen ihre Fläche ganz aus, ein Logo würde dabei beschnitten. */
 export const offerImages = (offer: Offer): string[] => [
   ...new Set(
     [
@@ -83,7 +84,6 @@ export const offerImages = (offer: Offer): string[] => [
       ...gallery(offer.id),
       offer.detail?.hero ? offer.image : undefined,
       offer.detail?.campaign,
-      offer.logo,
     ].filter(
       (src): src is string => Boolean(src)
     )

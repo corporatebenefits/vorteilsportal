@@ -36,9 +36,12 @@ export function Startseite() {
           brandName="corporate benefits"
           brandLogo={<Logo design="light" height={32} />}
           title={adventSpecial.title}
+          period={adventSpecial.period}
+          category={adventSpecial.category}
+          exclusivity={adventSpecial.exclusivity}
           description={adventSpecial.description}
           imageSrc={adventSpecial.image}
-          offerSpecial={<OfferSpecial level="high">Special</OfferSpecial>}
+          offerSpecial={<OfferSpecial level="high">Premium-Deal</OfferSpecial>}
           cta={adventSpecial.cta}
           href={hashHref(paths.special('adventskalender'))}
           bookmark={false}
