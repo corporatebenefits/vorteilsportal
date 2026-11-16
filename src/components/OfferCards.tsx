@@ -1,3 +1,5 @@
+import type { MouseEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { BannerGrid, BigsizeBanner, FullsizeBanner, Icon, IconButton, OfferSpecial } from '@cb/ui';
 import type { Offer } from '../data/offers';
 import { formatDaysLeft, formatDistance } from '../lib/format';
@@ -8,6 +10,18 @@ import { usePortalState } from '../state/portal';
 const rider = (offer: Offer) =>
   offer.special ? <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial> : undefined;
 
+/**
+ * Die ganze Karte eines Banners führt zum Angebot – nicht nur der CTA. Klicks auf Links und Knöpfe in der Karte
+ * (CTA, Merken) behalten ihre eigene Wirkung; der CTA bleibt der Link für Tastatur und Screenreader.
+ */
+function useCardClick() {
+  const navigate = useNavigate();
+  return (offer: Offer) => (event: MouseEvent<HTMLElement>) => {
+    if ((event.target as Element).closest('a, button')) return;
+    navigate(paths.offer(offer.id));
+  };
+}
+
 const distanceOf = (offer: Offer) => (offer.distanceKm === undefined ? undefined : formatDistance(offer.distanceKm));
 const durationOf = (offer: Offer) => (offer.daysLeft === undefined ? undefined : formatDaysLeft(offer.daysLeft));
 
@@ -17,7 +31,7 @@ export function OfferFullsize({ offer, className }: { offer: Offer; className?: 
   return (
     <FullsizeBanner
       // Ohne den 1-px-Rahmen der Bibliothek.
-      className={`!border-0 ${className ?? ''}`}
+      className={`cursor-pointer !border-0 ${className ?? ''}`}
       title={offer.brand}
       description={offer.teaser}
       imageSrc={offer.image}
@@ -45,7 +59,7 @@ export function OfferBigsize({ offer, layout, className }: { offer: Offer; layou
   const isNarrow = !useMediaQuery('(min-width: 360px)');
   return (
     <BigsizeBanner
-      className={className}
+      className={`cursor-pointer ${className ?? ''}`}
       layout={layout ?? (isTablet || isNarrow ? 'desktop' : 'mobile')}
       badgeBorder="canvas"
       title={offer.brand}
@@ -101,10 +115,13 @@ function BannerBookmark({ offer, size, className }: { offer: Offer; size: 'md' |
 
 /** Fullsize-Raster (`BannerGrid`, 2 Spalten ab 760, Abstand 24). */
 export function OfferFullsizeGrid({ offers, label }: { offers: Offer[]; label: string }) {
+  const cardClick = useCardClick();
   return (
     <BannerGrid cols={2} role="region" aria-label={label}>
       {offers.map((offer, index) => (
-        <div key={offer.id} className={`${cellClass(offers, index, 2)} cb-banner-cell--lg`}>
+        // Die Karte ist nur zusätzlich per Maus klickbar; Tastatur und Screenreader nutzen den CTA-Link in der Karte.
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+        <div key={offer.id} className={`${cellClass(offers, index, 2)} cb-banner-cell--lg`} onClick={cardClick(offer)}>
           <OfferFullsize offer={offer} className="cb-banner-card" />
           {/* Karte: 1 px Rahmen + 16 px Innenabstand. Der Knopf ist 48 hoch wie der CTA (Large). */}
           <BannerBookmark offer={offer} size="lg" className="bottom-[17px] left-[17px] !h-space-48 !w-space-48" />
@@ -120,10 +137,13 @@ export function OfferGrid({ offers, label }: { offers: Offer[]; label: string })
   const isNarrow = !useMediaQuery('(min-width: 360px)');
   // Device=Mobile (760 > Breite ≥ 360): Bildspalte 140 + Abstand 12, der CTA steht in der Textspalte.
   const horizontal = !isTablet && !isNarrow;
+  const cardClick = useCardClick();
   return (
     <BannerGrid cols={3} role="region" aria-label={label} className="gap-y-space-44">
       {offers.map((offer, index) => (
-        <div key={offer.id} className={`${cellClass(offers, index, 3)} cb-banner-cell--md`}>
+        // Die Karte ist nur zusätzlich per Maus klickbar; Tastatur und Screenreader nutzen den CTA-Link in der Karte.
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+        <div key={offer.id} className={`${cellClass(offers, index, 3)} cb-banner-cell--md`} onClick={cardClick(offer)}>
           <OfferBigsize offer={offer} className="cb-banner-card" />
           <BannerBookmark offer={offer} size="md" className={horizontal ? 'bottom-space-0 left-[152px]' : 'bottom-space-0 left-space-0'} />
         </div>
