@@ -310,3 +310,10 @@ html[data-nav-hidden] .cb-anchor-bar {
     aspect-ratio: auto;
   }
 }
+
+/* Premium-Deal: Der Logo-Slot der Bibliothek ist fest 32 hoch – für das größere Logo (56) wächst er mit. */
+.cb-premium-deal > div > div:first-child > :first-child {
+  height: auto !important;
+  min-height: 56px;
+  align-items: flex-start;
+}

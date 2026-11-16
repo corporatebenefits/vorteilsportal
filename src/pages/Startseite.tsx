@@ -56,7 +56,7 @@ export function Startseite() {
             // dafür durchsichtig, rechts steht nur die Illustration.
             className="cb-premium-deal"
             brandName="corporate benefits"
-            brandLogo={<Logo design="light" height={32} />}
+            brandLogo={<Logo design="light" height={56} />}
             period={premiumDeal.period}
             category={premiumDeal.category}
             exclusivity={premiumDeal.exclusivity}
