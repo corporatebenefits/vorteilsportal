@@ -1,4 +1,4 @@
-import { OfferSpecial, Sidenav, SidebarBewertung, SidebarBookmark, SidebarHinweis } from '@cb/ui';
+import { OfferSpecial, Rating, Sidenav, SidebarBookmark, SidebarHinweis } from '@cb/ui';
 import type { Offer } from '../data/offers';
 import { usePortalState } from '../state/portal';
 import { OfferCodes } from './OfferCodes';
@@ -13,16 +13,22 @@ export function OfferHinweis({ offer }: { offer: Offer }) {
   );
 }
 
-/** Bewertung (`sidebar/bewertung`) — Wert bleibt im Browser gespeichert. */
+/**
+ * Bewertung im Footer-Slot der Sidenav, aufgebaut wie `sidebar/bewertung` (Frage zentriert, darunter die
+ * Sterne) – mit `Rating` in Größe L (Sterne 32 statt 24). Der Wert bleibt im Browser gespeichert.
+ */
 export function OfferBewertung({ offer }: { offer: Offer }) {
   const { ratings, rate } = usePortalState();
   return (
-    <SidebarBewertung
-      question={`Wie bewerten Sie unser Angebot von ${offer.brand}?`}
-      ratingLabel={`Angebot von ${offer.brand} bewerten`}
-      value={ratings[offer.id] ?? 0}
-      onValueChange={(value) => rate(offer.id, value)}
-    />
+    <section aria-label="Angebot bewerten" className="flex flex-col items-center gap-space-12">
+      <p className="cdx-type-body-small text-center text-text-secondary">Wie bewerten Sie unser Angebot von {offer.brand}?</p>
+      <Rating
+        size="lg"
+        aria-label={`Angebot von ${offer.brand} bewerten`}
+        value={ratings[offer.id] ?? 0}
+        onValueChange={(value) => rate(offer.id, value)}
+      />
+    </section>
   );
 }
 
@@ -39,7 +45,8 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
       role="region"
       aria-label="Angebot nutzen"
       // Ohne den 1-px-Rahmen der Bibliothek.
-      className="w-full md:w-full lg:w-[340px] [&>div]:!border-0"
+      // Die Karte wirft einen Schatten nach unten auf die Bewertungsfläche – sie liegt sichtbar darüber.
+      className="w-full md:w-full lg:w-[340px] [&>div]:!border-0 [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)]"
       {...(offer.special ? { offerSpecial: <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial> } : {})}
       footer={<OfferBewertung offer={offer} />}
     >

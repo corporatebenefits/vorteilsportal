@@ -216,3 +216,9 @@ header nav[aria-label='Weitere Produkte'] > ul {
     animation: none;
   }
 }
+
+/* Abschnittskopf mit Aktion („Alle Angebote in …"): Überschrift und Link stehen auf einer Grundlinie – in der
+   Bibliothek sitzt der Link sonst sichtbar höher als die Überschrift. */
+.cdx-section-header {
+  align-items: baseline;
+}

@@ -147,7 +147,7 @@ function defaultOptions(id: string, brand: string, discountText: string, local: 
   const options: OfferCode[] = [
     {
       name: `Online ${discountText.replace(' Rabatt', '')}`,
-      description: `Fordern Sie hier Ihren persönlichen Rabattcode an und lösen Sie diesen im Onlineshop von ${brand} ein.`,
+      description: `Fordern Sie Ihren persönlichen Rabattcode an und lösen Sie ihn im Onlineshop von ${brand} ein.`,
       code: codeFor(id),
     },
   ];

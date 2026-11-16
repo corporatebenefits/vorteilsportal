@@ -91,8 +91,10 @@ describe('Vorteilsportal', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Häufige Fragen, schnell beantwortet' })).toBeInTheDocument();
     expect(screen.getAllByText('Online 15%').length).toBeGreaterThan(0);
 
-    await userEvent.setup().click(screen.getByRole('tab', { name: 'Über die Marke' }));
-    expect(await screen.findByRole('heading', { level: 2, name: 'Unsere Marken' })).toBeInTheDocument();
+    // Sprungmarken statt Tabs: alle Abschnitte stehen untereinander auf der Seite.
+    expect(screen.getByRole('link', { name: 'Über die Marke' })).toHaveAttribute('href', '#marken');
+    expect(screen.getByRole('heading', { level: 2, name: 'Bedingungen' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Unsere Marken' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'BIRKENSTOCK' })).toBeInTheDocument();
   });
 

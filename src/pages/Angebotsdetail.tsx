@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Accordion,
@@ -5,20 +6,16 @@ import {
   AccordionItem,
   AccordionTrigger,
   Alert,
-  BackLink,
   Button,
+  ExpandCollapse,
   DetailKampagnenBanner,
-  DiscountBadge,
   Icon,
   SectionHeader,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
 } from '@cb/ui';
 import { PageContainer } from '../layout/PageContainer';
 import { DetailSidebar } from '../components/DetailSidebar';
 import { OfferGallery } from '../components/OfferGallery';
+import { OfferThumb } from '../components/OfferList';
 import { OfferFullsizeGrid, OfferGrid } from '../components/OfferCards';
 import { MapCanvas } from '../components/map/MapCanvas';
 import { MapMarker, PlacePin } from '../components/map/MapPins';
@@ -28,9 +25,7 @@ import { confidentialityNotice } from '../data/portal';
 import { formatDaysLeft, formatDistance } from '../lib/format';
 import { similarOffers } from '../lib/offerQueries';
 import { hashHref, paths } from '../lib/paths';
-import { useBack } from '../lib/useBack';
 import { useIsDesktop } from '../lib/useMediaQuery';
-import { usePortalState } from '../state/portal';
 import mapImage from '../assets/maps/berlin-mitte.jpg';
 import { NotFound } from './NotFound';
 
@@ -56,41 +51,34 @@ function MetaRow({ offer }: { offer: Offer }) {
 
 /** Bilder der Detailseite als Galerie: gewähltes Bild groß, alle Bilder daneben, Wechsel wie ein Karussell. */
 function Hero({ offer }: { offer: Offer }) {
-  const { isBookmarked, toggleBookmark } = usePortalState();
-  return (
-    <OfferGallery
-      images={offerImages(offer)}
-      brand={offer.brand}
-      bookmarked={isBookmarked(offer.id)}
-      onToggleBookmark={() => toggleBookmark(offer.id)}
-    />
-  );
+  return <OfferGallery images={offerImages(offer)} brand={offer.brand} />;
 }
 
-/** Logo und Rabatt links, Angebotstext rechts; mobil gestapelt. */
+/** Fiktiver Beschreibungstext (Blindtext) für den ausklappbaren Abschnitt – echte Texte liefert später das Portal. */
+const LOREM =
+  'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi.';
+
+/**
+ * Logo mit Discount-Badge wie in den Listenzeilen der Kategorieseite (ohne Rahmen, `radius/16`, Badge zur Hälfte
+ * auf der Unterkante) links, rechts Headline, Subline und ein ausklappbarer Beschreibungstext (`expand-collapse`).
+ */
 function Intro({ offer }: { offer: Offer }) {
   const headline = offer.discount
     ? `Erhalten Sie ${offer.discountText} bei ${offer.brand}!`
-    : `Ihre Sonderkonditionen bei ${offer.brand}`;
+    : `Ihr Angebot bei ${offer.brand}`;
+  const [subline, ...more] = offer.description;
   return (
-    <section aria-labelledby="beschreibung" className="grid grid-cols-1 gap-space-24 md:grid-cols-[200px_minmax(0,1fr)] md:gap-space-32">
-      <div className="flex flex-row items-center gap-space-16 md:flex-col md:items-center md:gap-space-24 md:pt-space-8">
-        {offer.logo ? (
-          <div className="flex h-space-72 w-[160px] items-center justify-center rounded-8 border border-border-subtle bg-bg-surface p-space-8 md:w-full">
-            <img src={offer.logo} alt={`Logo ${offer.brand}`} className="max-h-full max-w-full object-contain" />
-          </div>
-        ) : null}
-        {offer.discount ? <DiscountBadge discount={offer.discount} size="lg" border="canvas" /> : null}
-      </div>
-      <div className="flex flex-col gap-space-12">
+    <section id="angebot" aria-labelledby="beschreibung" className="flex flex-col gap-space-16 sm:flex-row sm:items-start sm:gap-space-24">
+      <OfferThumb offer={offer} rider={false} />
+      <div className="flex min-w-0 flex-1 flex-col gap-space-12">
         <h2 id="beschreibung" className="cdx-type-heading-h2 text-text-primary">
           {headline}
         </h2>
-        {offer.description.map((paragraph) => (
-          <p key={paragraph} className="cdx-type-body-medium text-text-secondary">
-            {paragraph}
-          </p>
-        ))}
+        {subline ? <p className="cdx-type-body-large text-text-primary">{subline}</p> : null}
+        <ExpandCollapse lines={3}>
+          {more.length > 0 ? `${more.join(' ')} ` : ''}
+          {LOREM}
+        </ExpandCollapse>
         {offer.highlights ? (
           <>
             <p className="cdx-type-label-strong text-text-primary">{offer.brand} bietet Ihnen:</p>
@@ -106,6 +94,41 @@ function Intro({ offer }: { offer: Offer }) {
         ) : null}
       </div>
     </section>
+  );
+}
+
+/**
+ * Sprungmarken der Detailseite: sehen aus wie Tabs (Unterstrich am gewählten Punkt), blenden aber nichts aus –
+ * alle Abschnitte stehen untereinander, ein Klick springt zum Abschnitt. Ohne eigene Fläche.
+ */
+function Sprungmarken({ items }: { items: { id: string; label: string }[] }) {
+  const [active, setActive] = useState(items[0]?.id);
+  return (
+    <nav aria-label="Abschnitte" className="border-0 border-b border-solid border-divider-default">
+      <ul className="m-0 flex list-none gap-space-24 overflow-x-auto p-0">
+        {items.map((item) => (
+          <li key={item.id} className="shrink-0">
+            <a
+              href={`#${item.id}`}
+              aria-current={active === item.id ? 'location' : undefined}
+              onClick={(event) => {
+                // HashRouter: die Sprungmarke darf die Route nicht ändern.
+                event.preventDefault();
+                setActive(item.id);
+                document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className={`-mb-px block border-0 border-b-2 border-solid py-space-12 cdx-type-label-button-m no-underline ${
+                active === item.id
+                  ? 'border-text-primary text-text-primary'
+                  : 'border-transparent text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -150,14 +173,13 @@ function Standort({ offer }: { offer: Offer }) {
 }
 
 /**
- * Angebotsdetail nach der Seitenvorlage von @cb/ui: `BackLink` → `SectionHeader` (h1 mit Kicker) →
- * Motiv → Tabs „Angebot" (Logo mit Rabatt, Text, Kampagnen-Banner, Häufige Fragen), „Über die Marke"
- * (Markenwand, wenn vorhanden) und „Bedingungen" → weitere Angebote. Rechts die Sidenav
+ * Angebotsdetail: `SectionHeader` (h1 mit Kicker) → Galerie → Sprungmarken → alle Abschnitte untereinander:
+ * „Angebot" (Logo mit Rabatt, Headline, Subline, ausklappbarer Text), „Bedingungen", Kampagnen-Banner,
+ * „Über die Marke" (Markenwand, wenn vorhanden), „Häufige Fragen" → Standort → weitere Angebote. Rechts die Sidenav
  * (Kaufoptionen, Hinweis, Merkliste, Bewertung); unter 1100 steht sie direkt unter dem Motiv.
  */
 export function Angebotsdetail() {
   const { id } = useParams();
-  const back = useBack();
   const isDesktop = useIsDesktop();
   const offer = findOffer(id);
 
@@ -170,15 +192,11 @@ export function Angebotsdetail() {
 
   return (
     <PageContainer aside={isDesktop ? <DetailSidebar offer={offer} /> : undefined}>
-      <article aria-labelledby="angebot-titel" className="flex flex-col gap-space-32">
-        <BackLink
-          href={hashHref(paths.category(offer.category))}
-          onBack={(event) => {
-            event.preventDefault();
-            back();
-          }}
-        />
-
+      {/* Mit Offer-Special-Reiter über der Seitenleiste beginnt der Inhalt auf Höhe der Karte (26 px tiefer), nicht des Reiters. */}
+      <article
+        aria-labelledby="angebot-titel"
+        className={`flex flex-col gap-space-32 ${offer.special && isDesktop ? 'pt-[26px]' : ''}`}
+      >
         <div className="flex flex-col gap-space-12">
           <SectionHeader as="h1" id="angebot-titel" kicker={category?.label ?? 'Angebot'} title={offer.title} className="mb-0" />
           <MetaRow offer={offer} />
@@ -189,54 +207,51 @@ export function Angebotsdetail() {
         {/* Unter 1100 steht „Angebot nutzen" direkt unter dem Motiv statt am Seitenende. */}
         {!isDesktop ? <DetailSidebar offer={offer} /> : null}
 
-        <Tabs defaultValue="angebot">
-          <TabsList size="md" className="max-w-full overflow-x-auto">
-            <TabsTrigger value="angebot">Angebot</TabsTrigger>
-            {brands ? <TabsTrigger value="marken">Über die Marke</TabsTrigger> : null}
-            <TabsTrigger value="bedingungen">Bedingungen</TabsTrigger>
-          </TabsList>
+        <Sprungmarken
+          items={[
+            { id: 'angebot', label: 'Angebot' },
+            { id: 'bedingungen', label: 'Bedingungen' },
+            ...(brands ? [{ id: 'marken', label: 'Über die Marke' }] : []),
+            { id: 'fragen', label: 'Häufige Fragen' },
+          ]}
+        />
 
-          <TabsContent value="angebot" className="flex flex-col gap-space-32 pt-space-24">
-            <Intro offer={offer} />
+        <Intro offer={offer} />
 
-            {offer.detail?.campaign ? (
-              <DetailKampagnenBanner imageSrc={offer.detail.campaign} imageAlt={`${offer.brand}: ${offer.discountText}`} />
-            ) : null}
+        <section id="bedingungen" aria-labelledby="bedingungen-titel" className="flex flex-col gap-space-12">
+          <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="mb-0" />
+          {conditions ? <p className="cdx-type-body-medium text-text-secondary">{conditions.answer}</p> : null}
+          <Alert variant="info" title="Vertrauliche Firmenkonditionen" description={confidentialityNotice} role="note" />
+        </section>
 
-            <section aria-labelledby="faq" className="flex flex-col">
-              <SectionHeader as="h2" id="faq" title="Häufige Fragen, schnell beantwortet" />
-              <Accordion type="single" collapsible defaultValue="faq-0">
-                {offer.faqs.map((faq, index) => (
-                  <AccordionItem key={faq.question} value={`faq-${index}`}>
-                    <AccordionTrigger>{faq.question}</AccordionTrigger>
-                    <AccordionContent>{faq.answer}</AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </section>
-          </TabsContent>
+        {offer.detail?.campaign ? (
+          <DetailKampagnenBanner imageSrc={offer.detail.campaign} imageAlt={`${offer.brand}: ${offer.discountText}`} />
+        ) : null}
 
-          {brands ? (
-            <TabsContent value="marken" className="flex flex-col pt-space-24">
-              <SectionHeader as="h2" title="Unsere Marken" />
-              <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-3 md:grid-cols-5">
-                {brands.map((brand) => (
-                  <li
-                    key={brand.name}
-                    className="flex h-space-64 items-center justify-center rounded-8 border border-border-subtle bg-bg-surface p-space-12"
-                  >
-                    <img src={brand.logo} alt={brand.name} loading="lazy" className="max-h-full max-w-full object-contain" />
-                  </li>
-                ))}
-              </ul>
-            </TabsContent>
-          ) : null}
+        {brands ? (
+          <section id="marken" aria-labelledby="marken-titel" className="flex flex-col">
+            <SectionHeader as="h2" id="marken-titel" title="Unsere Marken" />
+            <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-3 md:grid-cols-5">
+              {brands.map((brand) => (
+                <li key={brand.name} className="flex h-space-64 items-center justify-center rounded-16 bg-bg-surface p-space-12">
+                  <img src={brand.logo} alt={brand.name} loading="lazy" className="max-h-full max-w-full object-contain" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
-          <TabsContent value="bedingungen" className="flex flex-col gap-space-24 pt-space-24">
-            <Alert variant="info" title="Vertrauliche Firmenkonditionen" description={confidentialityNotice} role="note" />
-            {conditions ? <p className="cdx-type-body-medium text-text-secondary">{conditions.answer}</p> : null}
-          </TabsContent>
-        </Tabs>
+        <section id="fragen" aria-labelledby="faq" className="flex flex-col">
+          <SectionHeader as="h2" id="faq" title="Häufige Fragen, schnell beantwortet" />
+          <Accordion type="single" collapsible defaultValue="faq-0">
+            {offer.faqs.map((faq, index) => (
+              <AccordionItem key={faq.question} value={`faq-${index}`}>
+                <AccordionTrigger>{faq.question}</AccordionTrigger>
+                <AccordionContent>{faq.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </section>
 
         <Standort offer={offer} />
 

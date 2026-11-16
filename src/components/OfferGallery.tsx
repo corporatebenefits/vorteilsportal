@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Icon, IconButton } from '@cb/ui';
+import { useEffect, useRef, useState } from 'react';
 import { useMediaQuery } from '../lib/useMediaQuery';
 
 const INTERVAL_MS = 5000;
 
 /**
- * Bildergalerie der Detailseite: links das gewählte Bild groß, rechts daneben alle Bilder des Angebots als
- * Vorschau (mobil darunter). Unter dem Hauptbild steht die Pagination als Fortschrittsanzeige – der aktive
+ * Bildergalerie der Detailseite über die ganze Inhaltsbreite: links das gewählte Bild groß, rechts daneben alle
+ * Bilder des Angebots als Vorschau in einer Spalte so hoch wie das Hauptbild – ab vier Bildern scrollbar (mobil
+ * als Reihe darunter). Unter dem Hauptbild steht die Pagination als Fortschrittsanzeige – der aktive
  * Abschnitt füllt sich, danach wechselt das Bild wie in einem Karussell zum nächsten. Überfahren, Fokus und
  * „Bewegung reduzieren" halten den Wechsel an. Für die Galerie gibt es in @cb/ui noch keine Komponente – sie
  * ist aus Tokens und Bibliotheks-Bausteinen gebaut. Bilder werden nie beschnitten.
@@ -14,18 +14,29 @@ const INTERVAL_MS = 5000;
 export function OfferGallery({
   images,
   brand,
-  bookmarked,
-  onToggleBookmark,
 }: {
   images: string[];
   brand: string;
-  bookmarked: boolean;
-  onToggleBookmark: () => void;
 }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   useEffect(() => setIndex(0), [images]);
+  // Die Vorschau des gewählten Bilds rückt in den sichtbaren Bereich der Liste (ohne die Seite zu bewegen).
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    const item = list?.children[index] as HTMLElement | undefined;
+    if (!list || !item) return;
+    const listBox = list.getBoundingClientRect();
+    const itemBox = item.getBoundingClientRect();
+    if (itemBox.top < listBox.top || itemBox.bottom > listBox.bottom) {
+      list.scrollTo({ top: list.scrollTop + itemBox.top - listBox.top - (listBox.height - itemBox.height) / 2 });
+    }
+    if (itemBox.left < listBox.left || itemBox.right > listBox.right) {
+      list.scrollTo({ left: list.scrollLeft + itemBox.left - listBox.left - (listBox.width - itemBox.width) / 2 });
+    }
+  }, [index]);
   if (images.length === 0) return null;
   const many = images.length > 1;
   const current = Math.min(index, images.length - 1);
@@ -33,14 +44,14 @@ export function OfferGallery({
 
   return (
     <div
-      className={`grid max-w-[820px] gap-space-12 ${many ? 'sm:grid-cols-[minmax(0,1fr)_112px]' : ''}`}
+      // Über die ganze Inhaltsbreite: Hauptbild drei Viertel, Vorschau-Spalte ein Viertel (drei Vorschauen füllen die Höhe).
+      className={`grid gap-space-12 ${many ? 'sm:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]' : ''}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <div className="flex min-w-0 flex-col gap-space-12">
-        <figure className="relative m-0 aspect-[16/9] overflow-hidden rounded-24 bg-bg-surface">
+        <figure className="relative m-0 aspect-[16/9] min-w-0 overflow-hidden rounded-24 bg-bg-surface">
           {images.map((src, position) => (
             <img
               key={src}
@@ -52,19 +63,10 @@ export function OfferGallery({
               }`}
             />
           ))}
-          <IconButton
-            variant="glass"
-            size="sm"
-            label={bookmarked ? 'Von der Merkliste entfernen' : 'Auf die Merkliste'}
-            aria-pressed={bookmarked}
-            icon={<Icon name={bookmarked ? 'bookmark/filled' : 'bookmark/outline'} size="md" />}
-            onClick={onToggleBookmark}
-            className="absolute right-space-16 top-space-16"
-          />
         </figure>
 
         {many ? (
-          <div role="group" aria-label="Bild wählen" className="flex items-center justify-center gap-space-8">
+          <div role="group" aria-label="Bild wählen" className="flex items-center justify-center gap-space-8 sm:row-start-2">
             {images.map((src, position) => {
               const active = position === current;
               return (
@@ -96,20 +98,28 @@ export function OfferGallery({
             })}
           </div>
         ) : null}
-      </div>
 
       {many ? (
-        <ul aria-label="Alle Bilder" className="m-0 flex list-none gap-space-8 overflow-x-auto p-0 sm:flex-col sm:overflow-visible">
+        // Die Spalte ist so hoch wie das Hauptbild; mehr als drei Vorschauen lassen sich darin scrollen.
+        <div className="relative min-w-0 sm:col-start-2 sm:row-start-1">
+        <ul
+          ref={listRef}
+          aria-label="Alle Bilder"
+          className="m-0 flex list-none gap-space-8 overflow-x-auto p-0 sm:absolute sm:inset-0 sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden"
+        >
           {images.map((src, position) => {
             const active = position === current;
             return (
-              <li key={src} className="w-[96px] shrink-0 sm:w-auto">
+              <li
+                key={src}
+                className={`w-[96px] shrink-0 sm:w-auto ${images.length > 3 ? 'sm:h-[calc((100%-16px)/3)]' : 'sm:min-h-0 sm:flex-1'}`}
+              >
                 <button
                   type="button"
                   aria-label={`Bild ${position + 1} anzeigen`}
                   aria-pressed={active}
                   onClick={() => setIndex(position)}
-                  className={`block aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-12 border-2 border-solid bg-bg-surface p-space-0 ${
+                  className={`block aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-12 border-2 sm:aspect-auto sm:h-full border-solid bg-bg-surface p-space-0 ${
                     active ? 'border-text-primary' : 'border-transparent hover:border-border-strong'
                   }`}
                 >
@@ -119,6 +129,7 @@ export function OfferGallery({
             );
           })}
         </ul>
+        </div>
       ) : null}
     </div>
   );

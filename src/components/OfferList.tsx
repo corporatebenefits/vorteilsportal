@@ -13,11 +13,11 @@ import { usePortalState } from '../state/portal';
  * hinter dem Bild (Überlappung 27, sichtbar 29) und ist so breit wie es. Das Discount-Badge liegt rechts unten zur Hälfte
  * auf dem Bild.
  */
-function OfferThumb({ offer }: { offer: Offer }) {
+export function OfferThumb({ offer, rider = true }: { offer: Offer; rider?: boolean }) {
   const src = offer.logo ?? offer.image;
   return (
     <div className={`w-[116px] shrink-0 self-start sm:w-[140px] ${offer.discount ? 'pb-space-16' : ''}`}>
-      {offer.special ? (
+      {rider && offer.special ? (
         <div className="-mb-[27px] [&>*]:w-full [&>*]:max-w-none">
           <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial>
         </div>
