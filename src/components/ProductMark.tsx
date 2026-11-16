@@ -1,4 +1,4 @@
-import { Logo } from '@cb/ui';
+import { Logo, type LogoCompany } from '@cb/ui';
 
 /**
  * Appendix der Produkte wie im Logo-Set von @cb/ui (Experiences, mystay+, Cars; Farben von Tickets, mystay+ und Mitarbeiterautohaus) mit der
@@ -26,6 +26,36 @@ export function ProductMark({ id, height = 16 }: { id: string; height?: number }
         <Logo signetOnly design="dark" height={height} />
       </span>
       <span className="cb-produkt-appendix" style={{ color: mark.color }}>
+        {mark.name}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Großes Logo-Lock-up eines Produkts: Signet und Schriftzug „corporate benefits", darunter rechtsbündig das
+ * Appendix in der Produktfarbe. Für Experiences und Cars gibt es im Logo-Set von @cb/ui noch kein Artwork (dort
+ * heißen die Produkte Tickets und Mitarbeiterautohaus) – das Lock-up setzt deshalb das neue Appendix in der
+ * Schrift und Farbe des Originals unter das cb-Logo. Alle übrigen Produkte zeigen ihr Original-Logo.
+ */
+export function ProductLockup({ id, company, height = 40 }: { id: string; company: LogoCompany; height?: number }) {
+  const mark = MARKS[id];
+  if (!mark || id === 'mystay') return <Logo company={company} design="dark" height={height} />;
+  return (
+    <span className="relative inline-block" role="img" aria-label={`corporate benefits ${mark.name}`}>
+      <span aria-hidden="true" className="block">
+        <Logo company="benefits" design="dark" height={height} />
+      </span>
+      <span
+        aria-hidden="true"
+        className="absolute right-space-0 whitespace-nowrap uppercase"
+        style={{
+          color: mark.color,
+          top: `${height * 0.7}px`,
+          font: `800 ${height * 0.25}px/1 var(--cdx-font-family-headline)`,
+          letterSpacing: '0.02em',
+        }}
+      >
         {mark.name}
       </span>
     </span>

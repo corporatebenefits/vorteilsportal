@@ -75,7 +75,8 @@ describe('Vorteilsportal', () => {
     signIn();
     const { container } = renderAt('/angebote/mode');
     expect(await screen.findByRole('heading', { level: 1, name: /^Mode/ })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('122 Angebote');
+    // Kategorieseiten haben keinen sichtbaren Kopf: weder Zähler noch Sortierung.
+    expect(screen.queryByLabelText('Sortieren nach')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Angebot des Monats' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Streetwear & Sneakers' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'ABOUT YOU' })).toBeInTheDocument();

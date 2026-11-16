@@ -6,10 +6,9 @@ import {
   Icon,
   IconButton,
   KatNavBanner,
-  Logo,
   type LogoCompany,
 } from "@cb/ui";
-import { hasProductMark, ProductMark } from "../components/ProductMark";
+import { hasProductMark, ProductLockup, ProductMark } from "../components/ProductMark";
 import { useMediaQuery } from "../lib/useMediaQuery";
 
 export interface CategoryBarItem {
@@ -207,7 +206,7 @@ export function CategoryBar({
     const scroller = scrollerRef.current;
     if (!root || !scroller) return;
     const update = () => {
-      // Natürliche Breite der Reihe in der engen Ausführung (Innenabstand 10, Abstand 4, Trenner 9) –
+      // Natürliche Breite der Reihe in der engen Ausführung (Innenabstand 10, Abstand 4) –
       // unabhängig davon, welche Ausführung gerade gezeigt wird.
       const chips = [...scroller.querySelectorAll<HTMLElement>("[data-category-chip] .cdx-chip")];
       if (chips.length === 0) return;
@@ -216,8 +215,7 @@ export function CategoryBar({
           const style = getComputedStyle(chip);
           return sum + chip.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 20;
         }, 0) +
-        (chips.length - 1) * 4 +
-        13;
+        (chips.length - 1) * 4;
       const content = root.clientWidth - 2 * parseFloat(getComputedStyle(root).paddingLeft);
       setChipsFit(needed <= content);
     };
@@ -424,14 +422,6 @@ export function CategoryBar({
               </li>
             );
           })}
-          {products.length > 0 ? (
-            <li
-              aria-hidden="true"
-              className="flex shrink-0 items-center px-space-4"
-            >
-              <span className="h-space-24 w-px bg-divider-default" />
-            </li>
-          ) : null}
           {products.map((product) => (
             <li
               key={product.id}
@@ -482,7 +472,7 @@ export function CategoryBar({
             onClick={flyProduct.onSelect}
             className="group flex w-full cursor-pointer flex-col items-start gap-space-12 rounded-16 border-0 bg-transparent p-space-16 text-left hover:bg-bg-hover"
           >
-            <Logo company={flyProduct.company} design="dark" height={40} />
+            <ProductLockup id={flyProduct.id} company={flyProduct.company} height={40} />
             <span className="cdx-type-body-small text-text-secondary">
               {flyProduct.description}
             </span>
@@ -584,11 +574,7 @@ export function CategoryBar({
                         onClick={product.onSelect}
                         className="group flex w-full cursor-pointer flex-col items-start gap-space-12 rounded-12 border-0 bg-transparent px-space-16 py-space-12 text-left hover:bg-bg-hover"
                       >
-                        <Logo
-                          company={product.company}
-                          design="dark"
-                          height={40}
-                        />
+                        <ProductLockup id={product.id} company={product.company} height={40} />
                         <span className="cdx-type-body-small text-text-secondary">
                           {product.description}
                         </span>

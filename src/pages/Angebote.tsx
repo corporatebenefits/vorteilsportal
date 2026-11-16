@@ -81,31 +81,31 @@ export function Angebote({ scope = 'kategorie' }: { scope?: 'kategorie' | 'welt'
       skyscraper={<PortalSkyscraper variant={isMode ? 'mode' : 'start'} />}
     >
       <div className="flex flex-col gap-space-16">
-        {/* Kopf kompakt: Titel mit Zähler und Filterleiste in einer Zeile (umbrechend), ohne eigene Fläche; die Sortierung steht rechtsbündig. */}
-        <div className="flex flex-col gap-space-8">
-          <div className="flex flex-wrap items-center gap-x-space-24 gap-y-space-8">
-            {/* Kategorieseiten zeigen ihren Namen nicht – die gewählte Kategorie steht in der Kategorie-Zeile.
-                Die Überschrift bleibt für Screenreader erhalten. */}
-            {category && !query ? (
-              <h1 className="sr-only">{title}</h1>
-            ) : (
+        {/* Kategorieseiten haben keinen sichtbaren Kopf: Die gewählte Kategorie steht in der Kategorie-Zeile, die
+            Angebote beginnen oben auf Höhe der Seitenleiste. Die Überschrift bleibt für Screenreader erhalten.
+            Suche, Specials und Produktwelten zeigen Titel mit Zähler und rechtsbündig die Sortierung. */}
+        {category && !query ? (
+          <h1 className="sr-only">{title}</h1>
+        ) : (
+          <div className="flex flex-col gap-space-8">
+            <div className="flex flex-wrap items-center gap-x-space-24 gap-y-space-8">
               <SectionHeader as="h1" title={title} count={results.length} className="mb-0" />
-            )}
-            <FilterBar
-              className="min-w-0 flex-1 basis-[320px] [&>div>div]:!bg-transparent [&>div>div]:!py-space-0 [&>div:first-child>div]:!justify-end [&>div:first-child_.cdx-sort-pill]:!ml-space-0 [&_.cdx-sort-pill]:!bg-transparent [&>div:last-child_.cdx-button]:hidden [&>div:last-child>div]:justify-between"
-              groups={[]}
-              active={[]}
-              onRemove={() => undefined}
-              onReset={() => undefined}
-              sortOptions={SORT_OPTIONS}
-              sortValue={sort}
-              onSortChange={setSort}
-              resultCount={results.length}
-              resultLabel={results.length === 1 ? 'Angebot' : 'Angebote'}
-            />
+              <FilterBar
+                className="min-w-0 flex-1 basis-[320px] [&>div>div]:!bg-transparent [&>div>div]:!py-space-0 [&>div:first-child>div]:!justify-end [&>div:first-child_.cdx-sort-pill]:!ml-space-0 [&_.cdx-sort-pill]:!bg-transparent [&>div:last-child_.cdx-button]:hidden [&>div:last-child>div]:justify-between"
+                groups={[]}
+                active={[]}
+                onRemove={() => undefined}
+                onReset={() => undefined}
+                sortOptions={SORT_OPTIONS}
+                sortValue={sort}
+                onSortChange={setSort}
+                resultCount={results.length}
+                resultLabel={results.length === 1 ? 'Angebot' : 'Angebote'}
+              />
+            </div>
+            {intro ? <p className="cdx-type-body-medium text-text-secondary">{intro}</p> : null}
           </div>
-          {intro ? <p className="cdx-type-body-medium text-text-secondary">{intro}</p> : null}
-        </div>
+        )}
 
         {special ? (
           <img src={special.heroImage} alt={special.imageAlt} className="block aspect-[318/151] w-full max-w-[480px] rounded-16 object-cover" />

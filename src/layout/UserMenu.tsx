@@ -127,7 +127,7 @@ export function UserMenu({
           <Button
             variant="tertiary"
             size="sm"
-            className="self-start"
+            className="w-full justify-center"
             onClick={() => {
               onClose();
               logout();

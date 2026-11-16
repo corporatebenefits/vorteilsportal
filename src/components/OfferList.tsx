@@ -55,7 +55,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
   const hasMeta = offer.daysLeft !== undefined || offer.distanceKm !== undefined;
 
   return (
-    <article className="relative flex items-start gap-space-12 py-space-16 sm:gap-space-16">
+    <article className="relative flex items-start gap-space-12 py-space-24 sm:gap-space-16">
       <OfferThumb offer={offer} />
       {/* Mit Reiter beginnt der Text 29 px tiefer – so liegt die Überschrift auf Höhe der Bildoberkante. */}
       <div
@@ -126,7 +126,7 @@ export function OfferList({ sections }: { sections: OfferSection[] }) {
                 {section.title}
               </h2>
             ) : null}
-            <ul className="flex flex-col divide-y divide-divider-default">
+            <ul className={`flex flex-col divide-y divide-neutral-200 ${section.title ? '' : '[&>li:first-child>article]:pt-space-0'}`}>
               {section.offers.map((offer) => {
                 const teaser = adSlots.listTeasers[offer.id];
                 return (
@@ -135,7 +135,7 @@ export function OfferList({ sections }: { sections: OfferSection[] }) {
                       <OfferListRow offer={offer} headingLevel={section.title ? 3 : 2} />
                     </li>
                     {teaser ? (
-                      <li className="py-space-16">
+                      <li className="py-space-24">
                         <ListTeaser
                           fluid
                           imageSrc={teaser.image}
