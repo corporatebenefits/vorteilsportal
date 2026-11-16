@@ -92,7 +92,7 @@ export function Angebote({ scope = 'kategorie' }: { scope?: 'kategorie' | 'welt'
               <SectionHeader as="h1" title={title} count={results.length} className="mb-0" />
             )}
             <FilterBar
-              className="min-w-0 flex-1 basis-[320px] [&>div>div]:!bg-transparent [&>div>div]:!py-space-0 [&>div:first-child>div]:!justify-end [&>div:first-child_.cdx-sort-pill]:!ml-space-0 [&>div:last-child_.cdx-button]:hidden [&>div:last-child>div]:justify-between"
+              className="min-w-0 flex-1 basis-[320px] [&>div>div]:!bg-transparent [&>div>div]:!py-space-0 [&>div:first-child>div]:!justify-end [&>div:first-child_.cdx-sort-pill]:!ml-space-0 [&_.cdx-sort-pill]:!bg-transparent [&>div:last-child_.cdx-button]:hidden [&>div:last-child>div]:justify-between"
               groups={[]}
               active={[]}
               onRemove={() => undefined}
