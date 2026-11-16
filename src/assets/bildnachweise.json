@@ -271,5 +271,12 @@
     "author": "Gerardo Moya for Getty Images",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Subway_The_Beast_Footlong_Sub.jpg"
+  },
+  {
+    "file": "unternehmen/mercedes-benz.png",
+    "title": "Unternehmenslogo Mercedes-Benz (Artwork der Komponente company-logo)",
+    "author": "Markeninhaber",
+    "license": "Markenzeichen des Unternehmens",
+    "source": "Figma CDX-Token, Knoten 2216:21572"
   }
 ]

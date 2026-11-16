@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  useLocation,
-  useMatch,
-  useNavigate,
-  useSearchParams,
-} from "react-router-dom";
+import { Link, useLocation, useMatch, useNavigate, useSearchParams } from "react-router-dom";
 import { CompanyLogo, GroupNavigation, Icon, IconButton, type GroupProduct } from '@cb/ui';
 import { categories, findCategory, subcategoryProposals, type CategoryId } from '../data/categories';
 import { katNavTeasers, offers } from '../data/offers';
@@ -83,8 +78,10 @@ export function PortalNavigation() {
     if (!header) return;
     const go = (event: Event) => {
       if (event instanceof KeyboardEvent && event.key !== "Enter") return;
-      if ((event.target as Element).closest("[data-home-logo]"))
+      if ((event.target as Element).closest("[data-home-logo]")) {
         navigate(paths.home);
+        window.scrollTo({ top: 0 });
+      }
     };
     header.addEventListener("click", go);
     header.addEventListener("keydown", go);
@@ -282,19 +279,30 @@ export function PortalNavigation() {
         // und Profil bleiben in der Kopfzeile sichtbar (mobil eigene Icon-Buttons, siehe `mobileMeta`).
         // Zeile 2 der Bibliothek (Textnavigation) ist in jeder Breite ausgeblendet: Kategorien und Produkte
         // stehen immer in der Kategorie-Zeile darunter.
-        className="[&>div:nth-of-type(3)]:hidden [&_button[aria-haspopup=dialog]]:hidden"
+        // Ab 1100 px steht die Suche genau in der Mitte der Content-Breite (nicht nur zwischen Logo und Aktionen);
+        // darunter reicht der Platz neben dem Logo dafür nicht.
+        className="[&>div:nth-of-type(3)]:hidden [&_button[aria-haspopup=dialog]]:hidden lg:[&>div:first-child>div>div:nth-child(2)>div]:absolute lg:[&>div:first-child>div>div:nth-child(2)>div]:left-1/2 lg:[&>div:first-child>div>div:nth-child(2)>div]:-translate-x-1/2"
         products={products}
         activeProductId={world?.id ?? "vorteilsportal"}
         // Basis-Zeile: cb-Signet und rechts daneben das Logo des Unternehmens (Fokus `company` der Bibliothek).
         focus="company"
         companyLogo={
-          // Unverändert so, wie die Komponente `company-logo` angelegt ist: weiße Pille in fester Größe
-          // (240×40, schmal 192×32), das Logo darin eingepasst.
-          <CompanyLogo
-            height={compactLogo ? 32 : 40}
-            alt={unternehmen.name}
-            {...(unternehmen.logo ? { src: unternehmen.logo } : {})}
-          />
+          // Unverändert so, wie die Komponente `company-logo` angelegt ist: Pille in fester Größe (240×40, schmal
+          // 192×32), das Logo darin eingepasst. Als Link zur Startseite – wie das cb-Signet daneben.
+          <Link
+            to={paths.home}
+            aria-label={`${unternehmen.name} – zur Startseite`}
+            className="inline-flex rounded-36"
+            onClick={() => window.scrollTo({ top: 0 })}
+          >
+            <CompanyLogo
+              height={compactLogo ? 32 : 40}
+              alt=""
+              // Das Artwork füllt die Pille ganz aus – wie im Figma-Knoten (6:1, ohne Innenabstand).
+              className="!px-space-0 [&_img]:!py-space-0"
+              {...(unternehmen.logo ? { src: unternehmen.logo } : {})}
+            />
+          </Link>
         }
         search="text"
         menuOpen={menuOpen}

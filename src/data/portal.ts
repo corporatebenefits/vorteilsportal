@@ -1,3 +1,4 @@
+import mercedesBenzLogo from '../assets/unternehmen/mercedes-benz.png';
 import type { FooterColumn, FooterLink } from '@cb/ui';
 import { hashHref, paths } from '../lib/paths';
 import adventSpecialImg from '../assets/kampagnen/adventskalender-special.jpg';
@@ -32,7 +33,12 @@ export const company = {
  * hinterlegt ist, gilt das Standard-Artwork „your company" der `CompanyLogo`-Komponente; Name und
  * Logo werden hier gemeinsam getauscht (`logo` = Bilddatei).
  */
-export const unternehmen: { name: string; logo?: string } = { name: 'your company' };
+export const unternehmen: { name: string; logo?: string; initiative: string } = {
+  name: 'Mercedes-Benz',
+  // Artwork der Komponente `company-logo` aus Figma (CDX-Token, 2216:21572), 600×100.
+  logo: mercedesBenzLogo,
+  initiative: 'Eine Initiative Ihres Konzernbetriebsrats',
+};
 
 export const searchPlaceholder = 'Marken, Angebote und Aktionen suchen';
 

@@ -4,7 +4,7 @@ import { OfferFullsizeGrid, OfferGrid } from '../components/OfferCards';
 import { StartSidebar } from '../components/StartSidebar';
 import { PortalSkyscraper } from '../components/PortalSkyscraper';
 import { pickOffers, startBigsizeIds, startFullsizeIds } from '../data/offers';
-import { adventSpecial } from '../data/portal';
+import { adventSpecial, unternehmen } from '../data/portal';
 import { hashHref, paths } from '../lib/paths';
 import { useAuth } from '../state/auth';
 
@@ -25,7 +25,7 @@ export function Startseite() {
           <SectionHeader
             as="h1"
             title={user ? `Willkommen, ${user.firstName}!` : 'Willkommen!'}
-            lead="Ihre Mitarbeiterangebote bei corporate benefits – hier sind die aktuellen Vorteile."
+            lead={`Ihre Mitarbeiterangebote bei ${unternehmen.name} – hier sind die aktuellen Vorteile.`}
             className="mb-0"
           />
 

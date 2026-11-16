@@ -220,7 +220,13 @@ export function Login() {
         <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-24 px-space-24 py-space-32 sm:justify-center sm:gap-space-12 sm:py-space-16">
           <div className="flex items-center justify-between gap-space-16">
             {/* Unternehmens-Logo (`company-logo`) des Portals. */}
-            <CompanyLogo height={40} alt={unternehmen.name} {...(unternehmen.logo ? { src: unternehmen.logo } : {})} />
+            <CompanyLogo
+              height={40}
+              alt={unternehmen.name}
+              // Das Artwork füllt die Pille ganz aus – wie im Figma-Knoten (6:1, ohne Innenabstand).
+              className="!px-space-0 [&_img]:!py-space-0"
+              {...(unternehmen.logo ? { src: unternehmen.logo } : {})}
+            />
             <IconButton
               variant="glass"
               theme="dark"
@@ -234,7 +240,9 @@ export function Login() {
           <div className="flex flex-col gap-space-4">
             <h1 className="cdx-type-heading-h2 text-text-inverse">{welcome.title}</h1>
             <p className="cdx-type-body-medium text-text-inverse">
-              Ihr cb-Vorteilsportal für <span className="underline underline-offset-4">{unternehmen.name}</span>
+              Ihr Vorteilsportal von {unternehmen.name}
+              <br />
+              {unternehmen.initiative}
             </p>
           </div>
 
