@@ -38,7 +38,8 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
       // `PageLayout` liefert bereits das `aside`-Landmark; ein zweites darin wäre verschachtelt (axe).
       role="region"
       aria-label="Angebot nutzen"
-      className="w-full md:w-full lg:w-[340px]"
+      // Ohne den 1-px-Rahmen der Bibliothek.
+      className="w-full md:w-full lg:w-[340px] [&>div]:!border-0"
       {...(offer.special ? { offerSpecial: <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial> } : {})}
       footer={<OfferBewertung offer={offer} />}
     >

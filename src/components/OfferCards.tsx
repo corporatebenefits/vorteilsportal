@@ -16,7 +16,8 @@ export function OfferFullsize({ offer, className }: { offer: Offer; className?: 
   const { isBookmarked, toggleBookmark } = usePortalState();
   return (
     <FullsizeBanner
-      className={className}
+      // Ohne den 1-px-Rahmen der Bibliothek.
+      className={`!border-0 ${className ?? ''}`}
       title={offer.brand}
       description={offer.teaser}
       imageSrc={offer.image}
