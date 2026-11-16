@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { type MouseEvent as ReactMouseEvent, useEffect, useId, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
   Button,
@@ -102,7 +102,10 @@ export function CategoryBar({
   const showFlyout = (id: string) => {
     cancelFlyout();
     flyoutTimer.current = window.setTimeout(
-      () => setFlyoutId(id),
+      () => {
+        setProductFly(null);
+        setFlyoutId(id);
+      },
       flyoutId ? 60 : 150,
     );
   };
@@ -111,6 +114,32 @@ export function CategoryBar({
     flyoutTimer.current = window.setTimeout(() => setFlyoutId(null), 200);
   };
   useEffect(() => cancelFlyout, []);
+  // Hover-Fenster eines Produkt-Chips: klein, unter dem Chip verankert (nicht über die ganze Breite).
+  const [productFly, setProductFly] = useState<{
+    id: string;
+    left: number;
+    top: number;
+  } | null>(null);
+  const showProduct = (id: string, chip: HTMLElement) => {
+    cancelFlyout();
+    const rect = chip.getBoundingClientRect();
+    const width = 320;
+    const left = Math.max(16, Math.min(rect.left, window.innerWidth - width - 16));
+    flyoutTimer.current = window.setTimeout(
+      () => {
+        setFlyoutId(null);
+        setProductFly({ id, left, top: rect.bottom + 12 });
+      },
+      flyoutId || productFly ? 60 : 150,
+    );
+  };
+  const hideProduct = () => {
+    cancelFlyout();
+    flyoutTimer.current = window.setTimeout(() => setProductFly(null), 200);
+  };
+  const flyProduct = productFly
+    ? products.find((product) => product.id === productFly.id)
+    : undefined;
   const flyout = flyoutId
     ? items.find((item) => item.id === flyoutId)
     : undefined;
@@ -130,6 +159,7 @@ export function CategoryBar({
     setOpen(false);
     cancelFlyout();
     setFlyoutId(null);
+    setProductFly(null);
   }, [location.pathname, location.search]);
   useEffect(() => {
     if (!open) return;
@@ -192,7 +222,13 @@ export function CategoryBar({
 
   // Inhalt zu einer Kategorie: Kat-Nav-Teaser, Unterkategorien, beliebte Marken. Steht rechts im Mega-Menü
   // und allein im Flyout, das beim Überfahren eines Kategorie-Chips aufgeht.
-  const pane = (item: CategoryBarItem, className: string) => (
+  // `roomy`: im Flyout der Chips ist mehr Platz – Listeneinträge dort höher (44 px) und mit Abstand zueinander.
+  const pane = (item: CategoryBarItem, className: string, roomy = false) => {
+    const entryClass = `w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 text-left cdx-type-body-medium text-text-primary hover:bg-neutral-200 focus-visible:bg-neutral-200 ${
+      roomy ? "py-space-12" : "py-space-8"
+    }`;
+    const listClass = `-mx-space-12 m-0 flex list-none flex-col p-0 ${roomy ? "gap-space-4" : ""}`;
+    return (
     <section
       aria-label={item.label}
       className={`flex min-w-0 flex-col gap-space-24 bg-neutral-50 p-space-16 md:p-space-32 ${className}`}
@@ -213,17 +249,17 @@ export function CategoryBar({
           rechts die vier Kat-Nav-Teaser als Block aus zwei mal zwei. */}
       <div className="grid grid-cols-1 gap-space-24 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,min(424px,46%))]">
         {item.sub?.length ? (
-          <div className="flex min-w-0 flex-col gap-space-4">
-            <p className="cdx-type-label-badge uppercase tracking-[0.08em] text-text-secondary">
+          <div className="flex min-w-0 flex-col gap-space-12">
+            <p className="cdx-type-heading-h3 border-0 border-b border-solid border-divider-default pb-space-12 text-text-primary">
               Unterkategorien
             </p>
-            <ul className="-mx-space-12 m-0 list-none p-0">
+            <ul className={listClass}>
               {item.sub.map((entry) => (
                 <li key={entry.label}>
                   <button
                     type="button"
                     onClick={entry.onSelect}
-                    className="w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 py-space-8 text-left cdx-type-body-medium text-text-primary hover:bg-neutral-200 focus-visible:bg-neutral-200"
+                    className={entryClass}
                   >
                     {entry.label}
                   </button>
@@ -235,17 +271,17 @@ export function CategoryBar({
           <div />
         )}
         {item.top?.length ? (
-          <div className="flex min-w-0 flex-col gap-space-4">
-            <p className="cdx-type-label-badge uppercase tracking-[0.08em] text-text-secondary">
+          <div className="flex min-w-0 flex-col gap-space-12">
+            <p className="cdx-type-heading-h3 border-0 border-b border-solid border-divider-default pb-space-12 text-text-primary">
               Beliebte Marken
             </p>
-            <ul className="-mx-space-12 m-0 list-none p-0">
+            <ul className={listClass}>
               {item.top.map((entry) => (
                 <li key={entry.id}>
                   <button
                     type="button"
                     onClick={entry.onSelect}
-                    className="w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 py-space-8 text-left cdx-type-body-medium text-text-primary hover:bg-neutral-200 focus-visible:bg-neutral-200"
+                    className={entryClass}
                   >
                     {entry.label}
                   </button>
@@ -272,7 +308,8 @@ export function CategoryBar({
         ) : null}
       </div>
     </section>
-  );
+    );
+  };
 
   return (
     <div
@@ -353,7 +390,17 @@ export function CategoryBar({
             </li>
           ) : null}
           {products.map((product) => (
-            <li key={product.id} className="shrink-0">
+            <li
+              key={product.id}
+              className="shrink-0"
+              {...(hasMouse
+                ? {
+                    onMouseEnter: (event: ReactMouseEvent<HTMLLIElement>) =>
+                      showProduct(product.id, event.currentTarget),
+                    onMouseLeave: hideProduct,
+                  }
+                : {})}
+            >
               <Chip size="md" onClick={product.onSelect}>
                 {hasProductMark(product.id) ? (
                   <ProductMark id={product.id} />
@@ -378,6 +425,31 @@ export function CategoryBar({
         ) : null}
       </nav>
 
+      {!open && productFly && flyProduct ? (
+        <div
+          data-product-flyout
+          onMouseEnter={cancelFlyout}
+          onMouseLeave={hideProduct}
+          className="fixed z-overlay w-[320px] rounded-24 border border-solid border-border-subtle bg-bg-surface p-space-8 shadow-elevation-overlay"
+          style={{ left: productFly.left, top: productFly.top }}
+        >
+          <button
+            type="button"
+            onClick={flyProduct.onSelect}
+            className="group flex w-full cursor-pointer flex-col items-start gap-space-12 rounded-16 border-0 bg-transparent p-space-16 text-left hover:bg-bg-hover"
+          >
+            <Logo company={flyProduct.company} design="dark" height={40} />
+            <span className="cdx-type-body-small text-text-secondary">
+              {flyProduct.description}
+            </span>
+            <span className="inline-flex items-center gap-space-4 self-end cdx-type-label-button-m text-text-primary group-hover:underline group-hover:underline-offset-4">
+              Zur Produktseite
+              <Icon name="arrow-right" size="sm" />
+            </span>
+          </button>
+        </div>
+      ) : null}
+
       {!open && flyout ? (
         <div
           className={`absolute inset-x-0 top-full z-overlay ${PAGE_CONTAINER}`}
@@ -388,7 +460,7 @@ export function CategoryBar({
             onMouseLeave={hideFlyout}
             className="max-h-[calc(100dvh-140px)] overflow-y-auto rounded-24 border border-solid border-border-subtle shadow-elevation-overlay"
           >
-            {pane(flyout, "")}
+            {pane(flyout, "", true)}
           </div>
         </div>
       ) : null}
