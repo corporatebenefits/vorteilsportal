@@ -138,3 +138,8 @@ header nav[aria-label='Hauptnavigation'] > ul {
 header nav[aria-label='Weitere Produkte'] > ul {
   gap: var(--cdx-space-16);
 }
+
+/* Inhaltsbreite des Portals: bis 1400 px (Bibliothek: 1280). Gilt für Kopfzeile, Kategorie-Zeile, Seitenraster und Footer. */
+:root:root {
+  --cdx-layout-container-max: 1400px;
+}

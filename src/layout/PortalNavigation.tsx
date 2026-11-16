@@ -248,7 +248,9 @@ export function PortalNavigation() {
         ref={headerRef}
         // Kein Menü-Knopf: Kategorien und Produkte stehen in der Kategorie-Zeile darunter, Merkliste, Kontakt
         // und Profil bleiben in der Kopfzeile sichtbar (mobil eigene Icon-Buttons, siehe `mobileMeta`).
-        className="[&_button[aria-haspopup=dialog]]:hidden"
+        // Zeile 2 der Bibliothek (Textnavigation) ist in jeder Breite ausgeblendet: Kategorien und Produkte
+        // stehen immer in der Kategorie-Zeile darunter.
+        className="[&>div:nth-of-type(3)]:hidden [&_button[aria-haspopup=dialog]]:hidden"
         products={products}
         activeProductId={world?.id ?? "vorteilsportal"}
         focus="cb"

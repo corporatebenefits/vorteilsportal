@@ -53,8 +53,8 @@ Eine Navigation für alle Größen: die **Gruppen-Navigation** (`group-navigatio
 - **Zeile 2:** die 12 Kategorien, dahinter durch einen Trenner abgesetzt die **Produktwelten**
   cb-experience, cb-mystay+ und cb-cars. In einer Produktwelt steht links ihr Lock-up, die Navigation
   zeigt ihre Kategorien, und das Vorteilsportal steht bei den Produkten.
-- **Kategorie-Zeile:** Passt Zeile 2 nicht in die Breite (unter etwa 1290 px und mobil), blendet die Bibliothek sie aus.
-  Dann steht unter der Navigation eine eigene Zeile (`layout/CategoryBar.tsx`): Knopf „Alle Kategorien", Trenner, je
+- **Kategorie-Zeile:** Die Textnavigation der Bibliothek (Zeile 2) ist in jeder Breite ausgeblendet.
+  Unter der Kopfzeile steht immer eine eigene Zeile (`layout/CategoryBar.tsx`): Knopf „Alle Kategorien", Trenner, je
   Kategorie ein Chip, dahinter die Produktwelten. Die Chip-Reihe läuft rechts aus dem Bildschirm und lässt sich wischen.
   Der Knopf öffnet ein Mega-Menü über die Content-Breite: links alle Kategorien untereinander, rechts die gewählte
   Kategorie mit Unterkategorien, vier `kat-nav-banner` und den Logos beliebter Marken, unten die Produkte mit ihren
@@ -93,7 +93,7 @@ src/
 - Oberflächen entstehen nur aus `@cb/ui`-Komponenten und Token-Utilities mit Figma-Namen
   (`bg-bg-surface`, `gap-space-24`, `rounded-24`, `cdx-type-heading-h2`). Keine Hex-Werte, keine
   eigenen Schatten oder Schriftgrößen.
-- Jede Seite nutzt `PageLayout` (Seitencontainer max. 1280, Content fluid, Sidenav 340, Abstand 24).
+- Jede Seite nutzt `PageLayout` (Seitencontainer max. 1400 statt 1280 der Bibliothek, Content fluid, Sidenav 340, Abstand 24).
   Mit Skyscraper ist das Raster ab 1440 dreispaltig. Unter 1100 fällt die Sidenav unter den Content;
   auf der Angebotsdetailseite steht sie dann direkt unter dem Motiv, damit „Angebot nutzen" oben bleibt.
 - **Fullsize- und Bigsize-Banner werden nie gemischt.** Die Startseite zeigt erst das Fullsize-Raster,
