@@ -317,3 +317,20 @@ html[data-nav-hidden] .cb-anchor-bar {
   min-height: 56px;
   align-items: flex-start;
 }
+
+/* Premium-Deal: Das Logo läuft über die ganze Breite der Textspalte (die linke Hälfte des Banners). */
+.cb-premium-deal > div > div:first-child > :first-child,
+.cb-premium-deal > div > div:first-child > :first-child > * {
+  display: block;
+  width: 100%;
+}
+.cb-premium-deal > div > div:first-child > :first-child img {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+.cb-premium-deal > div > div:first-child > :first-child,
+.cb-premium-deal > div > div:first-child > :first-child > * {
+  height: auto !important;
+  min-height: 0;
+}
