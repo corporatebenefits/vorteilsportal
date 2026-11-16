@@ -123,7 +123,8 @@ export function UserMenu({
               </p>
             </div>
           </div>
-          <Divider spacing={0} />
+          {/* Die Trennlinie läuft ohne Innenabstand von Kante zu Kante des Menüs. */}
+          <div role="separator" className="-mx-space-16 h-px bg-divider-default" />
           <Button
             variant="tertiary"
             size="sm"
