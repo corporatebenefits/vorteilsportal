@@ -237,7 +237,7 @@ export function CategoryBar({
           rechts die vier Kat-Nav-Teaser als Block aus zwei mal zwei – der Block beginnt oben auf Höhe des Kopfs. */}
       <div className="grid grid-cols-1 gap-space-24 lg:grid-rows-[auto_1fr] sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,min(424px,46%))]">
         {/* Kopf: Kategoriename, direkt daneben der Verweis auf alle Angebote. */}
-        <div className="flex flex-wrap items-baseline gap-x-space-16 gap-y-space-4 sm:col-span-2">
+        <div className="flex flex-wrap items-baseline gap-x-space-32 gap-y-space-4 sm:col-span-2">
           <h2 className="cdx-type-heading-h2 text-text-primary">{item.label}</h2>
           <button
             type="button"
