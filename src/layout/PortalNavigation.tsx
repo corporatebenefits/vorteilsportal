@@ -225,6 +225,16 @@ export function PortalNavigation() {
             id: item.id,
             label: item.label,
             count: scopeOffers.filter((offer) => offer.category === item.id).length,
+            top: scopeOffers
+              .filter((offer) => offer.category === item.id)
+              .sort((a, b) => b.popularity - a.popularity)
+              .slice(0, 6)
+              .map((offer) => ({
+                id: offer.id,
+                label: offer.brand,
+                discount: offer.discount || 'Sonderkonditionen',
+                onSelect: () => navigate(paths.offer(offer.id)),
+              })),
             teasers: katNavTeasers(item.id).map((offer) => ({
               id: offer.id,
               image: offer.image!,

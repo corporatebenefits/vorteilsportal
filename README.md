@@ -57,8 +57,8 @@ Eine Navigation für alle Größen: die **Gruppen-Navigation** (`group-navigatio
 - **Kategorie-Zeile:** Passt Zeile 2 nicht in die Breite (unter etwa 1290 px und mobil), blendet die Bibliothek sie aus.
   Dann steht unter der Navigation eine eigene Zeile (`layout/CategoryBar.tsx`): Knopf „Alle Kategorien", Trenner, je
   Kategorie ein Chip, dahinter die Produktwelten. Die Chip-Reihe läuft rechts aus dem Bildschirm und lässt sich wischen.
-  Der Knopf öffnet ein Mega-Menü über die Content-Breite: alle Kategorien mit Angebotszahl, die `kat-nav-banner` der
-  Kategorie, auf die man zeigt, und die Produktwelten.
+  Der Knopf öffnet ein Mega-Menü über die Content-Breite: links alle Kategorien untereinander, rechts bis zu vier
+  `kat-nav-banner` und die beliebtesten Angebote der gewählten Kategorie, unten die Produktwelten.
 - **Kein Menü-Knopf:** Der Burger der Bibliothek ist ausgeblendet. Merkliste, Hilfe & Kontakt und Profil bleiben in jeder
   Breite in der Kopfzeile (unter 1000 px als eigene Icon-Buttons).
 - „Regionales" ist keine Kategorie mehr (höchstens 12 Punkte). Dafür gibt es den Filter „Entfernung"

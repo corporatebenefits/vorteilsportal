@@ -7,8 +7,10 @@ export interface CategoryBarItem {
   label: string;
   /** Anzahl der Angebote, steht im Mega-Menü unter dem Namen. */
   count: number;
-  /** `kat-nav-banner` der Kategorie (höchstens zwei), erscheinen im Mega-Menü. */
+  /** `kat-nav-banner` der Kategorie (höchstens vier), erscheinen im Mega-Menü. */
   teasers?: CategoryBarTeaser[];
+  /** Beliebteste Angebote der Kategorie als Liste im Mega-Menü. */
+  top?: { id: string; label: string; discount: string; onSelect: () => void }[];
 }
 
 export interface CategoryBarTeaser {
@@ -58,13 +60,24 @@ export function CategoryBar({
   products: CategoryBarProduct[];
 }) {
   const [open, setOpen] = useState(false);
-  // Kategorie, deren Kat-Nav-Banner das Mega-Menü zeigt: die zuletzt überfahrene bzw. fokussierte,
-  // sonst die aktive, sonst die erste mit Bannern.
+  // Kategorie, deren Banner und Top-Angebote das Mega-Menü rechts zeigt: die zuletzt gewählte
+  // (Verweilen oder Fokus), sonst die aktive, sonst die erste.
   const [previewId, setPreviewId] = useState<string | null>(null);
-  const preview =
-    items.find((item) => item.id === previewId && item.teasers?.length) ??
-    items.find((item) => item.id === activeId && item.teasers?.length) ??
-    items.find((item) => item.teasers?.length);
+  const preview = items.find((item) => item.id === previewId) ?? items.find((item) => item.id === activeId) ?? items[0];
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const cancelHover = () => window.clearTimeout(hoverTimer.current);
+  const hoverPreview = (id: string) => {
+    cancelHover();
+    hoverTimer.current = window.setTimeout(() => setPreviewId(id), 150);
+  };
+  useEffect(() => cancelHover, []);
+  useEffect(() => {
+    if (!open) setPreviewId(null);
+  }, [open]);
+  const rowClass = (highlighted: boolean) =>
+    `flex w-full cursor-pointer items-center justify-between gap-space-8 rounded-8 border-0 px-space-12 py-space-8 text-left hover:bg-bg-hover ${
+      highlighted ? 'bg-bg-hover' : 'bg-transparent'
+    }`;
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLUListElement>(null);
   const menuId = useId();
@@ -151,49 +164,79 @@ export function CategoryBar({
             id={menuId}
             role="region"
             aria-label="Alle Kategorien"
-            className="max-h-[70vh] overflow-y-auto rounded-24 border border-border-subtle bg-bg-surface p-space-16 shadow-elevation-overlay sm:p-space-24"
+            className="max-h-[75vh] overflow-y-auto rounded-24 border border-border-subtle bg-bg-surface p-space-16 shadow-elevation-overlay sm:p-space-24"
           >
-            <div className="grid grid-cols-1 gap-space-16 md:grid-cols-[minmax(0,1fr)_auto] md:gap-space-24">
-            <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-4 p-0 sm:grid-cols-3">
-              <li>
-                <button type="button" className={tileClass} onClick={onSelectAll}>
-                  <span className="cdx-type-heading-h3 text-text-primary">{allLabel}</span>
-                  <span className="cdx-type-body-small text-text-secondary">{allCount} Angebote</span>
-                </button>
-              </li>
-              {items.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className={tileClass}
-                    aria-current={item.id === activeId ? 'page' : undefined}
-                    onMouseEnter={() => setPreviewId(item.id)}
-                    onFocus={() => setPreviewId(item.id)}
-                    onClick={() => onSelect(item.id)}
-                  >
-                    <span className="cdx-type-heading-h3 text-text-primary">{item.label}</span>
-                    <span className="cdx-type-body-small text-text-secondary">
-                      {item.count} {item.count === 1 ? 'Angebot' : 'Angebote'}
-                    </span>
+            <div className="grid grid-cols-1 gap-space-24 md:grid-cols-[220px_minmax(0,1fr)]">
+              {/* Links: alle Kategorien untereinander. Von hier geht es waagerecht zu den Bannern – ohne
+                  andere Kategorien zu überfahren; ein kurzes Verweilen (150 ms) wählt die Vorschau. */}
+              <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-4 p-0 md:grid-cols-1">
+                <li>
+                  <button type="button" className={rowClass(false)} onClick={onSelectAll}>
+                    <span className="cdx-type-label-strong text-text-primary">{allLabel}</span>
+                    <span className="cdx-type-body-small tabular-nums text-text-secondary">{allCount}</span>
                   </button>
                 </li>
-              ))}
-            </ul>
-            {preview?.teasers?.length ? (
-              <section aria-label={`Aktuell in ${preview.label}`} className="flex flex-col gap-space-8 md:w-[364px]">
-                <p className="cdx-type-label-kicker text-text-secondary">Aktuell in {preview.label}</p>
-                <ul className="m-0 flex list-none gap-space-12 overflow-x-auto p-0">
-                  {preview.teasers.map((teaser) => (
-                    <li key={teaser.id} className="shrink-0">
-                      <KatNavBanner imageSrc={teaser.image} imageAlt={teaser.alt} onClick={teaser.onSelect} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      className={rowClass(item.id === preview?.id)}
+                      aria-current={item.id === activeId ? 'page' : undefined}
+                      onMouseEnter={() => hoverPreview(item.id)}
+                      onMouseLeave={cancelHover}
+                      onFocus={() => setPreviewId(item.id)}
+                      onClick={() => onSelect(item.id)}
+                    >
+                      <span className="cdx-type-label-strong text-text-primary">{item.label}</span>
+                      <span className="cdx-type-body-small tabular-nums text-text-secondary">{item.count}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Rechts: Kat-Nav-Banner (bis zu vier) und die beliebtesten Angebote der gewählten Kategorie. */}
+              {preview ? (
+                <section aria-label={preview.label} className="flex min-w-0 flex-col gap-space-16">
+                  <div className="flex flex-wrap items-center justify-between gap-space-12">
+                    <h2 className="cdx-type-heading-h2 text-text-primary">{preview.label}</h2>
+                    <Button variant="secondary" size="sm" iconRight={<Icon name="arrow-right" size="sm" />} onClick={() => onSelect(preview.id)}>
+                      Alle {preview.count} Angebote
+                    </Button>
+                  </div>
+                  {preview.teasers?.length ? (
+                    <ul className="m-0 grid list-none grid-cols-2 gap-space-12 p-0 sm:grid-cols-4">
+                      {preview.teasers.map((teaser) => (
+                        <li key={teaser.id}>
+                          <KatNavBanner fluid imageSrc={teaser.image} imageAlt={teaser.alt} onClick={teaser.onSelect} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {preview.top?.length ? (
+                    <div className="flex flex-col gap-space-4">
+                      <h3 className="cdx-type-heading-h4 text-text-primary">Beliebteste Angebote in {preview.label}</h3>
+                      <ul className="m-0 grid list-none grid-cols-1 gap-x-space-24 p-0 sm:grid-cols-2">
+                        {preview.top.map((entry) => (
+                          <li key={entry.id} className="border-0 border-b border-solid border-divider-default">
+                            <button
+                              type="button"
+                              onClick={entry.onSelect}
+                              className="flex w-full cursor-pointer items-center justify-between gap-space-12 border-0 bg-transparent px-space-0 py-space-8 text-left hover:underline"
+                            >
+                              <span className="cdx-type-body-medium min-w-0 truncate text-text-primary">{entry.label}</span>
+                              <span className="cdx-type-meta-strong shrink-0 text-text-primary">{entry.discount}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </section>
+              ) : null}
             </div>
+
             {products.length > 0 ? (
-              <div className="mt-space-16 border-0 border-t border-solid border-divider-default pt-space-16">
+              <div className="mt-space-24 border-0 border-t border-solid border-divider-default pt-space-16">
                 <p className="cdx-type-label-kicker px-space-12 pb-space-4 text-text-secondary">Weitere Produkte</p>
                 <ul className="m-0 grid list-none grid-cols-1 gap-space-4 p-0 sm:grid-cols-3">
                   {products.map((product) => (
