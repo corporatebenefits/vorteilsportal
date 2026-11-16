@@ -95,15 +95,15 @@ header nav[aria-label='Hauptnavigation'] a,
 header nav[aria-label='Weitere Produkte'] a {
   font-family: var(--cdx-font-family-headline);
 }
-/* Alle Chips der Kategorie-Zeile (Kategorien und Produkte) passen nebeneinander in die Content-Breite von
-   1400 px: dafür sind auf dem Desktop Innenabstand (10 statt 12) und Abstand der Chips (4 statt 8) schmaler. */
-@media (min-width: 1100px) {
-  .cb-category-chips ul {
-    gap: 4px;
-  }
-  .cb-category-chips ul .cdx-chip {
-    padding-inline: 10px;
-  }
+/* Kategorie-Zeile, solange alle Chips (Kategorien und Produkte) in die Content-Breite von 1400 px passen
+   (`data-fit`): Die Chips verteilen sich über die ganze Breite, mit etwas schmalerem Innenabstand (10 statt 12).
+   Passen sie nicht mehr, gilt der feste Abstand der Reihe (12 px) und die Reihe lässt sich blättern. */
+.cb-category-chips[data-fit] ul {
+  justify-content: space-between;
+  gap: 4px;
+}
+.cb-category-chips[data-fit] ul .cdx-chip {
+  padding-inline: 10px;
 }
 /* Sprungziele (Abschnitte der Liste) liegen unter Kopfzeile und Kategorie-Zeile frei. */
 [id^='abschnitt-'] {

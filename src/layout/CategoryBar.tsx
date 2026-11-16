@@ -207,11 +207,17 @@ export function CategoryBar({
     const scroller = scrollerRef.current;
     if (!root || !scroller) return;
     const update = () => {
-      const chips = scroller.querySelectorAll<HTMLElement>("[data-category-chip]");
-      const first = chips[0];
-      const last = chips[chips.length - 1];
-      if (!first || !last) return;
-      const needed = last.getBoundingClientRect().right - first.getBoundingClientRect().left;
+      // Natürliche Breite der Reihe in der engen Ausführung (Innenabstand 10, Abstand 4, Trenner 9) –
+      // unabhängig davon, welche Ausführung gerade gezeigt wird.
+      const chips = [...scroller.querySelectorAll<HTMLElement>("[data-category-chip] .cdx-chip")];
+      if (chips.length === 0) return;
+      const needed =
+        chips.reduce((sum, chip) => {
+          const style = getComputedStyle(chip);
+          return sum + chip.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 20;
+        }, 0) +
+        (chips.length - 1) * 4 +
+        13;
       const content = root.clientWidth - 2 * parseFloat(getComputedStyle(root).paddingLeft);
       setChipsFit(needed <= content);
     };
@@ -346,12 +352,13 @@ export function CategoryBar({
       ref={rootRef}
       // Angedockt unter der Kopfzeile, auf der Seitenfläche – der Inhalt läuft darunter durch.
       // `before`: Seitenfläche hinter den runden Unterkanten der mobilen Kopfzeile, damit dort kein Inhalt durchscheint.
-      className={`sticky z-[calc(var(--cdx-z-sticky)-1)] bg-bg-canvas before:absolute before:inset-x-0 before:bottom-full before:h-space-40 before:bg-bg-canvas before:content-[''] ${PAGE_CONTAINER} !pr-space-0`}
+      className={`sticky z-[calc(var(--cdx-z-sticky)-1)] bg-bg-canvas before:absolute before:inset-x-0 before:bottom-full before:h-space-40 before:bg-bg-canvas before:content-[''] ${PAGE_CONTAINER} ${chipsFit ? "" : "!pr-space-0"}`}
       style={{ top: stickyTop }}
     >
       {/* Die Chip-Reihe läuft rechts bis an den Bildschirmrand und darüber hinaus (seitlich wischen). */}
       <nav
         aria-label="Kategorien"
+        {...(chipsFit ? { "data-fit": "" } : {})}
         className="cb-category-chips flex items-center gap-space-12 py-space-12"
       >
         {chipsFit ? null : (
@@ -376,7 +383,7 @@ export function CategoryBar({
             />
           </>
         )}
-        {hasMouse && canScroll.left ? (
+        {hasMouse && !chipsFit && canScroll.left ? (
           <IconButton
             variant="secondary"
             size="sm"
@@ -388,7 +395,7 @@ export function CategoryBar({
         ) : null}
         <ul
           ref={scrollerRef}
-          className="m-0 flex min-w-0 flex-1 list-none gap-space-8 overflow-x-auto p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="m-0 flex min-w-0 flex-1 list-none gap-space-12 overflow-x-auto p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {items.map((item) => {
             const selected = item.id === activeId;
@@ -447,9 +454,9 @@ export function CategoryBar({
             </li>
           ))}
           {/* Abstand am Ende der Reihe, damit der letzte Chip nicht am Bildschirmrand klebt. */}
-          <li aria-hidden="true" className="w-space-16 shrink-0" />
+          {chipsFit ? null : <li aria-hidden="true" className="w-space-16 shrink-0" />}
         </ul>
-        {hasMouse && canScroll.right ? (
+        {hasMouse && !chipsFit && canScroll.right ? (
           <IconButton
             variant="secondary"
             size="sm"
