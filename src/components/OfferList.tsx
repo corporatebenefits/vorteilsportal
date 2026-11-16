@@ -128,7 +128,7 @@ export function OfferList({ sections }: { sections: OfferSection[] }) {
                 {section.title}
               </h2>
             ) : null}
-            <ul className={`flex flex-col divide-y divide-neutral-200 ${section.title ? '' : '[&>li:first-child>article]:pt-space-0'}`}>
+            <ul className={`flex flex-col divide-y divide-neutral-300 ${section.title ? '' : '[&>li:first-child>article]:pt-space-0'}`}>
               {section.offers.map((offer) => {
                 const teaser = adSlots.listTeasers[offer.id];
                 return (
