@@ -43,8 +43,8 @@ function OfferThumb({ offer }: { offer: Offer }) {
 /**
  * Listenzeile eines Angebots (Kategorie- und Suchseiten, Merkliste): Bild mit Discount-Badge · Titel
  * `heading/h3`, Meta `meta/strong` mit Icon 16, Text `body/small` · Merken (Secondary-Icon-Button) links neben
- * dem Primary-CTA. Die Oberkante des Bilds liegt auf Höhe der Überschrift (ein Reiter steht darüber). Mobil
- * rücken Merken und CTA unter den Text. Für die Zeile gibt es in @cb/ui noch keine Komponente — sie ist aus
+ * dem Primary-CTA. Die Oberkante des Bilds liegt auf Höhe der Überschrift (ein Reiter steht darüber). Merken
+ * und CTA stehen rechts unter dem Text, der so die ganze Zeilenbreite nutzt. Für die Zeile gibt es in @cb/ui noch keine Komponente — sie ist aus
  * Tokens und Bibliotheks-Bausteinen gebaut.
  */
 export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headingLevel?: 2 | 3 }) {
@@ -58,9 +58,9 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
       <OfferThumb offer={offer} />
       {/* Mit Reiter beginnt der Text 29 px tiefer – so liegt die Überschrift auf Höhe der Bildoberkante. */}
       <div
-        className={`flex min-w-0 flex-1 flex-col gap-space-12 sm:flex-row sm:items-end sm:gap-space-16 ${offer.special ? 'pt-[29px]' : ''}`}
+        className={`flex min-w-0 flex-1 flex-col gap-space-12 ${offer.special ? 'pt-[29px]' : ''}`}
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-space-4 sm:self-start">
+        <div className="flex min-w-0 flex-col gap-space-4">
           <Heading className="cdx-type-heading-h3 text-text-primary">
             <Link
               to={paths.offer(offer.id)}
@@ -121,7 +121,7 @@ export function OfferList({ sections }: { sections: OfferSection[] }) {
         return (
           <section key={section.title ?? index} aria-labelledby={section.title ? headingId : undefined} aria-label={section.title ? undefined : 'Angebote'}>
             {section.title ? (
-              <h2 id={headingId} className="cdx-type-heading-h2 border-b border-divider-default pb-space-12 text-text-primary">
+              <h2 id={headingId} className="cdx-type-heading-h2 w-fit border-0 border-b-[3px] border-solid border-text-primary pb-space-8 text-text-primary">
                 {section.title}
               </h2>
             ) : null}
