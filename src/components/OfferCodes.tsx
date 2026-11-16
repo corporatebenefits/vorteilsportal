@@ -6,7 +6,8 @@ import { useToast } from '../state/toast';
 /**
  * Kaufoptionen eines Angebots (je Option ein `.sidebar/kaufoption`, Layout Compact) in der Sidenav. Ablauf nach Regelwerk §4.17: „Generieren"
  * zeigt den Code an derselben Stelle (und kopiert ihn), „kopieren" kopiert erneut, „Zum Shop" führt
- * zum Anbieter. Pro Option nur eine Generierung — der Status bleibt gespeichert.
+ * zum Anbieter. Pro Option nur eine Generierung — der Status bleibt gespeichert. Unter jedem Namen steht ein
+ * kurzer erklärender Satz, vor und nach dem Generieren.
  */
 export function OfferCodes({ offer, className }: { offer: Offer; className?: string }) {
   const { codes, markCodeGenerated } = usePortalState();
@@ -35,7 +36,15 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
     <SidenavSection title="Angebot nutzen" className={className}>
       <div className="flex flex-col gap-space-24">
         {options.map((option) => (
-          <Kaufoption key={option.name} layout="compact" headingTag="h4" {...option} />
+          // Name und erklärender Satz stehen hier selbst – immer, auch nach dem Generieren. Die Bibliothek blendet
+          // die Beschreibung im Status „generiert" aus; ihr eigener Kopf ist deshalb verborgen.
+          <div key={option.name} className="flex flex-col gap-space-8">
+            <div className="flex flex-col gap-space-4">
+              <h4 className="m-0 cdx-type-heading-h4 text-text-primary">{option.name}</h4>
+              {option.description ? <p className="m-0 cdx-type-body-small text-text-secondary">{option.description}</p> : null}
+            </div>
+            <Kaufoption layout="compact" headingTag="h4" className="[&>div:first-child]:hidden" {...option} />
+          </div>
         ))}
       </div>
     </SidenavSection>
