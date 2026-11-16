@@ -285,15 +285,15 @@ export function PortalNavigation() {
             id: item.id,
             label: item.label,
             count: scopeOffers.filter((offer) => offer.category === item.id).length,
-            // Beliebte Marken: Angebote mit Logo zuerst, dann nach Beliebtheit.
+            // Beliebte Marken: nur Marken, deren Logo vorliegt, nach Beliebtheit.
             top: scopeOffers
-              .filter((offer) => offer.category === item.id)
-              .sort((a, b) => Number(Boolean(b.logo)) - Number(Boolean(a.logo)) || b.popularity - a.popularity)
+              .filter((offer) => offer.category === item.id && offer.logo)
+              .sort((a, b) => b.popularity - a.popularity)
               .slice(0, 5)
               .map((offer) => ({
                 id: offer.id,
                 label: offer.brand,
-                ...(offer.logo ? { logo: offer.logo } : {}),
+                logo: offer.logo!,
                 onSelect: () => navigate(paths.offer(offer.id)),
               })),
             teasers: katNavTeasers(item.id).map((offer) => ({

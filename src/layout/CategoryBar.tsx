@@ -20,7 +20,7 @@ export interface CategoryBarItem {
   /** `kat-nav-banner` der Kategorie (höchstens vier), erscheinen im Mega-Menü. */
   teasers?: CategoryBarTeaser[];
   /** Beliebte Marken der Kategorie (Chips am Fuß des Mega-Menüs). */
-  top?: { id: string; label: string; logo?: string; onSelect: () => void }[];
+  top?: { id: string; label: string; logo: string; onSelect: () => void }[];
   /** Unterkategorien, sofern die Kategorie gegliedert ist. */
   sub?: { label: string; onSelect: () => void }[];
 }
@@ -243,7 +243,7 @@ export function CategoryBar({
       ) : null}
 
       {/* Beliebte Marken: die Markenlogos selbst über die ganze Breite (fünf pro Reihe, weitere darunter);
-          ohne vorliegendes Logo der Name als Chip. */}
+          ausschließlich Bilder, nie der Name als Text. */}
       {item.top?.length ? (
         <div className="flex flex-col gap-space-8">
           <p className="cdx-type-label-badge uppercase tracking-[0.08em] text-text-secondary">
@@ -252,29 +252,19 @@ export function CategoryBar({
           <ul className="m-0 grid list-none grid-cols-3 gap-space-8 p-0 sm:grid-cols-5">
             {item.top.map((entry) => (
               <li key={entry.id}>
-                {entry.logo ? (
-                  <button
-                    type="button"
-                    onClick={entry.onSelect}
-                    aria-label={entry.label}
-                    className="flex h-space-64 w-full cursor-pointer items-center justify-center rounded-12 border border-solid border-border-subtle bg-bg-surface px-space-12 py-space-8 hover:border-border-strong"
-                  >
-                    <img
-                      src={entry.logo}
-                      alt=""
-                      loading="lazy"
-                      className="max-h-full max-w-full object-contain"
-                    />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={entry.onSelect}
-                    className="flex h-space-64 w-full cursor-pointer items-center justify-center rounded-12 border border-solid border-border-subtle bg-bg-surface px-space-12 py-space-8 text-center cdx-type-heading-h4 text-text-primary hover:border-border-strong"
-                  >
-                    {entry.label}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={entry.onSelect}
+                  aria-label={entry.label}
+                  className="flex h-space-64 w-full cursor-pointer items-center justify-center rounded-12 border border-solid border-border-subtle bg-bg-surface px-space-12 py-space-8 hover:border-border-strong"
+                >
+                  <img
+                    src={entry.logo}
+                    alt=""
+                    loading="lazy"
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </button>
               </li>
             ))}
           </ul>
