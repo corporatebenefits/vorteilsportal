@@ -33,7 +33,11 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
   });
 
   return (
-    <SidenavSection title="Angebot nutzen" className={className}>
+    <SidenavSection
+      title="Angebot nutzen"
+      // Die Abschnittsüberschrift ist deutlich größer (20) als die Namen der Kaufoptionen darunter (14).
+      className={`[&_h3]:!text-[20px] [&_h3]:!leading-[24px] ${className ?? ''}`}
+    >
       <div className="flex flex-col gap-space-24">
         {options.map((option) => (
           // Name und erklärender Satz stehen hier selbst – immer, auch nach dem Generieren. Die Bibliothek blendet
