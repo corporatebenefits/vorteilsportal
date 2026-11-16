@@ -192,8 +192,10 @@ header nav[aria-label='Weitere Produkte'] > ul {
 }
 
 /* Seitenfläche zwei Stufen dunkler als in der Bibliothek (neutral/200 statt neutral/50): Karten und Seitenleiste
-   haben keinen Rahmen mehr und heben sich so von der Fläche ab. Nur im hellen Theme. */
-:root:root:not([data-theme='dark']) {
+   haben keinen Rahmen mehr und heben sich so von der Fläche ab. Das Portal ist nur hell gestaltet; die Regel gilt
+   deshalb unabhängig davon, welches Theme der Host am Wurzelelement setzt. */
+:root:root,
+:root:root[data-theme] {
   --cdx-color-bg-canvas: var(--cdx-color-neutral-200);
 }
 
