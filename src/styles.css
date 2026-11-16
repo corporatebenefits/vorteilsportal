@@ -268,6 +268,9 @@ html[data-nav-hidden] .cb-anchor-bar {
   padding: 16px;
 }
 .cb-premium-deal .cdx-button {
+  /* So groß wie der CTA der Fullsize-Banner (Large: 48 hoch, `label/button-l`). */
+  height: 48px !important;
+  font: var(--cdx-type-label-button-l) !important;
   background: var(--cdx-color-brand-light-sky-300) !important;
   color: var(--cdx-color-brand-jet-black-300) !important;
   box-shadow: none !important;
