@@ -120,7 +120,7 @@ export function OfferGrid({ offers, label }: { offers: Offer[]; label: string })
   // Device=Mobile (760 > Breite ≥ 360): Bildspalte 140 + Abstand 12, der CTA steht in der Textspalte.
   const horizontal = !isTablet && !isNarrow;
   return (
-    <BannerGrid cols={3} role="region" aria-label={label}>
+    <BannerGrid cols={3} role="region" aria-label={label} className="gap-y-space-44">
       {offers.map((offer, index) => (
         <div key={offer.id} className={`${cellClass(offers, index, 3)} cb-banner-cell--md`}>
           <OfferBigsize offer={offer} className="cb-banner-card" />
