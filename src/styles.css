@@ -334,3 +334,20 @@ html[data-nav-hidden] .cb-anchor-bar {
   height: auto !important;
   min-height: 0;
 }
+
+/* Premium-Deal: Banderole oben rechts an der Karte („Jeden Monat neu"), wie die Fahne im Motiv der Vorlage –
+   Gold-Beige, unten eingekerbt. */
+.cb-premium-deal::after {
+  position: absolute;
+  top: 0;
+  right: 32px;
+  padding: 16px 12px 26px;
+  background: var(--cdx-color-brand-gold-beige-300, #e8d3b4);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%);
+  color: var(--cdx-color-brand-jet-black-300);
+  content: 'JEDEN\A MONAT\A NEU';
+  font: 800 12px/14px var(--cdx-font-family-headline);
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: pre;
+}
