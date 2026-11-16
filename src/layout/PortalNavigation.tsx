@@ -1,20 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
-import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router-dom';
-import { GroupNavigation, Icon, type GroupProduct } from '@cb/ui';
-import { categories, findCategory } from '../data/categories';
-import { productWorlds, searchPlaceholder } from '../data/portal';
-import { hashHref, paths } from '../lib/paths';
-import { useAuth } from '../state/auth';
-import { useDialogs } from '../state/dialogs';
-import { usePortalState } from '../state/portal';
+import { useEffect, useRef, useState } from "react";
+import {
+  useLocation,
+  useMatch,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+import { GroupNavigation, Icon, type GroupProduct } from "@cb/ui";
+import { categories, findCategory } from "../data/categories";
+import { offers } from "../data/offers";
+import { CategoryBar } from "./CategoryBar";
+import { productWorlds, searchPlaceholder } from "../data/portal";
+import { hashHref, paths } from "../lib/paths";
+import { useAuth } from "../state/auth";
+import { useDialogs } from "../state/dialogs";
+import { usePortalState } from "../state/portal";
 
 /** Produkte der Gruppe: das Vorteilsportal zuerst, dann die Produktwelten. */
 const PRODUCTS: (GroupProduct & { path: string })[] = [
   {
-    id: 'vorteilsportal',
-    company: 'benefits',
-    label: 'Vorteilsportal',
-    description: 'Rabatte bei über 1.500 Marken',
+    id: "vorteilsportal",
+    company: "benefits",
+    label: "Vorteilsportal",
+    description: "Rabatte bei über 1.500 Marken",
     path: paths.home,
   },
   ...productWorlds.map((world) => ({
@@ -39,8 +46,8 @@ export function PortalNavigation() {
   const { user } = useAuth();
   const { bookmarks } = usePortalState();
   const { openDialog } = useDialogs();
-  const categoryMatch = useMatch('/angebote/:kategorie');
-  const worldMatch = useMatch('/welt/:id');
+  const categoryMatch = useMatch("/angebote/:kategorie");
+  const worldMatch = useMatch("/welt/:id");
   const bookmarksMatch = useMatch(paths.bookmarks);
   const [params] = useSearchParams();
   const location = useLocation();
@@ -51,33 +58,69 @@ export function PortalNavigation() {
   // Klick und Enter laufen über den Header, weil die Bibliothek das Logo je nach Breite neu rendert
   // (ganzes Logo oder Signet).
   const headerRef = useRef<HTMLElement>(null);
-  const LOGO_LABEL = 'corporate benefits – zur Startseite';
+  const LOGO_LABEL = "corporate benefits – zur Startseite";
   useEffect(() => {
     // Alle Logos der Kopfzeile (Desktop- und Mobil-Ausführung), nicht die Signets in den Produktlinks.
-    const logos = headerRef.current?.querySelectorAll<HTMLElement>('[role="img"], [data-home-logo]') ?? [];
+    const logos =
+      headerRef.current?.querySelectorAll<HTMLElement>(
+        '[role="img"], [data-home-logo]',
+      ) ?? [];
     logos.forEach((logo) => {
-      if (logo.closest('a, button')) return;
-      logo.dataset.homeLogo = '';
-      logo.setAttribute('role', 'link');
-      logo.setAttribute('tabindex', '0');
-      logo.setAttribute('aria-label', LOGO_LABEL);
-      logo.style.cursor = 'pointer';
+      if (logo.closest("a, button")) return;
+      logo.dataset.homeLogo = "";
+      logo.setAttribute("role", "link");
+      logo.setAttribute("tabindex", "0");
+      logo.setAttribute("aria-label", LOGO_LABEL);
+      logo.style.cursor = "pointer";
     });
   });
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
     const go = (event: Event) => {
-      if (event instanceof KeyboardEvent && event.key !== 'Enter') return;
-      if ((event.target as Element).closest('[data-home-logo]')) navigate(paths.home);
+      if (event instanceof KeyboardEvent && event.key !== "Enter") return;
+      if ((event.target as Element).closest("[data-home-logo]"))
+        navigate(paths.home);
     };
-    header.addEventListener('click', go);
-    header.addEventListener('keydown', go);
+    header.addEventListener("click", go);
+    header.addEventListener("keydown", go);
     return () => {
-      header.removeEventListener('click', go);
-      header.removeEventListener('keydown', go);
+      header.removeEventListener("click", go);
+      header.removeEventListener("keydown", go);
     };
   }, [navigate]);
+
+  // Klappt die Bibliothek ihre Hauptnavigation in den Menü-Knopf (zu schmal oder mobil), übernimmt die
+  // Kategorie-Zeile darunter. Gemessen wird, ob die Punktreihe der Bibliothek sichtbar ist.
+  const [navCollapsed, setNavCollapsed] = useState(true);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const measure = () => {
+      const nav = header.querySelector<HTMLElement>(
+        'nav[aria-label="Hauptnavigation"]',
+      );
+      const visible = Boolean(
+        nav &&
+        nav.getClientRects().length > 0 &&
+        getComputedStyle(nav).visibility === "visible",
+      );
+      setNavCollapsed(!visible);
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(header);
+    const mutation = new MutationObserver(measure);
+    mutation.observe(header, {
+      attributes: true,
+      attributeFilter: ["class"],
+      subtree: true,
+    });
+    return () => {
+      resize.disconnect();
+      mutation.disconnect();
+    };
+  }, []);
 
   // Das Vollbildmenü schließt bei jedem Seitenwechsel (Kategorie, Produktwelt, Merkliste, Profil).
   useEffect(() => setMenuOpen(false), [location.pathname, location.search]);
@@ -91,44 +134,87 @@ export function PortalNavigation() {
     },
   }));
 
-  const world = productWorlds.find((entry) => entry.id === worldMatch?.params.id);
+  const world = productWorlds.find(
+    (entry) => entry.id === worldMatch?.params.id,
+  );
   const items = world
-    ? world.categories.map((id) => ({ id, label: findCategory(id)?.label ?? id, href: hashHref(`${paths.world(world.id)}?kategorie=${id}`) }))
-    : categories.map((category) => ({ id: category.id, label: category.label, href: hashHref(paths.category(category.id)) }));
-  const activeItemId = world ? (params.get('kategorie') ?? undefined) : categoryMatch?.params.kategorie;
-  const userName = user ? [user.firstName, user.lastName].filter(Boolean).join(' ') : undefined;
+    ? world.categories.map((id) => ({
+        id,
+        label: findCategory(id)?.label ?? id,
+        href: hashHref(`${paths.world(world.id)}?kategorie=${id}`),
+      }))
+    : categories.map((category) => ({
+        id: category.id,
+        label: category.label,
+        href: hashHref(paths.category(category.id)),
+      }));
+  const activeItemId = world
+    ? (params.get("kategorie") ?? undefined)
+    : categoryMatch?.params.kategorie;
+  const userName = user
+    ? [user.firstName, user.lastName].filter(Boolean).join(" ")
+    : undefined;
+
+  const select = (id: string) =>
+    navigate(
+      world ? `${paths.world(world.id)}?kategorie=${id}` : paths.category(id),
+    );
+  const scopeOffers = world
+    ? offers.filter((offer) =>
+        (world.categories as readonly string[]).includes(offer.category),
+      )
+    : offers;
 
   return (
-    <GroupNavigation
-      ref={headerRef}
-      products={products}
-      activeProductId={world?.id ?? 'vorteilsportal'}
-      focus="cb"
-      search="text"
-      menuOpen={menuOpen}
-      onMenuOpenChange={setMenuOpen}
-      items={items}
-      activeItemId={activeItemId}
-      onItemChange={(id) => navigate(world ? `${paths.world(world.id)}?kategorie=${id}` : paths.category(id))}
-      searchPlaceholder={searchPlaceholder}
-      onSearch={(query) => {
-        if (query.trim()) navigate(paths.search(query.trim()));
-      }}
-      actions={[
-        {
-          id: 'hilfe',
-          label: 'Hilfe & Kontakt',
-          icon: <Icon name="headset" size="md" />,
-          onClick: () => {
-            setMenuOpen(false);
-            openDialog('faq');
+    <>
+      <GroupNavigation
+        ref={headerRef}
+        products={products}
+        activeProductId={world?.id ?? "vorteilsportal"}
+        focus="cb"
+        search="text"
+        menuOpen={menuOpen}
+        onMenuOpenChange={setMenuOpen}
+        items={items}
+        activeItemId={activeItemId}
+        onItemChange={select}
+        searchPlaceholder={searchPlaceholder}
+        onSearch={(query) => {
+          if (query.trim()) navigate(paths.search(query.trim()));
+        }}
+        actions={[
+          {
+            id: "hilfe",
+            label: "Hilfe & Kontakt",
+            icon: <Icon name="headset" size="md" />,
+            onClick: () => {
+              setMenuOpen(false);
+              openDialog("faq");
+            },
           },
-        },
-      ]}
-      bookmarkActive={bookmarks.length > 0 || Boolean(bookmarksMatch)}
-      onBookmarkClick={() => navigate(paths.bookmarks)}
-      onProfileClick={() => navigate(paths.profile)}
-      userName={userName}
-    />
+        ]}
+        bookmarkActive={bookmarks.length > 0 || Boolean(bookmarksMatch)}
+        onBookmarkClick={() => navigate(paths.bookmarks)}
+        onProfileClick={() => navigate(paths.profile)}
+        userName={userName}
+      />
+      {navCollapsed ? (
+        <CategoryBar
+          items={items.map((item) => ({
+            id: item.id,
+            label: item.label,
+            count: scopeOffers.filter((offer) => offer.category === item.id)
+              .length,
+          }))}
+          activeId={activeItemId}
+          allLabel={world ? `Alle Angebote in ${world.label}` : "Alle Angebote"}
+          allCount={scopeOffers.length}
+          onSelect={select}
+          onSelectAll={() =>
+            navigate(world ? paths.world(world.id) : paths.offers)
+          }
+        />
+      ) : null}
+    </>
   );
 }

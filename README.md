@@ -54,7 +54,11 @@ Eine Navigation für alle Größen: die **Gruppen-Navigation** (`group-navigatio
 - **Zeile 2:** die 12 Kategorien, dahinter durch einen Trenner abgesetzt die **Produktwelten**
   cb-experience, cb-mystay+ und cb-cars. In einer Produktwelt steht links ihr Lock-up, die Navigation
   zeigt ihre Kategorien, und das Vorteilsportal steht bei den Produkten.
-- **Adaptiv:** Passt Zeile 2 nicht in die Breite (unter etwa 1290 px), klappt sie in den Knopf „Menü".
+- **Kategorie-Zeile:** Passt Zeile 2 nicht in die Breite (unter etwa 1290 px und mobil), klappt die Bibliothek sie in den
+  Knopf „Menü". Dann steht unter der Navigation eine eigene Zeile (`layout/CategoryBar.tsx`): Knopf „Alle Kategorien",
+  Trenner, je Kategorie ein Chip. Der Knopf öffnet ein Mega-Menü über die Content-Breite mit allen Kategorien und
+  Angebotszahlen.
+- **Adaptiv:** Der Knopf „Menü" der Bibliothek bleibt für Produktwelten, Merkliste und Profil.
   Am Smartphone stehen Suche, Kategorien, Funktionen und Produktwelten im Vollbildmenü.
 - „Regionales" ist keine Kategorie mehr (höchstens 12 Punkte). Dafür gibt es den Filter „Entfernung"
   und die Karte.
@@ -94,6 +98,7 @@ src/
   318 : 151, Bigsize 196 : 151, Premium 358 : 272).
 - Für diese Stellen gibt es in `@cb/ui` noch keine Komponente. Sie sind aus Tokens und
   `@cb/ui`-Bausteinen gebaut und Kandidaten für die Bibliothek:
+  - **Kategorie-Zeile mit Mega-Menü** (`layout/CategoryBar.tsx`)
   - **Listenzeile eines Angebots** mit Abschnittstiteln (`components/OfferList.tsx`). `OfferRow` der
     Bibliothek ist die Fahrzeugzeile des Mitarbeiterautohauses (Foto, Preis) und passt nicht.
   - **Kartenpins und Kartenfläche** (`components/map/`) und der **Leerzustand** (`components/EmptyState.tsx`)
