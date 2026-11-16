@@ -60,7 +60,7 @@ describe('Vorteilsportal', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Special: Adventskalender' })).toBeInTheDocument();
 
     const worlds = screen.getByRole('navigation', { name: 'Weitere Produkte' });
-    expect(within(worlds).getAllByRole('link').map((link) => link.textContent)).toEqual(['Tickets', 'mystay+', 'Mitarbeiterautohaus']);
+    expect(within(worlds).getAllByRole('link').map((link) => link.textContent)).toEqual(['Experiences', 'mystay+', 'Cars']);
     expect(within(screen.getByRole('navigation', { name: 'Hauptnavigation' })).getAllByRole('link')).toHaveLength(12);
   });
 
@@ -98,13 +98,13 @@ describe('Vorteilsportal', () => {
   it('öffnet eine Produktwelt', async () => {
     signIn();
     renderAt('/welt/experience');
-    expect(await screen.findByRole('heading', { level: 1, name: /^cb-experience/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Experiences/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Cirque du Soleil ALIZÉ' })).toBeInTheDocument();
     // In der Produktwelt stehen die übrigen Produkte in der Navigation, das Vorteilsportal zuerst.
     expect(within(screen.getByRole('navigation', { name: 'Weitere Produkte' })).getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Vorteilsportal',
       'mystay+',
-      'Mitarbeiterautohaus',
+      'Cars',
     ]);
   });
 });

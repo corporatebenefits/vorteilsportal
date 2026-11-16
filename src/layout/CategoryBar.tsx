@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Button, Chip, Icon, IconButton } from '@cb/ui';
-import { hasProductMark, ProductMark } from '../components/ProductMark';
+import { hasProductMark, ProductLockup, ProductMark } from '../components/ProductMark';
 import { useMediaQuery } from '../lib/useMediaQuery';
 
 export interface CategoryBarItem {
@@ -255,23 +255,6 @@ export function CategoryBar({
                 </span>
                 <Icon name="arrow-right" size="sm" className="shrink-0 text-icon-secondary" />
               </button>
-              {products.length > 0 ? (
-                <div className="mt-space-4 flex flex-col gap-space-4 border-0 border-t border-solid border-divider-default pt-space-16">
-                  <p className="cdx-type-label-badge uppercase tracking-[0.08em] px-space-12 text-text-secondary">Weitere Produkte</p>
-                  <ul className="m-0 grid list-none grid-cols-2 gap-space-4 p-0 md:grid-cols-1">
-                    {products.map((product) => (
-                      <li key={product.id}>
-                        <button type="button" className={rowClass(false)} onClick={product.onSelect} title={product.description}>
-                          <span className="flex min-w-0 items-center gap-space-8">
-                            {hasProductMark(product.id) ? <ProductMark id={product.id} /> : product.label}
-                          </span>
-                          <Icon name="chevron-right" size="sm" className="shrink-0 text-icon-secondary" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
             </div>
 
             {/* Rechts: gewählte Kategorie – Unterkategorien, Partner-Highlights (`kat-nav-banner` als Karten), beliebte Marken. */}
@@ -342,6 +325,31 @@ export function CategoryBar({
                   </div>
                 ) : null}
               </section>
+            ) : null}
+
+            {/* Fuß über die ganze Breite: die übrigen Produkte nebeneinander, je mit großem Logo und Appendix. */}
+            {products.length > 0 ? (
+              <div className="flex flex-col gap-space-12 border-0 border-t border-solid border-divider-default p-space-16 md:col-span-2 md:px-space-32 md:py-space-24">
+                <p className="cdx-type-label-badge uppercase tracking-[0.08em] text-text-secondary">Weitere Produkte</p>
+                <ul className="m-0 grid list-none grid-cols-1 gap-space-12 p-0 sm:grid-cols-3">
+                  {products.map((product) => (
+                    <li key={product.id} className="flex">
+                      <button
+                        type="button"
+                        onClick={product.onSelect}
+                        className="flex w-full cursor-pointer flex-col items-start gap-space-8 rounded-16 border border-solid border-border-subtle bg-bg-surface p-space-16 text-left hover:border-border-strong"
+                      >
+                        {hasProductMark(product.id) ? (
+                          <ProductLockup id={product.id} />
+                        ) : (
+                          <span className="cdx-type-heading-h3 text-text-primary">{product.label}</span>
+                        )}
+                        <span className="cdx-type-body-small text-text-secondary">{product.description}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
           </div>
         </div>

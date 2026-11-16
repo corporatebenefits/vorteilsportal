@@ -37,7 +37,7 @@ Angebote, Banner, Logos, Texte, Rabatte und Entfernungen sind aus dem Portal üb
 | `/` | Startseite | `SectionHeader`, `BannerGrid` 2-spaltig mit `FullsizeBanner`, `PremiumBanner` (Special), `BannerGrid` 3-spaltig mit `BigsizeBanner`, `Sidenav` (Kartenvorschau, Neu, Specials, Top 5), `Skyscraper` |
 | `/angebote`, `/angebote/:kategorie`, `?q=` | Kategorie und Suche (Listenansicht) | `SectionHeader` (Kicker, Zähler), `FilterBar` (Rabatt, Entfernung, Sortierung), Abschnitte mit Listenzeilen, `ListTeaser`, `Sidenav`, `Skyscraper` |
 | `/angebot/:id` | Angebotsdetail | `BackLink`, `SectionHeader`, Motiv, `Tabs` (Angebot · Über die Marke · Bedingungen) mit `DiscountBadge`, `DetailKampagnenBanner`, `Accordion`, `Alert`; `Sidenav` (Kaufoptionen, Hinweis, Merkliste, Bewertung) |
-| `/welt/:id` | Produktwelt | cb-experience (Tickets, Freizeit), cb-mystay+ (Reisen), cb-cars (Auto) als Listenansicht |
+| `/welt/:id` | Produktwelt | Experiences (Tickets, Freizeit), mystay+ (Reisen), Cars (Auto) als Listenansicht |
 | `/special/adventskalender` | Special | Angebote des Adventskalender-Specials |
 | `/karte` | Karte | Pins, Cluster, Vorschau, Standortliste |
 | `/merkliste` | Merkliste | Gemerkte Angebote als Liste |
@@ -60,7 +60,7 @@ Eine Navigation für alle Größen: die **Gruppen-Navigation** (`group-navigatio
   rechts die gewählte Kategorie mit Unterkategorien (Mode: die Abschnitte der Liste), bis zu vier Partner-Highlights
   (als „Anzeige" gekennzeichnet) und beliebten Marken.
 - **Schrift und Produkte:** Navigationspunkte und Chips stehen in Montserrat. Die Produkte erscheinen als cb-Signet mit
-  Appendix in Versalien und Markenfarbe (TICKETS, MYSTAY+, MITARBEITERAUTOHAUS; `components/ProductMark.tsx`).
+  Appendix in Versalien und Markenfarbe (EXPERIENCES, MYSTAY+, CARS; `components/ProductMark.tsx`).
 - **Nutzer-Dropdown** (`layout/UserMenu.tsx`): Der Profil-Knopf öffnet beim Überfahren, per Klick oder Tastatur ein
   Overlay mit Persönliche Daten, Benachrichtigungen (je ein Dialog), dem QR-Code des Portals für die App und Abmelden.
   Eine eigene Profilseite gibt es nicht.
