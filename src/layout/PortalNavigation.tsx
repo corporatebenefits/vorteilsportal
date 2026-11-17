@@ -20,7 +20,7 @@ const PRODUCTS: (GroupProduct & { path: string })[] = [
     id: "vorteilsportal",
     company: "benefits",
     label: "Vorteilsportal",
-    description: "Rabatte bei über 1.500 Marken",
+    description: "Ihr Vorteilsportal für Mitarbeiterangebote von über 1.500 Marken.",
     path: paths.home,
   },
   ...productWorlds.map((world) => ({
