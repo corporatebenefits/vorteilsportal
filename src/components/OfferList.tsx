@@ -53,7 +53,7 @@ export function OfferThumb({
  * Listenzeile eines Angebots (Kategorie- und Suchseiten, Merkliste): Bild mit Discount-Badge · Titel
  * `heading/h3` in 18/22 (Abweichung: zwischen h3 = 16 und h2 = 24 gibt es keine Stufe), Meta `label/strong`
  * mit Icon 20, Text `body/medium` · Merken (Secondary-Icon-Button) links neben
- * dem Primary-CTA. Die Oberkante des Bilds liegt auf Höhe der Überschrift (ein Reiter steht darüber). Merken
+ * dem Primary-CTA. Die Oberkante des Bilds liegt auf Höhe der Überschrift; ein Reiter sitzt auf der Karte. Merken
  * und CTA stehen rechts unter dem Text, der so die ganze Zeilenbreite nutzt. Für die Zeile gibt es in @cb/ui noch keine Komponente — sie ist aus
  * Tokens und Bibliotheks-Bausteinen gebaut.
  */
@@ -63,16 +63,21 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const hasMeta = offer.daysLeft !== undefined || offer.distanceKm !== undefined;
 
-  // Karte: weiße Fläche mit Radius, ohne Rahmen.
+  // Karte: weiße Fläche mit Radius, ohne Rahmen – nur um Bild, Text, Meta, Discount und Buttons. Ein Offer-Special
+  // sitzt als Reiter auf der Karte: Er ragt 29 px über ihre Oberkante und liegt dahinter (Überlappung 27), wie bei
+  // den Bannern.
   return (
-    <article className="relative flex items-stretch gap-space-12 rounded-24 bg-bg-surface p-space-16 sm:gap-space-16">
-      <OfferThumb offer={offer} badgeBorder="white" />
+    <article className="relative flex flex-col">
+      {offer.special ? (
+        <div className="relative z-0 -mb-[27px] self-start">
+          <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial>
+        </div>
+      ) : null}
+      <div className="relative z-[1] flex items-stretch gap-space-12 rounded-24 bg-bg-surface p-space-16 sm:gap-space-16">
+      <OfferThumb offer={offer} rider={false} badgeBorder="white" />
       {/* Die Zeile endet unten immer bündig: Das Bild samt überstehendem Badge (16 px) und die Buttons schließen auf
           einer Linie ab (Buttons am Fuß der Textspalte), so ist der Abstand zur Trennlinie in jeder Zeile gleich. */}
-      {/* Mit Reiter beginnt der Text 29 px tiefer – so liegt die Überschrift auf Höhe der Bildoberkante. */}
-      <div
-        className={`flex min-w-0 flex-1 flex-col gap-space-8 ${offer.special ? 'pt-[29px]' : ''}`}
-      >
+      <div className="flex min-w-0 flex-1 flex-col gap-space-8">
         <div className="flex min-w-0 flex-col gap-space-4">
           <Heading className="cdx-type-heading-h3 !text-[18px] !leading-[22px] text-text-primary">
             <Link
@@ -118,6 +123,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
           </Button>
         </div>
       </div>
+      </div>
     </article>
   );
 }
@@ -139,7 +145,7 @@ export function OfferList({ sections }: { sections: OfferSection[] }) {
                 {section.title}
               </h2>
             ) : null}
-            <ul className="flex flex-col gap-space-12">
+            <ul className={`flex flex-col gap-space-12 ${section.title ? 'mt-space-16' : ''}`}>
               {section.offers.map((offer) => {
                 const teaser = adSlots.listTeasers[offer.id];
                 return (
