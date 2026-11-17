@@ -740,18 +740,15 @@ export function Experiences() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               };
               return (
-                // Ohne umfassende Karte: links nur Text (Stadt und Dauer, Titel, Teaser, Angebotszahl, Button), rechts die
+                // Ohne umfassende Karte: links oben nur Text (Stadt und Dauer, Titel, Teaser, Button), rechts die
                 // Karten des Trips – bei mehr als drei als Karussell.
-                <li key={trip.city} className="grid items-center gap-space-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]">
+                <li key={trip.city} className="grid items-start gap-space-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]">
                   <article className="flex flex-col gap-space-12">
                     <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">
                       {trip.city} · {trip.duration}
                     </p>
                     <h3 className="m-0 cdx-type-heading-h2 text-balance text-text-primary">{trip.title}</h3>
                     <p className="m-0 cdx-type-body-medium text-text-secondary">{trip.text}</p>
-                    <p className="m-0 cdx-type-body-medium text-text-secondary">
-                      <strong className="font-semibold text-text-primary tabular-nums">{entry.total}</strong> Angebote in {entry.name}
-                    </p>
                     <Button size="md" className="self-start" iconRight={<Icon name="arrow-right" size="md" />} onClick={choose}>
                       {entry.name} entdecken
                     </Button>
