@@ -1318,7 +1318,9 @@ export function Experiences() {
                       loading="lazy"
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-emphasized ease-standard group-hover:scale-105"
                     />
-                    <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong text-text-primary">
+                    {/* Stadtname als Versal-Headline (Montserrat) unten auf dem Bild, wie bei „Lust auf eine andere Stadt?". */}
+                    <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(15,15,20,0.85)_0%,rgba(15,15,20,0.55)_28%,rgba(15,15,20,0)_60%)]" />
+                    <span className="absolute inset-x-space-12 bottom-space-12 font-headline text-[15px] font-extrabold uppercase leading-[20px] tracking-[0.02em] text-text-inverse md:text-[18px] md:leading-[22px] md:tracking-[0.04em]">
                       {entry.name}
                     </span>
                   </a>
@@ -1622,7 +1624,7 @@ export function Experiences() {
       </div>
       ) : (
         // Vor der Stadtwahl: alle wählbaren Städte als Kacheln – ein Klick wählt die Stadt und zeigt ihre Angebote.
-        <div className="flex flex-col gap-space-44 pt-[100px] md:pt-[136px]">
+        <div className="flex flex-col gap-space-44 pt-[132px] md:pt-[176px]">
         {/* Redaktionelle Städtetrips: große Bildkarten mit Dauer, Titel, Text und vier Stationen aus den Angeboten der
             Stadt (Show, Sehenswürdigkeiten, Restaurant) samt Preis und Vorteil – ein Vorgeschmack auf die Stadt. */}
         <section aria-labelledby="exp-trips" className="flex flex-col gap-space-24">
