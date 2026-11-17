@@ -250,18 +250,22 @@ html[data-nav-hidden] .cb-anchor-bar {
   background: var(--cdx-color-neutral-300);
 }
 
-/* Premium-Deal: CI-Hintergrundbild über die ganze Karte, darüber eine Abdunklung für lesbaren hellen Text. Panel
-   und Bildbereich sind durchsichtig; rechts steht nur die Illustration (eingepasst). Der CTA ist ein Primary-Button
-   im Dark-Design (Light Sky auf dunklem Grund). */
-.cb-premium-deal,
-.cb-premium-deal > div:last-child {
+/* Premium-Deal: links die Inhaltsseite auf weißer Fläche (dunkle Schrift, dunkles Logo, CTA als Primary-Button im
+   Light-Design), rechts der Bildbereich auf dem CI-Hintergrundbild mit Abdunklung – darauf nur die Illustration. */
+.cb-premium-deal {
+  background: var(--cdx-color-bg-surface) !important;
+}
+.cb-premium-deal > div > div:first-child {
+  background: var(--cdx-color-bg-surface) !important;
+  color: var(--cdx-color-text-primary) !important;
+}
+.cb-premium-deal > div > div:first-child * {
+  color: inherit;
+}
+.cb-premium-deal > div > div:last-child {
   background:
     linear-gradient(rgba(20, 20, 26, 0.5), rgba(20, 20, 26, 0.5)),
     var(--cb-premium-bg) center / cover no-repeat !important;
-}
-.cb-premium-deal > div > div,
-.cb-premium-deal > div:last-child > div > div {
-  background: transparent !important;
 }
 .cb-premium-deal > div > div:last-child img {
   object-fit: contain !important;
@@ -271,33 +275,23 @@ html[data-nav-hidden] .cb-anchor-bar {
   /* So groß wie der CTA der Fullsize-Banner (Large: 48 hoch, `label/button-l`). */
   height: 48px !important;
   font: var(--cdx-type-label-button-l) !important;
-  background: var(--cdx-color-brand-light-sky-300) !important;
-  color: var(--cdx-color-brand-jet-black-300) !important;
+  background: var(--cdx-color-action-primary-bg) !important;
+  color: var(--cdx-color-action-primary-text) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
 }
+.cb-premium-deal .cdx-button * {
+  color: inherit !important;
+}
 .cb-premium-deal .cdx-button:hover {
-  background: var(--cdx-color-brand-light-sky-100) !important;
+  background: var(--cdx-color-action-primary-hover) !important;
 }
-
-/* Bigsize-Banner im Desktop-Aufbau (ab 760 px): Discount-Badge etwas größer – 36 statt 32 hoch, Schrift 18 statt 16. Es
-   sitzt weiter zur Hälfte auf der Bildunterkante. */
-@media (min-width: 760px) {
-  .cb-banner-cell--md .cb-banner-card .bg-discount-bg {
-    height: 36px;
-    padding-inline: 12px;
-    font-size: 18px;
-    line-height: 22px;
-    transform: translateY(18px);
-  }
-}
-
-/* Premium-Deal ab 760 px: mindestens so hoch wie die höchsten Fullsize-Banner (356 px). Panel und Bildbereich füllen die
+/* Premium-Deal ab 760 px: 312 px hoch (zwischen der Höhe der Vorlage und der Fullsize-Banner). Panel und Bildbereich füllen die
    Höhe, der CTA steht am Fuß des Panels. */
 @media (min-width: 760px) {
   .cb-premium-deal {
     display: flex;
-    min-height: 356px;
+    min-height: 312px;
   }
   .cb-premium-deal > div {
     flex: 1 1 auto;
