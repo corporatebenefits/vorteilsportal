@@ -672,8 +672,8 @@ export function Experiences() {
               Unsere Redaktion hat zwei Wochenenden für Sie geplant – jede Station ist einzeln buchbar, mit Ihrem Mitarbeitervorteil.
             </p>
           </div>
-          {/* Je Stadt eine Zeile: links die Bildkarte mit Dauer, Titel, Text und Button, rechts drei Angebote der Stadt
-              als Karten mit Bild, Vorteil und Preis – so ist zu sehen, was einen erwartet. */}
+          {/* Je Stadt eine Zeile in einer umfassenden Bildkarte: links Dauer, Titel, Text und Button, rechts drei Angebote
+              der Stadt als Karten mit Bild, Vorteil und Preis – so ist zu sehen, was einen erwartet. */}
           <ul className="m-0 flex list-none flex-col gap-space-24 p-0">
             {experienceTrips.map((trip) => {
               const entry = experienceCityChoices.find((candidate) => candidate.name === trip.city);
@@ -683,11 +683,16 @@ export function Experiences() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               };
               return (
-                <li key={trip.city} className="grid gap-space-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,9fr)]">
-                  <article className="relative isolate flex min-h-[320px] flex-col justify-end gap-space-12 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-24 pt-space-64 text-text-inverse">
-                    <img src={experienceImage(trip.image)} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-                    <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.1)] via-[rgba(15,15,20,0.45)] to-[rgba(15,15,20,0.9)]" />
-                    <span className="absolute left-space-16 top-space-16 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong text-text-primary">
+                // Die Bildkarte umfasst die ganze Zeile: Das Stadtfoto liegt als Fläche hinter Text (links) und den drei
+                // Angebotskarten (rechts).
+                <li
+                  key={trip.city}
+                  className="relative isolate grid gap-space-24 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-16 md:p-space-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]"
+                >
+                  <img src={experienceImage(trip.image)} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+                  <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(15,15,20,0.62)]" />
+                  <article className="flex flex-col justify-end gap-space-12 p-space-8 text-text-inverse">
+                    <span className="mb-auto self-start rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong text-text-primary">
                       {trip.city} · {trip.duration}
                     </span>
                     <h3 className="m-0 cdx-type-heading-h2 text-balance">{trip.title}</h3>
