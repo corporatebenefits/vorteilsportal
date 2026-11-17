@@ -225,6 +225,173 @@ function DayPlan({
   );
 }
 
+/** Tageszeit einer Station aus der Uhrzeit: bestimmt, welche Angebote der Stadt dazu passen. */
+const dayPart = (time: string): 'morning' | 'noon' | 'afternoon' | 'evening' => {
+  const hour = Number(time.slice(0, 2));
+  return hour < 11 ? 'morning' : hour < 14 ? 'noon' : hour < 18 ? 'afternoon' : 'evening';
+};
+const DAY_TIPS = {
+  morning: 'Unser Tipp: Tickets vorab buchen – so beginnt der Vormittag ohne Warteschlange.',
+  noon: 'Unser Tipp: rechtzeitig reservieren, mittags sind die besten Plätze schnell vergeben.',
+  afternoon: 'Unser Tipp: etwas Luft einplanen – die schönsten Entdeckungen liegen am Weg.',
+  evening: 'Unser Tipp: Mit dem Mitarbeitervorteil sitzen Sie auf den guten Plätzen und lassen den Tag bei einem Dinner ausklingen.',
+} as const;
+
+interface PlanOffer {
+  id: string;
+  title: string;
+  sub: string;
+  meta: string;
+  price: string;
+  deal: string;
+  icon: 'calendar/outline' | 'location-pin/outline' | 'alarm';
+  note?: string;
+}
+
+/** Angebote der Stadt, die zu einer Station des Tagesplans passen (je Tageszeit zwei bis drei). */
+function planOffers(city: ExperienceCity, part: ReturnType<typeof dayPart>): PlanOffer[] {
+  const sight = (index: number): PlanOffer | null => {
+    const entry = city.sights[index];
+    return entry ? { id: `${city.key}-sight-${index}`, title: entry[0], meta: entry[1], sub: entry[2], price: entry[3], deal: entry[4], icon: 'alarm' } : null;
+  };
+  const show = (index: number): PlanOffer | null => {
+    const entry = city.musicals[index];
+    return entry ? { id: `${city.key}-mus-${index}`, title: entry[0], sub: entry[1], meta: entry[2], price: entry[3], deal: entry[4], icon: 'calendar/outline' } : null;
+  };
+  const dinner = (index: number): PlanOffer | null => {
+    const entry = experienceDinner[index];
+    return entry
+      ? { id: `${city.key}-din-${index}`, title: entry[0], sub: entry[1], meta: city.districts[index]!, price: entry[2], deal: entry[3], icon: 'location-pin/outline', note: 'p. P.' }
+      : null;
+  };
+  const picks =
+    part === 'morning'
+      ? [sight(1), sight(0)]
+      : part === 'noon'
+        ? [dinner(3), dinner(2)]
+        : part === 'afternoon'
+          ? [sight(2), sight(3)]
+          : [show(0), show(1), dinner(0)];
+  return picks.filter((entry): entry is PlanOffer => entry !== null);
+}
+
+/**
+ * Landingpage eines Tagesplans („Ein perfekter Tag in {Stadt}"): redaktionell aufgebaute Content-Seite. Oben die Bühne
+ * mit Titel und Einleitung, darunter je Station ein Abschnitt – links Bild, Uhrzeit, Titel, Text und Redaktionstipp,
+ * rechts die dazu passenden Angebote der Stadt als Karten (zu einer Station kann es mehrere geben). Am Ende der Weg zu
+ * allen Angeboten der Stadt.
+ */
+function DayPlanPage({
+  city,
+  navHeight,
+  saved,
+  onToggle,
+  onBack,
+}: {
+  city: ExperienceCity;
+  navHeight: number;
+  saved: Record<string, boolean>;
+  onToggle: (id: string) => void;
+  onBack: () => void;
+}) {
+  const heroImage = experienceImage(`hero-${city.key}`) ?? ciBackground;
+  const stations = city.day.map(([time, title, text], index) => {
+    const part = dayPart(time);
+    return { time, title, text, part, image: experienceImage(`${city.key}-day-${index}`), offers: planOffers(city, part) };
+  });
+  const offerCount = stations.reduce((sum, station) => sum + station.offers.length, 0);
+  return (
+    <>
+      <section
+        aria-label={`Tagesplan für ${city.name}`}
+        data-stage-hero
+        style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
+        className="relative isolate z-[1] mx-auto flex min-h-[380px] w-full flex-col justify-center bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] pb-space-48 text-text-inverse md:min-h-[440px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:pb-space-64"
+      >
+        <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.45)] to-[rgba(15,15,20,0.8)]" />
+        <div className="flex flex-col items-center gap-space-16 text-center">
+          <h1 className="m-0 cdx-type-heading-h1 text-balance text-brand-light-sky-300 md:!text-[48px] md:!leading-[52px]">Ein perfekter Tag in {city.name}</h1>
+          <p className="m-0 max-w-[680px] cdx-type-body-large">
+            {stations.length === 3 ? 'Drei' : 'Vier'} Stationen vom ersten Kaffee bis zum letzten Applaus, von unserer Redaktion für Sie ausgearbeitet. Zu jeder Station
+            finden Sie die passenden Angebote – einzeln buchbar, mit Ihrem Mitarbeitervorteil.
+          </p>
+          <p className="m-0 cdx-type-label-strong">
+            {stations.length} Stationen · {offerCount} Angebote
+          </p>
+        </div>
+      </section>
+
+      <PageContainer>
+        <div className="flex flex-col gap-space-32 pt-space-8">
+          <Button variant="tertiary" size="sm" className="self-start" iconLeft={<Icon name="arrow-left" size="sm" />} onClick={onBack}>
+            Zurück zu {city.name}
+          </Button>
+
+          <ol className="m-0 flex list-none flex-col gap-space-24 p-0">
+            {stations.map((station, index) => (
+              <li key={station.time}>
+                <article className="grid gap-space-24 rounded-32 bg-bg-surface p-space-16 md:p-space-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+                  <div className="grid gap-space-16 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)] sm:items-start">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-24 bg-neutral-100">
+                      {station.image ? <img src={station.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
+                      <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong tabular-nums text-text-primary">
+                        {station.time} Uhr
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-space-12">
+                      <h2 className="m-0 cdx-type-heading-h2 text-balance text-text-primary">
+                        {index + 1}. {station.title}
+                      </h2>
+                      <p className="m-0 cdx-type-body-large text-text-primary">{station.text}</p>
+                      <p className="m-0 cdx-type-body-medium text-text-secondary">{DAY_TIPS[station.part]}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-space-12">
+                    <h3 className="m-0 cdx-type-label-strong text-text-secondary">
+                      {station.offers.length === 1 ? 'Passendes Angebot' : `${station.offers.length} passende Angebote`}
+                    </h3>
+                    {/* Die Karten liegen auf der Seitenfläche-Farbe, damit sie sich von der weißen Station abheben. */}
+                    <ul className={`m-0 grid list-none gap-space-16 p-0 sm:grid-cols-2 ${station.offers.length > 2 ? 'xl:grid-cols-3' : ''} [&_article]:bg-bg-canvas`}>
+                      {station.offers.map((offer) => (
+                        <li key={offer.id}>
+                          <ExperienceCard
+                            id={offer.id}
+                            image={experienceImage(offer.id)}
+                            deal={offer.deal}
+                            metaIcon={offer.icon}
+                            meta={offer.meta}
+                            title={offer.title}
+                            sub={offer.sub}
+                            price={offer.price}
+                            {...(offer.note ? { priceNote: offer.note } : {})}
+                            saved={Boolean(saved[offer.id])}
+                            onToggle={onToggle}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ol>
+
+          <div className="flex flex-col items-center gap-space-16 rounded-32 bg-bg-surface p-space-32 text-center">
+            <h2 className="m-0 cdx-type-heading-h2 text-text-primary">Noch mehr in {city.name} entdecken</h2>
+            <p className="m-0 max-w-[560px] cdx-type-body-medium text-text-secondary">
+              Shows, Restaurants, Hotels und Sehenswürdigkeiten – alle {city.total} Angebote der Stadt zu Ihren Mitarbeiterkonditionen.
+            </p>
+            <Button size="lg" iconRight={<Icon name="arrow-right" size="md" />} onClick={onBack}>
+              Alle Angebote in {city.name}
+            </Button>
+          </div>
+        </div>
+      </PageContainer>
+    </>
+  );
+}
+
 const Grid = ({ children, cols }: { children: ReactNode; cols: 3 | 4 }) => (
   <ul className={`m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>{children}</ul>
 );
@@ -326,6 +493,26 @@ export function Experiences() {
   const toggle = (id: string) => setSaved((state) => ({ ...state, [id]: !state[id] }));
   const show = { events: type === 'Alles' || type === 'Events', erlebnisse: type === 'Alles' || type === 'Erlebnisse', hotels: type === 'Alles' || type === 'Hotels' };
   const soon = (label: string) => toast({ variant: 'info', description: `„${label}“ ist in dieser Vorschau noch nicht hinterlegt.` });
+  // „Tagesplan ansehen" öffnet die redaktionelle Landingpage des Tagesplans (`?stadt=…&tagesplan=1`).
+  const openPlan = (name: string) => {
+    setParams({ stadt: name, tagesplan: '1' });
+    window.scrollTo({ top: 0 });
+  };
+
+  if (selected && params.get('tagesplan')) {
+    return (
+      <DayPlanPage
+        city={selected}
+        navHeight={navHeight}
+        saved={saved}
+        onToggle={toggle}
+        onBack={() => {
+          pick(selected.name);
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
 
   return (
     <>
@@ -631,7 +818,7 @@ export function Experiences() {
           </section>
         ) : null}
 
-        {show.erlebnisse && !applied ? <DayPlan city={city} onAction={() => soon('Tagesplan ansehen')} /> : null}
+        {show.erlebnisse && !applied ? <DayPlan city={city} onAction={() => openPlan(city.name)} /> : null}
 
         {show.hotels && hotels.some(([title, sub]) => matches(title, sub, 'Hotel')) ? (
           <section aria-label="Boutique-Hotels" className="flex flex-col gap-space-16">
@@ -723,13 +910,10 @@ export function Experiences() {
           <h2 id="exp-trips" className="m-0 text-center cdx-type-heading-h1 text-balance text-text-primary">
             Von unserer Redaktion für Sie ausgearbeitet
           </h2>
-        {/* An erster Stelle des Bereichs: der Tagesplan für Berlin; der Button wählt die Stadt. */}
+        {/* An erster Stelle des Bereichs: der Tagesplan für Berlin; der Button öffnet die Landingpage des Tagesplans. */}
         <DayPlan
           city={experienceCityChoices[0]!}
-          onAction={() => {
-            pick(experienceCityChoices[0]!.name);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
+          onAction={() => openPlan(experienceCityChoices[0]!.name)}
         />
         {/* Darunter dieselbe Karte auf weißer Fläche und ohne Reiter für Hamburg und Frankfurt. */}
         {['Hamburg', 'Frankfurt'].map((name) => {
@@ -740,10 +924,7 @@ export function Experiences() {
               tone="light"
               rider={false}
               city={entry}
-              onAction={() => {
-                pick(entry.name);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onAction={() => openPlan(entry.name)}
             />
           ) : null;
         })}
