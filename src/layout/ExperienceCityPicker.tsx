@@ -53,8 +53,8 @@ export function ExperienceCityPicker({ city, stage, onChange, className = '' }: 
               <button
                 type="button"
                 onClick={() => onChange(entry.name)}
-                className={`flex w-full cursor-pointer items-center justify-between gap-space-12 rounded-12 border-0 px-space-12 py-space-8 text-left hover:bg-neutral-100 ${
-                  entry.name === city ? 'bg-neutral-100' : 'bg-transparent'
+                className={`flex w-full cursor-pointer items-center justify-between gap-space-12 rounded-12 border-0 px-space-12 py-space-8 text-left hover:bg-bg-hover ${
+                  entry.name === city ? 'bg-bg-hover' : 'bg-transparent'
                 }`}
               >
                 <span className="cdx-type-label-strong text-text-primary">{entry.name}</span>

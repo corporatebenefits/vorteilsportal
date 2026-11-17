@@ -1283,7 +1283,7 @@ export function Experiences() {
                             event.preventDefault();
                             item.run();
                           }}
-                          className="flex w-full cursor-pointer items-start gap-space-12 rounded-16 border-0 bg-transparent p-space-12 text-left hover:bg-neutral-100"
+                          className="flex w-full cursor-pointer items-start gap-space-12 rounded-16 border-0 bg-transparent p-space-12 text-left hover:bg-bg-hover"
                         >
                           <span className="flex h-space-44 w-space-44 shrink-0 items-center justify-center rounded-12" style={{ background: item.tone.bg, color: item.tone.fg }}>
                             <Icon name={item.icon} size="lg" />
@@ -1310,7 +1310,7 @@ export function Experiences() {
                             event.preventDefault();
                             pick(entry.name);
                           }}
-                          className="flex w-full cursor-pointer flex-col gap-space-0 rounded-12 border-0 bg-transparent px-space-12 py-space-8 text-left hover:bg-neutral-100"
+                          className="flex w-full cursor-pointer flex-col gap-space-0 rounded-12 border-0 bg-transparent px-space-12 py-space-8 text-left hover:bg-bg-hover"
                         >
                           <span className="cdx-type-label-strong text-text-primary">{entry.name}</span>
                           <span className="cdx-type-body-small text-text-secondary">{entry.meta}</span>
