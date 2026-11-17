@@ -147,10 +147,11 @@ function ExperienceCard({
 /**
  * Redaktionstipp „Ein perfekter Tag in {Stadt}" nach dem Prototyp: dunkle Bühne auf dem CI-Hintergrundbild, links große
  * Überschrift, Text und Button, rechts die vier Stationen mit Hochformat-Bild (4:5), Uhrzeit als Pille auf dem Bild,
- * Nummer im Kreis und Titel darunter. Statt einer Eyebrow sitzt links oben ein hellblaues Offer-Special
+ * Nummer im Kreis und Titel darunter. `tone="light"` setzt dieselbe Karte auf eine weiße Fläche. Statt einer Eyebrow sitzt links oben ein hellblaues Offer-Special
  * „Redaktionstipp" als Reiter hinter der Karte (Überlappung 27, sichtbar 29 – wie bei den Bannern).
  */
-function DayPlan({ city, onAction }: { city: ExperienceCity; onAction: () => void }) {
+function DayPlan({ city, onAction, tone = 'dark' }: { city: ExperienceCity; onAction: () => void; tone?: 'dark' | 'light' }) {
+  const light = tone === 'light';
   return (
     <div className="flex flex-col">
       <div className="relative z-0 -mb-[27px] self-start">
@@ -158,10 +159,16 @@ function DayPlan({ city, onAction }: { city: ExperienceCity; onAction: () => voi
       </div>
     <section
       aria-label="Redaktionstipp"
-      className="relative isolate z-[1] grid gap-space-32 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48"
+      className={`relative isolate z-[1] grid gap-space-32 overflow-hidden rounded-32 p-space-24 md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48 ${
+          light ? 'bg-bg-surface text-text-primary' : 'bg-brand-jet-black-300 text-text-inverse'
+        }`}
     >
-      <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(15,15,20,0.35)]" />
+      {light ? null : (
+          <>
+            <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(15,15,20,0.35)]" />
+          </>
+        )}
       <div className="flex flex-col justify-between gap-space-24">
         <div className="flex flex-col gap-space-16">
           <h2 className="m-0 cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Ein perfekter Tag in {city.name}</h2>
@@ -171,7 +178,7 @@ function DayPlan({ city, onAction }: { city: ExperienceCity; onAction: () => voi
         </div>
         <Button
           variant="secondary"
-          theme="dark"
+          {...(light ? {} : { theme: 'dark' as const })}
           size="lg"
           className="self-start"
           iconRight={<Icon name="arrow-right" size="md" />}
@@ -185,14 +192,14 @@ function DayPlan({ city, onAction }: { city: ExperienceCity; onAction: () => voi
           const image = experienceImage(`${city.key}-day-${index}`);
           return (
             <li key={time} className="flex flex-col gap-space-12">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-24 bg-glass-white-15">
+              <div className={`relative aspect-[4/5] overflow-hidden rounded-24 ${light ? 'bg-neutral-100' : 'bg-glass-white-15'}`}>
                 {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
                 <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong tabular-nums text-text-primary">
                   {time} Uhr
                 </span>
               </div>
               <h3 className="m-0 flex items-center gap-space-8 cdx-type-heading-h3 !leading-[20px]">
-                <span className="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-pill border border-solid border-glass-white-50 cdx-type-label-strong">
+                <span className={`flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-pill border border-solid cdx-type-label-strong ${light ? 'border-border-strong' : 'border-glass-white-50'}`}>
                   {index + 1}
                 </span>
                 {title}
@@ -741,6 +748,15 @@ export function Experiences() {
           city={experienceCityChoices[0]!}
           onAction={() => {
             pick(experienceCityChoices[0]!.name);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+        {/* Darunter dieselbe Karte für Hamburg – auf weißer Fläche. */}
+        <DayPlan
+          tone="light"
+          city={experienceCityChoices[1]!}
+          onAction={() => {
+            pick(experienceCityChoices[1]!.name);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         />
