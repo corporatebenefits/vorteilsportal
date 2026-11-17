@@ -447,3 +447,24 @@ header [data-home-logo][data-appendix-layout='beside']::after {
     background: rgba(255, 255, 255, 0.15);
   }
 }
+
+/* Kopfnavigation: ganz leichter, diffuser Schatten nach unten. Am Desktop liegt er unter der Kategorie-Zeile (dem
+   unteren Abschluss der weißen Navigation), mobil und in cb Experiences (ohne Kategorie-Zeile) unter der Kopfzeile.
+   Auf dem Bühnenbild (transparente Navigation) entfällt er. */
+@media (min-width: 1000px) {
+  .cb-category-row {
+    box-shadow: 0 10px 24px -14px rgba(41, 40, 45, 0.18);
+  }
+}
+@media (max-width: 999px) {
+  header.cdx-group-nav {
+    box-shadow: 0 10px 24px -14px rgba(41, 40, 45, 0.18);
+  }
+}
+:root[data-experience]:not([data-stage]) header.cdx-group-nav {
+  box-shadow: 0 10px 24px -14px rgba(41, 40, 45, 0.18);
+}
+:root[data-stage] .cb-category-row,
+:root[data-stage] header.cdx-group-nav {
+  box-shadow: none;
+}

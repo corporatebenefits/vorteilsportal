@@ -19,7 +19,7 @@ export interface ExperienceCity {
   musicals: [string, string, string, string, string][];
   /** Titel, Dauer, Ort, Preis, Vorteil */
   sights: [string, string, string, string, string][];
-  /** Uhrzeit, Titel, Text */
+  /** Stationen des Tagesplans (drei oder vier): Uhrzeit, Titel, Text */
   day: [string, string, string][];
 }
 
@@ -73,7 +73,6 @@ export const experienceCities: ExperienceCity[] = [
     ],
     day: [
       ['09:30', 'Backstein und Kanäle', 'Die Speicherstadt im Morgenlicht, am besten zu Fuß.'],
-      ['12:30', 'Fisch am Hafen', 'Ein Fischbrötchen an den Landungsbrücken gehört dazu.'],
       ['15:00', 'Über den Dächern', 'Die Plaza der Elbphilharmonie mit Blick über Hafen und Elbe.'],
       ['19:30', 'Großes Musical', 'Mit der Fähre zum Theater im Hafen und zurück ins Lichtermeer.'],
     ],
@@ -252,8 +251,8 @@ experienceCities.push({
     ['Palmengarten', 'Halbtägig', 'Westend', '7,00 €', '−10 %'],
   ],
   day: [
-    ['09:30', 'Morgens am Römer', 'Das Rathaus mit seinen Treppengiebeln und der erste Kaffee am Römerberg.'],
-    ['12:30', 'Mittag in der Altstadt', 'Grüne Soße und Apfelwein zwischen den Fachwerkhäusern der Ostzeile.'],
+    ['09:30', 'Morgens am Kaiserdom', 'Der Blick vom Domturm über die Altstadt, bevor es voll wird.'],
+    ['12:30', 'Mittag am Römer', 'Grüne Soße und Apfelwein am Römerberg, vor den Treppengiebeln des Rathauses.'],
     ['15:00', 'Skyline von oben', 'Mit dem Aufzug auf den Main Tower, 200 Meter über der Stadt.'],
     ['19:30', 'Abend in der Alten Oper', 'Ein Konzert im großen Saal, danach ein Apfelwein in Sachsenhausen.'],
   ],

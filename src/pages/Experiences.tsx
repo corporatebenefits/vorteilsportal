@@ -186,7 +186,8 @@ function DayPlan({
         <div className="flex flex-col gap-space-16">
           <h2 className="m-0 cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Ein perfekter Tag in {city.name}</h2>
           <p className="m-0 cdx-type-body-large">
-            Vier Stationen vom ersten Kaffee bis zum letzten Applaus. Jede Station ist einzeln buchbar, mit Ihrem Mitarbeitervorteil.
+            {city.day.length === 3 ? 'Drei' : 'Vier'} Stationen vom ersten Kaffee bis zum letzten Applaus. Jede Station ist einzeln buchbar, mit Ihrem
+            Mitarbeitervorteil.
           </p>
         </div>
         <Button
@@ -200,7 +201,7 @@ function DayPlan({
           Tagesplan ansehen
         </Button>
       </div>
-      <ol className="m-0 grid list-none grid-cols-2 gap-space-16 p-0 md:grid-cols-4">
+      <ol className={`m-0 grid list-none gap-space-16 p-0 ${city.day.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 md:grid-cols-4'}`}>
         {city.day.map(([time, title, text], index) => {
           const image = experienceImage(`${city.key}-day-${index}`);
           return (
