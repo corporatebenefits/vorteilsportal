@@ -430,3 +430,20 @@ header [data-home-logo][data-appendix-layout='beside']::after {
 :root[data-stage] .cb-category-row .cdx-chip svg {
   filter: brightness(0) invert(1);
 }
+
+/* Experiences – beliebte Städte als Content-Banner: Der Banner der Bibliothek ist für freigestellte Motive gebaut
+   (Foto links angeschnitten, multipliziert). Stadtfotos füllen stattdessen die obere Fläche vollständig. */
+.cb-city-banner img {
+  position: absolute !important;
+  inset: 0 0 auto 0 !important;
+  width: 100% !important;
+  height: 176px !important;
+  max-width: none !important;
+  object-fit: cover;
+  mix-blend-mode: normal !important;
+  transform: none !important;
+  transition: transform 300ms ease;
+}
+.cb-city-banner:hover img {
+  transform: scale(1.04) !important;
+}

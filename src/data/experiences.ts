@@ -234,3 +234,5 @@ for (const [name, state, total, districts, theme, sights] of moreCapitals) {
 export const experienceCityChoices = experienceCities.filter((city) => city.key !== 'wien');
 /** Schnellauswahl als Chips. */
 export const experienceQuickCities = ['Berlin', 'Hamburg', 'München', 'Stuttgart', 'Düsseldorf', 'Dresden'];
+/** Beliebte Städte als Content-Banner (mit Stadtfoto) vor der Stadtwahl. */
+export const experienceBannerCities = ['Berlin', 'Hamburg', 'München', 'Stuttgart', 'Düsseldorf'];

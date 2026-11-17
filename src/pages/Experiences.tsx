@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Chip, DiscountBadge, Icon, IconButton, SegmentedControl } from '@cb/ui';
+import { Button, Chip, ContentBanner, DiscountBadge, Icon, IconButton, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
+import { hashHref, paths } from '../lib/paths';
 import {
+  experienceBannerCities,
   experienceChips,
   experienceCityChoices,
   experienceCityHotels,
@@ -283,6 +285,9 @@ export function Experiences() {
               ) : null}
             </div>
 
+            {/* Schnellauswahl als Chips erst nach der Wahl (zum Wechseln); davor stehen die beliebten Städte als
+                Content-Banner unter der Bühne. */}
+            {selected ? (
             <div className="flex flex-wrap items-center justify-center gap-space-8">
               <span className="cdx-type-label-strong">Beliebt</span>
               {experienceCityChoices.filter((entry) => experienceQuickCities.includes(entry.name)).map((entry) => (
@@ -299,6 +304,7 @@ export function Experiences() {
                 </button>
               ))}
             </div>
+            ) : null}
           </div>
         </section>
     <PageContainer>
@@ -539,11 +545,41 @@ export function Experiences() {
       </div>
       ) : (
         // Vor der Stadtwahl: alle wählbaren Städte als Kacheln – ein Klick wählt die Stadt und zeigt ihre Angebote.
-        <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16 pt-space-8">
+        <div className="flex flex-col gap-space-44 pt-space-8">
+        <section aria-labelledby="exp-beliebt" className="flex flex-col gap-space-16">
+          <div className="flex flex-col gap-space-4">
+            <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Beliebt</p>
+            <h2 id="exp-beliebt" className="m-0 cdx-type-heading-h2 text-text-primary">
+              Beliebte Städte
+            </h2>
+          </div>
+          {/* Content-Banner der Bibliothek (`ContentBanner`): fünf Kacheln im Raster, Name und Angebotszahl im Fuß. */}
+          <ul className="m-0 grid list-none grid-cols-2 gap-space-16 p-0 sm:grid-cols-3 lg:grid-cols-5">
+            {experienceCityChoices
+              .filter((entry) => experienceBannerCities.includes(entry.name))
+              .map((entry) => (
+                <li key={entry.name}>
+                  <ContentBanner
+                    title={entry.name}
+                    info={`${entry.total} Angebote`}
+                    imageSrc={experienceImage(`stadt-${entry.key}`)}
+                    href={hashHref(`${paths.world('experience')}?stadt=${encodeURIComponent(entry.name)}`)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      pick(entry.name);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="cb-city-banner w-full"
+                  />
+                </li>
+              ))}
+          </ul>
+        </section>
+        <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
             <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Reiseziele</p>
             <h2 id="exp-staedte" className="m-0 cdx-type-heading-h2 text-text-primary">
-              Wählen Sie Ihre Stadt
+              Alle Städte
             </h2>
             <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">
               Erlebnisse gibt es in allen 16 Landeshauptstädten. Nach der Wahl sehen Sie die Angebote vor Ort.
@@ -570,6 +606,7 @@ export function Experiences() {
             ))}
           </ul>
         </section>
+        </div>
       )}
     </PageContainer>
     </>
