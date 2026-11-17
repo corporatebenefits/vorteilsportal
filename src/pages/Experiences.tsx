@@ -277,6 +277,56 @@ function DayPlan({
   );
 }
 
+/**
+ * Einstiege vor der Stadtwahl (Segmentauswahl auf der Bühne): nach Reiseziel oder direkt nach Veranstaltungen, Restaurants
+ * oder Hotels. Jeder Einstieg hat eine eigene Frage, eigene Kacheln unter der Bühne und einen eigenen redaktionellen Teil.
+ */
+type EntryKey = 'ziel' | 'events' | 'restaurants' | 'hotels';
+const ENTRIES: Record<EntryKey, { label: string; title: string; text: string; field: string; tiles: string; editorial: string; lead: string; category?: string }> = {
+  ziel: {
+    label: 'Reiseziel',
+    title: 'Wo möchten Sie etwas erleben?',
+    text: 'Wählen Sie zuerst Ihre Stadt – wir zeigen Ihnen dann Shows, Restaurants, Hotels und Sehenswürdigkeiten vor Ort zu Ihren Mitarbeiterkonditionen.',
+    field: 'Reiseziel',
+    tiles: 'Beliebte Reiseziele',
+    editorial: 'Von unserer Redaktion für Sie ausgearbeitet',
+    lead: '',
+  },
+  events: {
+    label: 'Veranstaltungen',
+    title: 'Welche Bühne ruft Sie?',
+    text: 'Musicals, Shows und Varieté in ganz Deutschland – suchen Sie nach Ihrer Stadt oder lassen Sie sich von den beliebtesten Vorstellungen inspirieren.',
+    field: 'Veranstaltungen in',
+    tiles: 'Beliebte Shows und Musicals',
+    editorial: 'Vorhang auf: die Bühnen-Tipps unserer Redaktion',
+    lead: 'Große Musicals, kleine Varietés und Premieren – Stadt für Stadt ausgewählt und zu Ihren Mitarbeiterkonditionen buchbar.',
+    category: 'Shows und Musicals',
+  },
+  restaurants: {
+    label: 'Restaurants',
+    title: 'Worauf haben Sie Appetit?',
+    text: 'Vom Brunch bis zum Dinner über den Dächern – suchen Sie nach Ihrer Stadt oder stöbern Sie in den beliebtesten Tischen.',
+    field: 'Restaurants in',
+    tiles: 'Beliebte Restaurants',
+    editorial: 'Zu Tisch: die Restaurant-Tipps unserer Redaktion',
+    lead: 'Rooftop, Chef’s Table oder Weinbar – Abende, an die man sich erinnert, mit Ihrem Mitarbeitervorteil.',
+    category: 'Restaurants',
+  },
+  hotels: {
+    label: 'Hotels',
+    title: 'Wo möchten Sie aufwachen?',
+    text: 'Grandhotel, Design-Hotel oder historisches Stadtbad – suchen Sie nach Ihrer Stadt oder entdecken Sie die beliebtesten Häuser.',
+    field: 'Hotels in',
+    tiles: 'Beliebte Hotels',
+    editorial: 'Gute Nacht: die Hotel-Tipps unserer Redaktion',
+    lead: 'Häuser mit Charakter, in denen schon die Ankunft zum Erlebnis wird – zu Ihren Mitarbeiterkonditionen.',
+    category: 'Hotels',
+  },
+};
+const ENTRY_KEYS: EntryKey[] = ['ziel', 'events', 'restaurants', 'hotels'];
+/** Städte, deren Angebote die redaktionellen Reihen der Einstiege zeigen. */
+const ENTRY_CITIES = ['Berlin', 'Hamburg', 'München'];
+
 /** Tageszeit einer Station aus der Uhrzeit: bestimmt, welche Angebote der Stadt dazu passen. */
 const dayPart = (time: string): 'morning' | 'noon' | 'afternoon' | 'evening' => {
   const hour = Number(time.slice(0, 2));
@@ -1060,11 +1110,15 @@ export function Experiences() {
     return () => observer.disconnect();
   }, []);
 
-  const selected = experienceCityChoices.find((entry) => entry.name === cityName);
+  const [entry, setEntry] = useState<EntryKey>('ziel');
+  const selected = experienceCityChoices.find((candidate) => candidate.name === cityName);
   const city = selected ?? experienceCities[0]!;
   // Stadtbild, wenn eines vorliegt – sonst (und vor der Wahl) das CI-Hintergrundbild.
   const heroImage = (selected ? experienceImage(`hero-${city.key}`) : undefined) ?? ciBackground;
   const pick = (name: string) => {
+    // Aus einem Einstieg nach Art (Veranstaltungen, Restaurants, Hotels) zeigt die Stadtseite gleich diese Kategorie.
+    const category = selected ? undefined : ENTRIES[entry].category;
+    if (category) setFilters((state) => ({ ...state, Kategorie: [category] }));
     setParams({ stadt: name });
     setFocus(false);
     inputRef.current?.blur();
@@ -1143,6 +1197,34 @@ export function Experiences() {
     setParams({ stadt: selected.name, thema: theme });
     window.scrollTo({ top: 0 });
   };
+  // Kacheln unter der Bühne je Einstieg: Städte oder die beliebtesten Angebote der Art (führen direkt zum Angebot).
+  const berlin = experienceCityChoices[0]!;
+  const offerTile = (target: ExperienceCity, id: string, title: string) => ({
+    key: id,
+    title,
+    caption: target.name,
+    label: `${title}, ${target.name}`,
+    image: planImage(target, id),
+    href: `${paths.world('experience')}?stadt=${encodeURIComponent(target.name)}&angebot=${id}`,
+    run: () => setParams({ stadt: target.name, angebot: id }),
+  });
+  const entryTiles: { key: string; title: string; caption?: string; label: string; image: string; href: string; run: () => void }[] =
+    entry === 'ziel'
+      ? experienceCityChoices
+          .filter((candidate) => experienceBannerCities.includes(candidate.name))
+          .map((candidate) => ({
+            key: candidate.name,
+            title: candidate.name,
+            label: `${candidate.name}, ${candidate.total} Angebote`,
+            image: experienceImage(`stadt-${candidate.key}`) ?? ciBackground,
+            href: `${paths.world('experience')}?stadt=${encodeURIComponent(candidate.name)}`,
+            run: () => pick(candidate.name),
+          }))
+      : entry === 'events'
+        ? berlin.musicals.map(([title], index) => offerTile(berlin, `${berlin.key}-mus-${index}`, title))
+        : entry === 'restaurants'
+          ? experienceDinner.map(([title], index) => offerTile(berlin, `${berlin.key}-din-${index}`, title))
+          : (experienceCityHotels[berlin.key] ?? []).map(([title], index) => offerTile(berlin, `${berlin.key}-hot-${index}`, title));
   const detail = selected ? resolveOffer(selected, params.get('angebot')) : null;
   if (selected && detail) {
     return (
@@ -1212,14 +1294,40 @@ export function Experiences() {
           <div className="relative z-10 flex flex-col items-center gap-space-32 text-center md:gap-space-24">
             <div className="flex max-w-[820px] flex-col items-center gap-space-16 md:gap-space-12">
               <h1 className="m-0 cdx-type-heading-h1 text-balance text-brand-light-sky-300 md:!text-[48px] md:!leading-[52px]">
-                {selected ? `Was möchten Sie in ${selected.name} erleben?` : 'Wo möchten Sie etwas erleben?'}
+                {selected ? `Was möchten Sie in ${selected.name} erleben?` : ENTRIES[entry].title}
               </h1>
               <p className="m-0 max-w-[640px] cdx-type-body-large">
                 {selected
                   ? selected.line
-                  : 'Wählen Sie zuerst Ihre Stadt – wir zeigen Ihnen dann Shows, Restaurants, Hotels und Sehenswürdigkeiten vor Ort zu Ihren Mitarbeiterkonditionen.'}
+                  : ENTRIES[entry].text}
               </p>
             </div>
+            {/* Einstieg wählen: nach Reiseziel oder direkt nach Veranstaltungen, Restaurants oder Hotels. Kacheln und
+                redaktioneller Teil darunter richten sich danach. */}
+            {selected ? null : (
+              <div className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <SegmentedControl
+                  aria-label="Wonach möchten Sie suchen?"
+                  theme="dark"
+                  className="max-sm:[&_button]:!px-space-12 max-sm:[&_label]:!px-space-12"
+                  value={entry}
+                  onValueChange={(value) => setEntry(value as EntryKey)}
+                  // Mobil heißt der zweite Einstieg kurz „Events", damit alle vier ohne Scrollen in die Breite passen.
+                  options={ENTRY_KEYS.map((key) => ({
+                    value: key,
+                    label:
+                      key === 'events' ? (
+                        <>
+                          <span className="max-sm:hidden">{ENTRIES[key].label}</span>
+                          <span className="sm:hidden">Events</span>
+                        </>
+                      ) : (
+                        ENTRIES[key].label
+                      ),
+                  }))}
+                />
+              </div>
+            )}
 
             {/* Suchleiste wie im Mitarbeiterautohaus (`FinderDark`): dunkles Glas ohne Rahmen (`glass/black-35`, leichter
                 Weichzeichner), Feld mit weißer Schrift und Glas-Hover, CTA Primary im dunklen Theme (hellblau). */}
@@ -1239,7 +1347,7 @@ export function Experiences() {
                 {/* Feld wie in der Suchleiste des Mitarbeiterautohauses (`FinderDark`): Icon 24, Label `body/caption` (12/16) über dem Wert in `body/medium` (Open Sans), Abstand 4. */}
                 <Icon name={selected ? 'lens/outline' : 'location-pin/outline'} size="lg" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="cdx-type-body-caption text-neutral-0">{selected ? `Suche in ${selected.name}` : 'Reiseziel'}</span>
+                  <span className="cdx-type-body-caption text-neutral-0">{selected ? `Suche in ${selected.name}` : ENTRIES[entry].field}</span>
                   <input
                     ref={inputRef}
                     value={query}
@@ -1407,38 +1515,39 @@ export function Experiences() {
           <div className="absolute inset-x-0 bottom-0 translate-y-1/2">
           {/* Kleine Überschrift direkt über den Kacheln, auf dem Bühnenbild. */}
           <h2 className="absolute inset-x-0 bottom-[calc(100%-20px)] m-0 px-space-16 text-center cdx-type-label-badge uppercase tracking-[0.14em] text-text-inverse">
-            Beliebte Reiseziele
+            {ENTRIES[entry].tiles}
           </h2>
           {/* Oben und unten gleich viel Luft (32), damit der Schatten der Kacheln nicht abgeschnitten wird. */}
           <ul
-            aria-label="Beliebte Reiseziele"
+            aria-label={ENTRIES[entry].tiles}
             className="cb-thin-scroll mx-auto my-0 flex w-fit max-w-full list-none gap-space-12 overflow-x-auto px-space-16 py-space-32 md:justify-center md:gap-space-16 md:overflow-visible md:px-space-32"
           >
-            {experienceCityChoices
-              .filter((entry) => experienceBannerCities.includes(entry.name))
-              .map((entry) => (
-                <li key={entry.name} className="w-[132px] shrink-0 md:w-[180px]">
+            {entryTiles.map((tile) => (
+                <li key={tile.key} className="w-[132px] shrink-0 md:w-[180px]">
                   <a
-                    href={hashHref(`${paths.world('experience')}?stadt=${encodeURIComponent(entry.name)}`)}
-                    aria-label={`${entry.name}, ${entry.total} Angebote`}
+                    href={hashHref(tile.href)}
+                    aria-label={tile.label}
                     onClick={(event) => {
                       event.preventDefault();
-                      pick(entry.name);
+                      tile.run();
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                     className="group relative block aspect-[4/5] overflow-hidden rounded-24 bg-brand-jet-black-300 no-underline shadow-elevation-overlay"
                   >
-                    <img
-                      src={experienceImage(`stadt-${entry.key}`)}
-                      alt=""
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover"
-                    />
-                    {/* Stadtname als Versal-Headline (Montserrat) unten auf dem Bild, wie bei „Lust auf eine andere Stadt?". */}
-                    <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(15,15,20,0.85)_0%,rgba(15,15,20,0.55)_28%,rgba(15,15,20,0)_60%)]" />
-                    <span className="absolute inset-x-space-12 bottom-space-12 font-headline text-[15px] font-extrabold uppercase leading-[20px] tracking-[0.02em] text-text-inverse md:text-[18px] md:leading-[22px] md:tracking-[0.04em]">
-                      {entry.name}
-                    </span>
+                    <img src={tile.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                    <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_34%,rgba(15,15,20,0)_66%)]" />
+                    {tile.caption ? (
+                      // Angebots-Kachel: Stadt klein darüber, der Name des Angebots in Montserrat (bis zu drei Zeilen).
+                      <span className="absolute inset-x-space-12 bottom-space-12 flex flex-col gap-space-4 text-left text-text-inverse">
+                        <span className="cdx-type-label-badge uppercase tracking-[0.08em]">{tile.caption}</span>
+                        <span className="line-clamp-3 font-headline text-[14px] font-extrabold leading-[18px] md:text-[16px] md:leading-[20px]">{tile.title}</span>
+                      </span>
+                    ) : (
+                      // Stadt-Kachel: Stadtname als Versal-Headline (Montserrat) unten auf dem Bild.
+                      <span className="absolute inset-x-space-12 bottom-space-12 font-headline text-[15px] font-extrabold uppercase leading-[20px] tracking-[0.02em] text-text-inverse md:text-[18px] md:leading-[22px] md:tracking-[0.04em]">
+                        {tile.title}
+                      </span>
+                    )}
                   </a>
                 </li>
               ))}
@@ -1817,8 +1926,13 @@ export function Experiences() {
         <section aria-labelledby="exp-trips" className="flex flex-col gap-space-24">
           {/* Nur eine werbliche Überschrift – ohne Eyebrow und Unterzeile; eine Stufe größer (h1) und mittig. */}
           <h2 id="exp-trips" className="m-0 text-center cdx-type-heading-h1 text-balance text-text-primary">
-            Von unserer Redaktion für Sie ausgearbeitet
+            {ENTRIES[entry].editorial}
           </h2>
+          {entry === 'ziel' ? null : (
+            <p className="m-0 mx-auto -mt-space-12 max-w-[640px] text-center cdx-type-body-large text-text-secondary">{ENTRIES[entry].lead}</p>
+          )}
+        {entry === 'ziel' ? (
+          <>
         {/* An erster Stelle des Bereichs: der Tagesplan für Berlin; der Button öffnet die Landingpage des Tagesplans. */}
         <DayPlan
           city={experienceCityChoices[0]!}
@@ -1837,6 +1951,63 @@ export function Experiences() {
             />
           ) : null;
         })}
+          </>
+        ) : (
+          // Einstieg nach Art: je Stadt eine Kartenreihe mit den Angeboten dieser Art – ein Klick führt zum Angebot, der
+          // Link im Kopf zur Stadt mit gesetzter Kategorie.
+          ENTRY_CITIES.map((name) => {
+            const target = experienceCityChoices.find((candidate) => candidate.name === name);
+            if (!target) return null;
+            const head =
+              entry === 'events' ? `Bühne frei in ${target.name}` : entry === 'restaurants' ? `Hier isst ${target.name} am besten` : `Übernachten in ${target.name}`;
+            return (
+              <section key={`${entry}-${name}`} aria-label={head} className="relative flex flex-col gap-space-16">
+                <div className="relative z-10 flex flex-wrap items-center gap-x-space-16 gap-y-space-4">
+                  <h3 className="m-0 cdx-type-heading-h2 text-text-primary">{head}</h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      pick(target.name);
+                      window.scrollTo({ top: 0 });
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-space-8 border-0 bg-transparent p-space-0 cdx-type-body-medium text-text-primary hover:underline"
+                  >
+                    Alles in {target.name} ansehen
+                    <Icon name="arrow-right" size="sm" />
+                  </button>
+                </div>
+                <Grid>
+                  {entry === 'events'
+                    ? target.musicals.map(([title, sub, meta, price, deal], index) => {
+                        const id = `${target.key}-mus-${index}`;
+                        return (
+                          <li key={id}>
+                            <ExperienceCard id={id} image={planImage(target, id)} deal={deal} metaIcon="calendar/outline" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
+                          </li>
+                        );
+                      })
+                    : entry === 'restaurants'
+                      ? experienceDinner.map(([title, sub, price, deal], index) => {
+                          const id = `${target.key}-din-${index}`;
+                          return (
+                            <li key={id}>
+                              <ExperienceCard id={id} image={planImage(target, id)} deal={deal} metaIcon="location-pin/outline" meta={target.districts[index]!} title={title} sub={sub} price={price} priceNote="p. P." saved={Boolean(saved[id])} onToggle={toggle} />
+                            </li>
+                          );
+                        })
+                      : (experienceCityHotels[target.key] ?? experienceHotels).map(([title, sub, rating, price, deal, district, address], index) => {
+                          const id = `${target.key}-hot-${index}`;
+                          return (
+                            <li key={id}>
+                              <ExperienceCard id={id} image={cardImage(id) ?? experienceImage(`berlin-hot-${index % 3}`)} deal={deal} metaIcon="location-pin/outline" meta={address ?? district ?? target.districts[index]!} title={title} sub={sub} price={price} priceNote="pro Nacht" rating={rating} saved={Boolean(saved[id])} onToggle={toggle} />
+                            </li>
+                          );
+                        })}
+                </Grid>
+              </section>
+            );
+          })
+        )}
         </section>
         <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
