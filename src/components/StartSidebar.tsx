@@ -5,11 +5,12 @@ import { sidebarLists, sidebarSpecials } from '../data/portal';
 import { hashHref, paths } from '../lib/paths';
 import { MapTeaser } from './MapTeaser';
 import { SidebarOfferList } from './SidebarOfferList';
+import { NewsletterTeaser } from './NewsletterTeaser';
 
 /**
  * Sidenav der Start- und Kategorieseiten (Figma `sidenav`, Konfiguration „Startseite Vorteilsportal"):
  * Die Abschnitte stehen ohne Trennlinien untereinander; das Special-Banner hat keine Überschrift.
- * Karten-Teaser (illustrierte Karte) · Neue Angebote · Specials · Top 5. Die Kategorie Mode zeigt ihre eigenen Listen
+ * Karten-Teaser (illustrierte Karte) · Neue Angebote · Newsletter-Teaser (Startseite) bzw. Special · Top 5. Die Kategorie Mode zeigt ihre eigenen Listen
  * und das Adventskalender-Special.
  */
 export function StartSidebar({ variant = 'start', className }: { variant?: 'start' | 'mode'; className?: string }) {
@@ -27,7 +28,8 @@ export function StartSidebar({ variant = 'start', className }: { variant?: 'star
           href: hashHref(`${isMode ? paths.category('mode') : paths.offers}?sortierung=neu`),
         }}
       />
-      <SidebarSpecial title={special.title} imageSrc={special.image} imageAlt={special.imageAlt} href={special.href} />
+      {/* Startseite: Newsletter-Teaser anstelle des Special-Banners; die Kategorie Mode behält ihr Special. */}
+      {isMode ? <SidebarSpecial title={special.title} imageSrc={special.image} imageAlt={special.imageAlt} href={special.href} /> : <NewsletterTeaser />}
       <SidebarOfferList
         title="Top 5 Angebote Ihrer Kolleg:innen"
         items={isMode ? sidebarLists.modeTop : sidebarLists.startTop}
