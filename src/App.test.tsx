@@ -105,7 +105,7 @@ describe('Vorteilsportal', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Wo möchten Sie etwas erleben?' })).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: /^Berlin/ })[0]!);
     expect(screen.getByRole('heading', { level: 1, name: 'Was möchten Sie in Berlin erleben?' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Berlin, wie Sie es mögen' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Angebote in Berlin/ })).toBeInTheDocument();
     // In cb Experiences ist die Zeile mit Kategorien und Produkten vorerst ausgeblendet.
     expect(screen.queryByRole('navigation', { name: 'Kategorien' })).toBeNull();
   });

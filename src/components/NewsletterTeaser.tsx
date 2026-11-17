@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, Icon } from '@cb/ui';
+import { Button } from '@cb/ui';
+import ciBackground from '../assets/hero/buehne-start.jpg';
 import { readJson, writeJson } from '../lib/storage';
 import { useAuth } from '../state/auth';
 import { useToast } from '../state/toast';
@@ -24,22 +25,32 @@ export function NewsletterTeaser() {
     );
   };
   return (
-    <section aria-labelledby="newsletter-titel" className="flex flex-col gap-space-12 rounded-16 bg-brand-light-sky-100 p-space-16">
-      <span className="flex h-space-40 w-space-40 items-center justify-center rounded-pill bg-bg-surface text-text-primary">
-        <Icon name={subscribed ? 'checkmark' : 'mail'} size="md" />
-      </span>
-      <div className="flex flex-col gap-space-4">
-        <p id="newsletter-titel" className="m-0 cdx-type-heading-h3 text-text-primary">
-          {subscribed ? 'Sie sind dabei' : 'Keine Vorteile mehr verpassen'}
+    // Werblicher Teaser auf dem CI-Hintergrundbild: illustratives Brief-Motiv (kein Icon-Button), Headline in Light Sky,
+    // weißer Text, Button im dunklen Theme.
+    <section aria-labelledby="newsletter-titel" className="relative isolate flex flex-col gap-space-16 overflow-hidden rounded-24 bg-brand-jet-black-300 p-space-20 text-text-inverse">
+      <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(15,15,20,0.35)]" />
+      {/* Illustration: Briefumschlag mit Funken – gezeichnet, in Light Sky. */}
+      <svg aria-hidden="true" width="88" height="72" viewBox="0 0 88 72" fill="none" className="text-brand-light-sky-300">
+        <rect x="6" y="18" width="62" height="44" rx="8" stroke="currentColor" strokeWidth="3" />
+        <path d="M8 24l25.5 19a6 6 0 007 0L66 24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M8 58l19-16M66 58L47 42" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        <path d="M76 4v12M70 10h12" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        <path d="M82 26v6M79 29h6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx="62" cy="8" r="2" fill="currentColor" />
+      </svg>
+      <div className="flex flex-col gap-space-8">
+        <p id="newsletter-titel" className="m-0 cdx-type-heading-h2 text-balance text-brand-light-sky-300">
+          {subscribed ? 'Sie sind dabei!' : 'Die besten Deals zuerst für Sie'}
         </p>
-        <p className="m-0 cdx-type-body-medium text-text-primary" role="status">
+        <p className="m-0 cdx-type-body-medium" role="status">
           {subscribed
-            ? `Der Newsletter geht${user?.email ? ` an ${user.email}` : ' an Ihre E-Mail-Adresse'}. Sie können ihn jederzeit abbestellen.`
-            : 'Neue Angebote, Premium-Deals und Specials einmal pro Woche direkt in Ihr Postfach.'}
+            ? `Ihre Vorteile kommen ab jetzt jede Woche${user?.email ? ` an ${user.email}` : ' in Ihr Postfach'}. Sie können den Newsletter jederzeit abbestellen.`
+            : 'Exklusive Mitarbeiterangebote, Premium-Deals und Specials – jede Woche frisch in Ihrem Postfach. Kostenlos und jederzeit kündbar.'}
         </p>
       </div>
-      <Button variant={subscribed ? 'secondary' : 'primary'} size="md" className="w-full justify-center" aria-pressed={subscribed} onClick={toggle}>
-        {subscribed ? 'Newsletter abbestellen' : 'Newsletter abonnieren'}
+      <Button variant={subscribed ? 'secondary' : 'primary'} theme="dark" size="md" className="w-full justify-center" aria-pressed={subscribed} onClick={toggle}>
+        {subscribed ? 'Newsletter abbestellen' : 'Jetzt Newsletter abonnieren'}
       </Button>
     </section>
   );

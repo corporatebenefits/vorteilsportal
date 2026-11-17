@@ -1157,13 +1157,14 @@ export function Experiences() {
           // Headline, Text und Suche stehen vertikal mittig in der Fläche unter der Navigation.
           style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
           // Bei geöffneten Vorschlägen liegt die Bühne über der Filterleiste, damit das Dropdown nicht darunter rutscht.
-          className={`relative isolate ${focus ? 'z-[calc(var(--cdx-z-sticky)-1)]' : 'z-[1]'} mx-auto flex min-h-[460px] w-full flex-col justify-center rounded-b-[48px] md:rounded-b-[120px] bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
+          className={`relative isolate ${focus ? 'z-[calc(var(--cdx-z-sticky)-1)]' : 'z-[1]'} mx-auto flex min-h-[600px] w-full flex-col justify-center rounded-b-[48px] md:rounded-b-[120px] bg-gradient-brand md:min-h-[540px] px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
         >
           <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full rounded-b-[48px] md:rounded-b-[120px] object-cover" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 rounded-b-[48px] md:rounded-b-[120px] bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]" />
           {/* Alles mittig zentriert; die Headline in Light Sky Blue. */}
-          <div className="flex flex-col items-center gap-space-24 text-center">
-            <div className="flex max-w-[820px] flex-col items-center gap-space-12">
+          {/* Über den Städte-Kacheln, damit die Vorschläge der Suche nicht dahinter liegen. */}
+          <div className="relative z-10 flex flex-col items-center gap-space-32 text-center md:gap-space-24">
+            <div className="flex max-w-[820px] flex-col items-center gap-space-16 md:gap-space-12">
               <h1 className="m-0 cdx-type-heading-h1 text-balance text-brand-light-sky-300 md:!text-[48px] md:!leading-[52px]">
                 {selected ? `Was möchten Sie in ${selected.name} erleben?` : 'Wo möchten Sie etwas erleben?'}
               </h1>
@@ -1176,8 +1177,8 @@ export function Experiences() {
 
             {/* Suchleiste wie im Mitarbeiterautohaus (`FinderDark`): dunkles Glas ohne Rahmen (`glass/black-35`, leichter
                 Weichzeichner), Feld mit weißer Schrift und Glas-Hover, CTA Primary im dunklen Theme (hellblau). */}
-            <div className="relative flex w-full max-w-[680px] flex-col gap-space-8 rounded-32 bg-glass-black-35 p-space-12 text-left text-neutral-0 backdrop-blur-[6px] sm:h-[64px] sm:flex-row sm:items-center sm:rounded-pill sm:p-space-8">
-              <label className="flex h-space-48 min-w-0 flex-1 cursor-text items-center gap-space-12 rounded-24 px-space-16 text-neutral-0 transition-colors duration-press hover:bg-glass-white-15 focus-within:bg-glass-white-15 sm:rounded-pill">
+            <div className="relative flex w-full max-w-[680px] flex-col gap-space-8 rounded-32 bg-glass-black-35 p-space-12 text-left text-neutral-0 backdrop-blur-[6px] max-sm:gap-space-12 sm:h-[64px] sm:flex-row sm:items-center sm:rounded-pill sm:p-space-8">
+              <label className="flex h-space-56 min-w-0 flex-none cursor-text sm:h-space-48 sm:flex-1 items-center gap-space-12 rounded-24 px-space-16 text-neutral-0 transition-colors duration-press hover:bg-glass-white-15 focus-within:bg-glass-white-15 sm:rounded-pill">
                 {/* Feld wie in der Suchleiste des Mitarbeiterautohauses (`FinderDark`): Icon 24, Label `body/caption` (12/16) über dem Wert in `body/medium` (Open Sans), Abstand 4. */}
                 <Icon name={selected ? 'lens/outline' : 'location-pin/outline'} size="lg" />
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -1206,7 +1207,7 @@ export function Experiences() {
                     }}
                     placeholder={selected ? 'Erlebnis, Hotel oder Event' : 'Stadt suchen, z. B. Berlin'}
                     aria-label={selected ? `Suche in ${selected.name}` : 'Reiseziel'}
-                    className="w-full border-0 bg-transparent p-space-0 cdx-type-body-medium text-neutral-0 placeholder:text-glass-white-75 !shadow-none !outline-none !ring-0 focus:!outline-none focus-visible:!outline-none"
+                    className="w-full border-0 bg-transparent p-space-0 cdx-type-body-medium text-neutral-0 placeholder:text-glass-white-75 max-sm:!text-[16px] max-sm:!leading-[22px] !shadow-none !outline-none !ring-0 focus:!outline-none focus-visible:!outline-none"
                     style={{ outline: 'none', boxShadow: 'none' }}
                   />
                 </span>
@@ -1214,7 +1215,7 @@ export function Experiences() {
               <Button
                 variant="primary"
                 theme="dark"
-                className="h-space-48 w-full shrink-0 justify-center font-headline font-medium sm:w-auto"
+                className="h-space-56 w-full shrink-0 justify-center font-headline font-medium max-sm:!text-[16px] sm:h-space-48 sm:w-auto"
                 size="lg"
                 iconRight={<Icon name="arrow-right" size="md" />}
                 onClick={() => {
@@ -1226,7 +1227,7 @@ export function Experiences() {
                 {selected ? 'Suchen' : 'Stadt wählen'}
               </Button>
               {focus && selected && (needle ? offerSuggestions.length > 0 : true) ? (
-                // Vorschläge als Kacheln: farbiges Icon-Feld, Titel und kurze Beschreibung – zweispaltig mit Trennlinien;
+                // Vorschläge als Kacheln: farbiges Icon-Feld, Titel und kurze Beschreibung – zweispaltig, ohne Trennlinien;
                 // reicht die Breite nicht (unter 760 px), stehen die Vorschläge untereinander. Ohne Eingabe die Bereiche
                 // der Stadt, beim Tippen die passenden Angebote.
                 <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-16 shadow-elevation-overlay">
@@ -1241,9 +1242,9 @@ export function Experiences() {
                           run: () => search(item.title),
                         }))
                       : suggestAreas.map((area) => ({ ...area, key: area.title, tone: SUGGEST_TONES[area.icon] }))
-                    ).map((item, index) => (
-                      // Trennlinie über jeder Zeile außer der ersten (einspaltig ab dem 2., zweispaltig ab dem 3. Eintrag).
-                      <li key={item.key} className={`border-0 border-solid border-divider-default ${index > 0 ? 'border-t' : ''} ${index === 1 ? 'sm:border-t-0' : ''}`}>
+                    ).map((item) => (
+                      // Ohne Trennlinien zwischen den Vorschlägen.
+                      <li key={item.key}>
                         <button
                           type="button"
                           onMouseDown={(event) => {
@@ -1402,24 +1403,25 @@ export function Experiences() {
             ]}
           />
         </div>
-        {/* Die Zahl der Angebote steht unter der Filterleiste. */}
-        <div className="-mt-space-48 flex flex-wrap items-center gap-space-12 px-space-8">
-          <p role="status" className="m-0 cdx-type-body-large text-text-secondary">
+        {/* Unter der Filterleiste: Headline mit der Zahl der Angebote und eine Subline – zusammengefasst aus der früheren
+            Trefferzeile und dem Kopf der Themenwelten. Bei einer Suche nennt die Headline die Treffer. */}
+        <div className="-mt-space-32 flex flex-col gap-space-4">
+          <div className="flex flex-wrap items-center gap-x-space-16 gap-y-space-4">
+            <h2 aria-live="polite" className="m-0 cdx-type-heading-h2 text-text-primary">
+              <span className="tabular-nums">{applied ? matchCount : resultCount}</span>{' '}
+              {applied ? `Treffer für „${term}“ in ${city.name}` : `Angebote in ${city.name}`}
+            </h2>
             {applied ? (
-              <>
-                <strong className="font-semibold text-text-primary tabular-nums">{matchCount}</strong> Treffer für „{term}“ in {city.name}
-              </>
-            ) : (
-              <>
-                <strong className="font-semibold text-text-primary tabular-nums">{resultCount}</strong> Angebote in {city.name}
-              </>
-            )}
-          </p>
-          {applied ? (
-            <Button variant="tertiary" size="sm" onClick={() => search('')}>
-              Suche zurücksetzen
-            </Button>
-          ) : null}
+              <Button variant="tertiary" size="sm" onClick={() => search('')}>
+                Suche zurücksetzen
+              </Button>
+            ) : null}
+          </div>
+          {applied ? null : (
+            <p className="m-0 max-w-[640px] cdx-type-body-large text-text-secondary">
+              Entdecken Sie {city.name}, wie Sie es mögen – von der Premiere bis zum Concept Store, zu Ihren Mitarbeiterkonditionen.
+            </p>
+          )}
         </div>
 
         {applied && matchCount === 0 ? (
@@ -1431,16 +1433,7 @@ export function Experiences() {
         {/* Themenwelten: eine große und vier kleinere Kacheln (nicht bei einer Suche) – großzügig hoch (536 bzw. 260),
             damit die Bildinhalte zur Geltung kommen. */}
         {applied ? null : (
-        <section ref={themesRef} aria-labelledby="exp-themen" className="flex scroll-mt-[160px] flex-col gap-space-16">
-          <div className="flex flex-col gap-space-4">
-            <h2 id="exp-themen" className="m-0 cdx-type-heading-h2 text-text-primary">
-              {city.name}, wie Sie es mögen
-            </h2>
-            {/* Laufweite höchstens so breit wie die erste Kachel („Musicals und Shows", ein Drittel des Rasters). */}
-            <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary lg:max-w-[calc((100%-32px)/3)]">
-              Von der Premiere bis zum Concept Store: kuratiert von unserer Redaktion, mit Vorteilspreisen für Sie.
-            </p>
-          </div>
+        <section ref={themesRef} aria-label="Themenwelten" className="-mt-space-32 flex scroll-mt-[160px] flex-col gap-space-16">
           <ul className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-2">
             {experienceThemes.map(([key, title, line, count], index) => {
               const image = experienceImage(`tw-${city.key}-${key}`);

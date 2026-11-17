@@ -30,10 +30,8 @@ export function StartSidebar({ variant = 'start', className }: { variant?: 'star
       />
       {/* Startseite: Newsletter-Teaser anstelle des Special-Banners; die Kategorie Mode behält ihr Special. */}
       {isMode ? <SidebarSpecial title={special.title} imageSrc={special.image} imageAlt={special.imageAlt} href={special.href} /> : <NewsletterTeaser />}
-      <SidebarOfferList
-        title="Top 5 Angebote Ihrer Kolleg:innen"
-        items={isMode ? sidebarLists.modeTop : sidebarLists.startTop}
-      />
+      {/* Die Liste „Top 5 Angebote Ihrer Kolleg:innen" entfällt auf der Startseite; die Kategorie Mode behält sie. */}
+      {isMode ? <SidebarOfferList title="Top 5 Angebote Ihrer Kolleg:innen" items={sidebarLists.modeTop} /> : null}
     </Sidenav>
   );
 }

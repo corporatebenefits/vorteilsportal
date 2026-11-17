@@ -13,26 +13,25 @@ function targetOf(name: string): string {
 
 /**
  * Angebotsliste der Sidenav („Neue Angebote", „Top 5 …"), aufgebaut wie `sidebar/angebotsliste` – aber jede Zeile
- * ist ein Link zum Angebot, ohne Trennlinien, mit Hover: Fläche hinterlegt, Pfeil gleitet von links ein. Die
+ * ist ein einzeiliger Link zum Angebot, durch feine Linien getrennt, mit Pfeil rechts. Die
  * Komponente der Bibliothek kennt nur Textzeilen, deshalb steht die Liste hier selbst.
  */
 export function SidebarOfferList({ title, items, link }: { title: string; items: string[]; link?: { label: string; href: string } }) {
   return (
     <SidenavSection title={title}>
       <div className="flex flex-col gap-space-16">
-        <ul className="-mx-space-8 m-0 flex list-none flex-col p-0">
-          {items.slice(0, 5).map((name) => (
-            <li key={name}>
+        {/* Ruhige Liste: jede Zeile gleich hoch (44), einzeilig (lange Namen enden mit „…"), feine Trennlinie zwischen
+            den Zeilen und ein stets sichtbarer Pfeil rechts – so ist klar, wo ein Angebot beginnt und endet. */}
+        <ul className="m-0 flex list-none flex-col p-0">
+          {items.slice(0, 5).map((name, index) => (
+            <li key={name} className={`border-0 border-solid border-divider-default ${index > 0 ? 'border-t' : ''}`}>
               <Link
                 to={targetOf(name)}
-                className="group flex items-center justify-between gap-space-8 rounded-8 px-space-8 py-[6px] cdx-type-body-medium text-text-primary no-underline transition-colors duration-standard ease-standard hover:bg-neutral-100 focus-visible:bg-neutral-100"
+                title={name}
+                className="group flex h-space-44 items-center justify-between gap-space-12 cdx-type-body-medium text-text-primary no-underline focus-visible:underline"
               >
-                <span className="min-w-0">{name}</span>
-                <Icon
-                  name="arrow-right"
-                  size="sm"
-                  className="shrink-0 -translate-x-space-8 text-icon-primary opacity-0 transition-[transform,opacity] duration-standard ease-standard group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
-                />
+                <span className="min-w-0 truncate group-hover:underline">{name}</span>
+                <Icon name="chevron-right" size="sm" className="shrink-0 text-text-secondary transition-transform duration-standard ease-standard group-hover:translate-x-[2px] group-hover:text-text-primary" />
               </Link>
             </li>
           ))}
