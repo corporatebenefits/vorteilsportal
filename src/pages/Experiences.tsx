@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, Chip, DiscountBadge, Icon, IconButton, SegmentedControl } from '@cb/ui';
 import { PageContainer } from '../layout/PageContainer';
 import {
@@ -88,8 +88,9 @@ function ExperienceCard({
         <div className="relative aspect-[4/3]">
           <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           <span className="absolute right-space-12 top-space-12">{bookmark}</span>
-          <span className="absolute bottom-space-0 right-space-12 translate-y-1/2">
-            <DiscountBadge discount={deal} size="sm" border="white" />
+          {/* Discount größer und ganz rechts: Der weiße Rand der Pille schließt mit dem Kartenrand ab. */}
+          <span className="absolute bottom-space-0 right-space-0 translate-y-1/2">
+            <DiscountBadge discount={deal} size="lg" border="white" />
           </span>
         </div>
       ) : null}
@@ -142,6 +143,19 @@ export function Experiences() {
   const [chips, setChips] = useState<Record<string, boolean>>({});
   const [saved, setSaved] = useState<Record<string, boolean>>({});
   const themesRef = useRef<HTMLElement>(null);
+  // Höhe der Navigation (Kopfzeile + Kategorie-Zeile): Um sie rückt die Bühne nach oben unter die Navigation.
+  const [navHeight, setNavHeight] = useState(0);
+  useLayoutEffect(() => {
+    const parts = [document.querySelector<HTMLElement>('header.cdx-group-nav'), document.querySelector<HTMLElement>('.cb-category-row')].filter(
+      (part): part is HTMLElement => part !== null,
+    );
+    const measure = () => setNavHeight(parts.reduce((sum, part) => sum + part.offsetHeight, 0));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    parts.forEach((part) => observer.observe(part));
+    return () => observer.disconnect();
+  }, []);
 
   const city = experienceCities.find((entry) => entry.name === cityName) ?? experienceCities[0]!;
   const heroImage = experienceImage(`hero-${city.key}`);
@@ -159,15 +173,18 @@ export function Experiences() {
   const soon = (label: string) => toast({ variant: 'info', description: `„${label}“ ist in dieser Vorschau noch nicht hinterlegt.` });
 
   return (
-    <PageContainer>
-      <div className="flex flex-col gap-space-44">
+    <>
         {/* Bühne: Stadtbild (liegt eines vor) oder Markenverlauf, darauf Frage, Text und die Reiseziel-Suche. */}
         <section
           aria-label="Reiseziel wählen"
-          className="relative isolate flex min-h-[440px] flex-col justify-end overflow-hidden rounded-32 bg-gradient-brand p-space-24 text-text-inverse md:min-h-[520px] md:p-space-48"
+          data-stage-hero
+          // Vollflächig über die ganze Seitenbreite und bis unter die Navigation gezogen (negativer Abstand in Höhe von
+          // Kopfzeile und Kategorie-Zeile): Die Navigation liegt transparent auf dem Bild.
+          style={{ marginTop: -navHeight, paddingTop: navHeight + 32 }}
+          className="relative isolate mx-auto flex min-h-[560px] w-full flex-col justify-end overflow-hidden bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] pb-space-32 text-text-inverse md:min-h-[680px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:pb-space-48"
         >
           {heroImage ? <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" /> : null}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.28)] via-[rgba(15,15,20,0.2)] to-[rgba(15,15,20,0.78)]" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.2)] to-[rgba(15,15,20,0.78)]" />
           <div className="flex flex-col gap-space-24">
             <div className="flex max-w-[820px] flex-col gap-space-12">
               {city.kicker ? <p className="m-0 cdx-type-label-badge uppercase tracking-[0.14em]">{city.kicker}</p> : null}
@@ -253,7 +270,8 @@ export function Experiences() {
             </div>
           </div>
         </section>
-
+    <PageContainer>
+      <div className="flex flex-col gap-space-44 pt-space-8">
         {/* Filterzeile: Art der Angebote, Schnellfilter, Trefferzahl. */}
         <div className="flex flex-wrap items-center gap-space-12">
           <SegmentedControl
@@ -462,5 +480,6 @@ export function Experiences() {
         </section>
       </div>
     </PageContainer>
+    </>
   );
 }

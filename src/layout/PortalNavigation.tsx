@@ -268,6 +268,23 @@ export function PortalNavigation() {
         ? { name: "Cars", color: "var(--cb-produkt-autohaus)" }
         : null;
   appendixRef.current = customMark;
+  // Experiences: Die Navigation liegt transparent auf dem Bühnenbild (Theme `stage` der Bibliothek), solange die
+  // Seite oben steht; beim Scrollen wird sie wieder weiß, damit der Inhalt darunter nicht durchscheint.
+  const stagePage = world?.id === "experience";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!stagePage) return;
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [stagePage]);
+  const stage = stagePage && !scrolled;
+  useEffect(() => {
+    if (!stage) return;
+    document.documentElement.setAttribute("data-stage", "");
+    return () => document.documentElement.removeAttribute("data-stage");
+  }, [stage]);
   const items = world
     ? world.categories.map((id) => ({
         id,
@@ -304,6 +321,7 @@ export function PortalNavigation() {
         // Ab 1100 px steht die Suche genau in der Mitte der Content-Breite (nicht nur zwischen Logo und Aktionen);
         // darunter reicht der Platz neben dem Logo dafür nicht.
         className="[&>div:nth-of-type(3)]:hidden [&_button[aria-haspopup=dialog]]:hidden lg:[&>div:first-child>div>div:nth-child(2)>div]:absolute lg:[&>div:first-child>div>div:nth-child(2)>div]:left-1/2 lg:[&>div:first-child>div>div:nth-child(2)>div]:-translate-x-1/2"
+        theme={stage ? "stage" : "light"}
         products={products}
         activeProductId={customMark ? "vorteilsportal" : (world?.id ?? "vorteilsportal")}
         // Basis-Zeile: cb-Signet und rechts daneben das Logo des Unternehmens (Fokus `company` der Bibliothek).
@@ -403,21 +421,24 @@ export function PortalNavigation() {
         ? createPortal(
             <>
               <IconButton
-                variant="secondary"
+                variant={stage ? "glass" : "secondary"}
+                {...(stage ? { theme: "dark" as const } : {})}
                 size="md"
                 label="Merkliste"
                 icon={<Icon name="bookmark/outline" size="md" />}
                 onClick={() => navigate(paths.bookmarks)}
               />
               <IconButton
-                variant="secondary"
+                variant={stage ? "glass" : "secondary"}
+                {...(stage ? { theme: "dark" as const } : {})}
                 size="md"
                 label="Hilfe & Kontakt"
                 icon={<Icon name="headset" size="md" />}
                 onClick={() => openDialog('faq')}
               />
               <IconButton
-                variant="secondary"
+                variant={stage ? "glass" : "secondary"}
+                {...(stage ? { theme: "dark" as const } : {})}
                 size="md"
                 label={userName ? `Profil – ${userName}` : 'Profil'}
                 icon={<Icon name="user" size="md" />}
