@@ -43,7 +43,7 @@ const SHARE: Record<ExperienceType, number> = { Alles: 1, Erlebnisse: 0.58, Hote
 function SectionHead({ title, text, action }: { title: string; text?: string; action?: string }) {
   const toast = useToast();
   return (
-    <div className="flex flex-col gap-space-4">
+    <div className="relative z-10 flex flex-col gap-space-4">
       {/* Der Link „Alle … ansehen" steht direkt neben der Überschrift (Abstand 16), nicht am rechten Rand – wie bei
           den Abschnittsköpfen im Vorteilsportal. */}
       <div className="flex flex-wrap items-center gap-x-space-16 gap-y-space-4">
@@ -744,7 +744,8 @@ function CardCarousel({ title, label, children }: { title: string; label: string
   };
   return (
     <div className="flex min-w-0 flex-col gap-space-12 pt-space-32">
-      <div className="flex items-center justify-between gap-space-12">
+      {/* Über der Kartenreihe: Deren Luft für den Schatten ragt nach oben und würde die Knöpfe sonst überdecken. */}
+      <div className="relative z-10 flex items-center justify-between gap-space-12">
         <h3 className="m-0 cdx-type-heading-h3 text-text-primary">{title}</h3>
         {state.scrollable ? (
           <div className="flex gap-space-8">
@@ -758,7 +759,7 @@ function CardCarousel({ title, label, children }: { title: string; label: string
         ref={listRef}
         aria-label={label}
         // Rechts läuft die Reihe über den Seitenrand hinaus bis an den Rand des Viewports (und beim Scrollen darüber).
-        className="-my-space-32 m-0 -ml-space-16 -mr-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] flex snap-x snap-mandatory scroll-px-space-16 list-none gap-space-16 overflow-x-auto py-space-32 pl-space-16 pr-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] [scrollbar-width:none] md:-mr-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] md:pr-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] [&::-webkit-scrollbar]:hidden"
+        className={BLEED_LIST}
       >
         {children}
       </ul>
@@ -766,9 +767,54 @@ function CardCarousel({ title, label, children }: { title: string; label: string
   );
 }
 
-const Grid = ({ children, cols }: { children: ReactNode; cols: 3 | 4 }) => (
-  <ul className={`m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>{children}</ul>
-);
+const BLEED_LIST =
+  '-my-space-32 m-0 -ml-space-16 -mr-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] flex snap-x snap-mandatory scroll-px-space-16 list-none gap-space-16 overflow-x-auto py-space-32 pl-space-16 pr-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] [scrollbar-width:none] md:-mr-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] md:pr-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] [&::-webkit-scrollbar]:hidden';
+
+/**
+ * Angebotsreihe eines Abschnitts: wie „Weitere Themenwelten" eine Kartenreihe, die rechts bis an den Rand des Viewports
+ * läuft – horizontal scrollbar (wischen) oder mit den Pfeil-Knöpfen oben rechts im Abschnitt, je Klick eine Karte. Passen
+ * alle Karten in die Breite, entfallen die Knöpfe.
+ */
+function Grid({ children }: { children: ReactNode; cols?: 3 | 4 }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const [state, setState] = useState({ scrollable: false, start: true, end: false });
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const update = () => {
+      const last = list.lastElementChild as HTMLElement | null;
+      // Scrollbar erst, wenn die letzte Karte über die Content-Breite hinausragt (nicht schon wegen des Randausgleichs).
+      const overflow = last ? last.offsetLeft + last.offsetWidth - list.scrollLeft > list.clientWidth - parseFloat(getComputedStyle(list).paddingRight) + 1 : false;
+      setState({ scrollable: overflow || list.scrollLeft > 1, start: list.scrollLeft <= 1, end: list.scrollLeft + list.clientWidth >= list.scrollWidth - 1 });
+    };
+    update();
+    list.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      list.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [children]);
+  const move = (direction: 1 | -1) => {
+    const list = listRef.current;
+    const item = list?.firstElementChild as HTMLElement | null;
+    if (!list || !item) return;
+    list.scrollBy({ left: direction * (item.offsetWidth + 16), behavior: 'smooth' });
+  };
+  return (
+    <>
+      {state.scrollable ? (
+        <div className="absolute right-space-0 top-space-0 z-10 hidden gap-space-8 sm:flex">
+          <IconButton variant="secondary" size="sm" label="Zurück" disabled={state.start} icon={<Icon name="chevron-left" size="sm" />} onClick={() => move(-1)} />
+          <IconButton variant="secondary" size="sm" label="Weiter" disabled={state.end} icon={<Icon name="chevron-right" size="sm" />} onClick={() => move(1)} />
+        </div>
+      ) : null}
+      <ul ref={listRef} className={`${BLEED_LIST} [&>li]:w-[78%] [&>li]:shrink-0 [&>li]:snap-start sm:[&>li]:w-[340px] lg:[&>li]:w-[380px]`}>
+        {children}
+      </ul>
+    </>
+  );
+}
 
 /**
  * Produktseite cb Experiences nach dem Prototyp „cb Experiences", umgesetzt mit Tokens und Bausteinen von @cb/ui:
@@ -1162,7 +1208,8 @@ export function Experiences() {
           </p>
         ) : null}
 
-        {/* Themenwelten: eine große und vier kleinere Kacheln (nicht bei einer Suche). */}
+        {/* Themenwelten: eine große und vier kleinere Kacheln (nicht bei einer Suche) – großzügig hoch (536 bzw. 260),
+            damit die Bildinhalte zur Geltung kommen. */}
         {applied ? null : (
         <section ref={themesRef} aria-labelledby="exp-themen" className="flex scroll-mt-[160px] flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
@@ -1182,7 +1229,7 @@ export function Experiences() {
                     type="button"
                     onClick={() => soon(title)}
                     className={`group relative isolate flex h-full w-full cursor-pointer flex-col justify-end overflow-hidden rounded-24 border-0 bg-gradient-brand p-space-16 text-left text-text-inverse ${
-                      index === 0 ? 'min-h-[260px] lg:min-h-[416px]' : 'min-h-[200px]'
+                      index === 0 ? 'min-h-[320px] lg:min-h-[536px]' : 'min-h-[260px]'
                     }`}
                   >
                     {image ? (
@@ -1229,7 +1276,7 @@ export function Experiences() {
         )}
 
         {show.events && cat('Shows und Musicals') && city.musicals.some(([title, sub]) => matches(title, sub, 'Show Event Ticket Veranstaltung')) ? (
-          <section aria-label="Musicals und Shows" className="flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
+          <section aria-label="Musicals und Shows" className="relative flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
             <SectionHead title={`Der Vorhang hebt sich in ${city.name}`} action="Alle Shows ansehen" />
             <Grid cols={4}>
               {city.musicals.map(([title, sub, meta, price, deal], index) => {
@@ -1246,7 +1293,7 @@ export function Experiences() {
         ) : null}
 
         {show.erlebnisse && cat('Restaurants') && experienceDinner.some(([title, sub]) => matches(title, sub, 'Restaurant')) ? (
-          <section aria-label="Best dinner spots" className="flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
+          <section aria-label="Best dinner spots" className="relative flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
             <SectionHead title={`Hier isst ${city.name} am besten`} action="Alle Restaurants ansehen" />
             <Grid cols={4}>
               {experienceDinner.map(([title, sub, price, deal], index) => {
@@ -1265,7 +1312,7 @@ export function Experiences() {
         {show.erlebnisse && !applied ? <DayPlan city={city} onAction={() => openPlan(city.name)} /> : null}
 
         {show.hotels && cat('Hotels') && hotels.some(([title, sub]) => matches(title, sub, 'Hotel')) ? (
-          <section aria-label="Boutique-Hotels" className="flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
+          <section aria-label="Boutique-Hotels" className="relative flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
             <SectionHead title="Übernachten mit Charakter" action={`Alle Hotels in ${city.name}`} />
             <Grid cols={3}>
               {(experienceCityHotels[city.key] ?? experienceHotels).map(([title, sub, rating, price, deal, district, address], index) => {
@@ -1282,8 +1329,8 @@ export function Experiences() {
         ) : null}
 
         {show.erlebnisse && cat('Läden') && priceOk() && shops.some(([title, sub]) => matches(title, sub, 'Laden Shop')) ? (
-          <section aria-label="Besondere Läden" className="flex flex-col gap-space-16">
-            <SectionHead title="Shopping mit Charakter" text="Kaufhäuser, Höfe und Lieblingsläden, die man nur hier findet." />
+          <section aria-label="Besondere Läden" className="relative flex flex-col gap-space-16">
+            <SectionHead title={`Hier kauft ${city.name} am liebsten ein`} text="Kaufhäuser, Höfe und Lieblingsläden, die man nur hier findet." />
             <Grid cols={shops.length === 3 ? 3 : 4}>
               {shops.map(([title, sub, deal, place], index) => {
                 if (!matches(title, sub, 'Laden Shop')) return null;
@@ -1299,7 +1346,7 @@ export function Experiences() {
         ) : null}
 
         {show.erlebnisse && cat('Sehenswürdigkeiten') && city.sights.some(([title, , sub]) => matches(title, sub, 'Sehenswürdigkeit Ticket')) ? (
-          <section aria-label="Sightseeing" className="flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
+          <section aria-label="Sightseeing" className="relative flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
             <SectionHead title={`Was Sie in ${city.name} gesehen haben sollten`} action="Alle Attraktionen ansehen" />
             <Grid cols={4}>
               {city.sights.map(([title, meta, sub, price, deal], index) => {
