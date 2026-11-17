@@ -35,6 +35,7 @@ import { useToast } from '../state/toast';
 import { usePortalState } from '../state/portal';
 import { copyText } from '../lib/clipboard';
 import { OfferNote } from '../components/OfferNote';
+import { MockKeyboard } from '../components/MockKeyboard';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { confidentialityNotice } from '../data/portal';
 
@@ -1318,6 +1319,21 @@ export function Experiences() {
                       </li>
                     ))}
                   </ul>
+                </div>
+              ) : null}
+              {/* Vorschau: nachgebildete iPhone-Tastatur unter der Vollbild-Suche (nur mit Maus im schmalen Viewport). */}
+              {focus ? (
+                <div className="-mx-space-16 -mb-space-16 mt-auto sm:hidden">
+                  <MockKeyboard
+                    enterLabel={selected ? 'Suchen' : 'Fertig'}
+                    onKey={(char) => setQuery((value) => value + char)}
+                    onBackspace={() => setQuery((value) => value.slice(0, -1))}
+                    onEnter={() => {
+                      if (selected) search(query);
+                      else if (suggestions[0]) pick(suggestions[0].name);
+                      inputRef.current?.blur();
+                    }}
+                  />
                 </div>
               ) : null}
             </div>
