@@ -597,7 +597,14 @@ export function CategoryBar({
                         onClick={product.onSelect}
                         className="flex h-[60px] w-full cursor-pointer items-center justify-between gap-space-12 border-0 bg-transparent px-space-4 text-left font-headline text-[20px] font-bold leading-[24px] text-text-primary active:bg-bg-hover"
                       >
-                        <span className="min-w-0">{product.label}</span>
+                        {/* Wie das Logo: cb-Signet vorangestellt, der Produktname in Versalien und in der Produktfarbe. */}
+                        {hasProductMark(product.id) ? (
+                          <span className="inline-flex min-w-0 [&_.cb-produkt-appendix]:!text-[18px] [&_.cb-produkt-appendix]:!leading-[24px]">
+                            <ProductMark id={product.id} height={24} />
+                          </span>
+                        ) : (
+                          <span className="min-w-0">{product.label}</span>
+                        )}
                         <Icon name="arrow-right" size="md" className="shrink-0 text-icon-primary" />
                       </button>
                     </li>
