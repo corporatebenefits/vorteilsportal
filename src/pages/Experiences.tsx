@@ -17,7 +17,6 @@ import {
   experienceMoreThemes,
   experienceShops,
   experienceThemes,
-  experienceTrips,
   experienceTypes,
   type ExperienceCity,
   type ExperienceType,
@@ -150,13 +149,26 @@ function ExperienceCard({
  * Nummer im Kreis und Titel darunter. `tone="light"` setzt dieselbe Karte auf eine weiße Fläche. Statt einer Eyebrow sitzt links oben ein hellblaues Offer-Special
  * „Redaktionstipp" als Reiter hinter der Karte (Überlappung 27, sichtbar 29 – wie bei den Bannern).
  */
-function DayPlan({ city, onAction, tone = 'dark' }: { city: ExperienceCity; onAction: () => void; tone?: 'dark' | 'light' }) {
+function DayPlan({
+  city,
+  onAction,
+  tone = 'dark',
+  rider = true,
+}: {
+  city: ExperienceCity;
+  onAction: () => void;
+  tone?: 'dark' | 'light';
+  /** Offer-Special „Redaktionstipp" als Reiter links oben. */
+  rider?: boolean;
+}) {
   const light = tone === 'light';
   return (
     <div className="flex flex-col">
-      <div className="relative z-0 -mb-[27px] self-start">
-        <OfferSpecial level="medium">Redaktionstipp</OfferSpecial>
-      </div>
+      {rider ? (
+        <div className="relative z-0 -mb-[27px] self-start">
+          <OfferSpecial level="medium">Redaktionstipp</OfferSpecial>
+        </div>
+      ) : null}
     <section
       aria-label="Redaktionstipp"
       className={`relative isolate z-[1] grid gap-space-32 overflow-hidden rounded-32 p-space-24 md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48 ${
@@ -169,7 +181,8 @@ function DayPlan({ city, onAction, tone = 'dark' }: { city: ExperienceCity; onAc
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(15,15,20,0.35)]" />
           </>
         )}
-      <div className="flex flex-col justify-between gap-space-24">
+      {/* Der Button steht direkt unter dem Text. */}
+      <div className="flex flex-col gap-space-24">
         <div className="flex flex-col gap-space-16">
           <h2 className="m-0 cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Ein perfekter Tag in {city.name}</h2>
           <p className="m-0 cdx-type-body-large">
@@ -214,62 +227,13 @@ function DayPlan({ city, onAction, tone = 'dark' }: { city: ExperienceCity; onAc
   );
 }
 
-/**
- * Kartenreihe eines Städtetrips: drei Karten nebeneinander; gibt es mehr, lässt sich die Reihe als Karussell bewegen
- * (wischen, scrollen oder mit den Pfeil-Knöpfen – je Klick eine Karte weiter).
- */
-function TripCarousel({ label, children }: { label: string; children: ReactNode }) {
-  const listRef = useRef<HTMLUListElement>(null);
-  const [state, setState] = useState({ scrollable: false, start: true, end: false });
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const update = () =>
-      setState({
-        scrollable: list.scrollWidth > list.clientWidth + 1,
-        start: list.scrollLeft <= 1,
-        end: list.scrollLeft + list.clientWidth >= list.scrollWidth - 1,
-      });
-    update();
-    list.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      list.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, []);
-  const move = (direction: 1 | -1) => {
-    const list = listRef.current;
-    const item = list?.firstElementChild as HTMLElement | null;
-    if (!list || !item) return;
-    list.scrollBy({ left: direction * (item.offsetWidth + 16), behavior: 'smooth' });
-  };
-  return (
-    <div className="flex min-w-0 flex-col gap-space-12">
-      <ul
-        ref={listRef}
-        aria-label={label}
-        className="m-0 flex snap-x snap-mandatory list-none gap-space-16 overflow-x-auto p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {children}
-      </ul>
-      {state.scrollable ? (
-        <div className="flex justify-end gap-space-8">
-          <IconButton variant="secondary" size="sm" label="Vorherige Karte" disabled={state.start} icon={<Icon name="chevron-left" size="sm" />} onClick={() => move(-1)} />
-          <IconButton variant="secondary" size="sm" label="Nächste Karte" disabled={state.end} icon={<Icon name="chevron-right" size="sm" />} onClick={() => move(1)} />
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 const Grid = ({ children, cols }: { children: ReactNode; cols: 3 | 4 }) => (
   <ul className={`m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>{children}</ul>
 );
 
 /**
  * Produktseite cb Experiences nach dem Prototyp „cb Experiences", umgesetzt mit Tokens und Bausteinen von @cb/ui:
- * Bühne mit Stadtwahl (zuerst wählt der Nutzer eine der 16 Landeshauptstädte, per Suche oder Schnellauswahl; vorher
+ * Bühne mit Stadtwahl (zuerst wählt der Nutzer eine der 16 Landeshauptstädte oder Frankfurt, per Suche oder Schnellauswahl; vorher
  * stehen unter der Bühne nur die Städte zur Wahl) → Filterzeile (Art, Chips, Trefferzahl) → Themenwelten → Musicals und Shows →
  * Restaurants → Redaktionstipp (Tagesplan) → Boutique-Hotels → besondere Läden → Sightseeing → weitere Reiseziele.
  * Die Auswahl „Alles / Erlebnisse / Hotels / Events" blendet die passenden Abschnitte ein.
@@ -452,7 +416,7 @@ export function Experiences() {
               ) : null}
               {focus && !selected && suggestions.length > 0 ? (
                 <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-8 shadow-elevation-overlay">
-                  <p className="m-0 px-space-12 py-space-8 cdx-type-meta-strong text-text-secondary">Landeshauptstädte</p>
+                  <p className="m-0 px-space-12 py-space-8 cdx-type-meta-strong text-text-secondary">Städte</p>
                   <ul className="cb-thin-scroll m-0 flex max-h-[264px] list-none flex-col overflow-y-auto p-0">
                     {suggestions.map((entry) => (
                       <li key={entry.name}>
@@ -751,74 +715,22 @@ export function Experiences() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         />
-        {/* Darunter dieselbe Karte für Hamburg – auf weißer Fläche. */}
-        <DayPlan
-          tone="light"
-          city={experienceCityChoices[1]!}
-          onAction={() => {
-            pick(experienceCityChoices[1]!.name);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
-          {/* Je Stadt eine Zeile: links Dauer, Titel, Text und Button, rechts die Angebote des Trips als Karten mit Bild,
-              Vorteil und Preis (Karussell ab vier Karten) – so ist zu sehen, was einen erwartet. */}
-          <ul className="m-0 flex list-none flex-col gap-space-24 p-0">
-            {experienceTrips.map((trip) => {
-              const entry = experienceCityChoices.find((candidate) => candidate.name === trip.city);
-              if (!entry) return null;
-              const choose = () => {
+        {/* Darunter dieselbe Karte auf weißer Fläche und ohne Reiter für Hamburg und Frankfurt. */}
+        {['Hamburg', 'Frankfurt'].map((name) => {
+          const entry = experienceCityChoices.find((candidate) => candidate.name === name);
+          return entry ? (
+            <DayPlan
+              key={name}
+              tone="light"
+              rider={false}
+              city={entry}
+              onAction={() => {
                 pick(entry.name);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
-              };
-              return (
-                // Ohne umfassende Karte: links oben nur Text (Stadt und Dauer, Titel, Teaser, Button), rechts die
-                // Karten des Trips – bei mehr als drei als Karussell.
-                <li key={trip.city} className="grid items-start gap-space-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]">
-                  <article className="flex flex-col gap-space-12">
-                    <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">
-                      {trip.city} · {trip.duration}
-                    </p>
-                    <h3 className="m-0 cdx-type-heading-h2 text-balance text-text-primary">{trip.title}</h3>
-                    <p className="m-0 cdx-type-body-medium text-text-secondary">{trip.text}</p>
-                    <Button size="md" className="self-start" iconRight={<Icon name="arrow-right" size="md" />} onClick={choose}>
-                      {entry.name} entdecken
-                    </Button>
-                  </article>
-                  <TripCarousel label={`Angebote für ${entry.name}`}>
-                    {trip.stops.map((stop) => {
-                      const id = `trip-${entry.key}-${stop.kind}-${stop.index}`;
-                      const image = experienceImage(stop.image);
-                      const card =
-                        stop.kind === 'mus'
-                          ? (([title, sub, meta, price, deal]) => ({ title, sub, meta, price, deal, icon: 'calendar/outline' as const, note: undefined }))(entry.musicals[stop.index]!)
-                          : stop.kind === 'sight'
-                            ? (([title, meta, sub, price, deal]) => ({ title, sub, meta, price, deal, icon: 'alarm' as const, note: undefined }))(entry.sights[stop.index]!)
-                            : (([title, sub, price, deal]) => ({ title, sub, meta: entry.districts[stop.index]!, price, deal, icon: 'location-pin/outline' as const, note: 'p. P.' }))(
-                                experienceDinner[stop.index]!,
-                              );
-                      return (
-                        <li key={id} className="w-[78%] shrink-0 snap-start sm:w-[calc((100%-32px)/3)]">
-                          <ExperienceCard
-                            id={id}
-                            image={image}
-                            deal={card.deal}
-                            metaIcon={card.icon}
-                            meta={card.meta}
-                            title={card.title}
-                            sub={card.sub}
-                            price={card.price}
-                            {...(card.note ? { priceNote: card.note } : {})}
-                            saved={Boolean(saved[id])}
-                            onToggle={toggle}
-                          />
-                        </li>
-                      );
-                    })}
-                  </TripCarousel>
-                </li>
-              );
-            })}
-          </ul>
+              }}
+            />
+          ) : null;
+        })}
         </section>
         <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
@@ -827,7 +739,7 @@ export function Experiences() {
               Alle Städte
             </h2>
             <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">
-              Erlebnisse gibt es in allen 16 Landeshauptstädten. Nach der Wahl sehen Sie die Angebote vor Ort.
+              Erlebnisse gibt es in allen 16 Landeshauptstädten und in Frankfurt. Nach der Wahl sehen Sie die Angebote vor Ort.
             </p>
           </div>
           <ul className="m-0 grid list-none grid-cols-2 gap-space-12 p-0 sm:grid-cols-3 lg:grid-cols-4">

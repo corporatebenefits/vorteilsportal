@@ -230,49 +230,38 @@ for (const [name, state, total, districts, theme, sights] of moreCapitals) {
   });
 }
 
-/** Wählbare Städte: die 16 Landeshauptstädte (Wien bleibt als Datensatz erhalten, steht aber nicht zur Wahl). */
+// Frankfurt am Main (keine Landeshauptstadt, aber als Reiseziel dabei) mit eigenem Tagesplan.
+experienceCities.push({
+  name: 'Frankfurt',
+  key: 'frankfurt',
+  kicker: 'Hessen',
+  line: 'Skyline, Altstadt und Apfelwein — entdecken Sie die besten Erlebnisse, Hotels und Events in Frankfurt zu Ihren Mitarbeiterkonditionen.',
+  meta: 'Hessen · 331 Angebote',
+  districts: ['Altstadt', 'Sachsenhausen', 'Westend', 'Nordend'],
+  total: 331,
+  musicals: [
+    ['Konzert in der Alten Oper', 'Alte Oper', '29. November', '39,00 €', '−15 %'],
+    ['Musical-Abend', 'Theater in Frankfurt', 'Fr. und Sa. 19:30 Uhr', '45,00 €', '−20 %'],
+    ['Varieté-Show', 'Varieté Frankfurt', 'Mi. bis So.', '39,00 €', '−15 %'],
+    ['Comedy und Kabarett', 'Kleinkunstbühne Sachsenhausen', 'Do. 20:00 Uhr', '24,00 €', '−25 %'],
+  ],
+  sights: [
+    ['Main Tower mit Aussichtsplattform', 'Ca. 1 Stunde', 'Innenstadt', '9,00 €', '−10 %'],
+    ['Städel Museum', '2 bis 3 Stunden', 'Museumsufer', '16,00 €', '−15 %'],
+    ['Schifffahrt auf dem Main', '1,5 Stunden', 'Ab Eiserner Steg', '14,00 €', '−20 %'],
+    ['Palmengarten', 'Halbtägig', 'Westend', '7,00 €', '−10 %'],
+  ],
+  day: [
+    ['09:30', 'Morgens am Römer', 'Das Rathaus mit seinen Treppengiebeln und der erste Kaffee am Römerberg.'],
+    ['12:30', 'Mittag in der Altstadt', 'Grüne Soße und Apfelwein zwischen den Fachwerkhäusern der Ostzeile.'],
+    ['15:00', 'Skyline von oben', 'Mit dem Aufzug auf den Main Tower, 200 Meter über der Stadt.'],
+    ['19:30', 'Abend in der Alten Oper', 'Ein Konzert im großen Saal, danach ein Apfelwein in Sachsenhausen.'],
+  ],
+});
+
+/** Wählbare Städte: die 16 Landeshauptstädte und Frankfurt (Wien bleibt als Datensatz erhalten, steht aber nicht zur Wahl). */
 export const experienceCityChoices = experienceCities.filter((city) => city.key !== 'wien');
 /** Schnellauswahl als Chips. */
 export const experienceQuickCities = ['Berlin', 'Hamburg', 'München', 'Stuttgart', 'Düsseldorf', 'Dresden'];
 /** Beliebte Städte als Content-Banner (mit Stadtfoto) vor der Stadtwahl. */
 export const experienceBannerCities = ['Berlin', 'Hamburg', 'München', 'Stuttgart', 'Düsseldorf'];
-
-/**
- * Redaktionelle Städtetrips vor der Stadtwahl: Stadt, Bild, Dauer, Titel, Text und die Angebote des Trips als Karten
- * (Art: Show `mus`, Sehenswürdigkeit `sight`, Restaurant `din`; Index im Datensatz der Stadt; Bild).
- */
-export const experienceTrips: {
-  city: string;
-  image: string;
-  duration: string;
-  title: string;
-  text: string;
-  stops: { kind: 'mus' | 'sight' | 'din'; index: number; image: string }[];
-}[] = [
-  {
-    city: 'Berlin',
-    image: 'tw-berlin-sights',
-    duration: '48 Stunden',
-    title: 'Berlin an einem Wochenende: Bühne, Spree und Rooftop',
-    text: 'Morgens auf die Museumsinsel, nachmittags mit dem Schiff durch die Mitte, abends in die Show – und zum Abschluss ein Dinner über den Dächern.',
-    stops: [
-      { kind: 'mus', index: 0, image: 'berlin-mus-0' },
-      { kind: 'mus', index: 1, image: 'berlin-mus-1' },
-      { kind: 'din', index: 0, image: 'berlin-din-0' },
-      { kind: 'mus', index: 3, image: 'berlin-mus-3' },
-      { kind: 'din', index: 1, image: 'berlin-din-1' },
-    ],
-  },
-  {
-    city: 'Hamburg',
-    image: 'trip-hamburg',
-    duration: 'Ein Wochenende',
-    title: 'Hamburg zwischen Hafen, Speicherstadt und Elbphilharmonie',
-    text: 'Backstein und Kanäle im Morgenlicht, eine Runde durch den Hafen und der Blick von der Plaza der Elbphilharmonie – abends großes Theater am Hafen.',
-    stops: [
-      { kind: 'sight', index: 2, image: 'stadt-hamburg' },
-      { kind: 'sight', index: 3, image: 'trip-hamburg-speicherstadt' },
-      { kind: 'sight', index: 0, image: 'trip-hamburg-hafen' },
-    ],
-  },
-];
