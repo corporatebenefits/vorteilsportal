@@ -451,7 +451,9 @@ export function PortalNavigation() {
               <span className="absolute left-1/2 top-[16px] hidden w-[320px] -translate-x-1/2 md:block">
                 <ExperienceCityPicker city={experienceCity} stage={stage} onChange={changeCity} />
               </span>
-              <span className="block px-space-16 pb-space-12 md:hidden">
+              {/* Mobil liegt die Stadt-Anzeige direkt unter der Kopfzeile auf dem Bühnenbild (nicht in der Kopfzeile):
+                  So ändert sich die Höhe der Kopfzeile beim Scrollen nicht und die Seite springt nicht. */}
+              <span className="absolute inset-x-space-0 top-full block px-space-16 pt-space-4 md:hidden">
                 <ExperienceCityPicker city={experienceCity} stage={stage} onChange={changeCity} />
               </span>
             </>,

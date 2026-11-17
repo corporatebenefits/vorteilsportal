@@ -185,6 +185,21 @@ export const experienceCityHotels: Record<string, [string, string, string, strin
     ['Hotel Zoo Berlin', 'Design-Hotel am Kurfürstendamm: hohe Räume, eine Bar für lange Abende und im Sommer die Dachterrasse über dem Boulevard.', '4,7', '189,00 €', '−25 %', 'Charlottenburg', 'Kurfürstendamm 25, 10719 Berlin'],
     ['Hotel Oderberger', 'Übernachten im historischen Stadtbad von 1902 – morgens geht es zum Schwimmen in die denkmalgeschützte Halle.', '4,6', '149,00 €', '−30 %', 'Prenzlauer Berg', 'Oderberger Straße 57, 10435 Berlin'],
   ],
+  hamburg: [
+    ['Hotel Atlantic Hamburg', 'Das weiße Grandhotel an der Außenalster von 1909 – mit Blick aufs Wasser und einer Bar mit Geschichte.', '4,7', '289,00 €', '−20 %', 'St. Georg', 'An der Alster 72–79, 20099 Hamburg'],
+    ['The Fontenay', 'Rund gebautes Haus im Park an der Alster: viel Licht, Spa mit Pool über den Dächern.', '4,8', '349,00 €', '−15 %', 'Rotherbaum', 'Fontenay 10, 20354 Hamburg'],
+    ['25hours Hotel HafenCity', 'Kojen statt Zimmer, Seemannsgarn an den Wänden und der Hafen vor der Tür.', '4,5', '139,00 €', '−25 %', 'HafenCity', 'Überseeallee 5, 20457 Hamburg'],
+  ],
+  mnchen: [
+    ['Hotel Bayerischer Hof', 'Grandhotel am Promenadeplatz seit 1841 – mit Dachgarten, Blue Spa und Blick auf die Frauenkirche.', '4,7', '319,00 €', '−20 %', 'Altstadt', 'Promenadeplatz 2–6, 80333 München'],
+    ['Hotel Vier Jahreszeiten Kempinski', 'Die erste Adresse an der Maximilianstraße, zwischen Oper und Boutiquen.', '4,7', '299,00 €', '−15 %', 'Altstadt', 'Maximilianstraße 17, 80539 München'],
+    ['25hours Hotel The Royal Bavarian', 'Im alten Postamt am Hauptbahnhof: königlich-verspielt eingerichtet, mit Bar und Restaurant.', '4,5', '149,00 €', '−25 %', 'Ludwigsvorstadt', 'Bahnhofplatz 1, 80335 München'],
+  ],
+  dsseldorf: [
+    ['Breidenbacher Hof', 'Grandhotel an der Königsallee seit 1812 – Tradition, Butlerservice und die Kö vor der Tür.', '4,8', '339,00 €', '−15 %', 'Stadtmitte', 'Königsallee 11, 40212 Düsseldorf'],
+    ['Steigenberger Icon Parkhotel', 'Zwischen Hofgarten, Oper und Kö: klassisches Haus mit Terrasse zum Park.', '4,6', '219,00 €', '−20 %', 'Stadtmitte', 'Königsallee 1a, 40212 Düsseldorf'],
+    ['25hours Hotel Das Tour', 'Französisch inspiriert im Quartier Central, mit Restaurant und Bar hoch über der Stadt.', '4,5', '129,00 €', '−25 %', 'Pempelfort', 'Louis-Pasteur-Platz 1, 40211 Düsseldorf'],
+  ],
 };
 
 /**
@@ -237,6 +252,17 @@ for (const [name, state, total, districts, theme, sights] of moreCapitals) {
   });
 }
 
+// Düsseldorf hat einen eigenen, ausformulierten Tagesplan.
+const duesseldorf = experienceCities.find((city) => city.name === 'Düsseldorf');
+if (duesseldorf) {
+  duesseldorf.day = [
+    ['09:30', 'Morgens auf dem Rheinturm', 'Mit dem Aufzug auf 168 Meter: der Blick über Rhein, Hafen und Altstadt, bevor es voll wird.'],
+    ['12:30', 'Mittag am Carlsplatz', 'Marktstände, Suppenküchen und Kaffee auf dem Wochenmarkt der Carlstadt.'],
+    ['15:00', 'Am Rhein entlang', 'Ein Spaziergang über die Rheinuferpromenade von der Altstadt bis zum MedienHafen.'],
+    ['19:30', 'Abend im Schauspielhaus', 'Eine Vorstellung am Gustaf-Gründgens-Platz, danach ein Altbier in der Altstadt.'],
+  ];
+}
+
 // Frankfurt am Main (keine Landeshauptstadt, aber als Reiseziel dabei) mit eigenem Tagesplan.
 experienceCities.push({
   name: 'Frankfurt',
@@ -279,5 +305,20 @@ export const experienceCityShops: Record<string, [string, string, string, string
     ['KaDeWe', 'Das Kaufhaus des Westens: Mode, Design und die berühmte Feinschmeckeretage.', '−10 %', 'Tauentzienstraße, Schöneberg'],
     ['Bikini Berlin', 'Concept Mall mit jungen Labels und Blick auf den Zoo.', '−15 %', 'Budapester Straße, Charlottenburg'],
     ['Hackesche Höfe', 'Acht Höfe mit Manufakturen, Ateliers und kleinen Läden.', '−10 %', 'Rosenthaler Straße, Mitte'],
+  ],
+  hamburg: [
+    ['Alsterhaus', 'Das Kaufhaus am Jungfernstieg: Mode, Beauty und eine Feinkostetage mit Blick auf die Binnenalster.', '−10 %', 'Jungfernstieg, Neustadt'],
+    ['Europa Passage', 'Fünf Etagen zwischen Ballindamm und Mönckebergstraße, unter einem Glasdach.', '−15 %', 'Ballindamm, Altstadt'],
+    ['Levantehaus', 'Kontorhaus mit Passage: kleine Läden, Manufakturen und Cafés abseits der großen Ketten.', '−10 %', 'Mönckebergstraße, Altstadt'],
+  ],
+  mnchen: [
+    ['Dallmayr', 'Das Delikatessenhaus an der Dienerstraße: Kaffee, Pralinen und Feinkost seit über 300 Jahren.', '−10 %', 'Dienerstraße, Altstadt'],
+    ['Oberpollinger', 'Kaufhaus in der Fußgängerzone mit Mode, Design und Dachterrasse.', '−10 %', 'Neuhauser Straße, Altstadt'],
+    ['Fünf Höfe', 'Passagen und Höfe zwischen Theatinerstraße und Kardinal-Faulhaber-Straße, mit Kunsthalle.', '−15 %', 'Theatinerstraße, Altstadt'],
+  ],
+  dsseldorf: [
+    ['Kö-Bogen', 'Geschwungene Fassaden am Hofgarten: Mode und Design am nördlichen Ende der Königsallee.', '−10 %', 'Königsallee, Stadtmitte'],
+    ['Schadow Arkaden', 'Einkaufspassage an der Schadowstraße mit Läden, Cafés und Markthalle.', '−15 %', 'Schadowstraße, Stadtmitte'],
+    ['Carlsplatz Markt', 'Der Wochenmarkt der Carlstadt: Feinkost, Blumen und Mittagstisch an festen Ständen.', '−10 %', 'Carlsplatz, Carlstadt'],
   ],
 };
