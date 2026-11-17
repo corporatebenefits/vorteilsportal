@@ -1470,8 +1470,17 @@ export function Experiences() {
                   </span>
                 ) : null}
               </span>
-              <DragSheet open={sheetOpen} onOpenChange={setSheetOpen} title="Filter" height="l">
-                <div className="flex min-h-0 flex-1 flex-col">
+              {/* Das Sheet läuft über die ganze Viewport-Breite (ohne die 480-px-Grenze der Bibliothek) und zeigt keine
+                  Scrollbar. Auf dem Tablet ist es nur so hoch wie sein Inhalt; die Gruppen stehen dort nebeneinander in
+                  einer mittig begrenzten Fläche, damit nichts unnötig breit oder hoch wird. */}
+              <DragSheet
+                open={sheetOpen}
+                onOpenChange={setSheetOpen}
+                title="Filter"
+                height="l"
+                className="!max-w-none sm:!h-auto sm:max-h-[90vh] [&_*]:[scrollbar-width:none] [&_*::-webkit-scrollbar]:hidden"
+              >
+                <div className="mx-auto flex min-h-0 w-full max-w-[920px] flex-1 flex-col">
                   <div className="flex items-center justify-between pb-space-8">
                     <span className="cdx-type-body-medium text-text-secondary">{activeFilters ? `${activeFilters} aktiv` : 'Keine Filter gesetzt'}</span>
                     <button
@@ -1483,9 +1492,9 @@ export function Experiences() {
                       Zurücksetzen
                     </button>
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex flex-col sm:grid sm:grid-cols-3 sm:gap-x-space-32 sm:border-0 sm:border-t sm:border-solid sm:border-border-subtle">
                     {FILTER_GROUPS.map(([group, options]) => (
-                      <section key={group} aria-label={group} className="flex flex-col gap-space-8 border-0 border-t border-solid border-border-subtle py-space-24">
+                      <section key={group} aria-label={group} className="flex flex-col gap-space-8 border-0 border-t border-solid border-border-subtle py-space-24 sm:border-t-0 sm:py-space-16">
                         <h3 className="m-0 font-headline text-[16px] font-extrabold leading-[20px] text-text-primary">{group === 'Subkategorie' ? 'Subkategorien' : group}</h3>
                         <div className="grid gap-space-4">
                           {options.map((option, index) => (
@@ -1494,13 +1503,13 @@ export function Experiences() {
                         </div>
                       </section>
                     ))}
-                    <section aria-label="Sortieren nach" className="flex flex-col gap-space-12 border-0 border-t border-solid border-border-subtle py-space-24">
+                    <section aria-label="Sortieren nach" className="flex flex-col gap-space-12 border-0 border-t border-solid border-border-subtle py-space-24 sm:col-span-3 sm:flex-row sm:items-center sm:py-space-16">
                       <h3 className="m-0 font-headline text-[16px] font-extrabold leading-[20px] text-text-primary">Sortieren nach</h3>
                       <SortPill className="self-start !h-space-48 !pl-space-16 !text-[14px] !leading-[20px]" prefix="" value={sort} onChange={(event) => setSort(event.target.value)} options={SORT_OPTIONS} />
                     </section>
                   </div>
-                  <div className="sticky bottom-space-0 mt-auto bg-bg-surface pb-space-8 pt-space-12">
-                    <Button size="lg" className="w-full justify-center" onClick={() => setSheetOpen(false)}>
+                  <div className="sticky bottom-space-0 mt-auto flex justify-end bg-bg-surface pb-space-8 pt-space-12">
+                    <Button size="lg" className="w-full justify-center sm:w-auto" onClick={() => setSheetOpen(false)}>
                       {resultCount} Angebote anzeigen
                     </Button>
                   </div>
