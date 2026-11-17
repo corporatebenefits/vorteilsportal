@@ -237,20 +237,40 @@ export const experienceQuickCities = ['Berlin', 'Hamburg', 'München', 'Stuttgar
 /** Beliebte Städte als Content-Banner (mit Stadtfoto) vor der Stadtwahl. */
 export const experienceBannerCities = ['Berlin', 'Hamburg', 'München', 'Stuttgart', 'Düsseldorf'];
 
-/** Redaktionelle Städtetrips vor der Stadtwahl: Stadt, Bild, Dauer, Titel, Text. Die Stationen kommen aus den Angeboten der Stadt. */
-export const experienceTrips: { city: string; image: string; duration: string; title: string; text: string }[] = [
+/**
+ * Redaktionelle Städtetrips vor der Stadtwahl: Stadt, Bild, Dauer, Titel, Text und drei Angebote der Stadt als Karten
+ * (Art: Show `mus`, Sehenswürdigkeit `sight`, Restaurant `din`; Index im Datensatz der Stadt; Bild).
+ */
+export const experienceTrips: {
+  city: string;
+  image: string;
+  duration: string;
+  title: string;
+  text: string;
+  stops: { kind: 'mus' | 'sight' | 'din'; index: number; image: string }[];
+}[] = [
   {
     city: 'Berlin',
     image: 'tw-berlin-sights',
     duration: '48 Stunden',
     title: 'Berlin an einem Wochenende: Bühne, Spree und Rooftop',
     text: 'Morgens auf die Museumsinsel, nachmittags mit dem Schiff durch die Mitte, abends in die Show – und zum Abschluss ein Dinner über den Dächern.',
+    stops: [
+      { kind: 'mus', index: 0, image: 'berlin-mus-0' },
+      { kind: 'mus', index: 1, image: 'berlin-mus-1' },
+      { kind: 'din', index: 0, image: 'berlin-din-0' },
+    ],
   },
   {
     city: 'Hamburg',
     image: 'trip-hamburg',
     duration: 'Ein Wochenende',
-    title: 'Hamburg zwischen Hafen, Speicherstadt und Musical',
-    text: 'Backstein und Kanäle im Morgenlicht, kleine Welten im Miniatur Wunderland, der Blick von der Plaza der Elbphilharmonie – und abends großes Theater am Hafen.',
+    title: 'Hamburg zwischen Hafen, Speicherstadt und Elbphilharmonie',
+    text: 'Backstein und Kanäle im Morgenlicht, eine Runde durch den Hafen und der Blick von der Plaza der Elbphilharmonie – abends großes Theater am Hafen.',
+    stops: [
+      { kind: 'sight', index: 2, image: 'stadt-hamburg' },
+      { kind: 'sight', index: 3, image: 'trip-hamburg-speicherstadt' },
+      { kind: 'sight', index: 0, image: 'trip-hamburg-hafen' },
+    ],
   },
 ];
