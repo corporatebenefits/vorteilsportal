@@ -282,7 +282,8 @@ export function CategoryBar({
     const wraps = subs.length > SUB_ROWS;
     const roomy = roomyFlyout && !wraps;
     const brands = (item.top ?? []).slice(0, 8);
-    const entryClass = `w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 text-left cdx-type-body-medium text-text-primary hover:bg-neutral-200 focus-visible:bg-neutral-200 ${
+    // Mobil größere Tippfläche und Schrift (Zeile 48, 16 px).
+    const entryClass = `w-full cursor-pointer rounded-8 border-0 bg-transparent px-space-12 text-left cdx-type-body-medium text-text-primary max-sm:min-h-[48px] max-sm:!text-[16px] max-sm:!leading-[22px] hover:bg-neutral-200 focus-visible:bg-neutral-200 ${
       roomy ? "py-space-12" : "py-space-8"
     }`;
     const titleClass =
@@ -352,7 +353,7 @@ export function CategoryBar({
           // wischen, der nächste im Anschnitt); die Unterkategorien folgen darunter.
           <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 max-sm:order-2 max-sm:-mx-space-16 max-sm:flex max-sm:overflow-x-auto max-sm:px-space-16 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
             {item.teasers.map((teaser) => (
-              <li key={teaser.id} className="max-sm:w-[40%] max-sm:shrink-0">
+              <li key={teaser.id} className="max-sm:w-[30%] max-sm:shrink-0">
                 <KatNavBanner
                   fluid
                   imageSrc={teaser.image}
@@ -551,66 +552,49 @@ export function CategoryBar({
                     pane(levelItem, "")
                   ) : (
                     <>
-            <div className="flex flex-col gap-space-8 p-space-16 md:p-space-24">
-              <ul className="m-0 grid list-none grid-cols-1 content-start gap-space-0 p-0">
+            {/* Mobil: Die Kategorien stehen groß im Vordergrund (Montserrat 20, Zeile 60, Trennlinien); die Produkte
+                darunter klein und zurückhaltend als kompakte Zeilen. */}
+            <div className="flex flex-col px-space-16 pb-space-16 pt-space-8">
+              <ul className="m-0 flex list-none flex-col p-0">
                 {items.map((item) => (
-                  <li key={item.id}>
+                  <li key={item.id} className="border-0 border-b border-solid border-divider-default">
                     <button
                       type="button"
-                      className={rowClass(item.id === preview?.id)}
+                      className="flex h-[60px] w-full cursor-pointer items-center justify-between gap-space-12 border-0 bg-transparent px-space-4 text-left font-headline text-[20px] font-bold leading-[24px] text-text-primary active:bg-bg-hover"
                       aria-current={item.id === activeId ? "page" : undefined}
-                      onMouseEnter={() => hoverPreview(item.id)}
-                      onMouseLeave={cancelHover}
-                      onFocus={() => setPreviewId(item.id)}
-                      onClick={() => (compactMenu ? setLevel(item.id) : onSelect(item.id))}
+                      onClick={() => setLevel(item.id)}
                     >
                       <span className="min-w-0">{item.label}</span>
-                      <Icon
-                        name="chevron-right"
-                        size="sm"
-                        className="shrink-0 text-icon-secondary"
-                      />
+                      <Icon name="chevron-right" size="md" className="shrink-0 text-icon-primary" />
                     </button>
                   </li>
                 ))}
               </ul>
               <button
                 type="button"
-                className={rowClass(false)}
+                className="flex h-[60px] w-full cursor-pointer items-center justify-between gap-space-12 border-0 bg-transparent px-space-4 text-left cdx-type-label-button-l text-text-primary active:bg-bg-hover"
                 onClick={onSelectAll}
               >
                 <span className="min-w-0">
-                  {allLabel}{" "}
-                  <span className="tabular-nums text-text-secondary">
-                    ({allCount})
-                  </span>
+                  {allLabel} <span className="tabular-nums text-text-secondary">({allCount})</span>
                 </span>
-                <Icon
-                  name="arrow-right"
-                  size="sm"
-                  className="shrink-0 text-icon-secondary"
-                />
+                <Icon name="arrow-right" size="md" className="shrink-0 text-icon-primary" />
               </button>
             </div>
 
             {products.length > 0 ? (
-              <div className="border-0 border-t border-solid border-divider-default p-space-16 md:px-space-24 md:py-space-16">
-                <ul className="m-0 grid list-none grid-cols-1 gap-space-8 p-0 md:grid-cols-3 md:gap-space-24">
+              <div className="bg-neutral-50 px-space-16 py-space-16">
+                <p className="m-0 px-space-4 pb-space-4 cdx-type-meta-strong text-text-secondary">Weitere Produkte</p>
+                <ul className="m-0 flex list-none flex-col p-0">
                   {products.map((product) => (
-                    <li key={product.id} className="flex">
+                    <li key={product.id}>
                       <button
                         type="button"
                         onClick={product.onSelect}
-                        className="group flex w-full cursor-pointer flex-col items-start gap-space-12 rounded-12 border-0 bg-transparent px-space-16 py-space-12 text-left hover:bg-bg-hover"
+                        className="flex h-space-40 w-full cursor-pointer items-center justify-between gap-space-12 rounded-8 border-0 bg-transparent px-space-4 text-left active:bg-bg-hover"
                       >
-                        <ProductLockup id={product.id} company={product.company} height={40} />
-                        <span className="cdx-type-body-small text-text-secondary">
-                          {product.description}
-                        </span>
-                        <span className="mt-auto inline-flex items-center gap-space-4 self-end cdx-type-label-button-m text-text-primary group-hover:underline group-hover:underline-offset-4">
-                          Zur Produktseite
-                          <Icon name="arrow-right" size="sm" />
-                        </span>
+                        {hasProductMark(product.id) ? <ProductMark id={product.id} height={14} /> : <span className="cdx-type-body-medium text-text-primary">{product.label}</span>}
+                        <Icon name="arrow-right" size="sm" className="shrink-0 text-icon-secondary" />
                       </button>
                     </li>
                   ))}
