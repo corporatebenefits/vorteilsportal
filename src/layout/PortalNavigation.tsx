@@ -443,7 +443,8 @@ export function PortalNavigation() {
           }))}
         />
       ) : null}
-      {experienceCity && cityTarget
+      {/* Die Stadt-Anzeige steht nur, solange die Seite ganz oben ist; beim Scrollen (angedockte Kopfzeile) entfällt sie. */}
+      {experienceCity && cityTarget && !scrolled
         ? createPortal(
             // `span` statt `div`: Die Kopfzeile blendet ihre Zeilen über die Position der `div`-Kinder aus.
             <>

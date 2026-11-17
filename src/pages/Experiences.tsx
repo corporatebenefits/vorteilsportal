@@ -1463,7 +1463,17 @@ export function Experiences() {
             // „Zurücksetzen" im Kopf, „n Angebote anzeigen" im Fuß (Regelwerk §4.12, Vorlage Mitarbeiterautohaus).
             <>
               <span className="relative inline-flex">
-                <IconButton variant="secondary" size="lg" label={`Filter${activeFilters ? ` (${activeFilters} aktiv)` : ''}`} icon={<Icon name="filter" size="md" />} onClick={() => setSheetOpen(true)} />
+                {/* Ist Platz (ab 760 px), steht „Filter" neben dem Icon; mobil nur das Icon. */}
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  aria-label={`Filter${activeFilters ? ` (${activeFilters} aktiv)` : ''}`}
+                  iconLeft={<Icon name="filter" size="md" />}
+                  className="max-sm:!w-space-48 max-sm:!gap-space-0 max-sm:!px-space-0 max-sm:[&>span:last-child]:hidden"
+                  onClick={() => setSheetOpen(true)}
+                >
+                  <span>Filter</span>
+                </Button>
                 {activeFilters ? (
                   <span aria-hidden="true" className="absolute -right-[2px] -top-[2px] inline-grid h-space-20 min-w-[20px] place-items-center rounded-pill bg-brand-jet-black-300 px-[6px] text-[11px] font-bold leading-[20px] tabular-nums text-neutral-0">
                     {activeFilters}
@@ -1481,17 +1491,14 @@ export function Experiences() {
                 className="!max-w-none sm:!h-auto sm:max-h-[90vh] [&_*]:[scrollbar-width:none] [&_*::-webkit-scrollbar]:hidden"
               >
                 <div className="mx-auto flex min-h-0 w-full max-w-[920px] flex-1 flex-col">
-                  <div className="flex items-center justify-between pb-space-8">
-                    <span className="cdx-type-body-medium text-text-secondary">{activeFilters ? `${activeFilters} aktiv` : 'Keine Filter gesetzt'}</span>
-                    <button
-                      type="button"
-                      disabled={!activeFilters}
-                      onClick={() => setFilters(noFilters)}
-                      className="cursor-pointer border-0 bg-transparent p-space-0 text-[14px] font-medium leading-[20px] text-text-primary underline disabled:cursor-default disabled:text-text-disabled disabled:no-underline"
-                    >
-                      Zurücksetzen
-                    </button>
-                  </div>
+                  {/* Erste Zeile: Sortierung (links die Zahl der aktiven Filter). */}
+                  <section aria-label="Sortieren nach" className="flex flex-wrap items-center justify-between gap-space-12 pb-space-16">
+                    <div className="flex items-center gap-space-12">
+                      <h3 className="m-0 font-headline text-[16px] font-extrabold leading-[20px] text-text-primary">Sortieren nach</h3>
+                      <SortPill className="!h-space-48 !pl-space-16 !text-[14px] !leading-[20px]" prefix="" value={sort} onChange={(event) => setSort(event.target.value)} options={SORT_OPTIONS} />
+                    </div>
+                    <span className="cdx-type-body-medium text-text-secondary">{activeFilters ? `${activeFilters} Filter aktiv` : 'Keine Filter gesetzt'}</span>
+                  </section>
                   <div className="flex flex-col sm:grid sm:grid-cols-3 sm:gap-x-space-32 sm:border-0 sm:border-t sm:border-solid sm:border-border-subtle">
                     {FILTER_GROUPS.map(([group, options]) => (
                       <section key={group} aria-label={group} className="flex flex-col gap-space-8 border-0 border-t border-solid border-border-subtle py-space-24 sm:border-t-0 sm:py-space-16">
@@ -1503,13 +1510,19 @@ export function Experiences() {
                         </div>
                       </section>
                     ))}
-                    <section aria-label="Sortieren nach" className="flex flex-col gap-space-12 border-0 border-t border-solid border-border-subtle py-space-24 sm:col-span-3 sm:flex-row sm:items-center sm:py-space-16">
-                      <h3 className="m-0 font-headline text-[16px] font-extrabold leading-[20px] text-text-primary">Sortieren nach</h3>
-                      <SortPill className="self-start !h-space-48 !pl-space-16 !text-[14px] !leading-[20px]" prefix="" value={sort} onChange={(event) => setSort(event.target.value)} options={SORT_OPTIONS} />
-                    </section>
                   </div>
-                  <div className="sticky bottom-space-0 mt-auto flex justify-end bg-bg-surface pb-space-8 pt-space-12">
-                    <Button size="lg" className="w-full justify-center sm:w-auto" onClick={() => setSheetOpen(false)}>
+                  {/* Fuß: links „Filter zurücksetzen", rechts der Button mit Pfeil. */}
+                  <div className="sticky bottom-space-0 mt-auto flex items-center justify-between gap-space-12 bg-bg-surface pb-space-8 pt-space-12">
+                    <button
+                      type="button"
+                      disabled={!activeFilters}
+                      onClick={() => setFilters(noFilters)}
+                      className="shrink-0 cursor-pointer border-0 bg-transparent p-space-0 cdx-type-label-button-m text-text-primary underline underline-offset-4 disabled:cursor-default disabled:text-text-disabled disabled:no-underline"
+                    >
+                      <span className="max-sm:hidden">Filter zurücksetzen</span>
+                      <span className="sm:hidden">Zurücksetzen</span>
+                    </button>
+                    <Button size="lg" className="min-w-0 justify-center max-sm:!px-space-16 max-sm:!text-[14px]" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => setSheetOpen(false)}>
                       {resultCount} Angebote anzeigen
                     </Button>
                   </div>
