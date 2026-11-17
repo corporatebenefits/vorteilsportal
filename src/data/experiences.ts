@@ -156,7 +156,6 @@ export const experienceShops: [string, string, string][] = [
 
 export type ExperienceType = 'Alles' | 'Erlebnisse' | 'Hotels' | 'Events';
 export const experienceTypes: ExperienceType[] = ['Alles', 'Erlebnisse', 'Hotels', 'Events'];
-export const experienceChips = ['Mit Kindern', 'Unter 50 €', 'Drinnen'];
 /** Schlüssel, Titel, Zeile, Anzahl (bezogen auf Berlin) */
 export const experienceThemes: [string, string, string, number][] = [
   ['musicals', 'Musicals und Shows', 'Große Bühnen, kleine Varietés und Premieren.', 38],

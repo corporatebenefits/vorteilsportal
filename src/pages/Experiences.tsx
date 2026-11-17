@@ -1,12 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Chip, DiscountBadge, Icon, IconButton, OfferSpecial, Rating, SegmentedControl } from '@cb/ui';
+import { Button, Chip, DiscountBadge, FilterPill, Icon, IconButton, OfferSpecial, Rating, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
 import { hashHref, paths } from '../lib/paths';
 import {
   experienceBannerCities,
-  experienceChips,
   experienceCityChoices,
   experienceCityHotels,
   experienceQuickCities,
@@ -456,7 +455,17 @@ export function Experiences() {
   }, [cityName]);
   const [focus, setFocus] = useState(false);
   const [type, setType] = useState<ExperienceType>('Alles');
-  const [chips, setChips] = useState<Record<string, boolean>>({});
+  // Filter der Leiste: Preis, Kategorie, Tageszeit (je Mehrfachauswahl).
+  const [filters, setFilters] = useState<Record<'Preis' | 'Kategorie' | 'Tageszeit', string[]>>({ Preis: [], Kategorie: [], Tageszeit: [] });
+  const toggleFilter = (group: 'Preis' | 'Kategorie' | 'Tageszeit', value: string) =>
+    setFilters((state) => ({ ...state, [group]: state[group].includes(value) ? state[group].filter((entry) => entry !== value) : [...state[group], value] }));
+  const cat = (name: string) => filters.Kategorie.length === 0 || filters.Kategorie.includes(name);
+  const priceOk = (price?: string) => {
+    if (filters.Preis.length === 0) return true;
+    if (!price) return false;
+    const value = Number(price.replace(/[^0-9,]/g, '').replace(',', '.'));
+    return filters.Preis.some((range) => (range === 'bis 25 €' ? value <= 25 : range === '25 bis 50 €' ? value > 25 && value <= 50 : range === '50 bis 100 €' ? value > 50 && value <= 100 : value > 100));
+  };
   const [saved, setSaved] = useState<Record<string, boolean>>({});
   const themesRef = useRef<HTMLElement>(null);
   // Höhe der Navigation (Kopfzeile + Kategorie-Zeile): Um sie rückt die Bühne nach oben unter die Navigation.
@@ -522,8 +531,8 @@ export function Experiences() {
     setFocus(false);
     window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
   };
-  const activeChips = Object.values(chips).filter(Boolean).length;
-  const resultCount = Math.round(city.total * SHARE[type] * Math.pow(0.62, activeChips));
+  const share = (selectedCount: number, options: number) => (selectedCount === 0 ? 1 : selectedCount / options);
+  const resultCount = Math.round(city.total * SHARE[type] * share(filters.Preis.length, 4) * share(filters.Kategorie.length, 5) * share(filters.Tageszeit.length, 3));
   const toggle = (id: string) => setSaved((state) => ({ ...state, [id]: !state[id] }));
   const show = { events: type === 'Alles' || type === 'Events', erlebnisse: type === 'Alles' || type === 'Erlebnisse', hotels: type === 'Alles' || type === 'Hotels' };
   const soon = (label: string) => toast({ variant: 'info', description: `„${label}“ ist in dieser Vorschau noch nicht hinterlegt.` });
@@ -718,7 +727,7 @@ export function Experiences() {
     <PageContainer>
       {selected ? (
       <div className="flex flex-col gap-space-44 pt-space-8">
-        {/* Filterleiste: Art der Angebote, Schnellfilter, Trefferzahl und „Alle Filter" zusammengefasst in einer weißen
+        {/* Filterleiste: Art der Angebote, die Filter Preis, Kategorie und Tageszeit sowie rechts die Trefferzahl zusammengefasst in einer weißen
             Leiste. Beim Herunterscrollen dockt sie direkt unter der Kopfnavigation an (sticky). Passt nicht alles in
             eine Zeile (mobil), lässt sich die Leiste seitlich wischen. */}
         <div ref={resultsRef} aria-hidden="true" className="-mb-space-44 h-space-0 scroll-mt-[96px]" />
@@ -735,10 +744,22 @@ export function Experiences() {
             onValueChange={(value) => setType(value as ExperienceType)}
             options={experienceTypes.map((value) => ({ value, label: value }))}
           />
-          {experienceChips.map((label) => (
-            <Chip key={label} size="md" selected={Boolean(chips[label])} onClick={() => setChips((state) => ({ ...state, [label]: !state[label] }))}>
-              {label}
-            </Chip>
+          {(
+            [
+              ['Preis', ['bis 25 €', '25 bis 50 €', '50 bis 100 €', 'über 100 €']],
+              ['Kategorie', ['Shows und Musicals', 'Restaurants', 'Hotels', 'Läden', 'Sehenswürdigkeiten']],
+              ['Tageszeit', ['Vormittag', 'Nachmittag', 'Abend']],
+            ] as const
+          ).map(([group, options]) => (
+            <FilterPill key={group} label={group} count={filters[group].length} panelClassName="!min-w-[240px]">
+              <div className="flex flex-col gap-space-8">
+                {options.map((option) => (
+                  <Chip key={option} size="md" className="justify-start" selected={filters[group].includes(option)} onClick={() => toggleFilter(group, option)}>
+                    {option}
+                  </Chip>
+                ))}
+              </div>
+            </FilterPill>
           ))}
           <p role="status" className="m-0 ml-auto whitespace-nowrap pl-space-8 cdx-type-body-medium text-text-secondary">
             {applied ? (
@@ -756,9 +777,6 @@ export function Experiences() {
               Suche zurücksetzen
             </Button>
           ) : null}
-          <Button variant="secondary" size="sm" onClick={() => soon('Alle Filter')}>
-            Alle Filter
-          </Button>
         </div>
 
         {applied && matchCount === 0 ? (
@@ -818,12 +836,12 @@ export function Experiences() {
         </section>
         )}
 
-        {show.events && city.musicals.some(([title, sub]) => matches(title, sub, 'Show Event Ticket Veranstaltung')) ? (
-          <section aria-label="Musicals und Shows" className="flex flex-col gap-space-16">
+        {show.events && cat('Shows und Musicals') && city.musicals.some(([title, sub]) => matches(title, sub, 'Show Event Ticket Veranstaltung')) ? (
+          <section aria-label="Musicals und Shows" className="flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
             <SectionHead title={`Der Vorhang hebt sich in ${city.name}`} action="Alle Shows ansehen" />
             <Grid cols={4}>
               {city.musicals.map(([title, sub, meta, price, deal], index) => {
-                if (!matches(title, sub, 'Show Event Ticket Veranstaltung')) return null;
+                if (!matches(title, sub, 'Show Event Ticket Veranstaltung') || !priceOk(price)) return null;
                 const id = `${city.key}-mus-${index}`;
                 return (
                   <li key={id}>
@@ -835,12 +853,12 @@ export function Experiences() {
           </section>
         ) : null}
 
-        {show.erlebnisse && experienceDinner.some(([title, sub]) => matches(title, sub, 'Restaurant')) ? (
-          <section aria-label="Best dinner spots" className="flex flex-col gap-space-16">
+        {show.erlebnisse && cat('Restaurants') && experienceDinner.some(([title, sub]) => matches(title, sub, 'Restaurant')) ? (
+          <section aria-label="Best dinner spots" className="flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
             <SectionHead title={`Hier isst ${city.name} am besten`} action="Alle Restaurants ansehen" />
             <Grid cols={4}>
               {experienceDinner.map(([title, sub, price, deal], index) => {
-                if (!matches(title, sub, 'Restaurant')) return null;
+                if (!matches(title, sub, 'Restaurant') || !priceOk(price)) return null;
                 const id = `${city.key}-din-${index}`;
                 return (
                   <li key={id}>
@@ -854,12 +872,12 @@ export function Experiences() {
 
         {show.erlebnisse && !applied ? <DayPlan city={city} onAction={() => openPlan(city.name)} /> : null}
 
-        {show.hotels && hotels.some(([title, sub]) => matches(title, sub, 'Hotel')) ? (
-          <section aria-label="Boutique-Hotels" className="flex flex-col gap-space-16">
+        {show.hotels && cat('Hotels') && hotels.some(([title, sub]) => matches(title, sub, 'Hotel')) ? (
+          <section aria-label="Boutique-Hotels" className="flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
             <SectionHead title="Übernachten mit Charakter" action={`Alle Hotels in ${city.name}`} />
             <Grid cols={3}>
               {(experienceCityHotels[city.key] ?? experienceHotels).map(([title, sub, rating, price, deal, district, address], index) => {
-                if (!matches(title, sub, 'Hotel')) return null;
+                if (!matches(title, sub, 'Hotel') || !priceOk(price)) return null;
                 const id = `${city.key}-hot-${index}`;
                 return (
                   <li key={id}>
@@ -871,7 +889,7 @@ export function Experiences() {
           </section>
         ) : null}
 
-        {show.erlebnisse && experienceShops.some(([title, sub]) => matches(title, sub, 'Laden Shop')) ? (
+        {show.erlebnisse && cat('Läden') && priceOk() && experienceShops.some(([title, sub]) => matches(title, sub, 'Laden Shop')) ? (
           <section aria-label="Besondere Läden" className="flex flex-col gap-space-16">
             <SectionHead title="Shopping abseits der Ketten" text="Manufakturen, Concept Stores und Lieblingsläden, die man nur hier findet." />
             <Grid cols={4}>
@@ -888,12 +906,12 @@ export function Experiences() {
           </section>
         ) : null}
 
-        {show.erlebnisse && city.sights.some(([title, , sub]) => matches(title, sub, 'Sehenswürdigkeit Ticket')) ? (
-          <section aria-label="Sightseeing" className="flex flex-col gap-space-16">
+        {show.erlebnisse && cat('Sehenswürdigkeiten') && city.sights.some(([title, , sub]) => matches(title, sub, 'Sehenswürdigkeit Ticket')) ? (
+          <section aria-label="Sightseeing" className="flex flex-col gap-space-16 [&:not(:has(li))]:hidden">
             <SectionHead title={`Was Sie in ${city.name} gesehen haben sollten`} action="Alle Attraktionen ansehen" />
             <Grid cols={4}>
               {city.sights.map(([title, meta, sub, price, deal], index) => {
-                if (!matches(title, sub, 'Sehenswürdigkeit Ticket')) return null;
+                if (!matches(title, sub, 'Sehenswürdigkeit Ticket') || !priceOk(price)) return null;
                 const id = `${city.key}-sight-${index}`;
                 return (
                   <li key={id}>
