@@ -271,10 +271,10 @@ html[data-nav-hidden] .cb-anchor-bar {
   color: inherit;
 }
 .cb-premium-deal > div > div:last-child {
-  /* Hellerer Ausschnitt des CI-Bilds: der rechte obere Bereich, vergrößert; nur leicht abgedunkelt. */
+  /* Dunkler Ausschnitt des CI-Bilds: der obere Bereich links der Mitte, vergrößert; leicht abgedunkelt. */
   background:
-    linear-gradient(rgba(20, 20, 26, 0.12), rgba(20, 20, 26, 0.12)),
-    var(--cb-premium-bg) 100% 0% / 240% auto no-repeat !important;
+    linear-gradient(rgba(20, 20, 26, 0.2), rgba(20, 20, 26, 0.2)),
+    var(--cb-premium-bg) 30% 0% / 240% auto no-repeat !important;
 }
 .cb-premium-deal > div > div:last-child img {
   object-fit: contain !important;
