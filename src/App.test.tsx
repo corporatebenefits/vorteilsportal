@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { axe } from 'jest-axe';
@@ -101,7 +101,10 @@ describe('Vorteilsportal', () => {
   it('öffnet eine Produktwelt', async () => {
     signIn();
     renderAt('/welt/experience');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Was möchten Sie in Berlin erleben?' })).toBeInTheDocument();
+    // Zuerst die Stadtwahl, danach die Angebote der Stadt.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Wo möchten Sie etwas erleben?' })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: /^Berlin/ })[0]!);
+    expect(screen.getByRole('heading', { level: 1, name: 'Was möchten Sie in Berlin erleben?' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Berlin, wie Sie es mögen' })).toBeInTheDocument();
     // Die Produktzeile der Bibliothek ist ausgeblendet; die Produkte stehen als Chips in der Kategorie-Zeile.
     const chips = within(screen.getByRole('navigation', { name: 'Kategorien' })).getAllByRole('button').map((chip) => chip.textContent);

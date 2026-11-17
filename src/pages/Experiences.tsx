@@ -4,7 +4,9 @@ import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
 import {
   experienceChips,
+  experienceCityChoices,
   experienceCityHotels,
+  experienceQuickCities,
   experienceCities,
   experienceDinner,
   experienceHotels,
@@ -135,14 +137,17 @@ const Grid = ({ children, cols }: { children: ReactNode; cols: 3 | 4 }) => (
 
 /**
  * Produktseite cb Experiences nach dem Prototyp „cb Experiences", umgesetzt mit Tokens und Bausteinen von @cb/ui:
- * Bühne mit Reiseziel-Suche → Filterzeile (Art, Chips, Trefferzahl) → Themenwelten → Musicals und Shows →
+ * Bühne mit Stadtwahl (zuerst wählt der Nutzer eine der 16 Landeshauptstädte, per Suche oder Schnellauswahl; vorher
+ * stehen unter der Bühne nur die Städte zur Wahl) → Filterzeile (Art, Chips, Trefferzahl) → Themenwelten → Musicals und Shows →
  * Restaurants → Redaktionstipp (Tagesplan) → Boutique-Hotels → besondere Läden → Sightseeing → weitere Reiseziele.
  * Die Auswahl „Alles / Erlebnisse / Hotels / Events" blendet die passenden Abschnitte ein.
  */
 export function Experiences() {
   const toast = useToast();
-  const [cityName, setCityName] = useState('Berlin');
-  const [query, setQuery] = useState('Berlin');
+  // Zuerst wählt der Nutzer eine Stadt (Suche oder Schnellauswahl); erst danach erscheinen deren Angebote.
+  const [cityName, setCityName] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
   const [focus, setFocus] = useState(false);
   const [type, setType] = useState<ExperienceType>('Alles');
   const [chips, setChips] = useState<Record<string, boolean>>({});
@@ -162,15 +167,17 @@ export function Experiences() {
     return () => observer.disconnect();
   }, []);
 
-  const city = experienceCities.find((entry) => entry.name === cityName) ?? experienceCities[0]!;
-  const heroImage = experienceImage(`hero-${city.key}`);
+  const selected = experienceCityChoices.find((entry) => entry.name === cityName);
+  const city = selected ?? experienceCities[0]!;
+  // Stadtbild, wenn eines vorliegt – sonst (und vor der Wahl) das CI-Hintergrundbild.
+  const heroImage = (selected ? experienceImage(`hero-${city.key}`) : undefined) ?? ciBackground;
   const pick = (name: string) => {
     setCityName(name);
     setQuery(name);
     setFocus(false);
   };
   const needle = query.trim().toLowerCase();
-  const suggestions = experienceCities.filter((entry) => !needle || query === cityName || entry.name.toLowerCase().includes(needle));
+  const suggestions = experienceCityChoices.filter((entry) => !needle || query === cityName || entry.name.toLowerCase().includes(needle));
   const activeChips = Object.values(chips).filter(Boolean).length;
   const resultCount = Math.round(city.total * SHARE[type] * Math.pow(0.62, activeChips));
   const toggle = (id: string) => setSaved((state) => ({ ...state, [id]: !state[id] }));
@@ -187,23 +194,30 @@ export function Experiences() {
           // Kopfzeile und Kategorie-Zeile): Die Navigation liegt transparent auf dem Bild.
           // Headline, Text und Suche stehen vertikal mittig in der Fläche unter der Navigation.
           style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
-          className="relative isolate mx-auto flex min-h-[560px] w-full flex-col justify-center overflow-hidden bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] pb-space-64 text-text-inverse md:min-h-[680px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:pb-[128px]"
+          className="relative isolate z-[1] mx-auto flex min-h-[560px] w-full flex-col justify-center bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] pb-space-64 text-text-inverse md:min-h-[680px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:pb-[128px]"
         >
-          {heroImage ? <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" /> : null}
+          <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]" />
           <div className="flex flex-col gap-space-24">
             <div className="flex max-w-[820px] flex-col gap-space-12">
-              {city.kicker ? <p className="m-0 cdx-type-label-badge uppercase tracking-[0.14em]">{city.kicker}</p> : null}
-              <h1 className="m-0 cdx-type-heading-h1 text-balance md:!text-[48px] md:!leading-[52px]">Was möchten Sie in {city.name} erleben?</h1>
-              <p className="m-0 max-w-[640px] cdx-type-body-large">{city.line}</p>
+              {selected?.kicker ? <p className="m-0 cdx-type-label-badge uppercase tracking-[0.14em]">{selected.kicker}</p> : null}
+              <h1 className="m-0 cdx-type-heading-h1 text-balance md:!text-[48px] md:!leading-[52px]">
+                {selected ? `Was möchten Sie in ${selected.name} erleben?` : 'Wo möchten Sie etwas erleben?'}
+              </h1>
+              <p className="m-0 max-w-[640px] cdx-type-body-large">
+                {selected
+                  ? selected.line
+                  : 'Wählen Sie zuerst Ihre Stadt – wir zeigen Ihnen dann Shows, Restaurants, Hotels und Sehenswürdigkeiten vor Ort zu Ihren Mitarbeiterkonditionen.'}
+              </p>
             </div>
 
             <div className="relative flex max-w-[680px] flex-col gap-space-8 rounded-24 bg-bg-surface p-space-8 text-text-primary sm:flex-row sm:items-center sm:rounded-pill">
-              <label className="flex min-w-0 flex-1 cursor-text items-center gap-space-12 rounded-pill px-space-16 py-space-8">
+              <label className="flex min-w-0 flex-1 cursor-text items-center gap-space-12 rounded-pill px-space-16 py-space-8 focus-within:shadow-[inset_0_0_0_2px_var(--cdx-color-border-strong)]">
                 <Icon name="location-pin/outline" size="md" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="cdx-type-meta-strong text-text-secondary">Reiseziel</span>
                   <input
+                    ref={inputRef}
                     value={query}
                     onChange={(event) => {
                       setQuery(event.target.value);
@@ -213,7 +227,7 @@ export function Experiences() {
                       event.target.select();
                       setFocus(true);
                     }}
-                    onBlur={() => window.setTimeout(() => (setFocus(false), setQuery(cityName)), 120)}
+                    onBlur={() => window.setTimeout(() => (setFocus(false), setQuery(cityName ?? '')), 120)}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter' && suggestions[0]) {
                         pick(suggestions[0].name);
@@ -221,23 +235,28 @@ export function Experiences() {
                       }
                       if (event.key === 'Escape') event.currentTarget.blur();
                     }}
-                    placeholder="Stadt oder Region eingeben"
+                    placeholder="Stadt suchen, z. B. Berlin"
                     aria-label="Reiseziel"
-                    className="w-full border-0 bg-transparent p-space-0 cdx-type-label-button-l font-semibold text-text-primary outline-none"
+                    className="w-full border-0 bg-transparent p-space-0 cdx-type-label-button-l font-semibold text-text-primary !shadow-none !outline-none !ring-0 focus:!outline-none focus-visible:!outline-none"
+                    style={{ outline: 'none', boxShadow: 'none' }}
                   />
                 </span>
               </label>
               <Button
                 size="lg"
                 iconRight={<Icon name="arrow-right" size="md" />}
-                onClick={() => themesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                onClick={() => {
+                  if (selected) themesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  else if (needle && suggestions[0]) pick(suggestions[0].name);
+                  else inputRef.current?.focus();
+                }}
               >
-                Erlebnisse entdecken
+                {selected ? 'Erlebnisse entdecken' : 'Stadt wählen'}
               </Button>
               {focus && suggestions.length > 0 ? (
                 <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-8 shadow-elevation-overlay">
-                  <p className="m-0 px-space-12 py-space-8 cdx-type-meta-strong text-text-secondary">Beliebte Reiseziele</p>
-                  <ul className="m-0 flex list-none flex-col p-0">
+                  <p className="m-0 px-space-12 py-space-8 cdx-type-meta-strong text-text-secondary">Landeshauptstädte</p>
+                  <ul className="cb-thin-scroll m-0 flex max-h-[264px] list-none flex-col overflow-y-auto p-0">
                     {suggestions.map((entry) => (
                       <li key={entry.name}>
                         <button
@@ -260,7 +279,7 @@ export function Experiences() {
 
             <div className="flex flex-wrap items-center gap-space-8">
               <span className="cdx-type-label-strong">Beliebt</span>
-              {experienceCities.map((entry) => (
+              {experienceCityChoices.filter((entry) => experienceQuickCities.includes(entry.name)).map((entry) => (
                 <button
                   key={entry.name}
                   type="button"
@@ -277,6 +296,7 @@ export function Experiences() {
           </div>
         </section>
     <PageContainer>
+      {selected ? (
       <div className="flex flex-col gap-space-44 pt-space-8">
         {/* Filterzeile: Art der Angebote, Schnellfilter, Trefferzahl. */}
         <div className="flex flex-wrap items-center gap-space-12">
@@ -487,8 +507,9 @@ export function Experiences() {
         <section aria-label="Weitere Reiseziele" className="flex flex-col gap-space-16">
           <SectionHead kicker="Weitere Reiseziele" title="Lust auf eine andere Stadt?" />
           <ul className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-3">
-            {experienceCities
-              .filter((entry) => entry.name !== cityName)
+            {experienceCityChoices
+              .filter((entry) => entry.name !== cityName && experienceQuickCities.includes(entry.name))
+              .slice(0, 3)
               .map((entry) => (
                 <li key={entry.name}>
                   <button
@@ -510,6 +531,40 @@ export function Experiences() {
           </ul>
         </section>
       </div>
+      ) : (
+        // Vor der Stadtwahl: alle wählbaren Städte als Kacheln – ein Klick wählt die Stadt und zeigt ihre Angebote.
+        <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16 pt-space-8">
+          <div className="flex flex-col gap-space-4">
+            <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Reiseziele</p>
+            <h2 id="exp-staedte" className="m-0 cdx-type-heading-h2 text-text-primary">
+              Wählen Sie Ihre Stadt
+            </h2>
+            <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">
+              Erlebnisse gibt es in allen 16 Landeshauptstädten. Nach der Wahl sehen Sie die Angebote vor Ort.
+            </p>
+          </div>
+          <ul className="m-0 grid list-none grid-cols-2 gap-space-12 p-0 sm:grid-cols-3 lg:grid-cols-4">
+            {experienceCityChoices.map((entry) => (
+              <li key={entry.name}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    pick(entry.name);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="group flex h-full w-full cursor-pointer items-center justify-between gap-space-8 rounded-24 border-0 bg-bg-surface p-space-16 text-left hover:shadow-elevation-overlay"
+                >
+                  <span className="flex min-w-0 flex-col gap-space-4">
+                    <span className="cdx-type-heading-h3 text-text-primary">{entry.name}</span>
+                    <span className="cdx-type-body-small text-text-secondary">{entry.total} Angebote</span>
+                  </span>
+                  <Icon name="arrow-right" size="md" className="shrink-0 text-text-primary" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </PageContainer>
     </>
   );

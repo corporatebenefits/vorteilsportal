@@ -179,3 +179,58 @@ export const experienceCityHotels: Record<string, [string, string, string, strin
     ['Hotel Oderberger', 'Übernachten im historischen Stadtbad, mit Schwimmhalle.', '4,6', '149,00 €', '−30 %', 'Prenzlauer Berg'],
   ],
 };
+
+/**
+ * Weitere Landeshauptstädte: Name, Bundesland, Angebotszahl, vier Stadtteile, Leitzeile und vier Sehenswürdigkeiten
+ * (Titel, Ort). Shows und Tagesplan entstehen daraus nach einem gemeinsamen Muster.
+ */
+const moreCapitals: [string, string, number, [string, string, string, string], string, [string, string][]][] = [
+  ['Stuttgart', 'Baden-Württemberg', 356, ['Mitte', 'West', 'Bad Cannstatt', 'Süd'], 'Kessel, Kultur und Automobilgeschichte', [['Mercedes-Benz Museum', 'Bad Cannstatt'], ['Fernsehturm Stuttgart', 'Degerloch'], ['Staatsgalerie', 'Mitte'], ['Wilhelma', 'Bad Cannstatt']]],
+  ['Düsseldorf', 'Nordrhein-Westfalen', 342, ['Altstadt', 'Carlstadt', 'MedienHafen', 'Flingern'], 'Rhein, Kunst und Königsallee', [['Rheinturm', 'MedienHafen'], ['Kunstsammlung K20', 'Altstadt'], ['Schifffahrt auf dem Rhein', 'Ab Burgplatz'], ['Schloss Benrath', 'Benrath']]],
+  ['Dresden', 'Sachsen', 318, ['Altstadt', 'Neustadt', 'Blasewitz', 'Striesen'], 'Barock, Elbe und große Oper', [['Frauenkirche mit Kuppelaufstieg', 'Altstadt'], ['Grünes Gewölbe', 'Residenzschloss'], ['Zwinger', 'Altstadt'], ['Dampferfahrt auf der Elbe', 'Ab Terrassenufer']]],
+  ['Hannover', 'Niedersachsen', 264, ['Mitte', 'List', 'Linden', 'Südstadt'], 'Gärten, Maschsee und Messe', [['Herrenhäuser Gärten', 'Herrenhausen'], ['Erlebnis-Zoo Hannover', 'Zoo'], ['Kuppelaufzug im Neuen Rathaus', 'Mitte'], ['Sprengel Museum', 'Am Maschsee']]],
+  ['Bremen', 'Bremen', 221, ['Altstadt', 'Viertel', 'Schnoor', 'Überseestadt'], 'Hanse, Weser und Stadtmusikanten', [['Rathaus und Roland', 'Altstadt'], ['Universum Bremen', 'Horn-Lehe'], ['Böttcherstraße mit Führung', 'Altstadt'], ['Weserfahrt', 'Ab Martinianleger']]],
+  ['Wiesbaden', 'Hessen', 187, ['Mitte', 'Westend', 'Nordost', 'Biebrich'], 'Kurstadt, Thermen und Rheingau', [['Kaiser-Friedrich-Therme', 'Mitte'], ['Nerobergbahn', 'Nordost'], ['Kurhaus mit Führung', 'Mitte'], ['Schloss Biebrich', 'Biebrich']]],
+  ['Mainz', 'Rheinland-Pfalz', 176, ['Altstadt', 'Neustadt', 'Oberstadt', 'Gonsenheim'], 'Dom, Wein und Gutenberg', [['Gutenberg-Museum', 'Altstadt'], ['Mainzer Dom', 'Altstadt'], ['Chagall-Fenster in St. Stephan', 'Oberstadt'], ['Weinprobe am Rhein', 'Altstadt']]],
+  ['Kiel', 'Schleswig-Holstein', 158, ['Altstadt', 'Düsternbrook', 'Gaarden', 'Schilksee'], 'Förde, Segel und Meerluft', [['Hafenrundfahrt auf der Förde', 'Ab Bahnhofsbrücke'], ['Marine-Ehrenmal Laboe', 'Laboe'], ['Schifffahrtsmuseum', 'Altstadt'], ['Aquarium GEOMAR', 'Düsternbrook']]],
+  ['Magdeburg', 'Sachsen-Anhalt', 142, ['Altstadt', 'Stadtfeld', 'Buckau', 'Werder'], 'Dom, Elbe und Hundertwasser', [['Magdeburger Dom', 'Altstadt'], ['Grüne Zitadelle mit Führung', 'Altstadt'], ['Elbauenpark mit Jahrtausendturm', 'Herrenkrug'], ['Wasserstraßenkreuz', 'Hohenwarthe']]],
+  ['Erfurt', 'Thüringen', 149, ['Altstadt', 'Andreasviertel', 'Brühl', 'Löbervorstadt'], 'Mittelalter, Dom und Krämerbrücke', [['Krämerbrücke mit Führung', 'Altstadt'], ['Erfurter Dom', 'Domplatz'], ['Zitadelle Petersberg', 'Petersberg'], ['egapark', 'Hochheim']]],
+  ['Potsdam', 'Brandenburg', 203, ['Innenstadt', 'Holländisches Viertel', 'Babelsberg', 'Berliner Vorstadt'], 'Schlösser, Parks und Filmgeschichte', [['Schloss Sanssouci', 'Park Sanssouci'], ['Filmpark Babelsberg', 'Babelsberg'], ['Museum Barberini', 'Innenstadt'], ['Schlösserrundfahrt', 'Ab Lange Brücke']]],
+  ['Schwerin', 'Mecklenburg-Vorpommern', 118, ['Altstadt', 'Schelfstadt', 'Paulsstadt', 'Zippendorf'], 'Schloss, Seen und Residenzflair', [['Schweriner Schloss', 'Schlossinsel'], ['Staatliches Museum', 'Alter Garten'], ['Schifffahrt auf dem Schweriner See', 'Ab Schlossbucht'], ['Schweriner Dom mit Turm', 'Altstadt']]],
+  ['Saarbrücken', 'Saarland', 124, ['St. Johann', 'Alt-Saarbrücken', 'Nauwieser Viertel', 'St. Arnual'], 'Saar, Barock und Savoir-vivre', [['Saarbrücker Schloss', 'Alt-Saarbrücken'], ['Ludwigskirche', 'Alt-Saarbrücken'], ['Moderne Galerie', 'St. Johann'], ['Völklinger Hütte', 'Völklingen']]],
+];
+const sightExtras: [string, string, string][] = [
+  ['Ca. 2 Stunden', '14,00 €', '−15 %'],
+  ['1,5 Stunden', '12,00 €', '−10 %'],
+  ['2 Stunden', '16,00 €', '−20 %'],
+  ['Halbtägig', '19,00 €', '−10 %'],
+];
+for (const [name, state, total, districts, theme, sights] of moreCapitals) {
+  experienceCities.push({
+    name,
+    key: name.toLowerCase().replace(/[^a-z]/g, ''),
+    kicker: state,
+    line: `${theme} — entdecken Sie die besten Erlebnisse, Hotels und Events in ${name} zu Ihren Mitarbeiterkonditionen.`,
+    meta: `${state} · ${total} Angebote`,
+    districts,
+    total,
+    musicals: [
+      ['Musical-Abend', `Theater in ${name}`, 'Fr. und Sa. 19:30 Uhr', '45,00 €', '−20 %'],
+      ['Varieté-Show', `Varieté ${name}`, 'Mi. bis So.', '39,00 €', '−15 %'],
+      ['Klassik-Konzert', `Konzertsaal ${name}`, '29. November', '35,00 €', '−10 %'],
+      ['Comedy und Kabarett', `Kleinkunstbühne ${districts[1]}`, 'Do. 20:00 Uhr', '24,00 €', '−25 %'],
+    ],
+    sights: sights.map(([title, place], index) => [title, sightExtras[index]![0], place, sightExtras[index]![1], sightExtras[index]![2]]),
+    day: [
+      ['09:30', sights[0]![0], `Der Tag beginnt früh: ${sights[0]![1]}, bevor es voll wird.`],
+      ['12:30', `Mittag in ${districts[1]}`, 'Regionale Küche und kleine Lokale, die man als Gast leicht übersieht.'],
+      ['15:00', sights[2]![0], `Am Nachmittag: ${sights[2]![1]}, mit Zeit für einen Kaffee danach.`],
+      ['19:30', 'Abend auf der Bühne', `Musical, Varieté oder Konzert – der Tag endet mit Applaus in ${name}.`],
+    ],
+  });
+}
+
+/** Wählbare Städte: die 16 Landeshauptstädte (Wien bleibt als Datensatz erhalten, steht aber nicht zur Wahl). */
+export const experienceCityChoices = experienceCities.filter((city) => city.key !== 'wien');
+/** Schnellauswahl als Chips. */
+export const experienceQuickCities = ['Berlin', 'Hamburg', 'München', 'Stuttgart', 'Düsseldorf', 'Dresden'];
