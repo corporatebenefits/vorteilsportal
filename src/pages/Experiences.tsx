@@ -452,8 +452,11 @@ export function Experiences() {
       <div className="flex flex-col gap-space-44 pt-space-8">
         {/* Filterzeile: Art der Angebote, Schnellfilter, Trefferzahl. */}
         <div ref={resultsRef} className="flex scroll-mt-[96px] flex-wrap items-center gap-space-12">
+          {/* Segmented Control der Bibliothek. Seine Standardfläche hat die Farbe der Seitenfläche und wäre hier
+              unsichtbar – deshalb weiße Fläche (Pille-in-Pille klar erkennbar), Segmente beim Überfahren neutral/100. */}
           <SegmentedControl
             size="sm"
+            className="!bg-bg-surface [&_button:not([data-state=on]):hover]:!bg-neutral-100"
             aria-label="Art der Angebote"
             value={type}
             onValueChange={(value) => setType(value as ExperienceType)}
