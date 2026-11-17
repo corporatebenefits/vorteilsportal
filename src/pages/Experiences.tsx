@@ -1063,17 +1063,25 @@ export function Experiences() {
   const shops: [string, string, string, string?][] = experienceCityShops[city.key] ?? experienceShops;
   // Icon je Art (vorangestellt in den Vorschlägen): Veranstaltung = Kalender, Restaurant = Gäste, Hotel = Nächte,
   // Laden = Einkaufswagen, Sehenswürdigkeit = Standort.
-  const offerItems: { title: string; sub: string; kind: string; icon: 'calendar/outline' | 'guests' | 'nights' | 'shopping-cart' | 'location-pin/outline' }[] = [
-    ...city.musicals.map(([title, sub]) => ({ title, sub, kind: 'Show Event Ticket Veranstaltung', icon: 'calendar/outline' as const })),
-    ...experienceDinner.map(([title, sub]) => ({ title, sub, kind: 'Restaurant', icon: 'guests' as const })),
-    ...hotels.map(([title, sub]) => ({ title, sub, kind: 'Hotel', icon: 'nights' as const })),
-    ...shops.map(([title, sub]) => ({ title, sub, kind: 'Laden Shop', icon: 'shopping-cart' as const })),
-    ...city.sights.map(([title, , sub]) => ({ title, sub, kind: 'Sehenswürdigkeit Ticket', icon: 'location-pin/outline' as const })),
+  const offerItems: { id: string; title: string; sub: string; kind: string; icon: 'calendar/outline' | 'guests' | 'nights' | 'shopping-cart' | 'location-pin/outline' }[] = [
+    ...city.musicals.map(([title, sub], index) => ({ id: `${city.key}-mus-${index}`, title, sub, kind: 'Show Event Ticket Veranstaltung', icon: 'calendar/outline' as const })),
+    ...experienceDinner.map(([title, sub], index) => ({ id: `${city.key}-din-${index}`, title, sub, kind: 'Restaurant', icon: 'guests' as const })),
+    ...hotels.map(([title, sub], index) => ({ id: `${city.key}-hot-${index}`, title, sub, kind: 'Hotel', icon: 'nights' as const })),
+    ...shops.map(([title, sub], index) => ({ id: `${city.key}-shop-${index}`, title, sub, kind: 'Laden Shop', icon: 'shopping-cart' as const })),
+    ...city.sights.map(([title, , sub], index) => ({ id: `${city.key}-sight-${index}`, title, sub, kind: 'Sehenswürdigkeit Ticket', icon: 'location-pin/outline' as const })),
   ];
   // Titel und Unterzeile: Teilwort genügt; die Art (Show, Hotel …) zählt nur ab dem Wortanfang („ho" findet Hotels, nicht „Show").
   const hits = (text: string, title: string, sub: string, kind: string) =>
     !text || `${title} ${sub}`.toLowerCase().includes(text) || kind.toLowerCase().split(' ').some((word) => word.startsWith(text));
-  const offerSuggestions = offerItems.filter((item) => hits(needle, item.title, item.sub, item.kind)).slice(0, 7);
+  const offerSuggestions = offerItems.filter((item) => hits(needle, item.title, item.sub, item.kind)).slice(0, 6);
+  // Ohne Eingabe: eine Auswahl echter Angebote (je Art das erste) unter den Bereichen.
+  const featuredOffers = ['mus-0', 'din-0', 'hot-0', 'sight-1'].map((key) => offerItems.find((item) => item.id === `${city.key}-${key}`)).filter((item) => item !== undefined);
+  const openOffer = (id: string) => {
+    setFocus(false);
+    inputRef.current?.blur();
+    setParams({ stadt: city.name, angebot: id });
+    window.scrollTo({ top: 0 });
+  };
   // Bereiche der Stadt als Vorschläge bei leerem Suchfeld: Ein Klick setzt den Kategorie-Filter bzw. öffnet den Tagesplan.
   const showArea = (category: string) => {
     setFilters((state) => ({ ...state, Kategorie: [category] }));
@@ -1259,44 +1267,75 @@ export function Experiences() {
               >
                 {selected ? 'Suchen' : 'Stadt wählen'}
               </Button>
-              {focus && selected && (needle ? offerSuggestions.length > 0 : true) ? (
-                // Vorschläge als Kacheln: farbiges Icon-Feld, Titel und kurze Beschreibung – zweispaltig, ohne Trennlinien;
-                // reicht die Breite nicht (unter 760 px), stehen die Vorschläge untereinander. Ohne Eingabe die Bereiche
-                // der Stadt, beim Tippen die passenden Angebote.
-                <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-8 text-text-primary shadow-elevation-overlay max-sm:static max-sm:mt-space-0 max-sm:min-h-0 max-sm:flex-1 max-sm:overflow-y-auto max-sm:shadow-none">
-                  <ul className="cb-thin-scroll m-0 grid list-none grid-cols-1 gap-x-space-8 p-0 sm:max-h-[420px] sm:grid-cols-2 sm:overflow-y-auto">
-                    {(needle
-                      ? offerSuggestions.map((item) => ({
-                          key: `${item.kind}-${item.title}`,
-                          title: item.title,
-                          text: item.sub,
-                          icon: item.icon,
-                          tone: SUGGEST_TONES[item.icon],
-                          run: () => search(item.title),
-                        }))
-                      : suggestAreas.map((area) => ({ ...area, key: area.title, tone: SUGGEST_TONES[area.icon] }))
-                    ).map((item) => (
-                      // Ohne Trennlinien zwischen den Vorschlägen.
-                      <li key={item.key}>
-                        <button
-                          type="button"
-                          onMouseDown={(event) => {
-                            event.preventDefault();
-                            item.run();
-                          }}
-                          className="flex w-full cursor-pointer items-start gap-space-12 rounded-16 border-0 bg-transparent p-space-12 text-left hover:bg-bg-hover"
-                        >
-                          <span className="flex h-space-44 w-space-44 shrink-0 items-center justify-center rounded-12" style={{ background: item.tone.bg, color: item.tone.fg }}>
-                            <Icon name={item.icon} size="lg" />
-                          </span>
-                          <span className="flex min-w-0 flex-col gap-space-4">
-                            <span className="cdx-type-label-strong !text-[16px] !leading-[20px] text-text-primary">{item.title}</span>
-                            <span className="cdx-type-body-medium text-text-secondary">{item.text}</span>
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+              {focus && selected ? (
+                // Vorschläge in zwei Gruppen: oben die Bereiche als Kacheln (farbiges Icon-Feld, Titel, Beschreibung; beim
+                // Tippen nur die passenden), darunter echte Angebote mit Bild, Name und Ort – ein Klick öffnet die
+                // Angebotsdetailseite. Zweispaltig; unter 760 px untereinander.
+                <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-8 text-text-primary shadow-elevation-overlay max-sm:static max-sm:mt-space-0 max-sm:min-h-0 max-sm:flex-1 max-sm:overflow-y-auto max-sm:shadow-none sm:max-h-[520px] sm:overflow-y-auto">
+                  {(() => {
+                    const areas = suggestAreas.filter((area) => !needle || `${area.title} ${area.text}`.toLowerCase().split(/[^a-zäöüß]+/).some((word) => word.startsWith(needle)));
+                    const list = needle ? offerSuggestions : featuredOffers;
+                    return (
+                      <>
+                        {areas.length > 0 ? (
+                          <ul className="m-0 grid list-none grid-cols-1 gap-x-space-8 p-0 sm:grid-cols-2">
+                            {areas.map((item) => (
+                              <li key={item.title}>
+                                <button
+                                  type="button"
+                                  onMouseDown={(event) => {
+                                    event.preventDefault();
+                                    item.run();
+                                  }}
+                                  className="flex w-full cursor-pointer items-start gap-space-12 rounded-16 border-0 bg-transparent p-space-12 text-left hover:bg-bg-hover"
+                                >
+                                  <span className="flex h-space-44 w-space-44 shrink-0 items-center justify-center rounded-12" style={{ background: SUGGEST_TONES[item.icon].bg, color: SUGGEST_TONES[item.icon].fg }}>
+                                    <Icon name={item.icon} size="lg" />
+                                  </span>
+                                  <span className="flex min-w-0 flex-col gap-space-4">
+                                    <span className="cdx-type-label-strong !text-[16px] !leading-[20px] text-text-primary">{item.title}</span>
+                                    <span className="cdx-type-body-medium text-text-secondary">{item.text}</span>
+                                  </span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                        {list.length > 0 ? (
+                          <>
+                            <p className="m-0 px-space-12 pb-space-4 pt-space-12 cdx-type-meta-strong text-text-secondary">
+                              {needle ? `Angebote in ${city.name}` : `Beliebte Angebote in ${city.name}`}
+                            </p>
+                            <ul className="m-0 grid list-none grid-cols-1 gap-x-space-8 p-0 sm:grid-cols-2">
+                              {list.map((item) => (
+                                <li key={item.id}>
+                                  <button
+                                    type="button"
+                                    onMouseDown={(event) => {
+                                      event.preventDefault();
+                                      openOffer(item.id);
+                                    }}
+                                    className="flex w-full cursor-pointer items-center gap-space-12 rounded-16 border-0 bg-transparent p-space-12 text-left hover:bg-bg-hover"
+                                  >
+                                    <img src={planImage(city, item.id)} alt="" loading="lazy" className="h-space-44 w-[66px] shrink-0 rounded-8 object-cover" />
+                                    <span className="flex min-w-0 flex-col">
+                                      <span className="truncate cdx-type-label-strong text-text-primary">{item.title}</span>
+                                      <span className="truncate cdx-type-body-small text-text-secondary">
+                                        {item.kind.split(' ')[0]} · {item.sub}
+                                      </span>
+                                    </span>
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        ) : null}
+                        {needle && areas.length === 0 && list.length === 0 ? (
+                          <p className="m-0 p-space-12 cdx-type-body-medium text-text-secondary">Keine Vorschläge zu „{query.trim()}“. Mit Enter suchen Sie in allen Angeboten.</p>
+                        ) : null}
+                      </>
+                    );
+                  })()}
                 </div>
               ) : null}
               {focus && !selected && suggestions.length > 0 ? (
