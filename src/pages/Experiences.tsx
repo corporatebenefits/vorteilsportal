@@ -4,6 +4,7 @@ import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
 import {
   experienceChips,
+  experienceCityHotels,
   experienceCities,
   experienceDinner,
   experienceHotels,
@@ -98,9 +99,10 @@ function ExperienceCard({
       ) : null}
       <div className="flex flex-1 flex-col gap-space-8 p-space-16">
         {image ? null : (
-          <div className="flex items-center justify-between gap-space-8">
-            <DiscountBadge discount={deal} size="sm" border="white" />
+          // Ohne Bild: Merken links, der Discount groß ganz rechts am Kartenrand – wie bei den Karten mit Bild.
+          <div className="-mr-space-16 flex items-center justify-between gap-space-8">
             {bookmark}
+            <DiscountBadge discount={deal} size="lg" border="white" />
           </div>
         )}
         <p className="m-0 flex items-center gap-space-4 cdx-type-meta-strong text-text-secondary">
@@ -438,11 +440,11 @@ export function Experiences() {
           <section aria-label="Boutique-Hotels" className="flex flex-col gap-space-16">
             <SectionHead kicker="Boutique-Hotels" title="Übernachten mit Charakter" action={`Alle Hotels in ${city.name}`} />
             <Grid cols={3}>
-              {experienceHotels.map(([title, sub, rating, price, deal], index) => {
+              {(experienceCityHotels[city.key] ?? experienceHotels).map(([title, sub, rating, price, deal, district], index) => {
                 const id = `${city.key}-hot-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={experienceImage(id)} deal={deal} metaIcon="location-pin/outline" meta={city.districts[index]!} title={title} sub={sub} price={price} priceNote="pro Nacht" rating={rating} saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={experienceImage(id)} deal={deal} metaIcon="location-pin/outline" meta={district ?? city.districts[index]!} title={title} sub={sub} price={price} priceNote="pro Nacht" rating={rating} saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}

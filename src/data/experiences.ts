@@ -167,3 +167,15 @@ export const experienceThemes: [string, string, string, number][] = [
   ['shops', 'Besondere Läden', 'Manufakturen und Concept Stores.', 33],
 ];
 export const experienceMoreThemes = ['Comedy und Kabarett', 'Museen', 'Rooftop-Bars', 'Wellness und Spa', 'Familienausflüge', 'Nachtleben', 'Stadtführungen'];
+
+/**
+ * Einzelne Hotels je Stadt (Titel, Unterzeile, Bewertung, Preis, Vorteil, Stadtteil); Städte ohne Eintrag zeigen
+ * die allgemeinen Hoteltypen aus `experienceHotels`.
+ */
+export const experienceCityHotels: Record<string, [string, string, string, string, string, string][]> = {
+  berlin: [
+    ['Hotel Adlon Kempinski', 'Grandhotel am Pariser Platz, direkt am Brandenburger Tor.', '4,8', '329,00 €', '−20 %', 'Mitte'],
+    ['Hotel Zoo Berlin', 'Design-Hotel am Kurfürstendamm mit Dachterrasse.', '4,7', '189,00 €', '−25 %', 'Charlottenburg'],
+    ['Hotel Oderberger', 'Übernachten im historischen Stadtbad, mit Schwimmhalle.', '4,6', '149,00 €', '−30 %', 'Prenzlauer Berg'],
+  ],
+};
