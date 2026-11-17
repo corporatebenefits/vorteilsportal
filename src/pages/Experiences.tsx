@@ -343,6 +343,8 @@ const ENTRIES: Record<EntryKey, { label: string; title: string; text: string; fi
     category: 'Läden',
   },
 };
+/** Weitere Tagespläne auf dem Start (unter dem Berliner Plan), auf weißer Fläche. */
+const DAY_PLAN_CITIES = ['Hamburg'];
 /** Städte, deren Angebote die redaktionellen Reihen der Einstiege zeigen. */
 const ENTRY_CITIES = ['Berlin', 'Hamburg', 'München', 'Frankfurt'];
 
@@ -2153,8 +2155,8 @@ export function Experiences() {
           city={experienceCityChoices[0]!}
           onAction={() => openPlan(experienceCityChoices[0]!.name)}
         />
-        {/* Darunter dieselbe Karte auf weißer Fläche und ohne Reiter für Hamburg und Frankfurt. */}
-        {['Hamburg', 'Frankfurt'].map((name) => {
+        {/* Darunter dieselbe Karte auf weißer Fläche und ohne Reiter für weitere Städte. */}
+        {DAY_PLAN_CITIES.map((name) => {
           const entry = experienceCityChoices.find((candidate) => candidate.name === name);
           return entry ? (
             <DayPlan
