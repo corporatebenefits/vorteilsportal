@@ -6,7 +6,8 @@ import { Icon } from '@cb/ui';
  */
 export function OfferNote({ subject }: { subject: string }) {
   return (
-    <div role="note" className="flex items-start gap-space-12 rounded-16 bg-neutral-100 p-space-12">
+    // Die graue Fläche läuft von Rand zu Rand der Seitenleiste (negativer Außenabstand = deren Innenabstand), ohne Radius.
+    <div role="note" className="-mx-space-16 flex items-start gap-space-12 bg-neutral-100 px-space-16 py-space-16">
       <Icon name="headset" size="lg" className="mt-[2px] shrink-0 text-text-primary" />
       <span className="flex min-w-0 flex-col gap-space-4">
         <span className="cdx-type-label-strong text-text-primary">Fragen zum Angebot von {subject}?</span>

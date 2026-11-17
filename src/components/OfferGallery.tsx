@@ -55,7 +55,9 @@ export function OfferGallery({
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-        <figure className="relative m-0 aspect-[16/9] min-w-0 overflow-hidden rounded-24 bg-bg-surface">
+        {/* Gibt es nur ein Bild, steht es kleiner (höchstens 400 breit) links – rechts bleibt Weißraum. So nimmt es nicht
+            die ganze Breite ein und wird nicht über seine Auflösung hinaus vergrößert. */}
+        <figure className={`relative m-0 aspect-[16/9] min-w-0 overflow-hidden rounded-24 bg-bg-surface ${many ? '' : 'w-full max-w-[400px]'}`}>
           {images.map((src, position) => (
             <img
               key={src}
