@@ -6,6 +6,8 @@ import { Logo, type LogoCompany } from '@cb/ui';
  * ausgenommen (Regelwerk §3.4) – sie stehen in `styles.css` als `--cb-produkt-*`.
  */
 const MARKS: Record<string, { name: string; color: string }> = {
+  // In den Produktwelten führt der Chip zurück ins Vorteilsportal: cb-Signet und „Vorteilsportal" in Jet Black.
+  vorteilsportal: { name: 'Vorteilsportal', color: 'var(--cdx-color-brand-jet-black-300)' },
   experience: { name: 'Experiences', color: 'var(--cb-produkt-tickets)' },
   mystay: { name: 'mystay+', color: 'var(--cb-produkt-mystay)' },
   cars: { name: 'Cars', color: 'var(--cb-produkt-autohaus)' },
