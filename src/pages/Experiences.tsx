@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Chip, DiscountBadge, Icon, IconButton, Rating, SegmentedControl } from '@cb/ui';
+import { Button, Chip, DiscountBadge, Icon, IconButton, OfferSpecial, Rating, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
 import { hashHref, paths } from '../lib/paths';
@@ -19,6 +19,7 @@ import {
   experienceThemes,
   experienceTrips,
   experienceTypes,
+  type ExperienceCity,
   type ExperienceType,
 } from '../data/experiences';
 import { useToast } from '../state/toast';
@@ -140,6 +141,69 @@ function ExperienceCard({
         ) : null}
       </div>
     </article>
+  );
+}
+
+/**
+ * Redaktionstipp „Ein perfekter Tag in {Stadt}" nach dem Prototyp: dunkle Bühne auf dem CI-Hintergrundbild, links große
+ * Überschrift, Text und Button, rechts die vier Stationen mit Hochformat-Bild (4:5), Uhrzeit als Pille auf dem Bild,
+ * Nummer im Kreis und Titel darunter. Statt einer Eyebrow sitzt links oben ein hellblaues Offer-Special
+ * „Redaktionstipp" als Reiter hinter der Karte (Überlappung 27, sichtbar 29 – wie bei den Bannern).
+ */
+function DayPlan({ city, onAction }: { city: ExperienceCity; onAction: () => void }) {
+  return (
+    <div className="flex flex-col">
+      <div className="relative z-0 -mb-[27px] self-start">
+        <OfferSpecial level="medium">Redaktionstipp</OfferSpecial>
+      </div>
+    <section
+      aria-label="Redaktionstipp"
+      className="relative isolate z-[1] grid gap-space-32 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48"
+    >
+      <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(15,15,20,0.35)]" />
+      <div className="flex flex-col justify-between gap-space-24">
+        <div className="flex flex-col gap-space-16">
+          <h2 className="m-0 cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Ein perfekter Tag in {city.name}</h2>
+          <p className="m-0 cdx-type-body-large">
+            Vier Stationen vom ersten Kaffee bis zum letzten Applaus. Jede Station ist einzeln buchbar, mit Ihrem Mitarbeitervorteil.
+          </p>
+        </div>
+        <Button
+          variant="secondary"
+          theme="dark"
+          size="lg"
+          className="self-start"
+          iconRight={<Icon name="arrow-right" size="md" />}
+          onClick={onAction}
+        >
+          Tagesplan ansehen
+        </Button>
+      </div>
+      <ol className="m-0 grid list-none grid-cols-2 gap-space-16 p-0 md:grid-cols-4">
+        {city.day.map(([time, title, text], index) => {
+          const image = experienceImage(`${city.key}-day-${index}`);
+          return (
+            <li key={time} className="flex flex-col gap-space-12">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-24 bg-glass-white-15">
+                {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
+                <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong tabular-nums text-text-primary">
+                  {time} Uhr
+                </span>
+              </div>
+              <h3 className="m-0 flex items-center gap-space-8 cdx-type-heading-h3 !leading-[20px]">
+                <span className="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-pill border border-solid border-glass-white-50 cdx-type-label-strong">
+                  {index + 1}
+                </span>
+                {title}
+              </h3>
+              <p className="m-0 cdx-type-body-medium">{text}</p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+    </div>
   );
 }
 
@@ -580,59 +644,7 @@ export function Experiences() {
           </section>
         ) : null}
 
-        {show.erlebnisse && !applied ? (
-          // Redaktionstipp nach dem Prototyp: dunkle Bühne (hier das CI-Hintergrundbild statt der Jet-Black-Fläche),
-          // links Kicker, große Überschrift, Text und Button, rechts die vier Stationen mit Hochformat-Bild (4:5),
-          // Uhrzeit als Pille auf dem Bild, Nummer im Kreis und Titel darunter.
-          <section
-            aria-label="Redaktionstipp"
-            className="relative isolate grid gap-space-32 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48"
-          >
-            <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(15,15,20,0.35)]" />
-            <div className="flex flex-col justify-between gap-space-24">
-              <div className="flex flex-col gap-space-16">
-                <p className="m-0 cdx-type-label-badge uppercase tracking-[0.14em] text-brand-light-sky-300">Redaktionstipp</p>
-                <h2 className="m-0 cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Ein perfekter Tag in {city.name}</h2>
-                <p className="m-0 cdx-type-body-large">
-                  Vier Stationen vom ersten Kaffee bis zum letzten Applaus. Jede Station ist einzeln buchbar, mit Ihrem Mitarbeitervorteil.
-                </p>
-              </div>
-              <Button
-                variant="secondary"
-                theme="dark"
-                size="lg"
-                className="self-start"
-                iconRight={<Icon name="arrow-right" size="md" />}
-                onClick={() => soon('Tagesplan ansehen')}
-              >
-                Tagesplan ansehen
-              </Button>
-            </div>
-            <ol className="m-0 grid list-none grid-cols-2 gap-space-16 p-0 md:grid-cols-4">
-              {city.day.map(([time, title, text], index) => {
-                const image = experienceImage(`${city.key}-day-${index}`);
-                return (
-                  <li key={time} className="flex flex-col gap-space-12">
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-24 bg-glass-white-15">
-                      {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
-                      <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong tabular-nums text-text-primary">
-                        {time} Uhr
-                      </span>
-                    </div>
-                    <h3 className="m-0 flex items-center gap-space-8 cdx-type-heading-h3 !leading-[20px]">
-                      <span className="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-pill border border-solid border-glass-white-50 cdx-type-label-strong">
-                        {index + 1}
-                      </span>
-                      {title}
-                    </h3>
-                    <p className="m-0 cdx-type-body-medium">{text}</p>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        ) : null}
+        {show.erlebnisse && !applied ? <DayPlan city={city} onAction={() => soon('Tagesplan ansehen')} /> : null}
 
         {show.hotels && hotels.some(([title, sub]) => matches(title, sub, 'Hotel')) ? (
           <section aria-label="Boutique-Hotels" className="flex flex-col gap-space-16">
@@ -784,6 +796,14 @@ export function Experiences() {
             })}
           </ul>
         </section>
+        {/* Auch auf der Startseite von Experiences: der Tagesplan für Berlin; der Button wählt die Stadt. */}
+        <DayPlan
+          city={experienceCityChoices[0]!}
+          onAction={() => {
+            pick(experienceCityChoices[0]!.name);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
         <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
             <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Reiseziele</p>
