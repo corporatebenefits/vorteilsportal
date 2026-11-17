@@ -116,13 +116,12 @@ function ExperienceCard({
             <DiscountBadge discount={deal} size="lg" border="white" />
           </div>
         )}
-        {/* Hotels (mit Bewertung): Name → Sterne → Adresse → Beschreibung. Sonst: Meta-Zeile → Titel → Unterzeile. */}
-        {rating ? null : metaLine}
+        {/* Immer zuerst die Überschrift, dann die weiteren Angaben: (Sterne bei Hotels) → Ort bzw. Termin → Beschreibung. */}
         <h3 className="m-0 cdx-type-heading-h3 !leading-[20px] text-text-primary">{title}</h3>
         {rating ? (
           <Rating readonly size="sm" value={Number(rating.replace(',', '.'))} showValue aria-label={`Bewertung ${rating} von 5`} />
         ) : null}
-        {rating ? metaLine : null}
+        {metaLine}
         <p className="m-0 cdx-type-body-medium text-text-secondary">{sub}</p>
         {price || rating ? (
           // Preis rechts unten in der Ecke der Karte, groß (`heading/h2`); eine Bewertung steht links davon.
@@ -248,6 +247,31 @@ interface PlanOffer {
   note?: string;
 }
 
+/**
+ * Bild eines Angebots auf der Tagesplan-Seite – dort hat jede Karte ein Bild: das eigene Motiv des Angebots, sonst ein
+ * zugeordnetes Motiv der Stadt, sonst ein allgemeines Motiv der Art (Bühne, Restaurant) und zuletzt das CI-Hintergrundbild.
+ */
+const PLAN_IMAGES: Record<string, string> = {
+  'berlin-sight-0': 'stadt-berlin',
+  'berlin-sight-1': 'berlin-day-0',
+  'berlin-sight-2': 'hero-berlin',
+  'berlin-sight-3': 'tw-berlin-sights',
+  'hamburg-sight-0': 'trip-hamburg-hafen',
+  'hamburg-sight-1': 'trip-hamburg-speicherstadt',
+  'hamburg-sight-2': 'stadt-hamburg',
+  'hamburg-sight-3': 'trip-hamburg',
+  'hamburg-mus-0': 'hamburg-day-2',
+  'frankfurt-sight-0': 'frankfurt-day-2',
+  'frankfurt-sight-1': 'frankfurt-day-1',
+  'frankfurt-sight-2': 'frankfurt-day-0',
+  'frankfurt-mus-0': 'frankfurt-day-3',
+};
+function planImage(city: ExperienceCity, id: string): string {
+  const [, kind, index] = id.match(/-(mus|din|sight)-(\d)$/) ?? [];
+  const generic = kind === 'din' ? `berlin-din-${index}` : kind === 'mus' ? (index === '0' ? 'berlin-mus-2' : 'berlin-mus-3') : `stadt-${city.key}`;
+  return experienceImage(id) ?? experienceImage(PLAN_IMAGES[id] ?? '') ?? experienceImage(generic) ?? ciBackground;
+}
+
 /** Angebote der Stadt, die zu einer Station des Tagesplans passen (je Tageszeit zwei bis drei). */
 function planOffers(city: ExperienceCity, part: ReturnType<typeof dayPart>): PlanOffer[] {
   const sight = (index: number): PlanOffer | null => {
@@ -271,13 +295,13 @@ function planOffers(city: ExperienceCity, part: ReturnType<typeof dayPart>): Pla
         ? [dinner(3), dinner(2)]
         : part === 'afternoon'
           ? [sight(2), sight(3)]
-          : [show(0), show(1), dinner(0)];
+          : [show(0), show(1), dinner(city.key === 'berlin' ? 0 : 1)];
   return picks.filter((entry): entry is PlanOffer => entry !== null);
 }
 
 /**
  * Landingpage eines Tagesplans („Ein perfekter Tag in {Stadt}"): redaktionell aufgebaute Content-Seite. Oben die Bühne
- * mit Titel und Einleitung, darunter je Station ein Abschnitt – links Bild, Uhrzeit, Titel, Text und Redaktionstipp,
+ * mit Titel und Einleitung, darunter je Station ein Abschnitt – links Titel, Uhrzeit, Text und Redaktionstipp (ohne Bild),
  * rechts die dazu passenden Angebote der Stadt als Karten (zu einer Station kann es mehrere geben). Am Ende der Weg zu
  * allen Angeboten der Stadt.
  */
@@ -295,9 +319,9 @@ function DayPlanPage({
   onBack: () => void;
 }) {
   const heroImage = experienceImage(`hero-${city.key}`) ?? ciBackground;
-  const stations = city.day.map(([time, title, text], index) => {
+  const stations = city.day.map(([time, title, text]) => {
     const part = dayPart(time);
-    return { time, title, text, part, image: experienceImage(`${city.key}-day-${index}`), offers: planOffers(city, part) };
+    return { time, title, text, part, offers: planOffers(city, part) };
   });
   const offerCount = stations.reduce((sum, station) => sum + station.offers.length, 0);
   return (
@@ -332,20 +356,17 @@ function DayPlanPage({
             {stations.map((station, index) => (
               <li key={station.time}>
                 <article className="grid gap-space-24 rounded-32 bg-bg-surface p-space-16 md:p-space-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
-                  <div className="grid gap-space-16 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)] sm:items-start">
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-24 bg-neutral-100">
-                      {station.image ? <img src={station.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
-                      <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong tabular-nums text-text-primary">
-                        {station.time} Uhr
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-space-12">
-                      <h2 className="m-0 cdx-type-heading-h2 text-balance text-text-primary">
-                        {index + 1}. {station.title}
-                      </h2>
-                      <p className="m-0 cdx-type-body-large text-text-primary">{station.text}</p>
-                      <p className="m-0 cdx-type-body-medium text-text-secondary">{DAY_TIPS[station.part]}</p>
-                    </div>
+                  {/* Links nur Text, die Überschrift zuerst (oben links); kein Leitbild. */}
+                  <div className="flex flex-col gap-space-12">
+                    <h2 className="m-0 cdx-type-heading-h2 text-balance text-text-primary">
+                      {index + 1}. {station.title}
+                    </h2>
+                    <p className="m-0 flex items-center gap-space-4 cdx-type-label-strong tabular-nums text-text-secondary">
+                      <Icon name="alarm" size="sm" />
+                      {station.time} Uhr
+                    </p>
+                    <p className="m-0 cdx-type-body-large text-text-primary">{station.text}</p>
+                    <p className="m-0 cdx-type-body-medium text-text-secondary">{DAY_TIPS[station.part]}</p>
                   </div>
                   <div className="flex flex-col gap-space-12">
                     <h3 className="m-0 cdx-type-label-strong text-text-secondary">
@@ -357,7 +378,7 @@ function DayPlanPage({
                         <li key={offer.id}>
                           <ExperienceCard
                             id={offer.id}
-                            image={experienceImage(offer.id)}
+                            image={planImage(city, offer.id)}
                             deal={offer.deal}
                             metaIcon={offer.icon}
                             meta={offer.meta}
@@ -377,17 +398,25 @@ function DayPlanPage({
             ))}
           </ol>
 
-          <div className="flex flex-col items-center gap-space-16 rounded-32 bg-bg-surface p-space-32 text-center">
-            <h2 className="m-0 cdx-type-heading-h2 text-text-primary">Noch mehr in {city.name} entdecken</h2>
-            <p className="m-0 max-w-[560px] cdx-type-body-medium text-text-secondary">
-              Shows, Restaurants, Hotels und Sehenswürdigkeiten – alle {city.total} Angebote der Stadt zu Ihren Mitarbeiterkonditionen.
-            </p>
-            <Button size="lg" iconRight={<Icon name="arrow-right" size="md" />} onClick={onBack}>
-              Alle Angebote in {city.name}
-            </Button>
-          </div>
         </div>
       </PageContainer>
+
+      {/* Abschluss über die ganze Viewport-Breite auf dem CI-Hintergrundbild: Überschrift in Light Sky Blue, Text weiß,
+          Button Primary im dunklen Theme. Ohne Abstand zum Footer (gleicht dessen oberen Außenabstand aus). */}
+      <section
+        aria-label={`Mehr in ${city.name}`}
+        className="relative isolate -mb-space-32 mt-space-32 flex flex-col items-center gap-space-16 overflow-hidden bg-brand-jet-black-300 px-space-16 py-space-64 text-center text-text-inverse md:py-[88px]"
+      >
+        <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(15,15,20,0.35)]" />
+        <h2 className="m-0 cdx-type-heading-h1 text-balance text-brand-light-sky-300">Noch mehr in {city.name} entdecken</h2>
+        <p className="m-0 max-w-[560px] cdx-type-body-large">
+          Shows, Restaurants, Hotels und Sehenswürdigkeiten – alle {city.total} Angebote der Stadt zu Ihren Mitarbeiterkonditionen.
+        </p>
+        <Button variant="primary" theme="dark" size="lg" iconRight={<Icon name="arrow-right" size="md" />} onClick={onBack}>
+          Alle Angebote in {city.name}
+        </Button>
+      </section>
     </>
   );
 }
