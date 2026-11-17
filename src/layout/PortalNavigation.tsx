@@ -286,6 +286,11 @@ export function PortalNavigation() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [stagePage]);
   const stage = stagePage && !scrolled;
+  useEffect(() => {
+    if (!stagePage) return;
+    document.documentElement.setAttribute("data-experience", "");
+    return () => document.documentElement.removeAttribute("data-experience");
+  }, [stagePage]);
   // Experiences: statt der Suche zeigt die Kopfzeile die gewählte Stadt (erst nach der Wahl) mit „Stadt ändern".
   const experienceCity = stagePage ? params.get("stadt") : null;
   const [cityTarget, setCityTarget] = useState<HTMLElement | null>(null);
@@ -390,7 +395,8 @@ export function PortalNavigation() {
         onProfileClick={() => undefined}
         userName={userName}
       />
-      {navCollapsed ? (
+      {/* cb Experiences: Die Zeile mit Kategorien und Produkten ist vorerst ausgeblendet. */}
+      {navCollapsed && !stagePage ? (
         <CategoryBar
           items={items.map((item) => ({
             id: item.id,

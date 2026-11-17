@@ -430,3 +430,20 @@ header [data-home-logo][data-appendix-layout='beside']::after {
 :root[data-stage] .cb-category-row .cdx-chip svg {
   filter: brightness(0) invert(1);
 }
+
+/* cb Experiences ohne Kategorie-Zeile: Unter der Kopfzeile bleibt die zarte obere Trennlinie über die Content-Breite
+   (auf dem Bild weiß 15 %, auf der weißen Kopfzeile neutral/100). */
+@media (min-width: 1000px) {
+  :root[data-experience] header.cdx-group-nav::after {
+    position: absolute;
+    right: max(32px, calc((100% - var(--cdx-layout-container-max)) / 2));
+    bottom: 0;
+    left: max(32px, calc((100% - var(--cdx-layout-container-max)) / 2));
+    height: 1px;
+    background: var(--cdx-color-neutral-100);
+    content: '';
+  }
+  :root[data-experience][data-stage] header.cdx-group-nav::after {
+    background: rgba(255, 255, 255, 0.15);
+  }
+}
