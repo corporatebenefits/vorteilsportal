@@ -1,4 +1,5 @@
 import { OfferSpecial, Rating, Sidenav, SidebarBookmark, SidebarHinweis } from '@cb/ui';
+import { useEffect, useRef, useState } from 'react';
 import type { Offer } from '../data/offers';
 import { usePortalState } from '../state/portal';
 import { OfferCodes } from './OfferCodes';
@@ -39,21 +40,47 @@ export function OfferBewertung({ offer }: { offer: Offer }) {
  */
 export function DetailSidebar({ offer }: { offer: Offer }) {
   const { isBookmarked, toggleBookmark } = usePortalState();
+  // Die Seitenleiste läuft beim Scrollen mit – aber nur bis zum Ende der „Häufigen Fragen" (`#fragen`), nicht in
+  // den Bereich darunter („Das könnte Ihnen auch gefallen"). Dafür ist der Rahmen, in dem sie andockt, genau so hoch.
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [frameHeight, setFrameHeight] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    const frame = frameRef.current;
+    const end = document.getElementById('fragen');
+    if (!frame || !end) return;
+    const measure = () => {
+      const height = end.getBoundingClientRect().bottom - frame.getBoundingClientRect().top;
+      // Nur am Desktop (ab 1100 px) dockt die Leiste an; darunter steht sie im Inhalt und braucht keinen Rahmen.
+      const desktop = window.matchMedia('(min-width: 1100px)').matches;
+      setFrameHeight(desktop && height > 0 ? Math.round(height) : undefined);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    if (end.parentElement) observer.observe(end.parentElement);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [offer.id]);
   return (
-    <Sidenav
-      // `PageLayout` liefert bereits das `aside`-Landmark; ein zweites darin wäre verschachtelt (axe).
-      role="region"
-      aria-label="Angebot nutzen"
-      // Ohne den 1-px-Rahmen der Bibliothek.
-      // Die Karte wirft einen Schatten nach unten auf die Bewertungsfläche – sie liegt sichtbar darüber.
-      // Desktop: Die Seitenleiste bleibt beim Scrollen unter Kopf- und Kategorie-Zeile im Fenster stehen.
-      className="w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)]"
-      {...(offer.special ? { offerSpecial: <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial> } : {})}
-      footer={<OfferBewertung offer={offer} />}
-    >
-      <OfferCodes offer={offer} />
-      <OfferHinweis offer={offer} />
-      <SidebarBookmark bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
-    </Sidenav>
+    <div ref={frameRef} className="lg:min-h-full" style={frameHeight ? { height: frameHeight, minHeight: 0 } : undefined}>
+      <Sidenav
+        // `PageLayout` liefert bereits das `aside`-Landmark; ein zweites darin wäre verschachtelt (axe).
+        role="region"
+        aria-label="Angebot nutzen"
+        // Ohne den 1-px-Rahmen der Bibliothek.
+        // Die Karte wirft einen Schatten nach unten auf die Bewertungsfläche – sie liegt sichtbar darüber.
+        // Desktop: Die Seitenleiste bleibt beim Scrollen unter Kopf- und Kategorie-Zeile im Fenster stehen.
+        className="w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)]"
+        {...(offer.special ? { offerSpecial: <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial> } : {})}
+        footer={<OfferBewertung offer={offer} />}
+      >
+        <OfferCodes offer={offer} />
+        <OfferHinweis offer={offer} />
+        <SidebarBookmark bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
+      </Sidenav>
+    </div>
   );
 }
