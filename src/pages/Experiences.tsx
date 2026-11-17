@@ -1216,7 +1216,8 @@ export function Experiences() {
             <h2 id="exp-themen" className="m-0 cdx-type-heading-h2 text-text-primary">
               {city.name}, wie Sie es mögen
             </h2>
-            <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">
+            {/* Laufweite höchstens so breit wie die erste Kachel („Musicals und Shows", ein Drittel des Rasters). */}
+            <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary lg:max-w-[calc((100%-32px)/3)]">
               Von der Premiere bis zum Concept Store: kuratiert von unserer Redaktion, mit Vorteilspreisen für Sie.
             </p>
           </div>
