@@ -65,6 +65,7 @@ function ExperienceCard({
   rating,
   saved,
   onToggle,
+  surface = 'white',
 }: {
   id: string;
   image?: string | undefined;
@@ -78,6 +79,9 @@ function ExperienceCard({
   rating?: string;
   saved: boolean;
   onToggle: (id: string) => void;
+  /** Fläche der Karte: weiß (Standard) oder Seitenfläche, wenn die Karte auf einer weißen Fläche liegt. Der Rand des
+   *  Discount-Badges folgt dieser Farbe. */
+  surface?: 'white' | 'canvas';
 }) {
   const bookmark = (
     <IconButton
@@ -96,7 +100,7 @@ function ExperienceCard({
     </p>
   );
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-24 bg-bg-surface">
+    <article className={`flex h-full flex-col overflow-hidden rounded-24 ${surface === 'canvas' ? 'bg-bg-canvas' : 'bg-bg-surface'}`}>
       {image ? (
         // Bildformat wie beim `fullsize-banner` der Bibliothek (316:150).
         <div className="relative aspect-[316/150]">
@@ -104,7 +108,7 @@ function ExperienceCard({
           <span className="absolute right-space-12 top-space-12">{bookmark}</span>
           {/* Discount größer und ganz rechts: Der weiße Rand der Pille schließt mit dem Kartenrand ab. */}
           <span className="absolute bottom-space-0 right-space-0 translate-y-1/2">
-            <DiscountBadge discount={deal} size="lg" border="white" />
+            <DiscountBadge discount={deal} size="lg" border={surface} />
           </span>
         </div>
       ) : null}
@@ -113,7 +117,7 @@ function ExperienceCard({
           // Ohne Bild: Merken links, der Discount groß ganz rechts am Kartenrand – wie bei den Karten mit Bild.
           <div className="-mr-space-16 flex items-center justify-between gap-space-8">
             {bookmark}
-            <DiscountBadge discount={deal} size="lg" border="white" />
+            <DiscountBadge discount={deal} size="lg" border={surface} />
           </div>
         )}
         {/* Immer zuerst die Überschrift, dann die weiteren Angaben: (Sterne bei Hotels) → Ort bzw. Termin → Beschreibung. */}
@@ -373,7 +377,7 @@ function DayPlanPage({
                       {station.offers.length === 1 ? 'Passendes Angebot' : `${station.offers.length} passende Angebote`}
                     </h3>
                     {/* Die Karten liegen auf der Seitenfläche-Farbe, damit sie sich von der weißen Station abheben. */}
-                    <ul className={`m-0 grid list-none gap-space-16 p-0 sm:grid-cols-2 ${station.offers.length > 2 ? 'xl:grid-cols-3' : ''} [&_article]:bg-bg-canvas`}>
+                    <ul className={`m-0 grid list-none gap-space-16 p-0 sm:grid-cols-2 ${station.offers.length > 2 ? 'xl:grid-cols-3' : ''}`}>
                       {station.offers.map((offer) => (
                         <li key={offer.id}>
                           <ExperienceCard
@@ -388,6 +392,7 @@ function DayPlanPage({
                             {...(offer.note ? { priceNote: offer.note } : {})}
                             saved={Boolean(saved[offer.id])}
                             onToggle={onToggle}
+                            surface="canvas"
                           />
                         </li>
                       ))}
