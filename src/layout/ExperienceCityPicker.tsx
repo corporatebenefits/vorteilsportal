@@ -3,7 +3,7 @@ import { Button, Icon } from '@cb/ui';
 import { experienceCityChoices } from '../data/experiences';
 
 /**
- * Stadt-Anzeige der Kopfzeile in cb Experiences (anstelle der Suche): zeigt die gewählte Stadt; ein Klick öffnet
+ * Stadt-Anzeige der Kopfzeile in cb Experiences (anstelle der Suche): zeigt nur die gewählte Stadt (ohne Zusatz „Stadt ändern"; der Pfeil deutet die Auswahl an); ein Klick öffnet
  * die Liste der Städte, um sie zu ändern. Erscheint erst, wenn eine Stadt gewählt ist.
  */
 export function ExperienceCityPicker({ city, stage, onChange, className = '' }: { city: string; stage: boolean; onChange: (name: string) => void; className?: string }) {
@@ -40,10 +40,7 @@ export function ExperienceCityPicker({ city, stage, onChange, className = '' }: 
         onClick={() => setOpen((value) => !value)}
         className="w-full justify-between"
       >
-        <span className="flex min-w-0 items-baseline gap-space-8">
-          <span className="truncate">{city}</span>
-          <span className="cdx-type-body-small font-normal opacity-80">Stadt ändern</span>
-        </span>
+        <span className="truncate">{city}</span>
       </Button>
       {open ? (
         <ul
