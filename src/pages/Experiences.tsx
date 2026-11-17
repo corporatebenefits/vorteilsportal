@@ -720,15 +720,10 @@ export function Experiences() {
         {/* Redaktionelle Städtetrips: große Bildkarten mit Dauer, Titel, Text und vier Stationen aus den Angeboten der
             Stadt (Show, Sehenswürdigkeiten, Restaurant) samt Preis und Vorteil – ein Vorgeschmack auf die Stadt. */}
         <section aria-labelledby="exp-trips" className="flex flex-col gap-space-16">
-          <div className="flex flex-col gap-space-4">
-            <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Redaktionstipp</p>
-            <h2 id="exp-trips" className="m-0 cdx-type-heading-h2 text-text-primary">
-              Städtetrips, die sich lohnen
-            </h2>
-            <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">
-              Unsere Redaktion hat zwei Wochenenden für Sie geplant – jede Station ist einzeln buchbar, mit Ihrem Mitarbeitervorteil.
-            </p>
-          </div>
+          {/* Nur eine werbliche Überschrift – ohne Eyebrow und Unterzeile. */}
+          <h2 id="exp-trips" className="m-0 cdx-type-heading-h2 text-text-primary">
+            Von unserer Redaktion für Sie ausgearbeitet
+          </h2>
           {/* Je Stadt eine Zeile: links Dauer, Titel, Text und Button, rechts die Angebote des Trips als Karten mit Bild,
               Vorteil und Preis (Karussell ab vier Karten) – so ist zu sehen, was einen erwartet. */}
           <ul className="m-0 flex list-none flex-col gap-space-24 p-0">
