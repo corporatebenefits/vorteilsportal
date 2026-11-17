@@ -35,7 +35,7 @@ export function Startseite() {
           <SectionHeader
             as="h1"
             title={user ? `Willkommen, ${user.firstName}!` : "Willkommen!"}
-            lead={`Ihre Mitarbeiterangebote bei ${unternehmen.name} – hier sind die aktuellen Vorteile.`}
+            lead={`Deine Mitarbeiterangebote bei ${unternehmen.name} – hier sind die aktuellen Vorteile.`}
             className="mb-0"
           />
 
