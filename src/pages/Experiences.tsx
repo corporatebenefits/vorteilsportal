@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Chip, DiscountBadge, Icon, IconButton, SegmentedControl } from '@cb/ui';
+import { Button, Chip, DiscountBadge, Icon, IconButton, Rating, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
 import { hashHref, paths } from '../lib/paths';
@@ -82,12 +82,18 @@ function ExperienceCard({
   const bookmark = (
     <IconButton
       variant={image ? 'glass' : 'secondary'}
-      size="sm"
+      size="md"
       label={saved ? `${title} von der Merkliste entfernen` : `${title} merken`}
       aria-pressed={saved}
       icon={<Icon name={saved ? 'bookmark/filled' : 'bookmark/outline'} size="md" />}
       onClick={() => onToggle(id)}
     />
+  );
+  const metaLine = (
+    <p className="m-0 flex items-center gap-space-4 cdx-type-meta-strong text-text-secondary">
+      <Icon name={metaIcon} size="sm" />
+      {meta}
+    </p>
   );
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-24 bg-bg-surface">
@@ -110,16 +116,18 @@ function ExperienceCard({
             <DiscountBadge discount={deal} size="lg" border="white" />
           </div>
         )}
-        <p className="m-0 flex items-center gap-space-4 cdx-type-meta-strong text-text-secondary">
-          <Icon name={metaIcon} size="sm" />
-          {meta}
-        </p>
+        {/* Hotels (mit Bewertung): Name → Sterne → Adresse → Beschreibung. Sonst: Meta-Zeile → Titel → Unterzeile. */}
+        {rating ? null : metaLine}
         <h3 className="m-0 cdx-type-heading-h3 !leading-[20px] text-text-primary">{title}</h3>
+        {rating ? (
+          <Rating readonly size="sm" value={Number(rating.replace(',', '.'))} showValue aria-label={`Bewertung ${rating} von 5`} />
+        ) : null}
+        {rating ? metaLine : null}
         <p className="m-0 cdx-type-body-medium text-text-secondary">{sub}</p>
         {price || rating ? (
           // Preis rechts unten in der Ecke der Karte, groß (`heading/h2`); eine Bewertung steht links davon.
           <p className="m-0 mt-auto flex items-baseline justify-between gap-space-8 pt-space-8">
-            {rating ? <span className="cdx-type-label-strong text-text-primary">★ {rating}</span> : <span />}
+            <span />
             {price ? (
               <span className="flex items-baseline gap-space-4">
                 <span className="cdx-type-body-small text-text-secondary">ab</span>
@@ -572,12 +580,12 @@ export function Experiences() {
           <section aria-label="Boutique-Hotels" className="flex flex-col gap-space-16">
             <SectionHead kicker="Boutique-Hotels" title="Übernachten mit Charakter" action={`Alle Hotels in ${city.name}`} />
             <Grid cols={3}>
-              {(experienceCityHotels[city.key] ?? experienceHotels).map(([title, sub, rating, price, deal, district], index) => {
+              {(experienceCityHotels[city.key] ?? experienceHotels).map(([title, sub, rating, price, deal, district, address], index) => {
                 if (!matches(title, sub, 'Hotel')) return null;
                 const id = `${city.key}-hot-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={experienceImage(id)} deal={deal} metaIcon="location-pin/outline" meta={district ?? city.districts[index]!} title={title} sub={sub} price={price} priceNote="pro Nacht" rating={rating} saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={experienceImage(id)} deal={deal} metaIcon="location-pin/outline" meta={address ?? district ?? city.districts[index]!} title={title} sub={sub} price={price} priceNote="pro Nacht" rating={rating} saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}
