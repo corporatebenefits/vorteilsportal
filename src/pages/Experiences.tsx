@@ -211,15 +211,17 @@ function DayPlan({
       ) : null}
     <section
       aria-label="Redaktionstipp"
-      className={`relative isolate z-[1] grid gap-space-32 overflow-hidden rounded-32 p-space-24 md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48 ${
+      className={`relative isolate z-[1] grid gap-space-32 rounded-32 sm:overflow-hidden p-space-24 md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48 ${
           light ? 'bg-bg-surface text-text-primary' : 'bg-brand-jet-black-300 text-text-inverse'
         }`}
     >
       {light ? null : (
-          <>
-            <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(15,15,20,0.35)]" />
-          </>
+          // Eigene, abgerundete Fläche für das Hintergrundbild: so kann die Wischreihe der Stationen mobil über die Karte
+          // hinausragen, ohne dass die Karte selbst beschneidet.
+          <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden rounded-32">
+            <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-[rgba(15,15,20,0.35)]" />
+          </div>
         )}
       {/* Der Button steht direkt unter dem Text. */}
       <div className="flex flex-col gap-space-24">
@@ -241,22 +243,31 @@ function DayPlan({
           Tagesplan ansehen
         </Button>
       </div>
-      <ol className={`m-0 grid list-none gap-space-16 p-0 ${city.day.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 md:grid-cols-4'}`}>
+      {/* Mobil stehen alle Stationen nebeneinander in einer Wischreihe, die über die Karte hinaus bis an die Ränder des
+          Viewports läuft (anfangs bündig mit dem Text, nach rechts angeschnitten). Titel und Text liegen dort auf dem Bild,
+          damit sie auch außerhalb der Karte lesbar sind. Ab 760 das Raster. */}
+      <ol className={`m-0 flex list-none gap-space-12 p-0 max-sm:mx-[calc(50%-50vw)] max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:gap-space-16 ${city.day.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-4'}`}>
         {city.day.map(([time, title, text], index) => {
           const image = experienceImage(`${city.key}-day-${index}`);
           return (
-            <li key={time} className="flex flex-col gap-space-12">
+            <li key={time} className="flex flex-col gap-space-12 max-sm:w-[240px] max-sm:shrink-0">
               <div className={`relative aspect-[4/5] overflow-hidden rounded-24 ${light ? 'bg-neutral-100' : 'bg-glass-white-15'}`}>
                 {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
                 <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong tabular-nums text-text-primary">
                   {time} Uhr
                 </span>
+                <div className="absolute inset-0 flex flex-col justify-end gap-space-4 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_38%,rgba(15,15,20,0)_70%)] p-space-16 text-text-inverse sm:hidden">
+                  <h3 className="m-0 cdx-type-heading-h3 !leading-[20px]">
+                    {index + 1}. {title}
+                  </h3>
+                  <p className="m-0 cdx-type-body-small">{text}</p>
+                </div>
               </div>
               {/* Einfache Aufzählung in der Überschrift („1. …") statt einer Zahl im Kreis. */}
-              <h3 className="m-0 cdx-type-heading-h3 !leading-[20px]">
+              <h3 className="m-0 cdx-type-heading-h3 !leading-[20px] max-sm:hidden">
                 {index + 1}. {title}
               </h3>
-              <p className="m-0 cdx-type-body-medium">{text}</p>
+              <p className="m-0 cdx-type-body-medium max-sm:hidden">{text}</p>
             </li>
           );
         })}
@@ -930,8 +941,10 @@ function CardCarousel({ title, label, children }: { title: string; label: string
   );
 }
 
+// Die Reihe läuft links und rechts über den Seitenrand hinaus bis an den Rand des Viewports: anfangs steht die erste
+// Karte bündig mit dem Inhalt, beim Scrollen wandern die Karten auch links aus dem Viewport.
 const BLEED_LIST =
-  '-my-space-32 m-0 -ml-space-16 -mr-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] flex snap-x snap-mandatory scroll-px-space-16 list-none gap-space-16 overflow-x-auto py-space-32 pl-space-16 pr-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] [scrollbar-width:none] md:-mr-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] md:pr-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] [&::-webkit-scrollbar]:hidden';
+  '-my-space-32 mx-0 -ml-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] -mr-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] flex snap-x snap-mandatory scroll-px-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] list-none gap-space-16 overflow-x-auto py-space-32 pl-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] pr-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] [scrollbar-width:none] md:-ml-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] md:-mr-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] md:scroll-px-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] md:pl-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] md:pr-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] [&::-webkit-scrollbar]:hidden';
 
 /**
  * Angebotsreihe eines Abschnitts: wie „Weitere Themenwelten" eine Kartenreihe, die rechts bis an den Rand des Viewports
@@ -1399,7 +1412,7 @@ export function Experiences() {
           {/* Oben und unten gleich viel Luft (32), damit der Schatten der Kacheln nicht abgeschnitten wird. */}
           <ul
             aria-label="Beliebte Reiseziele"
-            className="cb-thin-scroll m-0 flex list-none gap-space-12 overflow-x-auto px-space-16 py-space-32 md:justify-center md:gap-space-16 md:overflow-visible md:px-space-32"
+            className="cb-thin-scroll mx-auto my-0 flex w-fit max-w-full list-none gap-space-12 overflow-x-auto px-space-16 py-space-32 md:justify-center md:gap-space-16 md:overflow-visible md:px-space-32"
           >
             {experienceCityChoices
               .filter((entry) => experienceBannerCities.includes(entry.name))
@@ -1486,11 +1499,23 @@ export function Experiences() {
               <DragSheet
                 open={sheetOpen}
                 onOpenChange={setSheetOpen}
-                title="Filter"
+                ariaLabel="Filter"
                 height="l"
                 className="!max-w-none sm:!h-auto sm:max-h-[90vh] [&_*]:[scrollbar-width:none] [&_*::-webkit-scrollbar]:hidden"
               >
                 <div className="mx-auto flex min-h-0 w-full max-w-[920px] flex-1 flex-col">
+                  {/* Kopf: größere Überschrift „Filter", direkt daneben „Zurücksetzen" (rechts bleibt Platz für das Schließen-Icon). */}
+                  <div className="-mt-space-4 flex items-baseline gap-space-16 pb-space-16 pr-space-48">
+                    <h2 className="m-0 cdx-type-heading-h2 text-text-primary">Filter</h2>
+                    <button
+                      type="button"
+                      disabled={!activeFilters}
+                      onClick={() => setFilters(noFilters)}
+                      className="shrink-0 cursor-pointer border-0 bg-transparent p-space-0 cdx-type-label-button-m text-text-primary underline underline-offset-4 disabled:cursor-default disabled:text-text-disabled disabled:no-underline"
+                    >
+                      Zurücksetzen
+                    </button>
+                  </div>
                   {/* Erste Zeile: Sortierung (links die Zahl der aktiven Filter). */}
                   <section aria-label="Sortieren nach" className="flex flex-wrap items-center justify-between gap-space-12 pb-space-16">
                     <div className="flex items-center gap-space-12">
@@ -1511,18 +1536,9 @@ export function Experiences() {
                       </section>
                     ))}
                   </div>
-                  {/* Fuß: links „Filter zurücksetzen", rechts der Button mit Pfeil. */}
-                  <div className="sticky bottom-space-0 mt-auto flex items-center justify-between gap-space-12 bg-bg-surface pb-space-8 pt-space-12">
-                    <button
-                      type="button"
-                      disabled={!activeFilters}
-                      onClick={() => setFilters(noFilters)}
-                      className="shrink-0 cursor-pointer border-0 bg-transparent p-space-0 cdx-type-label-button-m text-text-primary underline underline-offset-4 disabled:cursor-default disabled:text-text-disabled disabled:no-underline"
-                    >
-                      <span className="max-sm:hidden">Filter zurücksetzen</span>
-                      <span className="sm:hidden">Zurücksetzen</span>
-                    </button>
-                    <Button size="lg" className="min-w-0 justify-center max-sm:!px-space-16 max-sm:!text-[14px]" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => setSheetOpen(false)}>
+                  {/* Fuß: nur der Button – mobil über die ganze Breite, ab Tablet rechts. */}
+                  <div className="sticky bottom-space-0 mt-auto flex justify-end bg-bg-surface pb-space-8 pt-space-12">
+                    <Button size="lg" className="!h-[56px] justify-center !px-space-32 !text-[16px] max-sm:w-full" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => setSheetOpen(false)}>
                       {resultCount} Angebote anzeigen
                     </Button>
                   </div>
@@ -1586,11 +1602,23 @@ export function Experiences() {
             damit die Bildinhalte zur Geltung kommen. */}
         {applied ? null : (
         <section ref={themesRef} aria-label="Themenwelten" className="-mt-space-32 flex scroll-mt-[160px] flex-col gap-space-16">
-          <ul className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-2">
-            {experienceThemes.map(([key, title, line, count], index) => {
+          {/* Mobil: alle Kacheln in einer Wischreihe, die links und rechts bis an den Rand des Viewports läuft. Tablet: die
+              erste Kachel bleibt stehen, die übrigen darunter als Wischreihe. Ab 1100 das Raster (eine große, vier kleine). */}
+          <div
+            role="list"
+            className="flex gap-space-16 max-sm:-mx-space-16 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-16 max-sm:overflow-x-auto max-sm:px-space-16 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:flex-col lg:grid lg:grid-cols-3 lg:grid-rows-2"
+          >
+            {(() => {
+              const tiles = experienceThemes.map(([key, title, line, count], index) => {
               const image = experienceImage(`tw-${city.key}-${key}`);
               return (
-                <li key={key} className={index === 0 ? 'sm:col-span-2 lg:col-span-1 lg:row-span-2' : ''}>
+                <div
+                  role="listitem"
+                  key={key}
+                  className={`max-sm:w-[78%] max-sm:shrink-0 max-sm:snap-start ${
+                    index === 0 ? 'lg:row-span-2' : 'sm:max-lg:w-[320px] sm:max-lg:shrink-0 sm:max-lg:snap-start'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => openTheme(title)}
@@ -1616,10 +1644,19 @@ export function Experiences() {
                       <Icon name="arrow-right" size="md" className="shrink-0" />
                     </span>
                   </button>
-                </li>
+                </div>
               );
-            })}
-          </ul>
+              });
+              return (
+                <>
+                  {tiles[0]}
+                  <div className="contents sm:max-lg:-mx-space-16 sm:max-lg:flex sm:max-lg:snap-x sm:max-lg:snap-mandatory sm:max-lg:scroll-px-space-16 sm:max-lg:gap-space-16 sm:max-lg:overflow-x-auto sm:max-lg:px-space-16 sm:max-lg:[scrollbar-width:none] md:max-lg:-mx-space-32 md:max-lg:scroll-px-space-32 md:max-lg:px-space-32 sm:max-lg:[&::-webkit-scrollbar]:hidden">
+                    {tiles.slice(1)}
+                  </div>
+                </>
+              );
+            })()}
+          </div>
           {/* Weitere Themenwelten als Karten in einer Reihe: horizontal scrollbar (wischen) oder mit den Pfeil-Knöpfen. */}
           <CardCarousel title="Weitere Themenwelten" label="Weitere Themenwelten">
             {experienceMoreThemes.map(([label, line, count]) => (

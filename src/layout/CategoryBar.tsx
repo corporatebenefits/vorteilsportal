@@ -184,7 +184,7 @@ export function CategoryBar({
   const hasMouse = useMediaQuery("(hover: hover) and (pointer: fine)");
   // Vollbild-Menü nur mobil (unter 760 px), dort zweistufig (ohne Hover) – erst die Kategorien, ein Tipp öffnet die Kategorie als
   // zweite Ebene mit „Zurück". `level` ist die geöffnete Kategorie der zweiten Ebene.
-  const compactMenu = useMediaQuery("(max-width: 759px)");
+  const compactMenu = useMediaQuery("(max-width: 999px)");
   const [level, setLevel] = useState<string | null>(null);
   useEffect(() => {
     if (!open) {
