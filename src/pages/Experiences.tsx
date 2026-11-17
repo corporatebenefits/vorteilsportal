@@ -373,10 +373,10 @@ function DayPlanPage({
         aria-label={`Tagesplan für ${city.name}`}
         data-stage-hero
         style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
-        className="relative isolate z-[1] mx-auto flex min-h-[380px] w-full flex-col justify-center bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] pb-space-48 text-text-inverse md:min-h-[440px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:pb-space-64"
+        className="relative isolate z-[1] mx-auto flex min-h-[380px] w-full flex-col justify-center rounded-b-[48px] md:rounded-b-[120px] bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] pb-space-48 text-text-inverse md:min-h-[440px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:pb-space-64"
       >
-        <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.45)] to-[rgba(15,15,20,0.8)]" />
+        <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full rounded-b-[48px] md:rounded-b-[120px] object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 rounded-b-[48px] md:rounded-b-[120px] bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.45)] to-[rgba(15,15,20,0.8)]" />
         <div className="flex flex-col items-center gap-space-16 text-center">
           <h1 className="m-0 cdx-type-heading-h1 text-balance text-brand-light-sky-300 md:!text-[48px] md:!leading-[52px]">Ein perfekter Tag in {city.name}</h1>
           <p className="m-0 max-w-[680px] cdx-type-body-large">
@@ -922,15 +922,16 @@ export function Experiences() {
         <section
           aria-label={selected ? `Angebote in ${selected.name} suchen` : 'Reiseziel wählen'}
           data-stage-hero
+          // Unten links und rechts abgerundet (Radius 120, mobil 48).
           // Vollflächig über die ganze Seitenbreite und bis unter die Navigation gezogen (negativer Abstand in Höhe von
           // Kopfzeile und Kategorie-Zeile): Die Navigation liegt transparent auf dem Bild.
           // Headline, Text und Suche stehen vertikal mittig in der Fläche unter der Navigation.
           style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
           // Bei geöffneten Vorschlägen liegt die Bühne über der Filterleiste, damit das Dropdown nicht darunter rutscht.
-          className={`relative isolate ${focus ? 'z-[calc(var(--cdx-z-sticky)-1)]' : 'z-[1]'} mx-auto flex min-h-[460px] w-full flex-col justify-center bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
+          className={`relative isolate ${focus ? 'z-[calc(var(--cdx-z-sticky)-1)]' : 'z-[1]'} mx-auto flex min-h-[460px] w-full flex-col justify-center rounded-b-[48px] md:rounded-b-[120px] bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
         >
-          <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]" />
+          <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full rounded-b-[48px] md:rounded-b-[120px] object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 rounded-b-[48px] md:rounded-b-[120px] bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]" />
           {/* Alles mittig zentriert; die Headline in Light Sky Blue. */}
           <div className="flex flex-col items-center gap-space-24 text-center">
             <div className="flex max-w-[820px] flex-col items-center gap-space-12">
