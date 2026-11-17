@@ -125,10 +125,11 @@ export function UserMenu({
           </div>
           {/* Die Trennlinie läuft ohne Innenabstand von Kante zu Kante des Menüs. */}
           <div role="separator" className="-mx-space-16 h-px bg-divider-default" />
-          <Button
-            variant="tertiary"
-            size="sm"
-            className="w-full justify-center"
+          {/* „Abmelden" füllt die ganze Fläche unter der Trennlinie – ohne Innenabstand bis zur Linie und zu den Rändern
+              des Menüs; beim Überfahren färbt sich diese Fläche wie beim Tertiary-Button. */}
+          <button
+            type="button"
+            className="-mx-space-16 -mb-space-16 -mt-space-12 flex h-space-48 w-[calc(100%+32px)] cursor-pointer items-center justify-center rounded-b-[23px] border-0 bg-transparent cdx-type-label-button-m text-action-tertiary-text hover:bg-bg-hover active:bg-bg-hover"
             onClick={() => {
               onClose();
               logout();
@@ -136,7 +137,7 @@ export function UserMenu({
             }}
           >
             Abmelden
-          </Button>
+          </button>
         </div>
       ) : null}
 

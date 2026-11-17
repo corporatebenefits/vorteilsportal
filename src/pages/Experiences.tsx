@@ -202,12 +202,14 @@ export function Experiences() {
   const suggestions = experienceCityChoices.filter((entry) => !needle || entry.name.toLowerCase().includes(needle));
   // Angebote der gewählten Stadt als Suchvorschläge und Grundlage der Trefferliste.
   const hotels = experienceCityHotels[city.key] ?? experienceHotels;
-  const offerItems: { title: string; sub: string; kind: string }[] = [
-    ...city.musicals.map(([title, sub]) => ({ title, sub, kind: 'Show Event Ticket Veranstaltung' })),
-    ...experienceDinner.map(([title, sub]) => ({ title, sub, kind: 'Restaurant' })),
-    ...hotels.map(([title, sub]) => ({ title, sub, kind: 'Hotel' })),
-    ...experienceShops.map(([title, sub]) => ({ title, sub, kind: 'Laden Shop' })),
-    ...city.sights.map(([title, , sub]) => ({ title, sub, kind: 'Sehenswürdigkeit Ticket' })),
+  // Icon je Art (vorangestellt in den Vorschlägen): Veranstaltung = Kalender, Restaurant = Gäste, Hotel = Nächte,
+  // Laden = Einkaufswagen, Sehenswürdigkeit = Standort.
+  const offerItems: { title: string; sub: string; kind: string; icon: 'calendar/outline' | 'guests' | 'nights' | 'shopping-cart' | 'location-pin/outline' }[] = [
+    ...city.musicals.map(([title, sub]) => ({ title, sub, kind: 'Show Event Ticket Veranstaltung', icon: 'calendar/outline' as const })),
+    ...experienceDinner.map(([title, sub]) => ({ title, sub, kind: 'Restaurant', icon: 'guests' as const })),
+    ...hotels.map(([title, sub]) => ({ title, sub, kind: 'Hotel', icon: 'nights' as const })),
+    ...experienceShops.map(([title, sub]) => ({ title, sub, kind: 'Laden Shop', icon: 'shopping-cart' as const })),
+    ...city.sights.map(([title, , sub]) => ({ title, sub, kind: 'Sehenswürdigkeit Ticket', icon: 'location-pin/outline' as const })),
   ];
   // Titel und Unterzeile: Teilwort genügt; die Art (Show, Hotel …) zählt nur ab dem Wortanfang („ho" findet Hotels, nicht „Show").
   const hits = (text: string, title: string, sub: string, kind: string) =>
@@ -258,7 +260,7 @@ export function Experiences() {
 
             <div className="relative flex w-full max-w-[680px] text-left flex-col gap-space-8 rounded-24 bg-bg-surface p-space-8 text-text-primary sm:flex-row sm:items-center sm:rounded-pill">
               <label className="flex min-w-0 flex-1 cursor-text items-center gap-space-12 rounded-pill px-space-16 py-space-8 focus-within:shadow-[inset_0_0_0_2px_var(--cdx-color-border-strong)]">
-                <Icon name={selected ? 'calendar/outline' : 'location-pin/outline'} size="md" />
+                <Icon name={selected ? 'lens/outline' : 'location-pin/outline'} size="md" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="cdx-type-meta-strong text-text-secondary">{selected ? `Suche in ${selected.name}` : 'Reiseziel'}</span>
                   <input
@@ -315,9 +317,12 @@ export function Experiences() {
                             event.preventDefault();
                             search(item.title);
                           }}
-                          className="flex w-full cursor-pointer items-baseline justify-between gap-space-12 rounded-12 border-0 bg-transparent px-space-12 py-space-8 text-left hover:bg-neutral-100"
+                          className="flex w-full cursor-pointer items-center gap-space-12 rounded-12 border-0 bg-transparent px-space-12 py-space-8 text-left hover:bg-neutral-100"
                         >
-                          <span className="cdx-type-label-strong text-text-primary">{item.title}</span>
+                          <span className="flex h-space-32 w-space-32 shrink-0 items-center justify-center rounded-pill bg-brand-light-sky-100 text-text-primary">
+                            <Icon name={item.icon} size="sm" />
+                          </span>
+                          <span className="min-w-0 flex-1 cdx-type-label-strong text-text-primary">{item.title}</span>
                           <span className="shrink-0 cdx-type-body-small text-text-secondary">{item.kind.split(' ')[0]}</span>
                         </button>
                       </li>
