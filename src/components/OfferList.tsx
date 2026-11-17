@@ -13,7 +13,16 @@ import { usePortalState } from '../state/portal';
  * hinter dem Bild (Überlappung 27, sichtbar 29) und ist so breit wie es. Das Discount-Badge liegt rechts unten zur Hälfte
  * auf dem Bild.
  */
-export function OfferThumb({ offer, rider = true }: { offer: Offer; rider?: boolean }) {
+export function OfferThumb({
+  offer,
+  rider = true,
+  badgeBorder = 'canvas',
+}: {
+  offer: Offer;
+  rider?: boolean;
+  /** Ring des Discount-Badges in der Farbe der Fläche darunter: Seitenfläche oder weiße Karte. */
+  badgeBorder?: 'canvas' | 'white';
+}) {
   const src = offer.logo ?? offer.image;
   return (
     <div className={`w-[116px] shrink-0 self-start sm:w-[140px] ${offer.discount ? 'pb-space-16' : ''}`}>
@@ -32,7 +41,7 @@ export function OfferThumb({ offer, rider = true }: { offer: Offer; rider?: bool
         </div>
         {offer.discount ? (
           <span className="absolute bottom-space-0 right-space-0 translate-y-1/2">
-            <DiscountBadge discount={offer.discount} size="sm" border="canvas" />
+            <DiscountBadge discount={offer.discount} size="sm" border={badgeBorder} />
           </span>
         ) : null}
       </div>
@@ -54,9 +63,10 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const hasMeta = offer.daysLeft !== undefined || offer.distanceKm !== undefined;
 
+  // Karte: weiße Fläche mit Radius, ohne Rahmen.
   return (
-    <article className="relative flex items-stretch gap-space-12 py-space-24 sm:gap-space-16">
-      <OfferThumb offer={offer} />
+    <article className="relative flex items-stretch gap-space-12 rounded-24 bg-bg-surface p-space-16 sm:gap-space-16">
+      <OfferThumb offer={offer} badgeBorder="white" />
       {/* Die Zeile endet unten immer bündig: Das Bild samt überstehendem Badge (16 px) und die Buttons schließen auf
           einer Linie ab (Buttons am Fuß der Textspalte), so ist der Abstand zur Trennlinie in jeder Zeile gleich. */}
       {/* Mit Reiter beginnt der Text 29 px tiefer – so liegt die Überschrift auf Höhe der Bildoberkante. */}
@@ -113,7 +123,8 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
 }
 
 /**
- * Listenansicht: Abschnitte mit Titel `heading/h2`, Zeilen durch `divider/default` getrennt. Hinter
+ * Listenansicht: Abschnitte mit Titel `heading/h2`, darunter die Angebote als weiße Karten (ohne Rahmen und
+ * Trennlinien, Abstand 12). Hinter
  * einzelnen Angeboten steht wie im Portal ein `list-teaser` (688×58) als Werbemittel.
  */
 export function OfferList({ sections }: { sections: OfferSection[] }) {
@@ -128,7 +139,7 @@ export function OfferList({ sections }: { sections: OfferSection[] }) {
                 {section.title}
               </h2>
             ) : null}
-            <ul className={`flex flex-col divide-y divide-neutral-200 ${section.title ? '' : '[&>li:first-child>article]:pt-space-0'}`}>
+            <ul className="flex flex-col gap-space-12">
               {section.offers.map((offer) => {
                 const teaser = adSlots.listTeasers[offer.id];
                 return (
@@ -137,7 +148,7 @@ export function OfferList({ sections }: { sections: OfferSection[] }) {
                       <OfferListRow offer={offer} headingLevel={section.title ? 3 : 2} />
                     </li>
                     {teaser ? (
-                      <li className="py-space-24">
+                      <li>
                         <ListTeaser
                           fluid
                           imageSrc={teaser.image}
