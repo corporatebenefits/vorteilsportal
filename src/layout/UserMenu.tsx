@@ -120,8 +120,11 @@ export function UserMenu({
           </ul>
           {products && products.length > 0 ? (
             // cb Experiences: statt des QR-Codes die cb-Produkte – ein Klick wechselt das Produkt.
-            <nav aria-label="cb-Produkte" className="flex flex-col gap-space-4 rounded-16 bg-bg-canvas p-space-8">
-              <p className="m-0 px-space-8 pt-space-4 cdx-type-heading-h4 text-text-primary">Unsere Produkte</p>
+            // Ohne Kasten: durch eine Linie von Kante zu Kante abgesetzt, die Zeilen wie die Menüpunkte darüber – so ist
+            // der Hover (graue Fläche über die ganze Zeile) auf weißem Grund klar zu sehen.
+            <nav aria-label="cb-Produkte" className="flex flex-col gap-space-4">
+              <div role="separator" className="-mx-space-16 mb-space-8 h-px bg-divider-default" />
+              <p className="m-0 px-space-8 cdx-type-meta-strong text-text-secondary">Unsere Produkte</p>
               <ul className="m-0 flex list-none flex-col p-0">
                 {products.map((product) => (
                   <li key={product.id}>
@@ -131,10 +134,10 @@ export function UserMenu({
                         onClose();
                         navigate(product.path);
                       }}
-                      className="flex h-space-44 w-full cursor-pointer items-center justify-between gap-space-12 rounded-8 border-0 bg-transparent px-space-8 text-left hover:bg-bg-hover"
+                      className={`${rowClass} group h-space-44 justify-between`}
                     >
                       <ProductMark id={product.id} />
-                      <Icon name="chevron-right" size="sm" className="shrink-0 text-text-secondary" />
+                      <Icon name="arrow-right" size="sm" className="shrink-0 text-text-secondary group-hover:text-text-primary" />
                     </button>
                   </li>
                 ))}
