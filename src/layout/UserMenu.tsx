@@ -5,6 +5,7 @@ import { Button, Divider, Icon, Switch } from '@cb/ui';
 import { ResponsiveDialog } from '../components/ResponsiveDialog';
 import { company, findPortal } from '../data/portal';
 import { paths } from '../lib/paths';
+import { ProductMark } from '../components/ProductMark';
 import { readJson, writeJson } from '../lib/storage';
 import { useAuth } from '../state/auth';
 import { usePortalState } from '../state/portal';
@@ -52,12 +53,15 @@ const rowClass =
 export function UserMenu({
   anchor,
   onClose,
+  products,
   onPointerEnter,
   onPointerLeave,
 }: {
   /** Rechteck des Profil-Knopfs; `null` = geschlossen. */
   anchor: DOMRect | null;
   onClose: () => void;
+  /** cb-Produkte, die das Menü anstelle des QR-Codes zeigt (in cb Experiences). */
+  products?: { id: string; path: string }[] | undefined;
   onPointerEnter: () => void;
   onPointerLeave: () => void;
 }) {
@@ -114,6 +118,29 @@ export function UserMenu({
               </button>
             </li>
           </ul>
+          {products && products.length > 0 ? (
+            // cb Experiences: statt des QR-Codes die cb-Produkte – ein Klick wechselt das Produkt.
+            <nav aria-label="cb-Produkte" className="flex flex-col gap-space-4 rounded-16 bg-bg-canvas p-space-8">
+              <p className="m-0 px-space-8 pt-space-4 cdx-type-heading-h4 text-text-primary">Unsere Produkte</p>
+              <ul className="m-0 flex list-none flex-col p-0">
+                {products.map((product) => (
+                  <li key={product.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        navigate(product.path);
+                      }}
+                      className="flex h-space-44 w-full cursor-pointer items-center justify-between gap-space-12 rounded-8 border-0 bg-transparent px-space-8 text-left hover:bg-bg-hover"
+                    >
+                      <ProductMark id={product.id} />
+                      <Icon name="chevron-right" size="sm" className="shrink-0 text-text-secondary" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : (
           <div className="flex items-center gap-space-12 rounded-16 bg-bg-canvas p-space-12">
             <QrCode value={`https://${host}`} size={96} label={`QR-Code für ${host}`} />
             <div className="flex min-w-0 flex-col gap-space-4">
@@ -123,6 +150,7 @@ export function UserMenu({
               </p>
             </div>
           </div>
+          )}
           {/* Die Trennlinie läuft ohne Innenabstand von Kante zu Kante des Menüs. */}
           <div role="separator" className="-mx-space-16 h-px bg-divider-default" />
           {/* „Abmelden" füllt die ganze Fläche unter der Trennlinie – ohne Innenabstand bis zur Linie und zu den Rändern

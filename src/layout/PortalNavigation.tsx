@@ -489,7 +489,7 @@ export function PortalNavigation() {
           )
         : null}
       <SearchSuggestions headerRef={headerRef} />
-      <UserMenu anchor={userAnchor} onClose={() => setUserAnchor(null)} onPointerEnter={keepUserMenu} onPointerLeave={closeUserMenuSoon} />
+      <UserMenu anchor={userAnchor} onClose={() => setUserAnchor(null)} products={stagePage ? PRODUCTS.filter((product) => product.id !== "experience").map(({ id, path }) => ({ id, path })) : undefined} onPointerEnter={keepUserMenu} onPointerLeave={closeUserMenuSoon} />
     </>
   );
 }

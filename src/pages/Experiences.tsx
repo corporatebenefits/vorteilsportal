@@ -11,7 +11,7 @@ import {
   SidenavSection,
   SidebarBookmark,
 } from '@cb/ui';
-import { Button, CheckboxRow, DiscountBadge, FilterPill, SortPill, Icon, IconButton, OfferSpecial, Rating, SegmentedControl } from '@cb/ui';
+import { Button, CheckboxRow, DiscountBadge, DragSheet, FilterPill, SortPill, Icon, IconButton, OfferSpecial, Rating, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
 import { hashHref, paths } from '../lib/paths';
@@ -479,6 +479,20 @@ const SUGGEST_TONES: Record<SuggestIcon, { bg: string; fg: string }> = {
   'location-pin/outline': { bg: '#D5E8D4', fg: '#3F7A3D' },
   alarm: { bg: '#D3E4EA', fg: '#3C6E7E' },
 };
+
+type FilterGroup = 'Zeitraum' | 'Kategorie' | 'Subkategorie';
+const FILTER_GROUPS: [FilterGroup, string[]][] = [
+  ['Zeitraum', ['Heute', 'Dieses Wochenende', 'Nächste 7 Tage', 'Nächste 30 Tage']],
+  ['Kategorie', ['Shows und Musicals', 'Restaurants', 'Hotels', 'Läden', 'Sehenswürdigkeiten']],
+  ['Subkategorie', ['Musical', 'Varieté', 'Konzert', 'Comedy', 'Fine Dining', 'Brunch', 'Museum', 'Stadtführung']],
+];
+const SORT_OPTIONS = [
+  { value: 'empfohlen', label: 'Empfohlen' },
+  { value: 'vorteil', label: 'Höchster Vorteil' },
+  { value: 'preis-auf', label: 'Preis aufsteigend' },
+  { value: 'preis-ab', label: 'Preis absteigend' },
+  { value: 'neu', label: 'Neueste zuerst' },
+];
 
 interface DetailOffer {
   id: string;
@@ -990,10 +1004,12 @@ export function Experiences() {
   const [focus, setFocus] = useState(false);
   const [type, setType] = useState<ExperienceType>('Alles');
   // Filter der Leiste: Zeitraum, Kategorie, Subkategorie (je Mehrfachauswahl) und rechts die Sortierung.
-  type FilterGroup = 'Zeitraum' | 'Kategorie' | 'Subkategorie';
   const noFilters: Record<FilterGroup, string[]> = { Zeitraum: [], Kategorie: [], Subkategorie: [] };
   const [filters, setFilters] = useState<Record<FilterGroup, string[]>>(noFilters);
   const [sort, setSort] = useState('empfohlen');
+  const isMobileFilter = useMediaQuery('(max-width: 999px)');
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const activeFilters = filters.Zeitraum.length + filters.Kategorie.length + filters.Subkategorie.length;
   const toggleFilter = (group: FilterGroup, value: string) =>
     setFilters((state) => ({ ...state, [group]: state[group].includes(value) ? state[group].filter((entry) => entry !== value) : [...state[group], value] }));
   const cat = (name: string) => filters.Kategorie.length === 0 || filters.Kategorie.includes(name);
@@ -1037,6 +1053,7 @@ export function Experiences() {
   const pick = (name: string) => {
     setParams({ stadt: name });
     setFocus(false);
+    inputRef.current?.blur();
   };
   const needle = query.trim().toLowerCase();
   const suggestions = experienceCityChoices.filter((entry) => !needle || entry.name.toLowerCase().includes(needle));
@@ -1072,6 +1089,8 @@ export function Experiences() {
     { title: 'Läden', text: 'Kaufhäuser, Höfe und Lieblingsläden der Stadt.', icon: 'shopping-cart', run: () => showArea('Läden') },
     { title: 'Ein perfekter Tag', text: `Der Tagesplan unserer Redaktion für ${city.name}.`, icon: 'alarm', run: () => openPlan(city.name) },
   ];
+  const optionCount = (group: FilterGroup, index: number) =>
+    Math.max(1, Math.round((city.total * SHARE[type] * [0.34, 0.27, 0.21, 0.11, 0.07, 0.06, 0.05, 0.04][index]!) / (group === 'Zeitraum' ? 1.4 : 1)));
   const applied = term.trim().toLowerCase();
   const matches = (title: string, sub: string, kind: string) => hits(applied, title, sub, kind);
   const matchCount = offerItems.filter((item) => matches(item.title, item.sub, item.kind)).length;
@@ -1157,7 +1176,7 @@ export function Experiences() {
           // Headline, Text und Suche stehen vertikal mittig in der Fläche unter der Navigation.
           style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
           // Bei geöffneten Vorschlägen liegt die Bühne über der Filterleiste, damit das Dropdown nicht darunter rutscht.
-          className={`relative isolate ${focus ? 'z-[calc(var(--cdx-z-sticky)-1)]' : 'z-[1]'} mx-auto flex min-h-[600px] w-full flex-col justify-center rounded-b-[48px] md:rounded-b-[120px] bg-gradient-brand md:min-h-[540px] px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
+          className={`relative isolate ${focus ? 'z-[calc(var(--cdx-z-sticky)-1)] max-sm:z-overlay' : 'z-[1]'} mx-auto flex min-h-[600px] w-full flex-col justify-center rounded-b-[48px] md:rounded-b-[120px] bg-gradient-brand md:min-h-[540px] px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
         >
           <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full rounded-b-[48px] md:rounded-b-[120px] object-cover" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 rounded-b-[48px] md:rounded-b-[120px] bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]" />
@@ -1177,7 +1196,18 @@ export function Experiences() {
 
             {/* Suchleiste wie im Mitarbeiterautohaus (`FinderDark`): dunkles Glas ohne Rahmen (`glass/black-35`, leichter
                 Weichzeichner), Feld mit weißer Schrift und Glas-Hover, CTA Primary im dunklen Theme (hellblau). */}
-            <div className="relative flex w-full max-w-[680px] flex-col gap-space-8 rounded-32 bg-glass-black-35 p-space-12 text-left text-neutral-0 backdrop-blur-[6px] max-sm:gap-space-12 sm:h-[64px] sm:flex-row sm:items-center sm:rounded-pill sm:p-space-8">
+            <div
+              className={`relative flex w-full max-w-[680px] flex-col gap-space-8 rounded-32 bg-glass-black-35 p-space-12 text-left text-neutral-0 backdrop-blur-[6px] max-sm:gap-space-12 sm:h-[64px] sm:flex-row sm:items-center sm:rounded-pill sm:p-space-8 ${
+                focus ? 'max-sm:fixed max-sm:inset-0 max-sm:z-overlay max-sm:max-w-none max-sm:rounded-none max-sm:bg-brand-jet-black-300 max-sm:p-space-16 max-sm:backdrop-blur-none' : ''
+              }`}
+            >
+              {/* Mobil öffnet die Suche im Vollbild: Feld ganz oben, Vorschläge darunter – so bleibt über der Tastatur genug zu sehen. */}
+              {focus ? (
+                <div className="flex items-center justify-between sm:hidden">
+                  <span className="cdx-type-heading-h3 text-neutral-0">{selected ? `Suche in ${selected.name}` : 'Reiseziel wählen'}</span>
+                  <IconButton variant="glass" theme="dark" size="md" label="Suche schließen" icon={<Icon name="close" size="md" />} onClick={() => setFocus(false)} />
+                </div>
+              ) : null}
               <label className="flex h-space-56 min-w-0 flex-none cursor-text sm:h-space-48 sm:flex-1 items-center gap-space-12 rounded-24 px-space-16 text-neutral-0 transition-colors duration-press hover:bg-glass-white-15 focus-within:bg-glass-white-15 sm:rounded-pill">
                 {/* Feld wie in der Suchleiste des Mitarbeiterautohauses (`FinderDark`): Icon 24, Label `body/caption` (12/16) über dem Wert in `body/medium` (Open Sans), Abstand 4. */}
                 <Icon name={selected ? 'lens/outline' : 'location-pin/outline'} size="lg" />
@@ -1194,6 +1224,8 @@ export function Experiences() {
                       event.target.select();
                       setFocus(true);
                     }}
+                    // Auch ein Klick ins bereits fokussierte Feld öffnet die Vorschläge wieder.
+                    onClick={() => setFocus(true)}
                     onBlur={() => window.setTimeout(() => (setFocus(false), setQuery(selected ? term : '')), 120)}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter' && selected) {
@@ -1215,7 +1247,7 @@ export function Experiences() {
               <Button
                 variant="primary"
                 theme="dark"
-                className="h-space-56 w-full shrink-0 justify-center font-headline font-medium max-sm:!text-[16px] sm:h-space-48 sm:w-auto"
+                className={`h-space-56 w-full shrink-0 justify-center font-headline font-medium max-sm:!text-[16px] sm:h-space-48 sm:w-auto ${focus ? 'max-sm:hidden' : ''}`}
                 size="lg"
                 iconRight={<Icon name="arrow-right" size="md" />}
                 onClick={() => {
@@ -1230,8 +1262,8 @@ export function Experiences() {
                 // Vorschläge als Kacheln: farbiges Icon-Feld, Titel und kurze Beschreibung – zweispaltig, ohne Trennlinien;
                 // reicht die Breite nicht (unter 760 px), stehen die Vorschläge untereinander. Ohne Eingabe die Bereiche
                 // der Stadt, beim Tippen die passenden Angebote.
-                <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-16 shadow-elevation-overlay">
-                  <ul className="cb-thin-scroll m-0 grid max-h-[420px] list-none grid-cols-1 gap-x-space-32 overflow-y-auto p-0 sm:grid-cols-2">
+                <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-8 text-text-primary shadow-elevation-overlay max-sm:static max-sm:mt-space-0 max-sm:min-h-0 max-sm:flex-1 max-sm:overflow-y-auto max-sm:shadow-none">
+                  <ul className="cb-thin-scroll m-0 grid list-none grid-cols-1 gap-x-space-8 p-0 sm:max-h-[420px] sm:grid-cols-2 sm:overflow-y-auto">
                     {(needle
                       ? offerSuggestions.map((item) => ({
                           key: `${item.kind}-${item.title}`,
@@ -1251,7 +1283,7 @@ export function Experiences() {
                             event.preventDefault();
                             item.run();
                           }}
-                          className="flex w-full cursor-pointer items-start gap-space-12 rounded-12 border-0 bg-transparent px-space-4 py-space-12 text-left hover:bg-neutral-100"
+                          className="flex w-full cursor-pointer items-start gap-space-12 rounded-16 border-0 bg-transparent p-space-12 text-left hover:bg-neutral-100"
                         >
                           <span className="flex h-space-44 w-space-44 shrink-0 items-center justify-center rounded-12" style={{ background: item.tone.bg, color: item.tone.fg }}>
                             <Icon name={item.icon} size="lg" />
@@ -1267,9 +1299,9 @@ export function Experiences() {
                 </div>
               ) : null}
               {focus && !selected && suggestions.length > 0 ? (
-                <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-8 shadow-elevation-overlay">
+                <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-8 text-text-primary shadow-elevation-overlay max-sm:static max-sm:mt-space-0 max-sm:min-h-0 max-sm:flex-1 max-sm:overflow-y-auto max-sm:shadow-none">
                   <p className="m-0 px-space-12 py-space-8 cdx-type-meta-strong text-text-secondary">Städte</p>
-                  <ul className="cb-thin-scroll m-0 flex max-h-[264px] list-none flex-col overflow-y-auto p-0">
+                  <ul className="cb-thin-scroll m-0 flex list-none flex-col p-0 sm:max-h-[264px] sm:overflow-y-auto">
                     {suggestions.map((entry) => (
                       <li key={entry.name}>
                         <button
@@ -1322,7 +1354,7 @@ export function Experiences() {
                       src={experienceImage(`stadt-${entry.key}`)}
                       alt=""
                       loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-emphasized ease-standard group-hover:scale-105"
+                      className="absolute inset-0 h-full w-full object-cover"
                     />
                     {/* Stadtname als Versal-Headline (Montserrat) unten auf dem Bild, wie bei „Lust auf eine andere Stadt?". */}
                     <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(15,15,20,0.85)_0%,rgba(15,15,20,0.55)_28%,rgba(15,15,20,0)_60%)]" />
@@ -1350,58 +1382,91 @@ export function Experiences() {
           className="sticky z-[calc(var(--cdx-z-sticky)-2)] flex flex-nowrap items-center gap-space-8 overflow-x-auto rounded-pill bg-bg-surface p-space-8 shadow-[0_10px_24px_-14px_rgba(41,40,45,0.25)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0"
           style={{ top: dockTop + 8 }}
         >
-          <SegmentedControl
-            size="md"
-            aria-label="Art der Angebote"
-            value={type}
-            onValueChange={(value) => setType(value as ExperienceType)}
-            options={experienceTypes.map((value) => ({ value, label: value }))}
-          />
-          {(
-            [
-              ['Zeitraum', ['Heute', 'Dieses Wochenende', 'Nächste 7 Tage', 'Nächste 30 Tage']],
-              ['Kategorie', ['Shows und Musicals', 'Restaurants', 'Hotels', 'Läden', 'Sehenswürdigkeiten']],
-              ['Subkategorie', ['Musical', 'Varieté', 'Konzert', 'Comedy', 'Fine Dining', 'Brunch', 'Museum', 'Stadtführung']],
-            ] as const
-          ).map(([group, options]) => (
-            // Panel wie in der Filterleiste des Mitarbeiterautohauses: Checkbox-Zeilen mit Trefferzahl rechts.
-            <FilterPill key={group} label={group === 'Subkategorie' ? 'Subkategorien' : group} count={filters[group].length} className="!h-space-48 !gap-space-8 !pl-space-20 !pr-space-12 !text-[14px] !leading-[20px]">
-              <div className="grid gap-space-4">
-                {options.map((option, index) => (
-                  <CheckboxRow
-                    key={option}
-                    label={option}
-                    count={Math.max(1, Math.round((city.total * SHARE[type] * [0.34, 0.27, 0.21, 0.11, 0.07, 0.06, 0.05, 0.04][index]!) / (group === 'Zeitraum' ? 1.4 : 1)))}
-                    checked={filters[group].includes(option)}
-                    onChange={() => toggleFilter(group, option)}
-                  />
-                ))}
-              </div>
-            </FilterPill>
-          ))}
-          {filters.Zeitraum.length + filters.Kategorie.length + filters.Subkategorie.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => setFilters(noFilters)}
-              className="cursor-pointer border-0 bg-transparent px-space-8 text-[14px] font-medium leading-[20px] text-text-primary underline-offset-4 hover:underline"
-            >
-              Zurücksetzen
-            </button>
-          ) : null}
-          {/* Rechts: Sortierung (Sortier-Pille der Bibliothek, in der größeren Stufe). */}
-          <SortPill
-            className="ml-auto !h-space-48 !pl-space-16 !text-[14px] !leading-[20px]"
-            prefix="Sortieren nach:"
-            value={sort}
-            onChange={(event) => setSort(event.target.value)}
-            options={[
-              { value: 'empfohlen', label: 'Empfohlen' },
-              { value: 'vorteil', label: 'Höchster Vorteil' },
-              { value: 'preis-auf', label: 'Preis aufsteigend' },
-              { value: 'preis-ab', label: 'Preis absteigend' },
-              { value: 'neu', label: 'Neueste zuerst' },
-            ]}
-          />
+          {/* Mobil scrollt nur das Segmented Control; der Filter-Knopf bleibt rechts stehen. */}
+          <div className="max-md:min-w-0 max-md:!shrink max-md:flex-1 max-md:overflow-x-auto max-md:rounded-pill max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
+            <SegmentedControl
+              size="md"
+              aria-label="Art der Angebote"
+              value={type}
+              onValueChange={(value) => setType(value as ExperienceType)}
+              options={experienceTypes.map((value) => ({ value, label: value }))}
+            />
+          </div>
+          {isMobileFilter ? (
+            // Mobil (unter 1000 px): Das Segmented Control bleibt, alle übrigen Filter und die Sortierung stecken hinter dem
+            // Filter-Knopf rechts (mit Zähler). Er öffnet ein Drag-Sheet von unten – Gruppen gestapelt mit Trennlinien,
+            // „Zurücksetzen" im Kopf, „n Angebote anzeigen" im Fuß (Regelwerk §4.12, Vorlage Mitarbeiterautohaus).
+            <>
+              <span className="relative inline-flex">
+                <IconButton variant="secondary" size="lg" label={`Filter${activeFilters ? ` (${activeFilters} aktiv)` : ''}`} icon={<Icon name="filter" size="md" />} onClick={() => setSheetOpen(true)} />
+                {activeFilters ? (
+                  <span aria-hidden="true" className="absolute -right-[2px] -top-[2px] inline-grid h-space-20 min-w-[20px] place-items-center rounded-pill bg-brand-jet-black-300 px-[6px] text-[11px] font-bold leading-[20px] tabular-nums text-neutral-0">
+                    {activeFilters}
+                  </span>
+                ) : null}
+              </span>
+              <DragSheet open={sheetOpen} onOpenChange={setSheetOpen} title="Filter" height="l">
+                <div className="flex min-h-0 flex-1 flex-col">
+                  <div className="flex items-center justify-between pb-space-8">
+                    <span className="cdx-type-body-medium text-text-secondary">{activeFilters ? `${activeFilters} aktiv` : 'Keine Filter gesetzt'}</span>
+                    <button
+                      type="button"
+                      disabled={!activeFilters}
+                      onClick={() => setFilters(noFilters)}
+                      className="cursor-pointer border-0 bg-transparent p-space-0 text-[14px] font-medium leading-[20px] text-text-primary underline disabled:cursor-default disabled:text-text-disabled disabled:no-underline"
+                    >
+                      Zurücksetzen
+                    </button>
+                  </div>
+                  <div className="flex flex-col">
+                    {FILTER_GROUPS.map(([group, options]) => (
+                      <section key={group} aria-label={group} className="flex flex-col gap-space-8 border-0 border-t border-solid border-border-subtle py-space-24">
+                        <h3 className="m-0 font-headline text-[16px] font-extrabold leading-[20px] text-text-primary">{group === 'Subkategorie' ? 'Subkategorien' : group}</h3>
+                        <div className="grid gap-space-4">
+                          {options.map((option, index) => (
+                            <CheckboxRow key={option} label={option} count={optionCount(group, index)} checked={filters[group].includes(option)} onChange={() => toggleFilter(group, option)} />
+                          ))}
+                        </div>
+                      </section>
+                    ))}
+                    <section aria-label="Sortieren nach" className="flex flex-col gap-space-12 border-0 border-t border-solid border-border-subtle py-space-24">
+                      <h3 className="m-0 font-headline text-[16px] font-extrabold leading-[20px] text-text-primary">Sortieren nach</h3>
+                      <SortPill className="self-start !h-space-48 !pl-space-16 !text-[14px] !leading-[20px]" prefix="" value={sort} onChange={(event) => setSort(event.target.value)} options={SORT_OPTIONS} />
+                    </section>
+                  </div>
+                  <div className="sticky bottom-space-0 mt-auto bg-bg-surface pb-space-8 pt-space-12">
+                    <Button size="lg" className="w-full justify-center" onClick={() => setSheetOpen(false)}>
+                      {resultCount} Angebote anzeigen
+                    </Button>
+                  </div>
+                </div>
+              </DragSheet>
+            </>
+          ) : (
+            <>
+              {FILTER_GROUPS.map(([group, options]) => (
+                // Panel wie in der Filterleiste des Mitarbeiterautohauses: Checkbox-Zeilen mit Trefferzahl rechts.
+                <FilterPill key={group} label={group === 'Subkategorie' ? 'Subkategorien' : group} count={filters[group].length} className="!h-space-48 !gap-space-8 !pl-space-20 !pr-space-12 !text-[14px] !leading-[20px]">
+                  <div className="grid gap-space-4">
+                    {options.map((option, index) => (
+                      <CheckboxRow key={option} label={option} count={optionCount(group, index)} checked={filters[group].includes(option)} onChange={() => toggleFilter(group, option)} />
+                    ))}
+                  </div>
+                </FilterPill>
+              ))}
+              {activeFilters > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setFilters(noFilters)}
+                  className="cursor-pointer border-0 bg-transparent px-space-8 text-[14px] font-medium leading-[20px] text-text-primary underline-offset-4 hover:underline"
+                >
+                  Zurücksetzen
+                </button>
+              ) : null}
+              {/* Rechts: Sortierung (Sortier-Pille der Bibliothek, in der größeren Stufe). */}
+              <SortPill className="ml-auto !h-space-48 !pl-space-16 !text-[14px] !leading-[20px]" prefix="Sortieren nach:" value={sort} onChange={(event) => setSort(event.target.value)} options={SORT_OPTIONS} />
+            </>
+          )}
         </div>
         {/* Unter der Filterleiste: Headline mit der Zahl der Angebote und eine Subline – zusammengefasst aus der früheren
             Trefferzeile und dem Kopf der Themenwelten. Bei einer Suche nennt die Headline die Treffer. */}
@@ -1447,7 +1512,7 @@ export function Experiences() {
                     }`}
                   >
                     {image ? (
-                      <img src={image} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-emphasized ease-standard group-hover:scale-105" />
+                      <img src={image} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
                     ) : null}
                     {/* Abdunklung für die Schrift: unten fast deckend (88 %), bis zur Kachelmitte auslaufend. Damit hat der weiße Text
                         auf jedem Motiv und in jeder Kachelgröße mindestens 4,5:1 Kontrast (auch auf einem weißen Bild). */}
@@ -1605,7 +1670,7 @@ export function Experiences() {
                       src={experienceImage(`stadt-${entry.key}`)}
                       alt=""
                       loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-emphasized ease-standard group-hover:scale-105"
+                      className="absolute inset-0 h-full w-full object-cover"
                     />
                     {/* Stadtname als große Headline in Versalien (Montserrat) unten auf dem Bild, mit Abdunklung für den
                         Kontrast – statt der Pille. */}
