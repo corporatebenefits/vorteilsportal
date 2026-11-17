@@ -285,7 +285,8 @@ export function PortalNavigation() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [stagePage]);
-  const stage = stagePage && !scrolled;
+  // Auf der Angebotsdetailseite gibt es keine Bühne – dort bleibt die Navigation weiß.
+  const stage = stagePage && !scrolled && !params.get("angebot");
   useEffect(() => {
     if (!stagePage) return;
     document.documentElement.setAttribute("data-experience", "");

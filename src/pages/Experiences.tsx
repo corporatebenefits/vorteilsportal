@@ -1,5 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Alert,
+  Kaufoption,
+  Sidenav,
+  SidenavSection,
+  SidebarBookmark,
+  SidebarHinweis,
+} from '@cb/ui';
 import { Button, CheckboxRow, DiscountBadge, FilterPill, Icon, IconButton, OfferSpecial, Rating, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
@@ -22,6 +34,9 @@ import {
   type ExperienceType,
 } from '../data/experiences';
 import { useToast } from '../state/toast';
+import { usePortalState } from '../state/portal';
+import { useMediaQuery } from '../lib/useMediaQuery';
+import { confidentialityNotice } from '../data/portal';
 
 const SHARE: Record<ExperienceType, number> = { Alles: 1, Erlebnisse: 0.58, Hotels: 0.17, Events: 0.25 };
 
@@ -85,6 +100,9 @@ function ExperienceCard({
    *  Discount-Badges folgt dieser Farbe. */
   surface?: 'white' | 'canvas';
 }) {
+  // Die ganze Karte führt zur Angebotsdetailseite (`?stadt=…&angebot=…`); der Merken-Knopf bleibt eigenständig.
+  const [, setCardParams] = useSearchParams();
+  const cardCity = experienceCities.find((entry) => id.startsWith(`${entry.key}-`));
   const bookmark = (
     <IconButton
       variant={image ? 'glass' : 'secondary'}
@@ -103,12 +121,12 @@ function ExperienceCard({
     </p>
   );
   return (
-    <article className={`flex h-full flex-col overflow-hidden rounded-24 ${surface === 'canvas' ? 'bg-bg-canvas' : 'bg-bg-surface'}`}>
+    <article className={`relative flex h-full flex-col overflow-hidden rounded-24 ${surface === 'canvas' ? 'bg-bg-canvas' : 'bg-bg-surface'}`}>
       {image ? (
         // Bildformat wie beim `fullsize-banner` der Bibliothek (316:150).
         <div className="relative aspect-[316/150]">
           <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-          <span className="absolute right-space-12 top-space-12">{bookmark}</span>
+          <span className="absolute right-space-12 top-space-12 z-10">{bookmark}</span>
           {/* Discount größer und ganz rechts: Der weiße Rand der Pille schließt mit dem Kartenrand ab. */}
           <span className="absolute bottom-space-0 right-space-0 translate-y-1/2">
             <DiscountBadge discount={deal} size="lg" border={surface} />
@@ -118,13 +136,29 @@ function ExperienceCard({
       <div className="flex flex-1 flex-col gap-space-8 p-space-16">
         {image ? null : (
           // Ohne Bild: Merken links, der Discount groß ganz rechts am Kartenrand – wie bei den Karten mit Bild.
-          <div className="-mr-space-16 flex items-center justify-between gap-space-8">
+          <div className="relative z-10 -mr-space-16 flex items-center justify-between gap-space-8">
             {bookmark}
             <DiscountBadge discount={deal} size="lg" border={surface} />
           </div>
         )}
         {/* Immer zuerst die Überschrift, dann die weiteren Angaben: (Sterne bei Hotels) → Ort bzw. Termin → Beschreibung. */}
-        <h3 className="m-0 cdx-type-heading-h3 !leading-[20px] text-text-primary">{title}</h3>
+        <h3 className="m-0 cdx-type-heading-h3 !leading-[20px] text-text-primary">
+          {cardCity ? (
+            <a
+              href={hashHref(`${paths.world('experience')}?stadt=${encodeURIComponent(cardCity.name)}&angebot=${id}`)}
+              onClick={(event) => {
+                event.preventDefault();
+                setCardParams({ stadt: cardCity.name, angebot: id });
+                window.scrollTo({ top: 0 });
+              }}
+              className="text-inherit no-underline before:absolute before:inset-0 before:content-[''] hover:underline"
+            >
+              {title}
+            </a>
+          ) : (
+            title
+          )}
+        </h3>
         {rating ? (
           <Rating readonly size="sm" value={Number(rating.replace(',', '.'))} showValue aria-label={`Bewertung ${rating} von 5`} />
         ) : null}
@@ -432,6 +466,253 @@ function DayPlanPage({
   );
 }
 
+interface DetailOffer {
+  id: string;
+  kind: 'mus' | 'din' | 'hot' | 'shop' | 'sight';
+  kindLabel: string;
+  title: string;
+  sub: string;
+  meta: string;
+  metaIcon: 'calendar/outline' | 'location-pin/outline' | 'alarm';
+  price?: string;
+  priceNote?: string;
+  deal: string;
+  rating?: string;
+}
+
+/** Angebot einer Stadt aus seiner Kennung (`{stadt}-{art}-{index}`), für die Detailseite. */
+function resolveOffer(city: ExperienceCity, id: string | null): DetailOffer | null {
+  const match = id?.match(/-(mus|din|hot|shop|sight)-(\d+)$/);
+  if (!id || !match || !id.startsWith(`${city.key}-`)) return null;
+  const index = Number(match[2]);
+  const kind = match[1] as DetailOffer['kind'];
+  if (kind === 'mus') {
+    const entry = city.musicals[index];
+    return entry ? { id, kind, kindLabel: 'Show', title: entry[0], sub: entry[1], meta: entry[2], metaIcon: 'calendar/outline', price: entry[3], deal: entry[4] } : null;
+  }
+  if (kind === 'din') {
+    const entry = experienceDinner[index];
+    return entry
+      ? { id, kind, kindLabel: 'Restaurant', title: entry[0], sub: entry[1], meta: city.districts[index] ?? city.name, metaIcon: 'location-pin/outline', price: entry[2], priceNote: 'p. P.', deal: entry[3] }
+      : null;
+  }
+  if (kind === 'hot') {
+    const entry = (experienceCityHotels[city.key] ?? experienceHotels)[index];
+    return entry
+      ? { id, kind, kindLabel: 'Hotel', title: entry[0], sub: entry[1], rating: entry[2], price: entry[3], priceNote: 'pro Nacht', deal: entry[4], meta: entry[6] ?? entry[5] ?? city.districts[index] ?? city.name, metaIcon: 'location-pin/outline' }
+      : null;
+  }
+  if (kind === 'shop') {
+    const entry: [string, string, string, string?] | undefined = (experienceCityShops[city.key] ?? experienceShops)[index];
+    return entry ? { id, kind, kindLabel: 'Laden', title: entry[0], sub: entry[1], deal: entry[2], meta: entry[3] ?? city.districts[(index + 1) % 4] ?? city.name, metaIcon: 'location-pin/outline' } : null;
+  }
+  const entry = city.sights[index];
+  return entry ? { id, kind, kindLabel: 'Sehenswürdigkeit', title: entry[0], meta: `${entry[1]} · ${entry[2]}`, sub: entry[2], metaIcon: 'alarm', price: entry[3], deal: entry[4] } : null;
+}
+
+/** Angebotsoptionen der Seitenleiste je Art des Angebots: Name, Erklärung, Code. */
+function detailOptions(offer: DetailOffer): { name: string; description: string; code: string }[] {
+  const code = (suffix: string) => `CBX-${offer.id.replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase()}-${suffix}`;
+  const from = offer.price ? ` ab ${offer.price}` : '';
+  switch (offer.kind) {
+    case 'mus':
+      return [
+        { name: `Tickets Kategorie 1${from}`, description: 'Beste Plätze im Parkett. Code generieren und im Ticketshop des Veranstalters einlösen.', code: code('K1') },
+        { name: 'Tickets Kategorie 2', description: 'Gute Sicht zum kleineren Preis – solange der Vorrat reicht.', code: code('K2') },
+      ];
+    case 'din':
+      return [
+        { name: `Tisch reservieren${from}`, description: 'Code bei der Online-Reservierung angeben, der Vorteil wird auf die Rechnung angerechnet.', code: code('TISCH') },
+        { name: 'Gutschein verschenken', description: 'Als Wertgutschein zum Mitarbeiterpreis, ein Jahr gültig.', code: code('GUT') },
+      ];
+    case 'hot':
+      return [
+        { name: `Zimmer buchen${from}`, description: 'Code im Buchungsportal des Hotels eingeben – gültig nach Verfügbarkeit.', code: code('ZIMMER') },
+        { name: 'Zimmer mit Frühstück', description: 'Derselbe Vorteil auf die Rate inklusive Frühstück.', code: code('FRUEH') },
+      ];
+    case 'shop':
+      return [{ name: `${offer.deal} auf Ihren Einkauf`, description: 'Code an der Kasse vorzeigen oder im Onlineshop eingeben.', code: code('SHOP') }];
+    default:
+      return [
+        { name: `Ticket Erwachsene${from}`, description: 'Code generieren und im Ticketshop einlösen, Zeitfenster frei wählbar.', code: code('ERW') },
+        { name: 'Ticket Kinder und Ermäßigte', description: 'Mit demselben Vorteil für Kinder, Schüler und Studierende.', code: code('KIND') },
+      ];
+  }
+}
+
+/**
+ * Angebotsdetailseite in cb Experiences, aufgebaut wie die Detailseite des Vorteilsportals: links der Inhalt (Titel,
+ * Angaben, Bild, Angebotsdetails, Bedingungen, häufige Fragen, weitere Angebote), rechts die Seitenleiste (`Sidenav`)
+ * mit den Angebotsoptionen (`Kaufoption`: Code generieren, kopieren, zum Anbieter), Hinweis und Merkliste. Unter 1100 px
+ * steht die Seitenleiste direkt unter dem Bild.
+ */
+function ExperienceDetail({
+  city,
+  offer,
+  saved,
+  onToggle,
+  onBack,
+}: {
+  city: ExperienceCity;
+  offer: DetailOffer;
+  saved: Record<string, boolean>;
+  onToggle: (id: string) => void;
+  onBack: () => void;
+}) {
+  const toast = useToast();
+  const isDesktop = useMediaQuery('(min-width: 1100px)');
+  const { codes, markCodeGenerated } = usePortalState();
+  const image = planImage(city, offer.id);
+  const options = detailOptions(offer);
+  const others = (['mus', 'din', 'hot', 'shop', 'sight'] as const)
+    .flatMap((kind) => [0, 1, 2, 3].map((index) => resolveOffer(city, `${city.key}-${kind}-${index}`)))
+    .filter((entry): entry is DetailOffer => entry !== null && entry.id !== offer.id)
+    .sort((a, b) => Number(b.kind === offer.kind) - Number(a.kind === offer.kind))
+    .slice(0, 3);
+  const faqs: [string, string][] = [
+    ['Wie nutze ich das Angebot?', 'Wählen Sie rechts eine Angebotsoption, generieren Sie Ihren persönlichen Code und lösen Sie ihn beim Anbieter ein. Der Code wird dabei automatisch kopiert.'],
+    ['Kann ich das Angebot auch für Begleitpersonen nutzen?', 'Ja, der Mitarbeitervorteil gilt in der Regel auch für Ihre Begleitung in derselben Buchung. Details stehen in den Bedingungen des Anbieters.'],
+    ['Kann ich stornieren oder umbuchen?', 'Es gelten die Storno- und Umbuchungsbedingungen des jeweiligen Anbieters. Sie finden sie im Buchungsprozess, bevor Sie verbindlich buchen.'],
+  ];
+  const sidebar = (
+    <Sidenav
+      role="region"
+      aria-label="Angebot nutzen"
+      className="w-full md:w-full lg:sticky lg:top-[96px] lg:w-[340px] lg:self-start [&>div]:!border-0"
+      offerSpecial={<OfferSpecial level="medium">{offer.deal} Mitarbeitervorteil</OfferSpecial>}
+    >
+      <SidenavSection title="Angebot nutzen" className="[&_h3]:!text-[20px] [&_h3]:!leading-[24px]">
+        <div className="flex flex-col gap-space-24">
+          {options.map((option, index) => {
+            const key = `${offer.id}:${index}`;
+            return (
+              <div key={option.name} className="flex flex-col gap-space-8">
+                <div className="flex flex-col gap-space-4">
+                  <h4 className="m-0 cdx-type-heading-h4 text-text-primary">{option.name}</h4>
+                  <p className="m-0 cdx-type-body-small text-text-secondary">{option.description}</p>
+                </div>
+                <Kaufoption
+                  layout="compact"
+                  headingTag="h4"
+                  className="[&>div:first-child]:hidden"
+                  name={option.name}
+                  code={option.code}
+                  status={codes[key] ? 'generated' : 'default'}
+                  onStatusChange={() => markCodeGenerated(key)}
+                  onGenerate={() => toast({ variant: 'success', title: 'Vorteilscode generiert', description: `${option.code} – gültig für ${offer.title}.` })}
+                  onCopy={() => toast({ variant: 'success', description: 'Code in die Zwischenablage kopiert.' })}
+                  onShop={() => toast({ variant: 'info', description: 'Die Seite des Anbieters öffnet sich im Portal in einem neuen Tab. In dieser Vorschau werden keine externen Seiten geöffnet.' })}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </SidenavSection>
+      <SidebarHinweis title="Hinweis" text={`Bei Rückfragen zum Angebot steht Ihnen das Team von ${offer.title} gerne zur Verfügung.`} />
+      <SidebarBookmark bookmarked={Boolean(saved[offer.id])} onToggle={() => onToggle(offer.id)} />
+    </Sidenav>
+  );
+  return (
+    <PageContainer aside={isDesktop ? sidebar : undefined}>
+      <article aria-labelledby="exp-angebot-titel" className={`flex flex-col gap-space-32 ${isDesktop ? 'pt-[26px]' : ''}`}>
+        <div className="flex flex-col gap-space-12">
+          <Button variant="tertiary" size="sm" className="self-start" iconLeft={<Icon name="arrow-left" size="sm" />} onClick={onBack}>
+            Zurück zu {city.name}
+          </Button>
+          <h1 id="exp-angebot-titel" className="m-0 cdx-type-heading-h1 text-balance text-text-primary">
+            {offer.title}
+          </h1>
+          <p className="m-0 flex flex-wrap items-center gap-x-space-16 gap-y-space-4 cdx-type-body-medium font-semibold text-text-primary">
+            <span>{offer.kindLabel} in {city.name}</span>
+            <span className="flex items-center gap-space-4">
+              <Icon name={offer.metaIcon} size="sm" />
+              {offer.meta}
+            </span>
+            {offer.price ? (
+              <span>
+                ab {offer.price}
+                {offer.priceNote ? ` ${offer.priceNote}` : ''}
+              </span>
+            ) : null}
+          </p>
+          {offer.rating ? <Rating readonly size="sm" value={Number(offer.rating.replace(',', '.'))} showValue aria-label={`Bewertung ${offer.rating} von 5`} /> : null}
+          <div className="relative aspect-[16/9] overflow-hidden rounded-24 bg-bg-surface">
+            <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <span className="absolute bottom-space-16 right-space-16">
+              <DiscountBadge discount={offer.deal} size="lg" border="white" />
+            </span>
+          </div>
+        </div>
+
+        {!isDesktop ? sidebar : null}
+
+        <section aria-labelledby="exp-angebot-details" className="flex flex-col gap-space-12">
+          <h2 id="exp-angebot-details" className="m-0 cdx-type-heading-h2 text-text-primary">
+            Angebotsdetails
+          </h2>
+          <p className="m-0 cdx-type-body-large text-text-primary">{offer.sub}</p>
+          <p className="m-0 cdx-type-body-medium text-text-secondary">
+            Mit Ihrem Mitarbeitervorteil sparen Sie {offer.deal.replace('−', '')} auf dieses Angebot in {city.name}. Wählen Sie rechts die passende Option, generieren Sie Ihren
+            persönlichen Code und lösen Sie ihn direkt beim Anbieter ein.
+          </p>
+        </section>
+
+        <section aria-labelledby="exp-angebot-bedingungen" className="flex flex-col gap-space-12">
+          <h2 id="exp-angebot-bedingungen" className="m-0 cdx-type-heading-h2 text-text-primary">
+            Bedingungen
+          </h2>
+          <p className="m-0 cdx-type-body-medium text-text-secondary">
+            Der Vorteil gilt nach Verfügbarkeit und ist nicht mit anderen Aktionen kombinierbar. Es gelten die Geschäftsbedingungen des Anbieters.
+          </p>
+          <Alert variant="warning" title="Vertrauliche Firmenkonditionen" description={confidentialityNotice} role="note" />
+        </section>
+
+        <section aria-labelledby="exp-angebot-fragen" className="flex flex-col">
+          <h2 id="exp-angebot-fragen" className="m-0 mb-space-12 cdx-type-heading-h2 text-text-primary">
+            Häufige Fragen, schnell beantwortet
+          </h2>
+          <Accordion type="single" collapsible defaultValue="faq-0">
+            {faqs.map(([question, answer], index) => (
+              <AccordionItem key={question} value={`faq-${index}`}>
+                <AccordionTrigger>{question}</AccordionTrigger>
+                <AccordionContent>{answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </section>
+
+        {others.length > 0 ? (
+          <section aria-labelledby="exp-angebot-mehr" className="flex flex-col gap-space-16">
+            <h2 id="exp-angebot-mehr" className="m-0 cdx-type-heading-h2 text-text-primary">
+              Das könnte Ihnen auch gefallen
+            </h2>
+            <ul className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-3">
+              {others.map((entry) => (
+                <li key={entry.id}>
+                  <ExperienceCard
+                    id={entry.id}
+                    image={planImage(city, entry.id)}
+                    deal={entry.deal}
+                    metaIcon={entry.metaIcon}
+                    meta={entry.meta}
+                    title={entry.title}
+                    sub={entry.sub}
+                    {...(entry.price ? { price: entry.price } : {})}
+                    {...(entry.priceNote ? { priceNote: entry.priceNote } : {})}
+                    {...(entry.rating ? { rating: entry.rating } : {})}
+                    saved={Boolean(saved[entry.id])}
+                    onToggle={onToggle}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </article>
+    </PageContainer>
+  );
+}
+
 /**
  * Kartenreihe als Karussell: horizontal scrollbar (wischen, scrollen) und mit zwei Pfeil-Knöpfen rechts neben dem Titel –
  * je Klick eine Karte weiter; am Anfang bzw. Ende ist der jeweilige Knopf deaktiviert.
@@ -602,6 +883,23 @@ export function Experiences() {
     setParams({ stadt: name, tagesplan: '1' });
     window.scrollTo({ top: 0 });
   };
+
+  const detail = selected ? resolveOffer(selected, params.get('angebot')) : null;
+  if (selected && detail) {
+    return (
+      <ExperienceDetail
+        key={detail.id}
+        city={selected}
+        offer={detail}
+        saved={saved}
+        onToggle={toggle}
+        onBack={() => {
+          pick(selected.name);
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
 
   if (selected && params.get('tagesplan')) {
     return (
