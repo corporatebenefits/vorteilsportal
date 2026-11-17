@@ -59,6 +59,7 @@ export function PortalNavigation() {
   // (ganzes Logo oder Signet).
   const headerRef = useRef<HTMLElement>(null);
   const LOGO_LABEL = "corporate benefits – zur Startseite";
+  const appendixRef = useRef<{ name: string; color: string } | null>(null);
   useEffect(() => {
     // Alle Logos der Kopfzeile (Desktop- und Mobil-Ausführung), nicht die Signets in den Produktlinks.
     const logos =
@@ -72,6 +73,17 @@ export function PortalNavigation() {
       logo.setAttribute("tabindex", "0");
       logo.setAttribute("aria-label", LOGO_LABEL);
       logo.style.cursor = "pointer";
+      // Produktseiten ohne eigenes Logo-Artwork (Experiences, Cars): Zusatz in Produktfarbe unter dem cb-Logo;
+      // steht nur das Signet (schmale Breite), rechts daneben.
+      const mark = appendixRef.current;
+      if (mark && logo.getBoundingClientRect().width > 0) {
+        logo.dataset.appendix = mark.name;
+        logo.dataset.appendixLayout = logo.getBoundingClientRect().width > 100 ? "below" : "beside";
+        logo.style.setProperty("--cb-appendix-color", mark.color);
+      } else {
+        delete logo.dataset.appendix;
+        delete logo.dataset.appendixLayout;
+      }
     });
   });
   useEffect(() => {
@@ -247,6 +259,15 @@ export function PortalNavigation() {
   const world = productWorlds.find(
     (entry) => entry.id === worldMatch?.params.id,
   );
+  // Experiences und Cars haben im Logo-Set der Bibliothek noch kein Artwork (dort: Tickets, Mitarbeiterautohaus):
+  // Die Kopfzeile zeigt dann das cb-Logo, den Zusatz setzt der Logo-Effekt oben.
+  const customMark =
+    world?.id === "experience"
+      ? { name: "Experiences", color: "var(--cb-produkt-tickets)" }
+      : world?.id === "cars"
+        ? { name: "Cars", color: "var(--cb-produkt-autohaus)" }
+        : null;
+  appendixRef.current = customMark;
   const items = world
     ? world.categories.map((id) => ({
         id,
@@ -284,9 +305,10 @@ export function PortalNavigation() {
         // darunter reicht der Platz neben dem Logo dafür nicht.
         className="[&>div:nth-of-type(3)]:hidden [&_button[aria-haspopup=dialog]]:hidden lg:[&>div:first-child>div>div:nth-child(2)>div]:absolute lg:[&>div:first-child>div>div:nth-child(2)>div]:left-1/2 lg:[&>div:first-child>div>div:nth-child(2)>div]:-translate-x-1/2"
         products={products}
-        activeProductId={world?.id ?? "vorteilsportal"}
+        activeProductId={customMark ? "vorteilsportal" : (world?.id ?? "vorteilsportal")}
         // Basis-Zeile: cb-Signet und rechts daneben das Logo des Unternehmens (Fokus `company` der Bibliothek).
-        focus="company"
+        focus={customMark ? "cb" : "company"}
+        {...(customMark ? { cbLogo: "full" as const } : {})}
         companyLogo={
           // Unverändert so, wie die Komponente `company-logo` angelegt ist: Pille in fester Größe (240×40, schmal
           // 192×32), das Logo darin eingepasst. Als Link zur Startseite – wie das cb-Signet daneben.

@@ -351,3 +351,25 @@ html[data-nav-hidden] .cb-anchor-bar {
   text-align: center;
   white-space: pre;
 }
+
+/* Kopfzeile auf den Produktseiten Experiences und Cars: Zusatz in Produktfarbe am cb-Logo – unter dem Schriftzug
+   rechtsbündig (wie im Logo-Lock-up), neben dem Signet, wenn nur das Signet Platz hat. */
+header [data-home-logo][data-appendix] {
+  position: relative;
+}
+header [data-home-logo][data-appendix]::after {
+  color: var(--cb-appendix-color);
+  content: attr(data-appendix);
+  font: 800 10px/1 var(--cdx-font-family-headline);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+header [data-home-logo][data-appendix-layout='below']::after {
+  position: absolute;
+  top: 72%;
+  right: 0;
+}
+header [data-home-logo][data-appendix-layout='beside']::after {
+  font-size: 12px;
+}
