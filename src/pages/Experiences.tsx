@@ -146,7 +146,7 @@ function ExperienceCard({
 /**
  * Redaktionstipp „Ein perfekter Tag in {Stadt}" nach dem Prototyp: dunkle Bühne auf dem CI-Hintergrundbild, links große
  * Überschrift, Text und Button, rechts die vier Stationen mit Hochformat-Bild (4:5), Uhrzeit als Pille auf dem Bild,
- * Nummer im Kreis und Titel darunter. `tone="light"` setzt dieselbe Karte auf eine weiße Fläche. Statt einer Eyebrow sitzt links oben ein hellblaues Offer-Special
+ * darunter der Titel mit einfacher Aufzählung („1. …"). `tone="light"` setzt dieselbe Karte auf eine weiße Fläche. Statt einer Eyebrow sitzt links oben ein hellblaues Offer-Special
  * „Redaktionstipp" als Reiter hinter der Karte (Überlappung 27, sichtbar 29 – wie bei den Bannern).
  */
 function DayPlan({
@@ -211,11 +211,9 @@ function DayPlan({
                   {time} Uhr
                 </span>
               </div>
-              <h3 className="m-0 flex items-center gap-space-8 cdx-type-heading-h3 !leading-[20px]">
-                <span className={`flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-pill border border-solid cdx-type-label-strong ${light ? 'border-border-strong' : 'border-glass-white-50'}`}>
-                  {index + 1}
-                </span>
-                {title}
+              {/* Einfache Aufzählung in der Überschrift („1. …") statt einer Zahl im Kreis. */}
+              <h3 className="m-0 cdx-type-heading-h3 !leading-[20px]">
+                {index + 1}. {title}
               </h3>
               <p className="m-0 cdx-type-body-medium">{text}</p>
             </li>
