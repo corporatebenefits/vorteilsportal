@@ -164,7 +164,16 @@ export const experienceThemes: [string, string, string, number][] = [
   ['hotels', 'Boutique-Hotels', 'Kleine Häuser mit großem Charakter.', 27],
   ['shops', 'Besondere Läden', 'Manufakturen und Concept Stores.', 33],
 ];
-export const experienceMoreThemes = ['Comedy und Kabarett', 'Museen', 'Rooftop-Bars', 'Wellness und Spa', 'Familienausflüge', 'Nachtleben', 'Stadtführungen'];
+/** Weitere Themenwelten: Titel, Zeile, Angebotszahl (bezogen auf Berlin). */
+export const experienceMoreThemes: [string, string, number][] = [
+  ['Comedy und Kabarett', 'Kleine Bühnen, große Pointen.', 24],
+  ['Museen', 'Von alter Kunst bis Technik zum Anfassen.', 46],
+  ['Rooftop-Bars', 'Drinks mit Blick über die Dächer.', 18],
+  ['Wellness und Spa', 'Auszeit mit Sauna, Massage und Pool.', 21],
+  ['Familienausflüge', 'Tierpark, Technik und Abenteuer für alle.', 37],
+  ['Nachtleben', 'Clubs, Bars und späte Konzerte.', 29],
+  ['Stadtführungen', 'Zu Fuß, per Rad oder mit dem Schiff.', 33],
+];
 
 /**
  * Einzelne Hotels je Stadt (Titel, Unterzeile, Bewertung, Preis, Vorteil, Stadtteil, Adresse); Städte ohne Eintrag zeigen
@@ -172,9 +181,9 @@ export const experienceMoreThemes = ['Comedy und Kabarett', 'Museen', 'Rooftop-B
  */
 export const experienceCityHotels: Record<string, [string, string, string, string, string, string, string][]> = {
   berlin: [
-    ['Hotel Adlon Kempinski', 'Grandhotel am Pariser Platz, direkt am Brandenburger Tor.', '4,8', '329,00 €', '−20 %', 'Mitte', 'Unter den Linden 77, 10117 Berlin'],
-    ['Hotel Zoo Berlin', 'Design-Hotel am Kurfürstendamm mit Dachterrasse.', '4,7', '189,00 €', '−25 %', 'Charlottenburg', 'Kurfürstendamm 25, 10719 Berlin'],
-    ['Hotel Oderberger', 'Übernachten im historischen Stadtbad, mit Schwimmhalle.', '4,6', '149,00 €', '−30 %', 'Prenzlauer Berg', 'Oderberger Straße 57, 10435 Berlin'],
+    ['Hotel Adlon Kempinski', 'Grandhotel am Pariser Platz, direkt am Brandenburger Tor – mit Spa, Pool und einer der bekanntesten Hotellobbys der Stadt.', '4,8', '329,00 €', '−20 %', 'Mitte', 'Unter den Linden 77, 10117 Berlin'],
+    ['Hotel Zoo Berlin', 'Design-Hotel am Kurfürstendamm: hohe Räume, eine Bar für lange Abende und im Sommer die Dachterrasse über dem Boulevard.', '4,7', '189,00 €', '−25 %', 'Charlottenburg', 'Kurfürstendamm 25, 10719 Berlin'],
+    ['Hotel Oderberger', 'Übernachten im historischen Stadtbad von 1902 – morgens geht es zum Schwimmen in die denkmalgeschützte Halle.', '4,6', '149,00 €', '−30 %', 'Prenzlauer Berg', 'Oderberger Straße 57, 10435 Berlin'],
   ],
 };
 
@@ -263,3 +272,12 @@ export const experienceCityChoices = experienceCities.filter((city) => city.key 
 export const experienceQuickCities = ['Berlin', 'Hamburg', 'München', 'Stuttgart', 'Düsseldorf', 'Dresden'];
 /** Beliebte Städte als Content-Banner (mit Stadtfoto) vor der Stadtwahl. */
 export const experienceBannerCities = ['Berlin', 'Hamburg', 'München', 'Stuttgart', 'Düsseldorf'];
+
+/** Konkrete Läden je Stadt (Titel, Unterzeile, Vorteil, Ort); Städte ohne Eintrag zeigen die allgemeinen Ladentypen. */
+export const experienceCityShops: Record<string, [string, string, string, string][]> = {
+  berlin: [
+    ['KaDeWe', 'Das Kaufhaus des Westens: Mode, Design und die berühmte Feinschmeckeretage.', '−10 %', 'Tauentzienstraße, Schöneberg'],
+    ['Bikini Berlin', 'Concept Mall mit jungen Labels und Blick auf den Zoo.', '−15 %', 'Budapester Straße, Charlottenburg'],
+    ['Hackesche Höfe', 'Acht Höfe mit Manufakturen, Ateliers und kleinen Läden.', '−10 %', 'Rosenthaler Straße, Mitte'],
+  ],
+};

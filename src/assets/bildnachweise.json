@@ -425,5 +425,40 @@
     "author": "Prototyp cb Experiences (vom Auftraggeber bereitgestellt)",
     "license": "Nutzung für die Vorschau; Rechte vor Livegang klären",
     "source": "Prototyp-Artefakt cb Experiences"
+  },
+  {
+    "file": "experiences/berlin-sight-1.webp",
+    "title": "File:Berlin Museumsinsel Fernsehturm.jpg (Ausschnitt)",
+    "author": "Wikimedia Commons (Urheber siehe Dateiseite)",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Berlin_Museumsinsel_Fernsehturm.jpg"
+  },
+  {
+    "file": "experiences/berlin-sight-3.webp",
+    "title": "File:Reichstagsgebäude von Westen.jpg (Ausschnitt)",
+    "author": "Wikimedia Commons (Urheber siehe Dateiseite)",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Reichstagsgebäude_von_Westen.jpg"
+  },
+  {
+    "file": "experiences/berlin-shop-0.webp",
+    "title": "File:Berlin, Schoeneberg, Tauentzienstrasse 21-24, KaDeWe.jpg (Ausschnitt)",
+    "author": "Wikimedia Commons (Urheber siehe Dateiseite)",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Berlin,_Schoeneberg,_Tauentzienstrasse_21-24,_KaDeWe.jpg"
+  },
+  {
+    "file": "experiences/berlin-shop-1.webp",
+    "title": "File:Bikini Berlin Straßenansicht 2014.jpg (Ausschnitt)",
+    "author": "Wikimedia Commons (Urheber siehe Dateiseite)",
+    "license": "siehe Dateiseite",
+    "source": "https://commons.wikimedia.org/wiki/File:Bikini_Berlin_Straßenansicht_2014.jpg"
+  },
+  {
+    "file": "experiences/berlin-shop-2.webp",
+    "title": "File:Hackesche höfe berlin.jpg (Ausschnitt)",
+    "author": "Wikimedia Commons (Urheber siehe Dateiseite)",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hackesche_höfe_berlin.jpg"
   }
 ]

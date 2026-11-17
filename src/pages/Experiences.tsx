@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Chip, DiscountBadge, FilterPill, Icon, IconButton, OfferSpecial, Rating, SegmentedControl } from '@cb/ui';
+import { Button, CheckboxRow, DiscountBadge, FilterPill, Icon, IconButton, OfferSpecial, Rating, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
 import { hashHref, paths } from '../lib/paths';
@@ -8,6 +8,7 @@ import {
   experienceBannerCities,
   experienceCityChoices,
   experienceCityHotels,
+  experienceCityShops,
   experienceQuickCities,
   experienceCities,
   experienceDinner,
@@ -28,11 +29,11 @@ const SHARE: Record<ExperienceType, number> = { Alles: 1, Erlebnisse: 0.58, Hote
 function SectionHead({ title, text, action }: { title: string; text?: string; action?: string }) {
   const toast = useToast();
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-space-24 gap-y-space-8">
-      <div className="flex min-w-0 flex-col gap-space-4">
+    <div className="flex flex-col gap-space-4">
+      {/* Der Link „Alle … ansehen" steht direkt neben der Überschrift (Abstand 16), nicht am rechten Rand – wie bei
+          den Abschnittsköpfen im Vorteilsportal. */}
+      <div className="flex flex-wrap items-center gap-x-space-16 gap-y-space-4">
         <h2 className="m-0 cdx-type-heading-h2 text-text-primary">{title}</h2>
-        {text ? <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">{text}</p> : null}
-      </div>
       {action ? (
         <Button
           variant="tertiary"
@@ -43,6 +44,8 @@ function SectionHead({ title, text, action }: { title: string; text?: string; ac
           {action}
         </Button>
       ) : null}
+      </div>
+      {text ? <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">{text}</p> : null}
     </div>
   );
 }
@@ -93,8 +96,9 @@ function ExperienceCard({
     />
   );
   const metaLine = (
-    <p className="m-0 flex items-center gap-space-4 cdx-type-meta-strong text-text-secondary">
-      <Icon name={metaIcon} size="sm" />
+    // Ort bzw. Termin in derselben Schriftgröße wie der beschreibende Text (Open Sans, `body/medium`), halbfett.
+    <p className="m-0 flex items-start gap-space-4 cdx-type-body-medium font-semibold text-text-primary">
+      <Icon name={metaIcon} size="sm" className="mt-[2px] shrink-0" />
       {meta}
     </p>
   );
@@ -133,7 +137,7 @@ function ExperienceCard({
             {price ? (
               <span className="flex items-baseline gap-space-4">
                 <span className="cdx-type-body-small text-text-secondary">ab</span>
-                <span className="cdx-type-heading-h2 text-text-primary">{price}</span>
+                <span className="font-body text-[24px] font-bold leading-[28px] text-text-primary">{price}</span>
                 {priceNote ? <span className="cdx-type-body-small text-text-secondary">{priceNote}</span> : null}
               </span>
             ) : null}
@@ -274,6 +278,9 @@ function planImage(city: ExperienceCity, id: string): string {
   const generic = kind === 'din' ? `berlin-din-${index}` : kind === 'mus' ? (index === '0' ? 'berlin-mus-2' : 'berlin-mus-3') : `stadt-${city.key}`;
   return experienceImage(id) ?? experienceImage(PLAN_IMAGES[id] ?? '') ?? experienceImage(generic) ?? ciBackground;
 }
+
+/** Bild einer Karte auf der Stadtseite: das eigene Motiv oder ein zugeordnetes Motiv der Stadt (sonst ohne Bild). */
+const cardImage = (id: string): string | undefined => experienceImage(id) ?? experienceImage(PLAN_IMAGES[id] ?? '');
 
 /** Angebote der Stadt, die zu einer Station des Tagesplans passen (je Tageszeit zwei bis drei). */
 function planOffers(city: ExperienceCity, part: ReturnType<typeof dayPart>): PlanOffer[] {
@@ -425,6 +432,54 @@ function DayPlanPage({
   );
 }
 
+/**
+ * Kartenreihe als Karussell: horizontal scrollbar (wischen, scrollen) und mit zwei Pfeil-Knöpfen rechts neben dem Titel –
+ * je Klick eine Karte weiter; am Anfang bzw. Ende ist der jeweilige Knopf deaktiviert.
+ */
+function CardCarousel({ title, label, children }: { title: string; label: string; children: ReactNode }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const [state, setState] = useState({ scrollable: false, start: true, end: false });
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const update = () =>
+      setState({
+        scrollable: list.scrollWidth > list.clientWidth + 1,
+        start: list.scrollLeft <= 1,
+        end: list.scrollLeft + list.clientWidth >= list.scrollWidth - 1,
+      });
+    update();
+    list.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      list.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+  const move = (direction: 1 | -1) => {
+    const list = listRef.current;
+    const item = list?.firstElementChild as HTMLElement | null;
+    if (!list || !item) return;
+    list.scrollBy({ left: direction * (item.offsetWidth + 16), behavior: 'smooth' });
+  };
+  return (
+    <div className="flex min-w-0 flex-col gap-space-12 pt-space-8">
+      <div className="flex items-center justify-between gap-space-12">
+        <h3 className="m-0 cdx-type-heading-h3 text-text-primary">{title}</h3>
+        {state.scrollable ? (
+          <div className="flex gap-space-8">
+            <IconButton variant="secondary" size="sm" label="Zurück" disabled={state.start} icon={<Icon name="chevron-left" size="sm" />} onClick={() => move(-1)} />
+            <IconButton variant="secondary" size="sm" label="Weiter" disabled={state.end} icon={<Icon name="chevron-right" size="sm" />} onClick={() => move(1)} />
+          </div>
+        ) : null}
+      </div>
+      <ul ref={listRef} aria-label={label} className="m-0 flex snap-x snap-mandatory list-none gap-space-16 overflow-x-auto p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {children}
+      </ul>
+    </div>
+  );
+}
+
 const Grid = ({ children, cols }: { children: ReactNode; cols: 3 | 4 }) => (
   <ul className={`m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>{children}</ul>
 );
@@ -509,13 +564,14 @@ export function Experiences() {
   const suggestions = experienceCityChoices.filter((entry) => !needle || entry.name.toLowerCase().includes(needle));
   // Angebote der gewählten Stadt als Suchvorschläge und Grundlage der Trefferliste.
   const hotels = experienceCityHotels[city.key] ?? experienceHotels;
+  const shops: [string, string, string, string?][] = experienceCityShops[city.key] ?? experienceShops;
   // Icon je Art (vorangestellt in den Vorschlägen): Veranstaltung = Kalender, Restaurant = Gäste, Hotel = Nächte,
   // Laden = Einkaufswagen, Sehenswürdigkeit = Standort.
   const offerItems: { title: string; sub: string; kind: string; icon: 'calendar/outline' | 'guests' | 'nights' | 'shopping-cart' | 'location-pin/outline' }[] = [
     ...city.musicals.map(([title, sub]) => ({ title, sub, kind: 'Show Event Ticket Veranstaltung', icon: 'calendar/outline' as const })),
     ...experienceDinner.map(([title, sub]) => ({ title, sub, kind: 'Restaurant', icon: 'guests' as const })),
     ...hotels.map(([title, sub]) => ({ title, sub, kind: 'Hotel', icon: 'nights' as const })),
-    ...experienceShops.map(([title, sub]) => ({ title, sub, kind: 'Laden Shop', icon: 'shopping-cart' as const })),
+    ...shops.map(([title, sub]) => ({ title, sub, kind: 'Laden Shop', icon: 'shopping-cart' as const })),
     ...city.sights.map(([title, , sub]) => ({ title, sub, kind: 'Sehenswürdigkeit Ticket', icon: 'location-pin/outline' as const })),
   ];
   // Titel und Unterzeile: Teilwort genügt; die Art (Show, Hotel …) zählt nur ab dem Wortanfang („ho" findet Hotels, nicht „Show").
@@ -586,9 +642,10 @@ export function Experiences() {
 
             <div className="relative flex w-full max-w-[680px] text-left flex-col gap-space-8 rounded-24 bg-bg-surface p-space-8 text-text-primary sm:flex-row sm:items-center sm:rounded-pill">
               <label className="flex min-w-0 flex-1 cursor-text items-center gap-space-12 rounded-pill px-space-16 py-space-8 focus-within:shadow-[inset_0_0_0_2px_var(--cdx-color-border-strong)]">
-                <Icon name={selected ? 'lens/outline' : 'location-pin/outline'} size="md" />
+                {/* Feld wie in der Suchleiste des Mitarbeiterautohauses (`FinderDark`): Icon 24, Label `body/caption` (12/16) über dem Wert in `body/medium` (Open Sans), Abstand 4. */}
+                <Icon name={selected ? 'lens/outline' : 'location-pin/outline'} size="lg" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="cdx-type-meta-strong text-text-secondary">{selected ? `Suche in ${selected.name}` : 'Reiseziel'}</span>
+                  <span className="cdx-type-body-caption text-text-secondary">{selected ? `Suche in ${selected.name}` : 'Reiseziel'}</span>
                   <input
                     ref={inputRef}
                     value={query}
@@ -613,7 +670,7 @@ export function Experiences() {
                     }}
                     placeholder={selected ? 'Veranstaltung, Ticket, Event oder Hotel' : 'Stadt suchen, z. B. Berlin'}
                     aria-label={selected ? `Suche in ${selected.name}` : 'Reiseziel'}
-                    className="w-full border-0 bg-transparent p-space-0 cdx-type-label-button-l font-semibold text-text-primary !shadow-none !outline-none !ring-0 focus:!outline-none focus-visible:!outline-none"
+                    className="w-full border-0 bg-transparent p-space-0 cdx-type-body-medium text-text-primary placeholder:text-text-secondary !shadow-none !outline-none !ring-0 focus:!outline-none focus-visible:!outline-none"
                     style={{ outline: 'none', boxShadow: 'none' }}
                   />
                 </span>
@@ -729,7 +786,8 @@ export function Experiences() {
       <div className="flex flex-col gap-space-44 pt-space-8">
         {/* Filterleiste: Art der Angebote, die Filter Preis, Kategorie und Tageszeit sowie rechts die Trefferzahl zusammengefasst in einer weißen
             Leiste. Beim Herunterscrollen dockt sie direkt unter der Kopfnavigation an (sticky). Passt nicht alles in
-            eine Zeile (mobil), lässt sich die Leiste seitlich wischen. */}
+            eine Zeile (mobil), lässt sich die Leiste seitlich wischen. Elemente in der
+            größeren Stufe: Segmented Control `md` (48), Filter-Pillen 48. */}
         <div ref={resultsRef} aria-hidden="true" className="-mb-space-44 h-space-0 scroll-mt-[96px]" />
         <div
           role="group"
@@ -738,7 +796,7 @@ export function Experiences() {
           style={{ top: dockTop + 8 }}
         >
           <SegmentedControl
-            size="sm"
+            size="md"
             aria-label="Art der Angebote"
             value={type}
             onValueChange={(value) => setType(value as ExperienceType)}
@@ -751,17 +809,31 @@ export function Experiences() {
               ['Tageszeit', ['Vormittag', 'Nachmittag', 'Abend']],
             ] as const
           ).map(([group, options]) => (
-            <FilterPill key={group} label={group} count={filters[group].length} panelClassName="!min-w-[240px]">
-              <div className="flex flex-col gap-space-8">
-                {options.map((option) => (
-                  <Chip key={option} size="md" className="justify-start" selected={filters[group].includes(option)} onClick={() => toggleFilter(group, option)}>
-                    {option}
-                  </Chip>
+            // Panel wie in der Filterleiste des Mitarbeiterautohauses: Checkbox-Zeilen mit Trefferzahl rechts.
+            <FilterPill key={group} label={group} count={filters[group].length} className="!h-space-48 !gap-space-8 !pl-space-20 !pr-space-12 !text-[14px] !leading-[20px]">
+              <div className="grid gap-space-4">
+                {options.map((option, index) => (
+                  <CheckboxRow
+                    key={option}
+                    label={option}
+                    count={Math.max(1, Math.round((city.total * SHARE[type] * [0.34, 0.27, 0.21, 0.11, 0.07][index]!) / (group === 'Tageszeit' ? 0.82 : 1)))}
+                    checked={filters[group].includes(option)}
+                    onChange={() => toggleFilter(group, option)}
+                  />
                 ))}
               </div>
             </FilterPill>
           ))}
-          <p role="status" className="m-0 ml-auto whitespace-nowrap pl-space-8 cdx-type-body-medium text-text-secondary">
+          {filters.Preis.length + filters.Kategorie.length + filters.Tageszeit.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setFilters({ Preis: [], Kategorie: [], Tageszeit: [] })}
+              className="cursor-pointer border-0 bg-transparent px-space-8 text-[14px] font-medium leading-[20px] text-text-primary underline-offset-4 hover:underline"
+            >
+              Zurücksetzen
+            </button>
+          ) : null}
+          <p role="status" className="m-0 ml-auto whitespace-nowrap pl-space-8 pr-space-12 cdx-type-body-large text-text-secondary">
             {applied ? (
               <>
                 <strong className="font-semibold text-text-primary tabular-nums">{matchCount}</strong> Treffer für „{term}“ in {city.name}
@@ -825,14 +897,27 @@ export function Experiences() {
               );
             })}
           </ul>
-          <div className="flex flex-wrap items-center gap-space-8">
-            <span className="cdx-type-label-strong text-text-primary">Weitere Themenwelten</span>
-            {experienceMoreThemes.map((label) => (
-              <Chip key={label} size="md" onClick={() => soon(label)}>
-                {label}
-              </Chip>
+          {/* Weitere Themenwelten als Karten in einer Reihe: horizontal scrollbar (wischen) oder mit den Pfeil-Knöpfen. */}
+          <CardCarousel title="Weitere Themenwelten" label="Weitere Themenwelten">
+            {experienceMoreThemes.map(([label, line, count]) => (
+              <li key={label} className="w-[72%] shrink-0 snap-start sm:w-[calc((100%-48px)/4)] lg:w-[calc((100%-64px)/5)]">
+                <button
+                  type="button"
+                  onClick={() => soon(label)}
+                  className="group flex h-full min-h-[148px] w-full cursor-pointer flex-col gap-space-8 rounded-24 border-0 bg-bg-surface p-space-16 text-left hover:shadow-elevation-overlay"
+                >
+                  <span className="self-start rounded-pill bg-brand-light-sky-100 px-space-12 py-space-4 cdx-type-label-badge text-text-primary">
+                    {Math.max(1, Math.round((count * city.total) / 642))} Angebote
+                  </span>
+                  <span className="cdx-type-heading-h3 text-text-primary">{label}</span>
+                  <span className="mt-auto flex items-end justify-between gap-space-8 cdx-type-body-medium text-text-secondary">
+                    {line}
+                    <Icon name="arrow-right" size="md" className="shrink-0 text-text-primary" />
+                  </span>
+                </button>
+              </li>
             ))}
-          </div>
+          </CardCarousel>
         </section>
         )}
 
@@ -845,7 +930,7 @@ export function Experiences() {
                 const id = `${city.key}-mus-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={experienceImage(id)} deal={deal} metaIcon="calendar/outline" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={cardImage(id)} deal={deal} metaIcon="calendar/outline" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}
@@ -862,7 +947,7 @@ export function Experiences() {
                 const id = `${city.key}-din-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={experienceImage(id)} deal={deal} metaIcon="location-pin/outline" meta={city.districts[index]!} title={title} sub={sub} price={price} priceNote="p. P." saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={cardImage(id)} deal={deal} metaIcon="location-pin/outline" meta={city.districts[index]!} title={title} sub={sub} price={price} priceNote="p. P." saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}
@@ -881,7 +966,7 @@ export function Experiences() {
                 const id = `${city.key}-hot-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={experienceImage(id)} deal={deal} metaIcon="location-pin/outline" meta={address ?? district ?? city.districts[index]!} title={title} sub={sub} price={price} priceNote="pro Nacht" rating={rating} saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={cardImage(id)} deal={deal} metaIcon="location-pin/outline" meta={address ?? district ?? city.districts[index]!} title={title} sub={sub} price={price} priceNote="pro Nacht" rating={rating} saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}
@@ -889,16 +974,16 @@ export function Experiences() {
           </section>
         ) : null}
 
-        {show.erlebnisse && cat('Läden') && priceOk() && experienceShops.some(([title, sub]) => matches(title, sub, 'Laden Shop')) ? (
+        {show.erlebnisse && cat('Läden') && priceOk() && shops.some(([title, sub]) => matches(title, sub, 'Laden Shop')) ? (
           <section aria-label="Besondere Läden" className="flex flex-col gap-space-16">
-            <SectionHead title="Shopping abseits der Ketten" text="Manufakturen, Concept Stores und Lieblingsläden, die man nur hier findet." />
-            <Grid cols={4}>
-              {experienceShops.map(([title, sub, deal], index) => {
+            <SectionHead title="Shopping mit Charakter" text="Kaufhäuser, Höfe und Lieblingsläden, die man nur hier findet." />
+            <Grid cols={shops.length === 3 ? 3 : 4}>
+              {shops.map(([title, sub, deal, place], index) => {
                 if (!matches(title, sub, 'Laden Shop')) return null;
                 const id = `${city.key}-shop-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={experienceImage(id)} deal={deal} metaIcon="location-pin/outline" meta={city.districts[(index + 1) % 4]!} title={title} sub={sub} saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={cardImage(id)} deal={deal} metaIcon="location-pin/outline" meta={place ?? city.districts[(index + 1) % 4]!} title={title} sub={sub} saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}
@@ -915,7 +1000,7 @@ export function Experiences() {
                 const id = `${city.key}-sight-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={experienceImage(id)} deal={deal} metaIcon="alarm" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={cardImage(id)} deal={deal} metaIcon="alarm" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}
