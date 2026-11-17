@@ -19,7 +19,15 @@ export function MapTeaser({ count, onOpenMap }: { count: number; onOpenMap: () =
         Angebote in Ihrer Nähe
       </p>
       <div className="mt-auto p-space-12">
-        <Button variant="primary" size="md" className="w-full" iconRight={<Icon name="arrow-right" size="md" />} onClick={onOpenMap}>
+        {/* Secondary-Button (Outline, dunkle Schrift) – auf der Karte mit weißer Fläche hinterlegt, damit er über Straßen
+            und Pins lesbar bleibt; beim Überfahren die Hover-Fläche der Variante. */}
+        <Button
+          variant="secondary"
+          size="md"
+          className="w-full !bg-bg-surface hover:!bg-action-secondary-hover"
+          iconRight={<Icon name="arrow-right" size="md" />}
+          onClick={onOpenMap}
+        >
           Karte öffnen
         </Button>
       </div>
