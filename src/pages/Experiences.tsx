@@ -731,11 +731,19 @@ export function Experiences() {
         <div className="flex flex-col gap-space-44 pt-[100px] md:pt-[136px]">
         {/* Redaktionelle Städtetrips: große Bildkarten mit Dauer, Titel, Text und vier Stationen aus den Angeboten der
             Stadt (Show, Sehenswürdigkeiten, Restaurant) samt Preis und Vorteil – ein Vorgeschmack auf die Stadt. */}
-        <section aria-labelledby="exp-trips" className="flex flex-col gap-space-16">
-          {/* Nur eine werbliche Überschrift – ohne Eyebrow und Unterzeile. */}
-          <h2 id="exp-trips" className="m-0 cdx-type-heading-h2 text-text-primary">
+        <section aria-labelledby="exp-trips" className="flex flex-col gap-space-24">
+          {/* Nur eine werbliche Überschrift – ohne Eyebrow und Unterzeile; eine Stufe größer (h1) und mittig. */}
+          <h2 id="exp-trips" className="m-0 text-center cdx-type-heading-h1 text-balance text-text-primary">
             Von unserer Redaktion für Sie ausgearbeitet
           </h2>
+        {/* An erster Stelle des Bereichs: der Tagesplan für Berlin; der Button wählt die Stadt. */}
+        <DayPlan
+          city={experienceCityChoices[0]!}
+          onAction={() => {
+            pick(experienceCityChoices[0]!.name);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
           {/* Je Stadt eine Zeile: links Dauer, Titel, Text und Button, rechts die Angebote des Trips als Karten mit Bild,
               Vorteil und Preis (Karussell ab vier Karten) – so ist zu sehen, was einen erwartet. */}
           <ul className="m-0 flex list-none flex-col gap-space-24 p-0">
@@ -796,14 +804,6 @@ export function Experiences() {
             })}
           </ul>
         </section>
-        {/* Auch auf der Startseite von Experiences: der Tagesplan für Berlin; der Button wählt die Stadt. */}
-        <DayPlan
-          city={experienceCityChoices[0]!}
-          onAction={() => {
-            pick(experienceCityChoices[0]!.name);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
         <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
             <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Reiseziele</p>
