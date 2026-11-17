@@ -186,8 +186,8 @@ export function Experiences() {
           // Vollflächig über die ganze Seitenbreite und bis unter die Navigation gezogen (negativer Abstand in Höhe von
           // Kopfzeile und Kategorie-Zeile): Die Navigation liegt transparent auf dem Bild.
           // Headline, Text und Suche stehen vertikal mittig in der Fläche unter der Navigation.
-          style={{ marginTop: -navHeight, paddingTop: navHeight + 32 }}
-          className="relative isolate mx-auto flex min-h-[560px] w-full flex-col justify-center overflow-hidden bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] pb-space-32 text-text-inverse md:min-h-[680px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:pb-space-48"
+          style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
+          className="relative isolate mx-auto flex min-h-[560px] w-full flex-col justify-center overflow-hidden bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] pb-space-64 text-text-inverse md:min-h-[680px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:pb-[128px]"
         >
           {heroImage ? <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" /> : null}
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]" />
