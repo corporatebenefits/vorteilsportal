@@ -201,7 +201,7 @@ export function Experiences() {
           // Kopfzeile und Kategorie-Zeile): Die Navigation liegt transparent auf dem Bild.
           // Headline, Text und Suche stehen vertikal mittig in der Fläche unter der Navigation.
           style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
-          className="relative isolate z-[1] mx-auto flex min-h-[560px] w-full flex-col justify-center bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] pb-space-64 text-text-inverse md:min-h-[680px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:pb-[128px]"
+          className={`relative isolate z-[1] mx-auto flex min-h-[560px] w-full flex-col justify-center bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[680px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-64 md:pb-[128px]' : 'pb-[136px] md:pb-[176px]'}`}
         >
           <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]" />
@@ -306,6 +306,41 @@ export function Experiences() {
             </div>
             ) : null}
           </div>
+          {/* Beliebte Städte: kleine Hochformat-Kacheln (4:5, vollflächiges Stadtfoto, Name als Pille), die zur Hälfte
+              auf dem Bühnenbild und zur Hälfte auf der Seitenfläche liegen. Mobil als Wischreihe. */}
+          {selected ? null : (
+          <ul
+            aria-label="Beliebte Städte"
+            className="cb-thin-scroll absolute inset-x-0 bottom-0 m-0 flex translate-y-1/2 list-none gap-space-12 overflow-x-auto px-space-16 py-space-4 md:justify-center md:gap-space-16 md:px-space-32"
+          >
+            {experienceCityChoices
+              .filter((entry) => experienceBannerCities.includes(entry.name))
+              .map((entry) => (
+                <li key={entry.name} className="w-[132px] shrink-0 md:w-[180px]">
+                  <a
+                    href={hashHref(`${paths.world('experience')}?stadt=${encodeURIComponent(entry.name)}`)}
+                    aria-label={`${entry.name}, ${entry.total} Angebote`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      pick(entry.name);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="group relative block aspect-[4/5] overflow-hidden rounded-24 bg-brand-jet-black-300 no-underline shadow-elevation-overlay"
+                  >
+                    <img
+                      src={experienceImage(`stadt-${entry.key}`)}
+                      alt=""
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-emphasized ease-standard group-hover:scale-105"
+                    />
+                    <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong text-text-primary">
+                      {entry.name}
+                    </span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+          )}
         </section>
     <PageContainer>
       {selected ? (
@@ -545,45 +580,7 @@ export function Experiences() {
       </div>
       ) : (
         // Vor der Stadtwahl: alle wählbaren Städte als Kacheln – ein Klick wählt die Stadt und zeigt ihre Angebote.
-        <div className="flex flex-col gap-space-44 pt-space-8">
-        <section aria-labelledby="exp-beliebt" className="flex flex-col gap-space-16">
-          <div className="flex flex-col gap-space-4">
-            <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Beliebt</p>
-            <h2 id="exp-beliebt" className="m-0 cdx-type-heading-h2 text-text-primary">
-              Beliebte Städte
-            </h2>
-          </div>
-          {/* Bannerkacheln wie die Stationen im Redaktionstipp: Hochformat (4:5), vollflächig mit dem Stadtfoto gefüllt,
-              der Stadtname als Pille oben links. Fünf nebeneinander; ein Klick wählt die Stadt. */}
-          <ul className="m-0 grid list-none grid-cols-2 gap-space-16 p-0 sm:grid-cols-3 lg:grid-cols-5">
-            {experienceCityChoices
-              .filter((entry) => experienceBannerCities.includes(entry.name))
-              .map((entry) => (
-                <li key={entry.name}>
-                  <a
-                    href={hashHref(`${paths.world('experience')}?stadt=${encodeURIComponent(entry.name)}`)}
-                    aria-label={`${entry.name}, ${entry.total} Angebote`}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      pick(entry.name);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="group relative block aspect-[4/5] overflow-hidden rounded-24 bg-brand-jet-black-300 no-underline"
-                  >
-                    <img
-                      src={experienceImage(`stadt-${entry.key}`)}
-                      alt=""
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-emphasized ease-standard group-hover:scale-105"
-                    />
-                    <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong text-text-primary">
-                      {entry.name}
-                    </span>
-                  </a>
-                </li>
-              ))}
-          </ul>
-        </section>
+        <div className="flex flex-col gap-space-44 pt-[100px] md:pt-[136px]">
         <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
             <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Reiseziele</p>
