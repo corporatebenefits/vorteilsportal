@@ -1209,7 +1209,7 @@ export function Experiences() {
                   <IconButton variant="glass" theme="dark" size="md" label="Suche schließen" icon={<Icon name="close" size="md" />} onClick={() => setFocus(false)} />
                 </div>
               ) : null}
-              <label className="flex h-space-56 min-w-0 flex-none cursor-text sm:h-space-48 sm:flex-1 items-center gap-space-12 rounded-24 px-space-16 text-neutral-0 transition-colors duration-press hover:bg-glass-white-15 focus-within:bg-glass-white-15 sm:rounded-pill">
+              <label className="flex h-space-56 min-w-0 flex-none cursor-text sm:h-space-48 sm:flex-1 items-center gap-space-12 rounded-pill px-space-20 text-neutral-0 transition-colors duration-press hover:bg-glass-white-15 focus-within:bg-glass-white-15">
                 {/* Feld wie in der Suchleiste des Mitarbeiterautohauses (`FinderDark`): Icon 24, Label `body/caption` (12/16) über dem Wert in `body/medium` (Open Sans), Abstand 4. */}
                 <Icon name={selected ? 'lens/outline' : 'location-pin/outline'} size="lg" />
                 <span className="flex min-w-0 flex-1 flex-col">

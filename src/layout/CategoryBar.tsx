@@ -182,22 +182,23 @@ export function CategoryBar({
   // Geräte mit Maus (Desktop) bekommen Pfeil-Knöpfe, sobald die Reihe nicht in die Breite passt; auf
   // Touch-Geräten (Smartphone, Tablet) wird gewischt. Erkannt wird das Eingabegerät, nicht die Breite.
   const hasMouse = useMediaQuery("(hover: hover) and (pointer: fine)");
-  // Vollbild-Menü: unter 1000 px zweistufig (ohne Hover) – erst die Kategorien, ein Tipp öffnet die Kategorie als
+  // Vollbild-Menü nur mobil (unter 760 px), dort zweistufig (ohne Hover) – erst die Kategorien, ein Tipp öffnet die Kategorie als
   // zweite Ebene mit „Zurück". `level` ist die geöffnete Kategorie der zweiten Ebene.
-  const compactMenu = useMediaQuery("(max-width: 999px)");
+  const compactMenu = useMediaQuery("(max-width: 759px)");
   const [level, setLevel] = useState<string | null>(null);
   useEffect(() => {
     if (!open) {
       setLevel(null);
       return;
     }
+    if (!compactMenu) return;
     // Solange das Vollbild-Menü offen ist, scrollt die Seite dahinter nicht.
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previous;
     };
-  }, [open]);
+  }, [open, compactMenu]);
   const levelItem = level ? items.find((item) => item.id === level) : undefined;
   const [canScroll, setCanScroll] = useState({ left: false, right: false });
   useEffect(() => {
@@ -521,7 +522,7 @@ export function CategoryBar({
         </div>
       ) : null}
 
-      {open
+      {open && compactMenu
         ? createPortal(
             // Mega-Menü im Vollbild über dem ganzen Viewport: Kopf mit Titel und Schließen, darunter der Inhalt.
             <div
@@ -533,7 +534,7 @@ export function CategoryBar({
               className="fixed inset-0 z-overlay flex flex-col bg-bg-surface text-text-primary"
             >
               <div className={`flex h-[72px] shrink-0 items-center justify-between gap-space-12 border-0 border-b border-solid border-divider-default ${PAGE_CONTAINER}`}>
-                {compactMenu && levelItem ? (
+                {levelItem ? (
                   <Button variant="tertiary" size="md" iconLeft={<Icon name="arrow-left" size="md" />} onClick={() => setLevel(null)}>
                     Alle Kategorien
                   </Button>
@@ -542,7 +543,6 @@ export function CategoryBar({
                 )}
                 <IconButton variant="secondary" size="md" label="Menü schließen" icon={<Icon name="close" size="md" />} onClick={() => setOpen(false)} />
               </div>
-              {compactMenu ? (
                 <div className="min-h-0 flex-1 overflow-y-auto">
                   {levelItem ? (
                     // Zweite Ebene: die gewählte Kategorie mit Unterkategorien, Marken und Highlights.
@@ -618,8 +618,24 @@ export function CategoryBar({
                     </>
                   )}
                 </div>
-              ) : (
-                <div className={`grid min-h-0 flex-1 grid-cols-[minmax(240px,1fr)_3fr] content-start overflow-y-auto py-space-16 ${PAGE_CONTAINER}`}>
+            </div>,
+            document.body,
+          )
+        : null}
+      {/* Tablet und Desktop: Menü als Fläche unter der Kategorie-Zeile (kein Vollbild). */}
+      {open && !compactMenu ? (
+        <div
+          className={`absolute inset-x-0 top-full z-overlay ${PAGE_CONTAINER}`}
+        >
+          <div
+            id={menuId}
+            role="region"
+            aria-label="Alle Kategorien"
+            // Höhe: was unter Kopf- und Kategorie-Zeile frei ist – bei üblichen Fensterhöhen passt alles ohne Scrollen.
+            className="grid max-h-[calc(100dvh-140px)] grid-cols-1 overflow-y-auto rounded-24 border border-border-subtle bg-bg-surface shadow-elevation-overlay md:grid-cols-[minmax(240px,1fr)_3fr]"
+          >
+            {/* Links: alle Kategorien untereinander (Montserrat, Pfeil rechts), die gewählte fett auf heller Fläche.
+                Ein kurzes Verweilen (60 ms) oder der Fokus wählt die Vorschau rechts. */}
             <div className="flex flex-col gap-space-8 p-space-16 md:p-space-24">
               <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-4 p-0 md:grid-cols-1 md:gap-space-0">
                 {items.map((item) => (
@@ -662,7 +678,16 @@ export function CategoryBar({
               </button>
             </div>
 
-            {preview ? pane(preview, "rounded-24") : null}
+            {/* Rechts: gewählte Kategorie – Unterkategorien, Partner-Highlights (`kat-nav-banner` als Karten), beliebte Marken. */}
+            {preview
+              ? pane(
+                  preview,
+                  "border-0 border-t border-solid border-divider-default md:border-l md:border-t-0",
+                )
+              : null}
+
+            {/* Fuß über die ganze Breite: die übrigen Produkte nebeneinander, ohne Karten und Trennlinien. Je Produkt
+                oben das Original-Logo, darunter die Erklärung, unten rechts der Hinweis – die ganze Fläche führt zur Produktseite. */}
             {products.length > 0 ? (
               <div className="border-0 border-t border-solid border-divider-default p-space-16 md:col-span-2 md:px-space-24 md:py-space-16">
                 <ul className="m-0 grid list-none grid-cols-1 gap-space-8 p-0 md:grid-cols-3 md:gap-space-24">
@@ -687,12 +712,9 @@ export function CategoryBar({
                 </ul>
               </div>
             ) : null}
-                </div>
-              )}
-            </div>,
-            document.body,
-          )
-        : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
