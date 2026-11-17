@@ -1073,7 +1073,12 @@ export function Experiences() {
   // Titel und Unterzeile: Teilwort genügt; die Art (Show, Hotel …) zählt nur ab dem Wortanfang („ho" findet Hotels, nicht „Show").
   const hits = (text: string, title: string, sub: string, kind: string) =>
     !text || `${title} ${sub}`.toLowerCase().includes(text) || kind.toLowerCase().split(' ').some((word) => word.startsWith(text));
-  const offerSuggestions = offerItems.filter((item) => hits(needle, item.title, item.sub, item.kind)).slice(0, 6);
+  // Treffer, deren Name mit dem Suchbegriff beginnt (auch am Wortanfang), stehen vor Treffern mitten im Wort.
+  const startsWord = (title: string) => title.toLowerCase().split(/[^a-zäöüß0-9]+/).some((word) => word.startsWith(needle));
+  const offerSuggestions = offerItems
+    .filter((item) => hits(needle, item.title, item.sub, item.kind))
+    .sort((a, b) => Number(startsWord(b.title)) - Number(startsWord(a.title)))
+    .slice(0, 6);
   // Ohne Eingabe: eine Auswahl echter Angebote (je Art das erste) unter den Bereichen.
   const featuredOffers = ['mus-0', 'din-0', 'hot-0', 'sight-1'].map((key) => offerItems.find((item) => item.id === `${city.key}-${key}`)).filter((item) => item !== undefined);
   const openOffer = (id: string) => {
@@ -1275,10 +1280,12 @@ export function Experiences() {
                   {(() => {
                     const areas = suggestAreas.filter((area) => !needle || `${area.title} ${area.text}`.toLowerCase().split(/[^a-zäöüß]+/).some((word) => word.startsWith(needle)));
                     const list = needle ? offerSuggestions : featuredOffers;
+                    // Mit Suchbegriff: Treffer über die ganze Breite, eine Zeile je Eintrag – zuerst die echten Angebote,
+                    // darunter die passenden Bereiche. Ohne Eingabe: Bereiche zweispaltig, darunter beliebte Angebote.
                     return (
-                      <>
+                      <div className="flex flex-col">
                         {areas.length > 0 ? (
-                          <ul className="m-0 grid list-none grid-cols-1 gap-x-space-8 p-0 sm:grid-cols-2">
+                          <ul className={`m-0 grid list-none grid-cols-1 gap-x-space-8 p-0 ${needle ? 'order-3' : 'sm:grid-cols-2'}`}>
                             {areas.map((item) => (
                               <li key={item.title}>
                                 <button
@@ -1301,12 +1308,15 @@ export function Experiences() {
                             ))}
                           </ul>
                         ) : null}
+                        {needle && areas.length > 0 && list.length > 0 ? (
+                          <p className="order-2 m-0 px-space-12 pb-space-4 pt-space-12 cdx-type-meta-strong text-text-secondary">Bereiche</p>
+                        ) : null}
                         {list.length > 0 ? (
-                          <>
-                            <p className="m-0 px-space-12 pb-space-4 pt-space-12 cdx-type-meta-strong text-text-secondary">
+                          <div className={needle ? 'order-1' : ''}>
+                            <p className={`m-0 px-space-12 pb-space-4 cdx-type-meta-strong text-text-secondary ${needle ? 'pt-space-4' : 'pt-space-12'}`}>
                               {needle ? `Angebote in ${city.name}` : `Beliebte Angebote in ${city.name}`}
                             </p>
-                            <ul className="m-0 grid list-none grid-cols-1 gap-x-space-8 p-0 sm:grid-cols-2">
+                            <ul className={`m-0 grid list-none grid-cols-1 gap-x-space-8 p-0 ${needle ? '' : 'sm:grid-cols-2'}`}>
                               {list.map((item) => (
                                 <li key={item.id}>
                                   <button
@@ -1328,12 +1338,12 @@ export function Experiences() {
                                 </li>
                               ))}
                             </ul>
-                          </>
+                          </div>
                         ) : null}
                         {needle && areas.length === 0 && list.length === 0 ? (
                           <p className="m-0 p-space-12 cdx-type-body-medium text-text-secondary">Keine Vorschläge zu „{query.trim()}“. Mit Enter suchen Sie in allen Angeboten.</p>
                         ) : null}
-                      </>
+                      </div>
                     );
                   })()}
                 </div>
