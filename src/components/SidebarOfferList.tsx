@@ -18,7 +18,9 @@ function targetOf(name: string): string {
  */
 export function SidebarOfferList({ title, items, link }: { title: string; items: string[]; link?: { label: string; href: string } }) {
   return (
-    <SidenavSection title={title}>
+    // Überschrift eine Stufe größer (20/24 statt 14) – wie „Angebot nutzen" auf der Detailseite –, damit sie zu den
+    // Einträgen darunter (14, Zeilenhöhe 44) passt.
+    <SidenavSection title={title} className="[&_h3]:!text-[20px] [&_h3]:!leading-[24px]">
       <div className="flex flex-col gap-space-16">
         {/* Ruhige Liste: jede Zeile gleich hoch (44), einzeilig (lange Namen enden mit „…"), feine Trennlinie zwischen
             den Zeilen und ein stets sichtbarer Pfeil rechts – so ist klar, wo ein Angebot beginnt und endet. */}
