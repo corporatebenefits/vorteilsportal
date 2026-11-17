@@ -17,22 +17,31 @@ export function OfferThumb({
   offer,
   rider = true,
   badgeBorder = 'canvas',
+  fill = false,
 }: {
   offer: Offer;
   rider?: boolean;
   /** Ring des Discount-Badges in der Farbe der Fläche darunter: Seitenfläche oder weiße Karte. */
   badgeBorder?: 'canvas' | 'white';
+  /** In der Listen-Karte: Das Bild füllt die Kartenhöhe – Abstand oben, links und unten gleich (Innenabstand der Karte). */
+  fill?: boolean;
 }) {
   const src = offer.logo ?? offer.image;
   return (
-    <div className={`w-[116px] shrink-0 self-start sm:w-[140px] ${offer.discount ? 'pb-space-16' : ''}`}>
+    <div
+      className={`w-[116px] shrink-0 sm:w-[140px] ${fill ? 'flex flex-col self-stretch' : `self-start ${offer.discount ? 'pb-space-16' : ''}`}`}
+    >
       {rider && offer.special ? (
         <div className="-mb-[27px] [&>*]:w-full [&>*]:max-w-none">
           <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
-      <div className="relative">
-        <div className="flex h-[96px] items-center justify-center overflow-hidden rounded-16 bg-bg-surface px-space-12 pb-space-16 pt-space-12 sm:h-[104px]">
+      <div className={`relative ${fill ? 'flex min-h-[96px] flex-1 flex-col' : ''}`}>
+        <div
+          className={`flex items-center justify-center overflow-hidden rounded-16 bg-bg-surface ${
+            fill ? 'flex-1 px-space-8 pb-space-24 pt-space-8' : 'h-[96px] px-space-12 pb-space-16 pt-space-12 sm:h-[104px]'
+          }`}
+        >
           {src ? (
             <img src={src} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
           ) : (
@@ -40,7 +49,7 @@ export function OfferThumb({
           )}
         </div>
         {offer.discount ? (
-          <span className="absolute bottom-space-0 right-space-0 translate-y-1/2">
+          <span className={`absolute bottom-space-0 right-space-0 ${fill ? '' : 'translate-y-1/2'}`}>
             <DiscountBadge discount={offer.discount} size="sm" border={badgeBorder} />
           </span>
         ) : null}
@@ -74,7 +83,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
         </div>
       ) : null}
       <div className="relative z-[1] flex items-stretch gap-space-12 rounded-24 bg-bg-surface p-space-16 sm:gap-space-16">
-      <OfferThumb offer={offer} rider={false} badgeBorder="white" />
+      <OfferThumb offer={offer} rider={false} badgeBorder="white" fill />
       {/* Die Zeile endet unten immer bündig: Das Bild samt überstehendem Badge (16 px) und die Buttons schließen auf
           einer Linie ab (Buttons am Fuß der Textspalte), so ist der Abstand zur Trennlinie in jeder Zeile gleich. */}
       <div className="flex min-w-0 flex-1 flex-col gap-space-8">
