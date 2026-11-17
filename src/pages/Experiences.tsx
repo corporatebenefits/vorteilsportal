@@ -25,13 +25,12 @@ import { useToast } from '../state/toast';
 
 const SHARE: Record<ExperienceType, number> = { Alles: 1, Erlebnisse: 0.58, Hotels: 0.17, Events: 0.25 };
 
-/** Abschnittskopf: Kicker, Überschrift, optional Text und Link rechts. */
-function SectionHead({ kicker, title, text, action }: { kicker: string; title: string; text?: string; action?: string }) {
+/** Abschnittskopf: Überschrift (ohne Eyebrow), optional Text und Link rechts. */
+function SectionHead({ title, text, action }: { title: string; text?: string; action?: string }) {
   const toast = useToast();
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-space-24 gap-y-space-8">
       <div className="flex min-w-0 flex-col gap-space-4">
-        <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">{kicker}</p>
         <h2 className="m-0 cdx-type-heading-h2 text-text-primary">{title}</h2>
         {text ? <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">{text}</p> : null}
       </div>
@@ -261,6 +260,21 @@ export function Experiences() {
   const themesRef = useRef<HTMLElement>(null);
   // Höhe der Navigation (Kopfzeile + Kategorie-Zeile): Um sie rückt die Bühne nach oben unter die Navigation.
   const [navHeight, setNavHeight] = useState(0);
+  // Unterkante der angedockten Kopfnavigation: Dort dockt die Filterleiste beim Scrollen an (folgt auch dem mobilen
+  // Ein- und Ausblenden der Kopfzeile).
+  const [dockTop, setDockTop] = useState(72);
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>('header.cdx-group-nav');
+    if (!header) return;
+    const update = () => setDockTop(Math.max(0, Math.round(header.getBoundingClientRect().bottom)));
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
   useLayoutEffect(() => {
     const parts = [document.querySelector<HTMLElement>('header.cdx-group-nav'), document.querySelector<HTMLElement>('.cb-category-row')].filter(
       (part): part is HTMLElement => part !== null,
@@ -330,7 +344,6 @@ export function Experiences() {
           {/* Alles mittig zentriert; die Headline in Light Sky Blue. */}
           <div className="flex flex-col items-center gap-space-24 text-center">
             <div className="flex max-w-[820px] flex-col items-center gap-space-12">
-              {selected?.kicker ? <p className="m-0 cdx-type-label-badge uppercase tracking-[0.14em]">{selected.kicker}</p> : null}
               <h1 className="m-0 cdx-type-heading-h1 text-balance text-brand-light-sky-300 md:!text-[48px] md:!leading-[52px]">
                 {selected ? `Was möchten Sie in ${selected.name} erleben?` : 'Wo möchten Sie etwas erleben?'}
               </h1>
@@ -484,13 +497,18 @@ export function Experiences() {
     <PageContainer>
       {selected ? (
       <div className="flex flex-col gap-space-44 pt-space-8">
-        {/* Filterzeile: Art der Angebote, Schnellfilter, Trefferzahl. */}
-        <div ref={resultsRef} className="flex scroll-mt-[96px] flex-wrap items-center gap-space-12">
-          {/* Segmented Control der Bibliothek. Seine Standardfläche hat die Farbe der Seitenfläche und wäre hier
-              unsichtbar – deshalb weiße Fläche (Pille-in-Pille klar erkennbar), Segmente beim Überfahren neutral/100. */}
+        {/* Filterleiste: Art der Angebote, Schnellfilter, Trefferzahl und „Alle Filter" zusammengefasst in einer weißen
+            Leiste. Beim Herunterscrollen dockt sie direkt unter der Kopfnavigation an (sticky). Passt nicht alles in
+            eine Zeile (mobil), lässt sich die Leiste seitlich wischen. */}
+        <div ref={resultsRef} aria-hidden="true" className="-mb-space-44 h-space-0 scroll-mt-[96px]" />
+        <div
+          role="group"
+          aria-label="Filter"
+          className="sticky z-[calc(var(--cdx-z-sticky)-2)] flex flex-nowrap items-center gap-space-8 overflow-x-auto rounded-pill bg-bg-surface p-space-8 shadow-[0_10px_24px_-14px_rgba(41,40,45,0.25)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0"
+          style={{ top: dockTop + 8 }}
+        >
           <SegmentedControl
             size="sm"
-            className="!bg-bg-surface [&_button:not([data-state=on]):hover]:!bg-neutral-100"
             aria-label="Art der Angebote"
             value={type}
             onValueChange={(value) => setType(value as ExperienceType)}
@@ -501,7 +519,7 @@ export function Experiences() {
               {label}
             </Chip>
           ))}
-          <p role="status" className="m-0 ml-auto cdx-type-body-medium text-text-secondary">
+          <p role="status" className="m-0 ml-auto whitespace-nowrap pl-space-8 cdx-type-body-medium text-text-secondary">
             {applied ? (
               <>
                 <strong className="font-semibold text-text-primary tabular-nums">{matchCount}</strong> Treffer für „{term}“ in {city.name}
@@ -532,7 +550,6 @@ export function Experiences() {
         {applied ? null : (
         <section ref={themesRef} aria-labelledby="exp-themen" className="flex scroll-mt-[160px] flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
-            <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Themenwelten</p>
             <h2 id="exp-themen" className="m-0 cdx-type-heading-h2 text-text-primary">
               {city.name}, wie Sie es mögen
             </h2>
@@ -582,7 +599,7 @@ export function Experiences() {
 
         {show.events && city.musicals.some(([title, sub]) => matches(title, sub, 'Show Event Ticket Veranstaltung')) ? (
           <section aria-label="Musicals und Shows" className="flex flex-col gap-space-16">
-            <SectionHead kicker="Musicals und Shows" title={`Der Vorhang hebt sich in ${city.name}`} action="Alle Shows ansehen" />
+            <SectionHead title={`Der Vorhang hebt sich in ${city.name}`} action="Alle Shows ansehen" />
             <Grid cols={4}>
               {city.musicals.map(([title, sub, meta, price, deal], index) => {
                 if (!matches(title, sub, 'Show Event Ticket Veranstaltung')) return null;
@@ -599,7 +616,7 @@ export function Experiences() {
 
         {show.erlebnisse && experienceDinner.some(([title, sub]) => matches(title, sub, 'Restaurant')) ? (
           <section aria-label="Best dinner spots" className="flex flex-col gap-space-16">
-            <SectionHead kicker="Best dinner spots" title={`Hier isst ${city.name} am besten`} action="Alle Restaurants ansehen" />
+            <SectionHead title={`Hier isst ${city.name} am besten`} action="Alle Restaurants ansehen" />
             <Grid cols={4}>
               {experienceDinner.map(([title, sub, price, deal], index) => {
                 if (!matches(title, sub, 'Restaurant')) return null;
@@ -618,7 +635,7 @@ export function Experiences() {
 
         {show.hotels && hotels.some(([title, sub]) => matches(title, sub, 'Hotel')) ? (
           <section aria-label="Boutique-Hotels" className="flex flex-col gap-space-16">
-            <SectionHead kicker="Boutique-Hotels" title="Übernachten mit Charakter" action={`Alle Hotels in ${city.name}`} />
+            <SectionHead title="Übernachten mit Charakter" action={`Alle Hotels in ${city.name}`} />
             <Grid cols={3}>
               {(experienceCityHotels[city.key] ?? experienceHotels).map(([title, sub, rating, price, deal, district, address], index) => {
                 if (!matches(title, sub, 'Hotel')) return null;
@@ -635,7 +652,7 @@ export function Experiences() {
 
         {show.erlebnisse && experienceShops.some(([title, sub]) => matches(title, sub, 'Laden Shop')) ? (
           <section aria-label="Besondere Läden" className="flex flex-col gap-space-16">
-            <SectionHead kicker="Besondere Läden" title="Shopping abseits der Ketten" text="Manufakturen, Concept Stores und Lieblingsläden, die man nur hier findet." />
+            <SectionHead title="Shopping abseits der Ketten" text="Manufakturen, Concept Stores und Lieblingsläden, die man nur hier findet." />
             <Grid cols={4}>
               {experienceShops.map(([title, sub, deal], index) => {
                 if (!matches(title, sub, 'Laden Shop')) return null;
@@ -652,7 +669,7 @@ export function Experiences() {
 
         {show.erlebnisse && city.sights.some(([title, , sub]) => matches(title, sub, 'Sehenswürdigkeit Ticket')) ? (
           <section aria-label="Sightseeing" className="flex flex-col gap-space-16">
-            <SectionHead kicker="Sightseeing" title={`Was Sie in ${city.name} gesehen haben sollten`} action="Alle Attraktionen ansehen" />
+            <SectionHead title={`Was Sie in ${city.name} gesehen haben sollten`} action="Alle Attraktionen ansehen" />
             <Grid cols={4}>
               {city.sights.map(([title, meta, sub, price, deal], index) => {
                 if (!matches(title, sub, 'Sehenswürdigkeit Ticket')) return null;
@@ -669,7 +686,7 @@ export function Experiences() {
 
         {applied ? null : (
         <section aria-label="Weitere Reiseziele" className="flex flex-col gap-space-16">
-          <SectionHead kicker="Weitere Reiseziele" title="Lust auf eine andere Stadt?" />
+          <SectionHead title="Lust auf eine andere Stadt?" />
           <ul className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-3">
             {experienceCityChoices
               .filter((entry) => entry.name !== cityName && experienceQuickCities.includes(entry.name))
@@ -733,7 +750,6 @@ export function Experiences() {
         </section>
         <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
-            <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Reiseziele</p>
             <h2 id="exp-staedte" className="m-0 cdx-type-heading-h2 text-text-primary">
               Alle Städte
             </h2>
