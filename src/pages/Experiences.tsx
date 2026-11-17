@@ -1174,12 +1174,14 @@ export function Experiences() {
               </p>
             </div>
 
-            <div className="relative flex w-full max-w-[680px] text-left flex-col gap-space-8 rounded-24 bg-bg-surface p-space-8 text-text-primary sm:flex-row sm:items-center sm:rounded-pill">
-              <label className="flex min-w-0 flex-1 cursor-text items-center gap-space-12 rounded-pill px-space-16 py-space-8 focus-within:shadow-[inset_0_0_0_2px_var(--cdx-color-border-strong)]">
+            {/* Suchleiste wie im Mitarbeiterautohaus (`FinderDark`): dunkles Glas ohne Rahmen (`glass/black-35`, leichter
+                Weichzeichner), Feld mit weißer Schrift und Glas-Hover, CTA Primary im dunklen Theme (hellblau). */}
+            <div className="relative flex w-full max-w-[680px] flex-col gap-space-8 rounded-32 bg-glass-black-35 p-space-12 text-left text-neutral-0 backdrop-blur-[6px] sm:h-[64px] sm:flex-row sm:items-center sm:rounded-pill sm:p-space-8">
+              <label className="flex h-space-48 min-w-0 flex-1 cursor-text items-center gap-space-12 rounded-24 px-space-16 text-neutral-0 transition-colors duration-press hover:bg-glass-white-15 focus-within:bg-glass-white-15 sm:rounded-pill">
                 {/* Feld wie in der Suchleiste des Mitarbeiterautohauses (`FinderDark`): Icon 24, Label `body/caption` (12/16) über dem Wert in `body/medium` (Open Sans), Abstand 4. */}
                 <Icon name={selected ? 'lens/outline' : 'location-pin/outline'} size="lg" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="cdx-type-body-caption text-text-secondary">{selected ? `Suche in ${selected.name}` : 'Reiseziel'}</span>
+                  <span className="cdx-type-body-caption text-neutral-0">{selected ? `Suche in ${selected.name}` : 'Reiseziel'}</span>
                   <input
                     ref={inputRef}
                     value={query}
@@ -1204,12 +1206,15 @@ export function Experiences() {
                     }}
                     placeholder={selected ? 'Erlebnis, Hotel oder Event' : 'Stadt suchen, z. B. Berlin'}
                     aria-label={selected ? `Suche in ${selected.name}` : 'Reiseziel'}
-                    className="w-full border-0 bg-transparent p-space-0 cdx-type-body-medium text-text-primary placeholder:text-text-secondary !shadow-none !outline-none !ring-0 focus:!outline-none focus-visible:!outline-none"
+                    className="w-full border-0 bg-transparent p-space-0 cdx-type-body-medium text-neutral-0 placeholder:text-glass-white-75 !shadow-none !outline-none !ring-0 focus:!outline-none focus-visible:!outline-none"
                     style={{ outline: 'none', boxShadow: 'none' }}
                   />
                 </span>
               </label>
               <Button
+                variant="primary"
+                theme="dark"
+                className="h-space-48 w-full shrink-0 justify-center font-headline font-medium sm:w-auto"
                 size="lg"
                 iconRight={<Icon name="arrow-right" size="md" />}
                 onClick={() => {
