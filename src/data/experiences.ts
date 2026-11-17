@@ -236,3 +236,21 @@ export const experienceCityChoices = experienceCities.filter((city) => city.key 
 export const experienceQuickCities = ['Berlin', 'Hamburg', 'München', 'Stuttgart', 'Düsseldorf', 'Dresden'];
 /** Beliebte Städte als Content-Banner (mit Stadtfoto) vor der Stadtwahl. */
 export const experienceBannerCities = ['Berlin', 'Hamburg', 'München', 'Stuttgart', 'Düsseldorf'];
+
+/** Redaktionelle Städtetrips vor der Stadtwahl: Stadt, Bild, Dauer, Titel, Text. Die Stationen kommen aus den Angeboten der Stadt. */
+export const experienceTrips: { city: string; image: string; duration: string; title: string; text: string }[] = [
+  {
+    city: 'Berlin',
+    image: 'tw-berlin-sights',
+    duration: '48 Stunden',
+    title: 'Berlin an einem Wochenende: Bühne, Spree und Rooftop',
+    text: 'Morgens auf die Museumsinsel, nachmittags mit dem Schiff durch die Mitte, abends in die Show – und zum Abschluss ein Dinner über den Dächern.',
+  },
+  {
+    city: 'Hamburg',
+    image: 'trip-hamburg',
+    duration: 'Ein Wochenende',
+    title: 'Hamburg zwischen Hafen, Speicherstadt und Musical',
+    text: 'Backstein und Kanäle im Morgenlicht, kleine Welten im Miniatur Wunderland, der Blick von der Plaza der Elbphilharmonie – und abends großes Theater am Hafen.',
+  },
+];

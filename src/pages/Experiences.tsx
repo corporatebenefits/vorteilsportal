@@ -17,6 +17,7 @@ import {
   experienceMoreThemes,
   experienceShops,
   experienceThemes,
+  experienceTrips,
   experienceTypes,
   type ExperienceType,
 } from '../data/experiences';
@@ -659,6 +660,79 @@ export function Experiences() {
       ) : (
         // Vor der Stadtwahl: alle wählbaren Städte als Kacheln – ein Klick wählt die Stadt und zeigt ihre Angebote.
         <div className="flex flex-col gap-space-44 pt-[100px] md:pt-[136px]">
+        {/* Redaktionelle Städtetrips: große Bildkarten mit Dauer, Titel, Text und vier Stationen aus den Angeboten der
+            Stadt (Show, Sehenswürdigkeiten, Restaurant) samt Preis und Vorteil – ein Vorgeschmack auf die Stadt. */}
+        <section aria-labelledby="exp-trips" className="flex flex-col gap-space-16">
+          <div className="flex flex-col gap-space-4">
+            <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Redaktionstipp</p>
+            <h2 id="exp-trips" className="m-0 cdx-type-heading-h2 text-text-primary">
+              Städtetrips, die sich lohnen
+            </h2>
+            <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">
+              Unsere Redaktion hat zwei Wochenenden für Sie geplant – jede Station ist einzeln buchbar, mit Ihrem Mitarbeitervorteil.
+            </p>
+          </div>
+          <ul className="m-0 grid list-none gap-space-16 p-0 lg:grid-cols-2">
+            {experienceTrips.map((trip) => {
+              const entry = experienceCityChoices.find((candidate) => candidate.name === trip.city);
+              if (!entry) return null;
+              const stops: [string, string, string, string, string][] = [
+                ['Auf der Bühne', entry.musicals[0]![0], entry.musicals[0]![1], entry.musicals[0]![3], entry.musicals[0]![4]],
+                ['Entdecken', entry.sights[1]![0], entry.sights[1]![2], entry.sights[1]![3], entry.sights[1]![4]],
+                ['Unterwegs', entry.sights[2]![0], entry.sights[2]![2], entry.sights[2]![3], entry.sights[2]![4]],
+                ['Genießen', experienceDinner[0]![0], entry.districts[0], experienceDinner[0]![2], experienceDinner[0]![3]],
+              ];
+              return (
+                <li key={trip.city}>
+                  <article className="flex h-full flex-col overflow-hidden rounded-32 bg-bg-surface">
+                    <div className="relative isolate flex aspect-[16/9] flex-col justify-end p-space-24 text-text-inverse">
+                      <img src={experienceImage(trip.image)} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+                      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0)] via-[rgba(15,15,20,0.15)] to-[rgba(15,15,20,0.85)]" />
+                      <span className="absolute left-space-16 top-space-16 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong text-text-primary">
+                        {trip.city} · {trip.duration}
+                      </span>
+                      <h3 className="m-0 max-w-[520px] cdx-type-heading-h1 text-balance">{trip.title}</h3>
+                    </div>
+                    <div className="flex flex-1 flex-col gap-space-16 p-space-24">
+                      <p className="m-0 cdx-type-body-large text-text-primary">{trip.text}</p>
+                      <ul className="m-0 grid list-none gap-x-space-24 gap-y-space-12 p-0 sm:grid-cols-2">
+                        {stops.map(([label, title, place, price, deal], index) => (
+                          <li key={label} className="flex items-start gap-space-12">
+                            <span className="flex h-space-32 w-space-32 shrink-0 items-center justify-center rounded-pill bg-brand-light-sky-100 cdx-type-label-strong text-text-primary">
+                              {index + 1}
+                            </span>
+                            <span className="flex min-w-0 flex-col">
+                              <span className="cdx-type-meta-strong text-text-secondary">{label}</span>
+                              <span className="cdx-type-label-strong text-text-primary">{title}</span>
+                              <span className="cdx-type-body-small text-text-secondary">
+                                {place} · ab {price} · {deal}
+                              </span>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-space-12 pt-space-8">
+                        <span className="cdx-type-body-medium text-text-secondary">
+                          <strong className="font-semibold text-text-primary tabular-nums">{entry.total}</strong> Angebote in {entry.name}
+                        </span>
+                        <Button
+                          size="md"
+                          iconRight={<Icon name="arrow-right" size="md" />}
+                          onClick={() => {
+                            pick(entry.name);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                        >
+                          {entry.name} entdecken
+                        </Button>
+                      </div>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
         <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
             <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Reiseziele</p>
