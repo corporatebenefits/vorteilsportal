@@ -248,7 +248,8 @@ function DayPlan({
           damit sie auch außerhalb der Karte lesbar sind. Ab 760 das Raster. */}
       <ol className={`m-0 flex list-none gap-space-12 p-0 max-sm:mx-[calc(50%-50vw)] max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:gap-space-16 ${city.day.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-4'}`}>
         {city.day.map(([time, title, text], index) => {
-          const image = experienceImage(`${city.key}-day-${index}`);
+          // Liegt für die Abendstation (Bühne) kein eigenes Motiv vor, steht dort ein Bühnenbild.
+          const image = experienceImage(`${city.key}-day-${index}`) ?? (index === city.day.length - 1 ? experienceImage('berlin-mus-3') : undefined);
           return (
             <li key={time} className="flex flex-col gap-space-12 max-sm:w-[240px] max-sm:shrink-0">
               <div className={`relative aspect-[4/5] overflow-hidden rounded-24 ${light ? 'bg-neutral-100' : 'bg-glass-white-15'}`}>
@@ -364,7 +365,7 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
   // Die Empfehlungen kommen bewusst aus verschiedenen Städten (Berlin, Hamburg, München, Düsseldorf).
   const shows = picks(['berlin-mus-0', 'hamburg-mus-0', 'mnchen-mus-0']);
   const tables = picks(['hamburg-din-0', 'mnchen-din-1', 'dsseldorf-din-2']);
-  const beds = picks(['hamburg-hot-0', 'mnchen-hot-0', 'dsseldorf-hot-0']);
+  const beds = picks(['hamburg-hot-0', 'mnchen-hot-0', 'berlin-hot-0']);
   const sights = picks(['berlin-sight-0', 'hamburg-sight-1', 'mnchen-sight-1', 'dsseldorf-sight-0']);
   const stores = picks(['hamburg-shop-0', 'mnchen-shop-0', 'dsseldorf-shop-0']);
   const poster = 'group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-24 border-0 bg-brand-jet-black-300 p-space-0 text-left';
@@ -406,7 +407,7 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
                 <span aria-hidden="true" className={scrim} />
                 {/* Rabatt als Discount-Badge der Bibliothek (Gold-Beige, weißer Rand) – wie auf den Angebotskarten. */}
                 <span className="absolute right-space-12 top-space-12">
-                  <DiscountBadge discount={offer.deal} size="sm" border="white" />
+                  <DiscountBadge discount={offer.deal} size="sm" border="white" className="!border-0 !shadow-none !outline-none !ring-0" />
                 </span>
                 <span className="absolute inset-x-space-16 bottom-space-16 flex flex-col gap-space-4 text-text-inverse">
                   <span className="cdx-type-label-badge uppercase tracking-[0.08em]">{city.name}</span>
@@ -541,7 +542,7 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
                 <span className="relative block aspect-[16/10] w-full bg-neutral-100">
                   <img src={experienceImage(offer.id) ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                   <span className="absolute bottom-space-12 right-space-12">
-                    <DiscountBadge discount={offer.deal} size="sm" border="white" />
+                    <DiscountBadge discount={offer.deal} size="sm" border="white" className="!border-0 !shadow-none !outline-none !ring-0" />
                   </span>
                 </span>
                 <span className="flex flex-col gap-space-4 p-space-16">
@@ -597,9 +598,9 @@ const PLAN_IMAGES: Record<string, string> = {
   'mnchen-sight-0': 'mnchen-day-0',
   'mnchen-sight-2': 'stadt-mnchen',
   'mnchen-sight-3': 'stadt-mnchen',
-  'mnchen-mus-0': 'mnchen-day-3',
+  'mnchen-mus-0': 'berlin-mus-2',
   'dsseldorf-sight-0': 'dsseldorf-day-0',
-  'dsseldorf-sight-1': 'stadt-dsseldorf',
+  'dsseldorf-sight-1': 'dsseldorf-day-2',
   'dsseldorf-sight-2': 'dsseldorf-day-2',
   'dsseldorf-mus-0': 'dsseldorf-day-3',
   'frankfurt-sight-0': 'frankfurt-day-2',
@@ -1463,7 +1464,7 @@ export function Experiences() {
           {
             events: ['berlin-mus-0', 'hamburg-mus-0', 'mnchen-mus-0', 'dsseldorf-mus-0', 'berlin-mus-1'],
             restaurants: ['berlin-din-0', 'hamburg-din-1', 'mnchen-din-2', 'dsseldorf-din-3'],
-            hotels: ['berlin-hot-0', 'hamburg-hot-0', 'mnchen-hot-0', 'dsseldorf-hot-0'],
+            hotels: ['berlin-hot-0', 'hamburg-hot-0', 'mnchen-hot-0', 'berlin-hot-2'],
             sights: ['berlin-sight-1', 'hamburg-sight-3', 'mnchen-sight-1', 'dsseldorf-sight-0'],
             shops: ['berlin-shop-0', 'hamburg-shop-0', 'mnchen-shop-0', 'dsseldorf-shop-0'],
           } as const
