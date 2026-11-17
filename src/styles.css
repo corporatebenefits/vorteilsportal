@@ -252,7 +252,7 @@ header nav[aria-label='Weitere Produkte'] > ul {
 /* Sprungmarken der Detailseite: Blenden Suche und Kategorie-Zeile mobil nach oben aus, rückt die angedockte
    Leiste an den oberen Rand. */
 .cb-anchor-bar {
-  transition: top 240ms ease;
+  transition: top 240ms ease, box-shadow 200ms ease;
 }
 html[data-nav-hidden] .cb-anchor-bar {
   top: 0 !important;

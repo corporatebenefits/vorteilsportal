@@ -132,6 +132,9 @@ function Sprungmarken({ items }: { items: { id: string; label: string }[] }) {
       }
       void atEnd;
       setActive(current);
+      // Angedockt, sobald die Leiste ihre Haftposition erreicht hat – dann wirft sie einen leichten Schatten nach unten.
+      const barEl = barRef.current;
+      if (barEl) barEl.toggleAttribute('data-docked', window.scrollY > 0 && barEl.getBoundingClientRect().top <= (parseFloat(getComputedStyle(barEl).top) || 0) + 1);
     };
     const onResize = () => {
       line = measure();
@@ -149,7 +152,7 @@ function Sprungmarken({ items }: { items: { id: string; label: string }[] }) {
     <nav
       ref={barRef}
       aria-label="Abschnitte"
-      className="cb-anchor-bar sticky z-[calc(var(--cdx-z-sticky)-2)] border-0 border-b border-solid border-divider-default bg-bg-canvas"
+      className="cb-anchor-bar sticky z-[calc(var(--cdx-z-sticky)-2)] border-0 border-b border-solid border-divider-default bg-bg-canvas data-[docked]:shadow-[0_10px_14px_-10px_rgba(15,15,20,0.22)]"
       style={{ top }}
     >
       <ul className="m-0 flex list-none gap-space-24 overflow-x-auto overflow-y-hidden p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
