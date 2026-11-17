@@ -349,9 +349,10 @@ export function CategoryBar({
           </>
         )}
         {item.teasers?.length ? (
+          // Auf dem Tablet (760–1099) stehen die vier Kat-Nav-Teaser klein in einer Reihe statt groß zu zweit.
           // Mobil stehen die Kat-Nav-Teaser in einer Reihe direkt unter Kategoriename und „Alle Angebote" (seitlich
           // wischen, der nächste im Anschnitt); die Unterkategorien folgen darunter.
-          <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 max-sm:order-2 max-sm:-mx-space-16 max-sm:flex max-sm:overflow-x-auto max-sm:px-space-16 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
+          <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 sm:max-lg:grid-cols-4 max-sm:order-2 max-sm:-mx-space-16 max-sm:flex max-sm:overflow-x-auto max-sm:px-space-16 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
             {item.teasers.map((teaser) => (
               <li key={teaser.id} className="max-sm:w-[30%] max-sm:shrink-0">
                 <KatNavBanner
