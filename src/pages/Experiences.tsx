@@ -281,7 +281,7 @@ function DayPlan({
  * Einstiege vor der Stadtwahl (Segmentauswahl auf der Bühne): nach Reiseziel oder direkt nach Veranstaltungen, Restaurants
  * oder Hotels. Jeder Einstieg hat eine eigene Frage, eigene Kacheln unter der Bühne und einen eigenen redaktionellen Teil.
  */
-type EntryKey = 'ziel' | 'events' | 'restaurants' | 'hotels';
+type EntryKey = 'ziel' | 'events' | 'restaurants' | 'hotels' | 'sights' | 'shops';
 const ENTRIES: Record<EntryKey, { label: string; title: string; text: string; field: string; tiles: string; editorial: string; lead: string; category?: string }> = {
   ziel: {
     label: 'Reiseziel',
@@ -294,8 +294,8 @@ const ENTRIES: Record<EntryKey, { label: string; title: string; text: string; fi
   },
   events: {
     label: 'Veranstaltungen',
-    title: 'Welche Bühne ruft Sie?',
-    text: 'Musicals, Shows und Varieté in ganz Deutschland – suchen Sie nach Ihrer Stadt oder lassen Sie sich von den beliebtesten Vorstellungen inspirieren.',
+    title: 'Shows und Musicals in ganz Deutschland',
+    text: 'Musicals, Shows und Varieté in ganz Deutschland – wählen Sie Ihre Stadt, um die Auswahl einzugrenzen, oder lassen Sie sich von den beliebtesten Vorstellungen inspirieren.',
     field: 'Veranstaltungen in',
     tiles: 'Beliebte Shows und Musicals',
     editorial: 'Vorhang auf: die Bühnen-Tipps unserer Redaktion',
@@ -304,8 +304,8 @@ const ENTRIES: Record<EntryKey, { label: string; title: string; text: string; fi
   },
   restaurants: {
     label: 'Restaurants',
-    title: 'Worauf haben Sie Appetit?',
-    text: 'Vom Brunch bis zum Dinner über den Dächern – suchen Sie nach Ihrer Stadt oder stöbern Sie in den beliebtesten Tischen.',
+    title: 'Restaurants für besondere Abende',
+    text: 'Vom Brunch bis zum Dinner über den Dächern – wählen Sie Ihre Stadt, um die Auswahl einzugrenzen, oder stöbern Sie in den beliebtesten Tischen.',
     field: 'Restaurants in',
     tiles: 'Beliebte Restaurants',
     editorial: 'Zu Tisch: die Restaurant-Tipps unserer Redaktion',
@@ -314,18 +314,239 @@ const ENTRIES: Record<EntryKey, { label: string; title: string; text: string; fi
   },
   hotels: {
     label: 'Hotels',
-    title: 'Wo möchten Sie aufwachen?',
-    text: 'Grandhotel, Design-Hotel oder historisches Stadtbad – suchen Sie nach Ihrer Stadt oder entdecken Sie die beliebtesten Häuser.',
+    title: 'Hotels mit Charakter',
+    text: 'Grandhotel, Design-Hotel oder historisches Stadtbad – wählen Sie Ihre Stadt, um die Auswahl einzugrenzen, oder entdecken Sie die beliebtesten Häuser.',
     field: 'Hotels in',
     tiles: 'Beliebte Hotels',
     editorial: 'Gute Nacht: die Hotel-Tipps unserer Redaktion',
     lead: 'Häuser mit Charakter, in denen schon die Ankunft zum Erlebnis wird – zu Ihren Mitarbeiterkonditionen.',
     category: 'Hotels',
   },
+  sights: {
+    label: 'Sehenswürdigkeiten',
+    title: 'Sehenswürdigkeiten, Touren und Museen',
+    text: 'Die Klassiker ohne Warteschlange und Wege abseits davon – wählen Sie Ihre Stadt, um die Auswahl einzugrenzen, oder entdecken Sie die beliebtesten Ziele.',
+    field: 'Sehenswürdigkeiten in',
+    tiles: 'Beliebte Sehenswürdigkeiten',
+    editorial: 'Hin da: die Ausflugs-Tipps unserer Redaktion',
+    lead: 'Touren, Museen und Aussichten, die eine Stadt ausmachen – mit Ticket vorab und Ihrem Mitarbeitervorteil.',
+    category: 'Sehenswürdigkeiten',
+  },
+  shops: {
+    label: 'Läden',
+    title: 'Läden, die man nur dort findet',
+    text: 'Kaufhäuser, Höfe und Lieblingsläden – wählen Sie Ihre Stadt, um die Auswahl einzugrenzen, oder stöbern Sie in den beliebtesten Adressen.',
+    field: 'Läden in',
+    tiles: 'Beliebte Läden',
+    editorial: 'Gut gefunden: die Einkaufs-Tipps unserer Redaktion',
+    lead: 'Vom großen Kaufhaus bis zur kleinen Manufaktur – Adressen, an denen sich das Stöbern lohnt.',
+    category: 'Läden',
+  },
 };
-const ENTRY_KEYS: EntryKey[] = ['ziel', 'events', 'restaurants', 'hotels'];
 /** Städte, deren Angebote die redaktionellen Reihen der Einstiege zeigen. */
-const ENTRY_CITIES = ['Berlin', 'Hamburg', 'München'];
+const ENTRY_CITIES = ['Berlin', 'Hamburg', 'München', 'Frankfurt'];
+
+/**
+ * Themenwelten auf dem Start – städteunabhängig und redaktionell aufbereitet, jede in einem eigenen Format:
+ * Veranstaltungen als dunkle Bühne mit Plakat-Kacheln, Restaurants als weiße Karte mit großem Bild und einer kleinen
+ * „Karte" der Empfehlungen, Hotels als Bild-Mosaik. Der Button öffnet die Seite der Themenwelt (`?welt=…`), ein Klick
+ * auf eine Empfehlung das Angebot.
+ */
+function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOffer: (city: ExperienceCity, id: string) => void }) {
+  const find = (id: string) => {
+    const city = experienceCityChoices.find((candidate) => id.startsWith(`${candidate.key}-`));
+    const offer = city ? resolveOffer(city, id) : null;
+    return city && offer ? { city, offer, image: planImage(city, id) } : null;
+  };
+  const picks = (ids: string[]) => ids.map(find).filter((entry): entry is NonNullable<ReturnType<typeof find>> => entry !== null);
+  const shows = picks(['berlin-mus-0', 'berlin-mus-1', 'hamburg-mus-0']);
+  const tables = picks(['berlin-din-0', 'berlin-din-1', 'berlin-din-2']);
+  const beds = picks(['berlin-hot-0', 'berlin-hot-1', 'berlin-hot-2']);
+  const sights = picks(['berlin-sight-0', 'berlin-sight-1', 'berlin-sight-2', 'berlin-sight-3']);
+  const stores = picks(['berlin-shop-0', 'berlin-shop-1', 'berlin-shop-2']);
+  const poster = 'group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-24 border-0 bg-brand-jet-black-300 p-space-0 text-left';
+  const scrim = 'absolute inset-0 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_36%,rgba(15,15,20,0)_70%)]';
+  return (
+    <section aria-labelledby="exp-welten" className="flex flex-col gap-space-24">
+      <div className="flex flex-col items-center gap-space-8 text-center">
+        <h2 id="exp-welten" className="m-0 cdx-type-heading-h1 text-balance text-text-primary">
+          Noch kein Ziel? Lassen Sie sich inspirieren
+        </h2>
+        <p className="m-0 max-w-[640px] cdx-type-body-large text-text-secondary">
+          Die Themenwelten unserer Redaktion – unabhängig von der Stadt. Die Stadt wählen Sie später.
+        </p>
+      </div>
+
+      {/* 1 · Veranstaltungen: dunkle Bühne, links der Text, rechts drei Plakate (mobil als Wischreihe über den Rand). */}
+      <article className="relative isolate grid gap-space-32 rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden rounded-32">
+          <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-[rgba(15,15,20,0.35)]" />
+        </div>
+        <div className="flex flex-col gap-space-24">
+          <div className="flex flex-col gap-space-16">
+            <h3 className="m-0 cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Abende, die Applaus verdienen</h3>
+            <p className="m-0 cdx-type-body-large">
+              Vom großen Musical bis zum kleinen Varieté: Diese Vorstellungen empfiehlt unsere Redaktion gerade – in welcher Stadt auch immer Sie
+              unterwegs sind.
+            </p>
+          </div>
+          <Button variant="secondary" theme="dark" size="lg" className="self-start" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onOpen('events')}>
+            Show und Theater entdecken
+          </Button>
+        </div>
+        <ul className="m-0 flex list-none gap-space-12 p-0 max-sm:mx-[calc(50%-50vw)] max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-space-16">
+          {shows.map(({ city, offer, image }) => (
+            <li key={offer.id} className="max-sm:w-[220px] max-sm:shrink-0">
+              <button type="button" className={poster} onClick={() => onOffer(city, offer.id)}>
+                <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <span aria-hidden="true" className={scrim} />
+                <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong text-text-primary">{offer.deal}</span>
+                <span className="absolute inset-x-space-16 bottom-space-16 flex flex-col gap-space-4 text-text-inverse">
+                  <span className="cdx-type-label-badge uppercase tracking-[0.08em]">{city.name}</span>
+                  <span className="cdx-type-heading-h3 !leading-[20px]">{offer.title}</span>
+                  <span className="cdx-type-body-small">{offer.meta}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      {/* 2 · Restaurants: weiße Karte, links ein großes Bild, rechts Text und die Empfehlungen wie eine kleine Speisekarte. */}
+      <article className="grid overflow-hidden rounded-32 bg-bg-surface md:grid-cols-2">
+        <div className="relative min-h-[260px] md:min-h-[460px]">
+          <img src={experienceImage('tw-berlin-dinner') ?? tables[0]?.image ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        </div>
+        <div className="flex flex-col gap-space-24 p-space-24 md:p-space-48">
+          <div className="flex flex-col gap-space-12">
+            <h3 className="m-0 cdx-type-heading-h1 text-balance text-text-primary">Tische, für die sich der Abend lohnt</h3>
+            <p className="m-0 cdx-type-body-large text-text-secondary">Über den Dächern, direkt an der Küche oder bei einem guten Glas: drei Arten, auswärts zu essen.</p>
+          </div>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {tables.map(({ city, offer }) => (
+              <li key={offer.id} className="border-0 border-t border-solid border-divider-default last:border-b">
+                <button
+                  type="button"
+                  onClick={() => onOffer(city, offer.id)}
+                  className="group flex w-full cursor-pointer items-center justify-between gap-space-16 border-0 bg-transparent px-space-0 py-space-16 text-left text-text-primary"
+                >
+                  <span className="flex min-w-0 flex-col gap-space-4">
+                    <span className="cdx-type-heading-h3 !leading-[20px] group-hover:underline">{offer.title}</span>
+                    <span className="cdx-type-body-medium text-text-secondary">{offer.sub}</span>
+                  </span>
+                  <span className="flex shrink-0 items-baseline gap-space-4 whitespace-nowrap">
+                    <span className="cdx-type-body-caption text-text-secondary">ab</span>
+                    <span className="cdx-type-heading-h3">{offer.price}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Button size="lg" className="self-start" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onOpen('restaurants')}>
+            Restaurants entdecken
+          </Button>
+        </div>
+      </article>
+
+      {/* 3 · Hotels: Bild-Mosaik – eine große Kachel mit Text und Button, daneben zwei Häuser als kleinere Kacheln. */}
+      <article className="grid gap-space-16 lg:grid-cols-3">
+        <div className="relative isolate flex min-h-[380px] flex-col justify-end gap-space-16 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:min-h-[460px] md:p-space-48 lg:col-span-2">
+          <img src={experienceImage('tw-berlin-hotels') ?? beds[0]?.image ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+          <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.7)_40%,rgba(15,15,20,0.15)_80%)]" />
+          <h3 className="m-0 max-w-[520px] cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Aufwachen, wo es schön ist</h3>
+          <p className="m-0 max-w-[520px] cdx-type-body-large">Grandhotel, Design-Hotel oder ein Stadtbad von 1902: Häuser, in denen schon die Ankunft zum Erlebnis wird.</p>
+          <Button variant="secondary" theme="dark" size="lg" className="self-start" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onOpen('hotels')}>
+            Hotels entdecken
+          </Button>
+        </div>
+        <ul className="m-0 grid list-none grid-cols-2 gap-space-16 p-0 lg:grid-cols-1">
+          {beds.slice(1).map(({ city, offer, image }) => (
+            <li key={offer.id}>
+              <button type="button" className={`${poster} !aspect-auto h-full min-h-[200px] rounded-32`} onClick={() => onOffer(city, offer.id)}>
+                <img src={experienceImage(offer.id) ?? image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <span aria-hidden="true" className={scrim} />
+                <span className="absolute inset-x-space-16 bottom-space-16 flex flex-col gap-space-4 text-text-inverse">
+                  <span className="cdx-type-label-badge uppercase tracking-[0.08em]">{city.name}</span>
+                  <span className="cdx-type-heading-h3 !leading-[20px]">{offer.title}</span>
+                  <span className="cdx-type-body-small">ab {offer.price} pro Nacht</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      {/* 4 · Sehenswürdigkeiten: breites Bild, links der Text, rechts die Ziele als nummerierte Glas-Karten (2 × 2). */}
+      <article className="relative isolate grid gap-space-32 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-2 lg:items-end">
+        <img src={experienceImage('tw-berlin-sights') ?? sights[0]?.image ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(15,15,20,0.88)_0%,rgba(15,15,20,0.7)_45%,rgba(15,15,20,0.45)_100%)]" />
+        <div className="flex flex-col gap-space-24 lg:min-h-[340px] lg:justify-end">
+          <div className="flex flex-col gap-space-16">
+            <h3 className="m-0 cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Einmal im Leben gesehen haben</h3>
+            <p className="m-0 max-w-[460px] cdx-type-body-large">Wahrzeichen, Museen und Touren – mit Ticket vorab und ohne Warteschlange.</p>
+          </div>
+          <Button variant="secondary" theme="dark" size="lg" className="self-start" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onOpen('sights')}>
+            Sehenswürdigkeiten entdecken
+          </Button>
+        </div>
+        <ol className="m-0 grid list-none gap-space-12 p-0 sm:grid-cols-2">
+          {sights.map(({ city, offer }, index) => (
+            <li key={offer.id}>
+              <button
+                type="button"
+                onClick={() => onOffer(city, offer.id)}
+                className="flex h-full w-full cursor-pointer items-start gap-space-12 rounded-24 border-0 bg-glass-black-35 p-space-16 text-left text-text-inverse backdrop-blur-[6px] hover:bg-glass-white-15"
+              >
+                <span className="font-headline text-[28px] font-extrabold leading-[28px] text-brand-light-sky-300">{index + 1}</span>
+                <span className="flex min-w-0 flex-col gap-space-4">
+                  <span className="cdx-type-heading-h3 !leading-[20px]">{offer.title}</span>
+                  <span className="cdx-type-body-small">
+                    {city.name} · ab {offer.price}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </article>
+
+      {/* 5 · Läden: helle Fläche in Gold-Beige, Überschrift und Button in einer Zeile, darunter drei Adressen als Bildkarten. */}
+      <article className="flex flex-col gap-space-24 rounded-32 bg-brand-gold-beige-300 p-space-24 text-text-primary md:p-space-48">
+        <div className="flex flex-col gap-space-16 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-space-12">
+            <h3 className="m-0 cdx-type-heading-h1 text-balance">Mitbringsel mit Geschichte</h3>
+            <p className="m-0 max-w-[520px] cdx-type-body-large">Kaufhäuser, Höfe und Lieblingsläden, an denen sich das Stöbern lohnt.</p>
+          </div>
+          <Button size="lg" className="self-start md:self-auto" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onOpen('shops')}>
+            Läden entdecken
+          </Button>
+        </div>
+        <ul className="m-0 flex list-none gap-space-12 p-0 max-sm:mx-[calc(50%-50vw)] max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-space-16">
+          {stores.map(({ city, offer }) => (
+            <li key={offer.id} className="max-sm:w-[240px] max-sm:shrink-0">
+              <button
+                type="button"
+                onClick={() => onOffer(city, offer.id)}
+                className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-24 border-0 bg-bg-surface p-space-0 text-left text-text-primary"
+              >
+                <span className="relative block aspect-[16/10] w-full bg-neutral-100">
+                  <img src={experienceImage(offer.id) ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                </span>
+                <span className="flex flex-col gap-space-4 p-space-16">
+                  <span className="cdx-type-heading-h3 !leading-[20px] group-hover:underline">{offer.title}</span>
+                  <span className="cdx-type-body-medium text-text-secondary">
+                    {city.name} · {offer.deal}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </article>
+    </section>
+  );
+}
 
 /** Tageszeit einer Station aus der Uhrzeit: bestimmt, welche Angebote der Stadt dazu passen. */
 const dayPart = (time: string): 'morning' | 'noon' | 'afternoon' | 'evening' => {
@@ -1110,7 +1331,9 @@ export function Experiences() {
     return () => observer.disconnect();
   }, []);
 
-  const [entry, setEntry] = useState<EntryKey>('ziel');
+  // Themenwelt ohne Stadt (`?welt=events|restaurants|hotels`): eigene Seite mit Angeboten dieser Art aus allen Städten.
+  const world = params.get('welt');
+  const entry: EntryKey = world === 'events' || world === 'restaurants' || world === 'hotels' || world === 'sights' || world === 'shops' ? world : 'ziel';
   const selected = experienceCityChoices.find((candidate) => candidate.name === cityName);
   const city = selected ?? experienceCities[0]!;
   // Stadtbild, wenn eines vorliegt – sonst (und vor der Wahl) das CI-Hintergrundbild.
@@ -1224,7 +1447,11 @@ export function Experiences() {
         ? berlin.musicals.map(([title], index) => offerTile(berlin, `${berlin.key}-mus-${index}`, title))
         : entry === 'restaurants'
           ? experienceDinner.map(([title], index) => offerTile(berlin, `${berlin.key}-din-${index}`, title))
-          : (experienceCityHotels[berlin.key] ?? []).map(([title], index) => offerTile(berlin, `${berlin.key}-hot-${index}`, title));
+          : entry === 'hotels'
+            ? (experienceCityHotels[berlin.key] ?? []).map(([title], index) => offerTile(berlin, `${berlin.key}-hot-${index}`, title))
+            : entry === 'sights'
+              ? berlin.sights.map(([title], index) => offerTile(berlin, `${berlin.key}-sight-${index}`, title))
+              : (experienceCityShops[berlin.key] ?? experienceShops).map(([title], index) => offerTile(berlin, `${berlin.key}-shop-${index}`, title));
   const detail = selected ? resolveOffer(selected, params.get('angebot')) : null;
   if (selected && detail) {
     return (
@@ -1302,32 +1529,20 @@ export function Experiences() {
                   : ENTRIES[entry].text}
               </p>
             </div>
-            {/* Einstieg wählen: nach Reiseziel oder direkt nach Veranstaltungen, Restaurants oder Hotels. Kacheln und
-                redaktioneller Teil darunter richten sich danach. */}
-            {selected ? null : (
-              <div className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <SegmentedControl
-                  aria-label="Wonach möchten Sie suchen?"
-                  theme="dark"
-                  className="max-sm:[&_button]:!px-space-12 max-sm:[&_label]:!px-space-12"
-                  value={entry}
-                  onValueChange={(value) => setEntry(value as EntryKey)}
-                  // Mobil heißt der zweite Einstieg kurz „Events", damit alle vier ohne Scrollen in die Breite passen.
-                  options={ENTRY_KEYS.map((key) => ({
-                    value: key,
-                    label:
-                      key === 'events' ? (
-                        <>
-                          <span className="max-sm:hidden">{ENTRIES[key].label}</span>
-                          <span className="sm:hidden">Events</span>
-                        </>
-                      ) : (
-                        ENTRIES[key].label
-                      ),
-                  }))}
-                />
-              </div>
-            )}
+            {/* Themenwelt ohne Stadt: Weg zurück zur Übersicht. Die Stadt wird wie auf dem Start über die Suche gewählt. */}
+            {!selected && entry !== 'ziel' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setParams({});
+                  window.scrollTo({ top: 0 });
+                }}
+                className="order-first inline-flex cursor-pointer items-center gap-space-8 rounded-pill border-0 bg-glass-white-15 px-space-16 py-space-8 cdx-type-label-button-m text-text-inverse hover:bg-glass-white-25"
+              >
+                <Icon name="arrow-left" size="sm" />
+                Alle Erlebnisse
+              </button>
+            ) : null}
 
             {/* Suchleiste wie im Mitarbeiterautohaus (`FinderDark`): dunkles Glas ohne Rahmen (`glass/black-35`, leichter
                 Weichzeichner), Feld mit weißer Schrift und Glas-Hover, CTA Primary im dunklen Theme (hellblau). */}
@@ -1959,7 +2174,15 @@ export function Experiences() {
             const target = experienceCityChoices.find((candidate) => candidate.name === name);
             if (!target) return null;
             const head =
-              entry === 'events' ? `Bühne frei in ${target.name}` : entry === 'restaurants' ? `Hier isst ${target.name} am besten` : `Übernachten in ${target.name}`;
+              entry === 'events'
+                ? `Bühne frei in ${target.name}`
+                : entry === 'restaurants'
+                  ? `Hier isst ${target.name} am besten`
+                  : entry === 'hotels'
+                    ? `Übernachten in ${target.name}`
+                    : entry === 'sights'
+                      ? `Was Sie in ${target.name} gesehen haben sollten`
+                      : `Hier kauft ${target.name} am liebsten ein`;
             return (
               <section key={`${entry}-${name}`} aria-label={head} className="relative flex flex-col gap-space-16">
                 <div className="relative z-10 flex flex-wrap items-center gap-x-space-16 gap-y-space-4">
@@ -1995,6 +2218,24 @@ export function Experiences() {
                             </li>
                           );
                         })
+                      : entry === 'sights'
+                        ? target.sights.map(([title, meta, sub, price, deal], index) => {
+                            const id = `${target.key}-sight-${index}`;
+                            return (
+                              <li key={id}>
+                                <ExperienceCard id={id} image={planImage(target, id)} deal={deal} metaIcon="alarm" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
+                              </li>
+                            );
+                          })
+                        : entry === 'shops'
+                          ? (experienceCityShops[target.key] ?? experienceShops).map(([title, sub, deal, place]: [string, string, string, string?], index) => {
+                              const id = `${target.key}-shop-${index}`;
+                              return (
+                                <li key={id}>
+                                  <ExperienceCard id={id} image={cardImage(id) ?? experienceImage(`berlin-shop-${index % 3}`)} deal={deal} metaIcon="location-pin/outline" meta={place ?? target.districts[(index + 1) % 4]!} title={title} sub={sub} saved={Boolean(saved[id])} onToggle={toggle} />
+                                </li>
+                              );
+                            })
                       : (experienceCityHotels[target.key] ?? experienceHotels).map(([title, sub, rating, price, deal, district, address], index) => {
                           const id = `${target.key}-hot-${index}`;
                           return (
@@ -2009,6 +2250,18 @@ export function Experiences() {
           })
         )}
         </section>
+        {entry === 'ziel' ? (
+          <ThemeCases
+            onOpen={(key) => {
+              setParams({ welt: key });
+              window.scrollTo({ top: 0 });
+            }}
+            onOffer={(target, id) => {
+              setParams({ stadt: target.name, angebot: id });
+              window.scrollTo({ top: 0 });
+            }}
+          />
+        ) : null}
         <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
             <h2 id="exp-staedte" className="m-0 cdx-type-heading-h2 text-text-primary">
