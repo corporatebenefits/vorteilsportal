@@ -623,7 +623,8 @@ export function Experiences() {
           // Kopfzeile und Kategorie-Zeile): Die Navigation liegt transparent auf dem Bild.
           // Headline, Text und Suche stehen vertikal mittig in der Fläche unter der Navigation.
           style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
-          className={`relative isolate z-[1] mx-auto flex min-h-[460px] w-full flex-col justify-center bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
+          // Bei geöffneten Vorschlägen liegt die Bühne über der Filterleiste, damit das Dropdown nicht darunter rutscht.
+          className={`relative isolate ${focus ? 'z-[calc(var(--cdx-z-sticky)-1)]' : 'z-[1]'} mx-auto flex min-h-[460px] w-full flex-col justify-center bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
         >
           <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]" />
@@ -668,7 +669,7 @@ export function Experiences() {
                       }
                       if (event.key === 'Escape') event.currentTarget.blur();
                     }}
-                    placeholder={selected ? 'Veranstaltung, Ticket, Event oder Hotel' : 'Stadt suchen, z. B. Berlin'}
+                    placeholder={selected ? 'Erlebnis, Hotel oder Event' : 'Stadt suchen, z. B. Berlin'}
                     aria-label={selected ? `Suche in ${selected.name}` : 'Reiseziel'}
                     className="w-full border-0 bg-transparent p-space-0 cdx-type-body-medium text-text-primary placeholder:text-text-secondary !shadow-none !outline-none !ring-0 focus:!outline-none focus-visible:!outline-none"
                     style={{ outline: 'none', boxShadow: 'none' }}
