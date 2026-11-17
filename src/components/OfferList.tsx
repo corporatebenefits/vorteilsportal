@@ -39,11 +39,18 @@ export function OfferThumb({
       <div className={`relative ${fill ? 'flex min-h-[96px] flex-1 flex-col' : ''}`}>
         <div
           className={`flex items-center justify-center overflow-hidden rounded-16 bg-bg-surface ${
-            fill ? 'flex-1 px-space-8 pb-space-24 pt-space-8' : 'h-[96px] px-space-12 pb-space-16 pt-space-12 sm:h-[104px]'
+            fill ? 'flex-1' : 'h-[96px] px-space-12 pb-space-16 pt-space-12 sm:h-[104px]'
           }`}
         >
           {src ? (
-            <img src={src} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+            <img
+              src={src}
+              alt=""
+              loading="lazy"
+              // In der Karte füllt das Bild die Fläche ohne Innenabstand (das Badge liegt darauf und zählt nicht zum
+              // Abstand); es ist leicht abgerundet und wird eingepasst, nie beschnitten.
+              className={fill ? 'h-full w-full rounded-12 object-contain' : 'max-h-full max-w-full object-contain'}
+            />
           ) : (
             <span className="cdx-type-heading-h4 text-center text-text-primary">{offer.brand}</span>
           )}
