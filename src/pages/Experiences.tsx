@@ -154,7 +154,14 @@ export function Experiences() {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   // Wechselt die Stadt (auch über die Kopfzeile) oder beginnt die Seite neu, folgt das Suchfeld.
-  useEffect(() => setQuery(cityName ?? ''), [cityName]);
+  // Nach der Stadtwahl sucht das Feld nicht mehr nach dem Reiseziel, sondern in den Angeboten der Stadt
+  // (Veranstaltungen, Tickets, Events, Restaurants, Hotels). `term` ist der angewendete Suchbegriff.
+  const [term, setTerm] = useState('');
+  const resultsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    setQuery('');
+    setTerm('');
+  }, [cityName]);
   const [focus, setFocus] = useState(false);
   const [type, setType] = useState<ExperienceType>('Alles');
   const [chips, setChips] = useState<Record<string, boolean>>({});
@@ -180,11 +187,32 @@ export function Experiences() {
   const heroImage = (selected ? experienceImage(`hero-${city.key}`) : undefined) ?? ciBackground;
   const pick = (name: string) => {
     setParams({ stadt: name });
-    setQuery(name);
     setFocus(false);
   };
   const needle = query.trim().toLowerCase();
-  const suggestions = experienceCityChoices.filter((entry) => !needle || query === cityName || entry.name.toLowerCase().includes(needle));
+  const suggestions = experienceCityChoices.filter((entry) => !needle || entry.name.toLowerCase().includes(needle));
+  // Angebote der gewählten Stadt als Suchvorschläge und Grundlage der Trefferliste.
+  const hotels = experienceCityHotels[city.key] ?? experienceHotels;
+  const offerItems: { title: string; sub: string; kind: string }[] = [
+    ...city.musicals.map(([title, sub]) => ({ title, sub, kind: 'Show Event Ticket Veranstaltung' })),
+    ...experienceDinner.map(([title, sub]) => ({ title, sub, kind: 'Restaurant' })),
+    ...hotels.map(([title, sub]) => ({ title, sub, kind: 'Hotel' })),
+    ...experienceShops.map(([title, sub]) => ({ title, sub, kind: 'Laden Shop' })),
+    ...city.sights.map(([title, , sub]) => ({ title, sub, kind: 'Sehenswürdigkeit Ticket' })),
+  ];
+  // Titel und Unterzeile: Teilwort genügt; die Art (Show, Hotel …) zählt nur ab dem Wortanfang („ho" findet Hotels, nicht „Show").
+  const hits = (text: string, title: string, sub: string, kind: string) =>
+    !text || `${title} ${sub}`.toLowerCase().includes(text) || kind.toLowerCase().split(' ').some((word) => word.startsWith(text));
+  const offerSuggestions = offerItems.filter((item) => hits(needle, item.title, item.sub, item.kind)).slice(0, 7);
+  const applied = term.trim().toLowerCase();
+  const matches = (title: string, sub: string, kind: string) => hits(applied, title, sub, kind);
+  const matchCount = offerItems.filter((item) => matches(item.title, item.sub, item.kind)).length;
+  const search = (value: string) => {
+    setTerm(value.trim());
+    setQuery(value.trim());
+    setFocus(false);
+    window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  };
   const activeChips = Object.values(chips).filter(Boolean).length;
   const resultCount = Math.round(city.total * SHARE[type] * Math.pow(0.62, activeChips));
   const toggle = (id: string) => setSaved((state) => ({ ...state, [id]: !state[id] }));
@@ -195,7 +223,7 @@ export function Experiences() {
     <>
         {/* Bühne: Stadtbild (liegt eines vor) oder Markenverlauf, darauf Frage, Text und die Reiseziel-Suche. */}
         <section
-          aria-label="Reiseziel wählen"
+          aria-label={selected ? `Angebote in ${selected.name} suchen` : 'Reiseziel wählen'}
           data-stage-hero
           // Vollflächig über die ganze Seitenbreite und bis unter die Navigation gezogen (negativer Abstand in Höhe von
           // Kopfzeile und Kategorie-Zeile): Die Navigation liegt transparent auf dem Bild.
@@ -221,9 +249,9 @@ export function Experiences() {
 
             <div className="relative flex w-full max-w-[680px] text-left flex-col gap-space-8 rounded-24 bg-bg-surface p-space-8 text-text-primary sm:flex-row sm:items-center sm:rounded-pill">
               <label className="flex min-w-0 flex-1 cursor-text items-center gap-space-12 rounded-pill px-space-16 py-space-8 focus-within:shadow-[inset_0_0_0_2px_var(--cdx-color-border-strong)]">
-                <Icon name="location-pin/outline" size="md" />
+                <Icon name={selected ? 'calendar/outline' : 'location-pin/outline'} size="md" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="cdx-type-meta-strong text-text-secondary">Reiseziel</span>
+                  <span className="cdx-type-meta-strong text-text-secondary">{selected ? `Suche in ${selected.name}` : 'Reiseziel'}</span>
                   <input
                     ref={inputRef}
                     value={query}
@@ -235,16 +263,19 @@ export function Experiences() {
                       event.target.select();
                       setFocus(true);
                     }}
-                    onBlur={() => window.setTimeout(() => (setFocus(false), setQuery(cityName ?? '')), 120)}
+                    onBlur={() => window.setTimeout(() => (setFocus(false), setQuery(selected ? term : '')), 120)}
                     onKeyDown={(event) => {
-                      if (event.key === 'Enter' && suggestions[0]) {
+                      if (event.key === 'Enter' && selected) {
+                        search(event.currentTarget.value);
+                        event.currentTarget.blur();
+                      } else if (event.key === 'Enter' && suggestions[0]) {
                         pick(suggestions[0].name);
                         event.currentTarget.blur();
                       }
                       if (event.key === 'Escape') event.currentTarget.blur();
                     }}
-                    placeholder="Stadt suchen, z. B. Berlin"
-                    aria-label="Reiseziel"
+                    placeholder={selected ? 'Veranstaltung, Ticket, Event oder Hotel' : 'Stadt suchen, z. B. Berlin'}
+                    aria-label={selected ? `Suche in ${selected.name}` : 'Reiseziel'}
                     className="w-full border-0 bg-transparent p-space-0 cdx-type-label-button-l font-semibold text-text-primary !shadow-none !outline-none !ring-0 focus:!outline-none focus-visible:!outline-none"
                     style={{ outline: 'none', boxShadow: 'none' }}
                   />
@@ -254,14 +285,38 @@ export function Experiences() {
                 size="lg"
                 iconRight={<Icon name="arrow-right" size="md" />}
                 onClick={() => {
-                  if (selected) themesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  if (selected) search(query);
                   else if (needle && suggestions[0]) pick(suggestions[0].name);
                   else inputRef.current?.focus();
                 }}
               >
-                {selected ? 'Erlebnisse entdecken' : 'Stadt wählen'}
+                {selected ? 'Suchen' : 'Stadt wählen'}
               </Button>
-              {focus && suggestions.length > 0 ? (
+              {focus && selected && offerSuggestions.length > 0 ? (
+                <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-8 shadow-elevation-overlay">
+                  <p className="m-0 px-space-12 py-space-8 cdx-type-meta-strong text-text-secondary">
+                    {needle ? `Vorschläge in ${selected.name}` : `Beliebt in ${selected.name}`}
+                  </p>
+                  <ul className="cb-thin-scroll m-0 flex max-h-[264px] list-none flex-col overflow-y-auto p-0">
+                    {offerSuggestions.map((item) => (
+                      <li key={`${item.kind}-${item.title}`}>
+                        <button
+                          type="button"
+                          onMouseDown={(event) => {
+                            event.preventDefault();
+                            search(item.title);
+                          }}
+                          className="flex w-full cursor-pointer items-baseline justify-between gap-space-12 rounded-12 border-0 bg-transparent px-space-12 py-space-8 text-left hover:bg-neutral-100"
+                        >
+                          <span className="cdx-type-label-strong text-text-primary">{item.title}</span>
+                          <span className="shrink-0 cdx-type-body-small text-text-secondary">{item.kind.split(' ')[0]}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {focus && !selected && suggestions.length > 0 ? (
                 <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-8 shadow-elevation-overlay">
                   <p className="m-0 px-space-12 py-space-8 cdx-type-meta-strong text-text-secondary">Landeshauptstädte</p>
                   <ul className="cb-thin-scroll m-0 flex max-h-[264px] list-none flex-col overflow-y-auto p-0">
@@ -285,26 +340,6 @@ export function Experiences() {
               ) : null}
             </div>
 
-            {/* Schnellauswahl als Chips erst nach der Wahl (zum Wechseln); davor stehen die beliebten Städte als
-                Content-Banner unter der Bühne. */}
-            {selected ? (
-            <div className="flex flex-wrap items-center justify-center gap-space-8">
-              <span className="cdx-type-label-strong">Beliebt</span>
-              {experienceCityChoices.filter((entry) => experienceQuickCities.includes(entry.name)).map((entry) => (
-                <button
-                  key={entry.name}
-                  type="button"
-                  aria-pressed={entry.name === cityName}
-                  onClick={() => pick(entry.name)}
-                  className={`cursor-pointer rounded-pill border-0 px-space-16 py-space-8 cdx-type-label-button-m ${
-                    entry.name === cityName ? 'bg-bg-surface text-text-primary' : 'bg-glass-white-15 text-text-inverse hover:bg-glass-white-30'
-                  }`}
-                >
-                  {entry.name}
-                </button>
-              ))}
-            </div>
-            ) : null}
           </div>
           {/* Beliebte Städte: kleine Hochformat-Kacheln (4:5, vollflächiges Stadtfoto, Name als Pille), die zur Hälfte
               auf dem Bühnenbild und zur Hälfte auf der Seitenfläche liegen. Mobil als Wischreihe. */}
@@ -353,7 +388,7 @@ export function Experiences() {
       {selected ? (
       <div className="flex flex-col gap-space-44 pt-space-8">
         {/* Filterzeile: Art der Angebote, Schnellfilter, Trefferzahl. */}
-        <div className="flex flex-wrap items-center gap-space-12">
+        <div ref={resultsRef} className="flex scroll-mt-[96px] flex-wrap items-center gap-space-12">
           <SegmentedControl
             size="sm"
             aria-label="Art der Angebote"
@@ -367,14 +402,34 @@ export function Experiences() {
             </Chip>
           ))}
           <p role="status" className="m-0 ml-auto cdx-type-body-medium text-text-secondary">
-            <strong className="font-semibold text-text-primary tabular-nums">{resultCount}</strong> Angebote in {city.name}
+            {applied ? (
+              <>
+                <strong className="font-semibold text-text-primary tabular-nums">{matchCount}</strong> Treffer für „{term}“ in {city.name}
+              </>
+            ) : (
+              <>
+                <strong className="font-semibold text-text-primary tabular-nums">{resultCount}</strong> Angebote in {city.name}
+              </>
+            )}
           </p>
+          {applied ? (
+            <Button variant="tertiary" size="sm" onClick={() => search('')}>
+              Suche zurücksetzen
+            </Button>
+          ) : null}
           <Button variant="secondary" size="sm" onClick={() => soon('Alle Filter')}>
             Alle Filter
           </Button>
         </div>
 
-        {/* Themenwelten: eine große und vier kleinere Kacheln. */}
+        {applied && matchCount === 0 ? (
+          <p className="m-0 rounded-24 bg-bg-surface p-space-24 cdx-type-body-large text-text-primary">
+            Zu „{term}“ gibt es in {city.name} gerade kein Angebot. Versuchen Sie einen anderen Begriff, zum Beispiel „Musical“, „Hotel“ oder „Dinner“.
+          </p>
+        ) : null}
+
+        {/* Themenwelten: eine große und vier kleinere Kacheln (nicht bei einer Suche). */}
+        {applied ? null : (
         <section ref={themesRef} aria-labelledby="exp-themen" className="flex scroll-mt-[160px] flex-col gap-space-16">
           <div className="flex flex-col gap-space-4">
             <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">Themenwelten</p>
@@ -423,12 +478,14 @@ export function Experiences() {
             ))}
           </div>
         </section>
+        )}
 
-        {show.events ? (
+        {show.events && city.musicals.some(([title, sub]) => matches(title, sub, 'Show Event Ticket Veranstaltung')) ? (
           <section aria-label="Musicals und Shows" className="flex flex-col gap-space-16">
             <SectionHead kicker="Musicals und Shows" title={`Der Vorhang hebt sich in ${city.name}`} action="Alle Shows ansehen" />
             <Grid cols={4}>
               {city.musicals.map(([title, sub, meta, price, deal], index) => {
+                if (!matches(title, sub, 'Show Event Ticket Veranstaltung')) return null;
                 const id = `${city.key}-mus-${index}`;
                 return (
                   <li key={id}>
@@ -440,11 +497,12 @@ export function Experiences() {
           </section>
         ) : null}
 
-        {show.erlebnisse ? (
+        {show.erlebnisse && experienceDinner.some(([title, sub]) => matches(title, sub, 'Restaurant')) ? (
           <section aria-label="Best dinner spots" className="flex flex-col gap-space-16">
             <SectionHead kicker="Best dinner spots" title={`Hier isst ${city.name} am besten`} action="Alle Restaurants ansehen" />
             <Grid cols={4}>
               {experienceDinner.map(([title, sub, price, deal], index) => {
+                if (!matches(title, sub, 'Restaurant')) return null;
                 const id = `${city.key}-din-${index}`;
                 return (
                   <li key={id}>
@@ -456,7 +514,7 @@ export function Experiences() {
           </section>
         ) : null}
 
-        {show.erlebnisse ? (
+        {show.erlebnisse && !applied ? (
           // Redaktionstipp nach dem Prototyp: dunkle Bühne (hier das CI-Hintergrundbild statt der Jet-Black-Fläche),
           // links Kicker, große Überschrift, Text und Button, rechts die vier Stationen mit Hochformat-Bild (4:5),
           // Uhrzeit als Pille auf dem Bild, Nummer im Kreis und Titel darunter.
@@ -510,11 +568,12 @@ export function Experiences() {
           </section>
         ) : null}
 
-        {show.hotels ? (
+        {show.hotels && hotels.some(([title, sub]) => matches(title, sub, 'Hotel')) ? (
           <section aria-label="Boutique-Hotels" className="flex flex-col gap-space-16">
             <SectionHead kicker="Boutique-Hotels" title="Übernachten mit Charakter" action={`Alle Hotels in ${city.name}`} />
             <Grid cols={3}>
               {(experienceCityHotels[city.key] ?? experienceHotels).map(([title, sub, rating, price, deal, district], index) => {
+                if (!matches(title, sub, 'Hotel')) return null;
                 const id = `${city.key}-hot-${index}`;
                 return (
                   <li key={id}>
@@ -526,11 +585,12 @@ export function Experiences() {
           </section>
         ) : null}
 
-        {show.erlebnisse ? (
+        {show.erlebnisse && experienceShops.some(([title, sub]) => matches(title, sub, 'Laden Shop')) ? (
           <section aria-label="Besondere Läden" className="flex flex-col gap-space-16">
             <SectionHead kicker="Besondere Läden" title="Shopping abseits der Ketten" text="Manufakturen, Concept Stores und Lieblingsläden, die man nur hier findet." />
             <Grid cols={4}>
               {experienceShops.map(([title, sub, deal], index) => {
+                if (!matches(title, sub, 'Laden Shop')) return null;
                 const id = `${city.key}-shop-${index}`;
                 return (
                   <li key={id}>
@@ -542,11 +602,12 @@ export function Experiences() {
           </section>
         ) : null}
 
-        {show.erlebnisse ? (
+        {show.erlebnisse && city.sights.some(([title, , sub]) => matches(title, sub, 'Sehenswürdigkeit Ticket')) ? (
           <section aria-label="Sightseeing" className="flex flex-col gap-space-16">
             <SectionHead kicker="Sightseeing" title={`Was Sie in ${city.name} gesehen haben sollten`} action="Alle Attraktionen ansehen" />
             <Grid cols={4}>
               {city.sights.map(([title, meta, sub, price, deal], index) => {
+                if (!matches(title, sub, 'Sehenswürdigkeit Ticket')) return null;
                 const id = `${city.key}-sight-${index}`;
                 return (
                   <li key={id}>
@@ -558,6 +619,7 @@ export function Experiences() {
           </section>
         ) : null}
 
+        {applied ? null : (
         <section aria-label="Weitere Reiseziele" className="flex flex-col gap-space-16">
           <SectionHead kicker="Weitere Reiseziele" title="Lust auf eine andere Stadt?" />
           <ul className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-3">
@@ -584,6 +646,7 @@ export function Experiences() {
               ))}
           </ul>
         </section>
+        )}
       </div>
       ) : (
         // Vor der Stadtwahl: alle wählbaren Städte als Kacheln – ein Klick wählt die Stadt und zeigt ihre Angebote.
