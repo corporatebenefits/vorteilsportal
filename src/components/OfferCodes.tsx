@@ -2,6 +2,8 @@ import { Kaufoption, SidenavSection, type KaufoptionProps } from '@cb/ui';
 import type { Offer } from '../data/offers';
 import { usePortalState } from '../state/portal';
 import { useToast } from '../state/toast';
+import { copyText } from '../lib/clipboard';
+import { OfferNote } from './OfferNote';
 
 /**
  * Kaufoptionen eines Angebots (je Option ein `.sidebar/kaufoption`, Layout Compact) in der Sidenav. Ablauf nach Regelwerk §4.17: „Generieren"
@@ -21,8 +23,16 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
       code: option.code,
       status: codes[key] ? 'generated' : 'default',
       onStatusChange: () => markCodeGenerated(key),
-      onGenerate: () =>
-        toast({ variant: 'success', title: 'Vorteilscode generiert', description: `${option.code} – gültig für ${offer.brand}.` }),
+      // „Code generieren" erzeugt den Code und kopiert ihn sofort in die Zwischenablage.
+      onGenerate: () => {
+        void copyText(option.code).then((copied) =>
+          toast({
+            variant: 'success',
+            title: copied ? 'Code generiert und kopiert' : 'Vorteilscode generiert',
+            description: copied ? `${option.code} liegt in Ihrer Zwischenablage – gültig für ${offer.brand}.` : `${option.code} – gültig für ${offer.brand}.`,
+          }),
+        );
+      },
       onCopy: () => toast({ variant: 'success', description: 'Code in die Zwischenablage kopiert.' }),
       onShop: () =>
         toast({
@@ -50,6 +60,7 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
             <Kaufoption layout="compact" headingTag="h4" className="[&>div:first-child]:hidden" {...option} />
           </div>
         ))}
+        <OfferNote subject={offer.brand} />
       </div>
     </SidenavSection>
   );

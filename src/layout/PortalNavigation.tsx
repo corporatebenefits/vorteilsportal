@@ -285,8 +285,8 @@ export function PortalNavigation() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [stagePage]);
-  // Auf der Angebotsdetailseite gibt es keine Bühne – dort bleibt die Navigation weiß.
-  const stage = stagePage && !scrolled && !params.get("angebot");
+  // Auf der Angebotsdetailseite und in der Listenansicht einer Themenwelt gibt es keine Bühne – dort bleibt die Navigation weiß.
+  const stage = stagePage && !scrolled && !params.get("angebot") && !params.get("thema");
   useEffect(() => {
     if (!stagePage) return;
     document.documentElement.setAttribute("data-experience", "");

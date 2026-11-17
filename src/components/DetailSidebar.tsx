@@ -1,18 +1,8 @@
-import { OfferSpecial, Rating, Sidenav, SidebarBookmark, SidebarHinweis } from '@cb/ui';
+import { OfferSpecial, Rating, Sidenav, SidebarBookmark } from '@cb/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { Offer } from '../data/offers';
 import { usePortalState } from '../state/portal';
 import { OfferCodes } from './OfferCodes';
-
-/** Hinweis-Baustein (`sidebar/hinweis`) — Text je Anbieter. */
-export function OfferHinweis({ offer }: { offer: Offer }) {
-  return (
-    <SidebarHinweis
-      title="Hinweis"
-      text={`Bei Rückfragen zum Angebot steht Ihnen das Team von ${offer.brand} gerne zur Verfügung.`}
-    />
-  );
-}
 
 /**
  * Bewertung im Footer-Slot der Sidenav, aufgebaut wie `sidebar/bewertung` (Frage zentriert, darunter die
@@ -35,7 +25,7 @@ export function OfferBewertung({ offer }: { offer: Offer }) {
 
 /**
  * Sidenav der Angebotsdetailseite (Seitentyp `vorteilsportal-angebot`, Regelwerk §4.17):
- * Kaufoptionen · Hinweis · Merkliste, Bewertung im Footer-Slot. Ein Offer-Special-Reiter sitzt
+ * Kaufoptionen mit Hinweis zum Angebot · Merkliste (ohne Trennlinien dazwischen), Bewertung im Footer-Slot. Ein Offer-Special-Reiter sitzt
  * über der Karte, wenn das Angebot einen hat.
  */
 export function DetailSidebar({ offer }: { offer: Offer }) {
@@ -73,12 +63,11 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
         // Ohne den 1-px-Rahmen der Bibliothek.
         // Die Karte wirft einen Schatten nach unten auf die Bewertungsfläche – sie liegt sichtbar darüber.
         // Desktop: Die Seitenleiste bleibt beim Scrollen unter Kopf- und Kategorie-Zeile im Fenster stehen.
-        className="w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)]"
+        className="w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&_hr]:hidden [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)]"
         {...(offer.special ? { offerSpecial: <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial> } : {})}
         footer={<OfferBewertung offer={offer} />}
       >
         <OfferCodes offer={offer} />
-        <OfferHinweis offer={offer} />
         <SidebarBookmark bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
       </Sidenav>
     </div>

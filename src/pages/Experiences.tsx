@@ -10,7 +10,6 @@ import {
   Sidenav,
   SidenavSection,
   SidebarBookmark,
-  SidebarHinweis,
 } from '@cb/ui';
 import { Button, CheckboxRow, DiscountBadge, FilterPill, SortPill, Icon, IconButton, OfferSpecial, Rating, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
@@ -34,6 +33,8 @@ import {
 } from '../data/experiences';
 import { useToast } from '../state/toast';
 import { usePortalState } from '../state/portal';
+import { copyText } from '../lib/clipboard';
+import { OfferNote } from '../components/OfferNote';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { confidentialityNotice } from '../data/portal';
 
@@ -591,7 +592,7 @@ function ExperienceDetail({
     <Sidenav
       role="region"
       aria-label="Angebot nutzen"
-      className="w-full md:w-full lg:sticky lg:top-[96px] lg:w-[340px] lg:self-start [&>div]:!border-0"
+      className="w-full md:w-full lg:sticky lg:top-[96px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&_hr]:hidden"
       offerSpecial={<OfferSpecial level="medium">{offer.deal} Mitarbeitervorteil</OfferSpecial>}
     >
       <SidenavSection title="Angebot nutzen" className="[&_h3]:!text-[20px] [&_h3]:!leading-[24px]">
@@ -612,16 +613,24 @@ function ExperienceDetail({
                   code={option.code}
                   status={codes[key] ? 'generated' : 'default'}
                   onStatusChange={() => markCodeGenerated(key)}
-                  onGenerate={() => toast({ variant: 'success', title: 'Vorteilscode generiert', description: `${option.code} – gültig für ${offer.title}.` })}
+                  onGenerate={() => {
+                    void copyText(option.code).then((copied) =>
+                      toast({
+                        variant: 'success',
+                        title: copied ? 'Code generiert und kopiert' : 'Vorteilscode generiert',
+                        description: copied ? `${option.code} liegt in Ihrer Zwischenablage – gültig für ${offer.title}.` : `${option.code} – gültig für ${offer.title}.`,
+                      }),
+                    );
+                  }}
                   onCopy={() => toast({ variant: 'success', description: 'Code in die Zwischenablage kopiert.' })}
                   onShop={() => toast({ variant: 'info', description: 'Die Seite des Anbieters öffnet sich im Portal in einem neuen Tab. In dieser Vorschau werden keine externen Seiten geöffnet.' })}
                 />
               </div>
             );
           })}
+          <OfferNote subject={offer.title} />
         </div>
       </SidenavSection>
-      <SidebarHinweis title="Hinweis" text={`Bei Rückfragen zum Angebot steht Ihnen das Team von ${offer.title} gerne zur Verfügung.`} />
       <SidebarBookmark bookmarked={Boolean(saved[offer.id])} onToggle={() => onToggle(offer.id)} />
     </Sidenav>
   );
@@ -722,6 +731,131 @@ function ExperienceDetail({
           </section>
         ) : null}
       </article>
+    </PageContainer>
+  );
+}
+
+/**
+ * Angebote je Themenwelt (Art und Index im Datensatz der Stadt) samt Einleitung. Die großen Themenwelten zeigen alle
+ * Angebote ihrer Art; die weiteren Themenwelten (Subkategorien) eine passende Auswahl.
+ */
+const THEME_OFFERS: Record<string, { text: string; ids: string[] }> = {
+  'Musicals und Shows': { text: 'Große Bühnen, kleine Varietés und Premieren.', ids: ['mus-0', 'mus-1', 'mus-2', 'mus-3'] },
+  'Best dinner spots': { text: 'Von Rooftop bis Chef’s Table.', ids: ['din-0', 'din-1', 'din-2', 'din-3'] },
+  Sehenswürdigkeiten: { text: 'Die Klassiker, ohne Warteschlange.', ids: ['sight-0', 'sight-1', 'sight-2', 'sight-3'] },
+  'Boutique-Hotels': { text: 'Kleine Häuser mit großem Charakter.', ids: ['hot-0', 'hot-1', 'hot-2'] },
+  'Besondere Läden': { text: 'Manufakturen, Höfe und Lieblingsläden.', ids: ['shop-0', 'shop-1', 'shop-2', 'shop-3'] },
+  'Comedy und Kabarett': { text: 'Kleine Bühnen, große Pointen.', ids: ['mus-3', 'mus-2'] },
+  Museen: { text: 'Von alter Kunst bis Technik zum Anfassen.', ids: ['sight-1', 'sight-3'] },
+  'Rooftop-Bars': { text: 'Drinks mit Blick über die Dächer.', ids: ['din-0', 'din-2'] },
+  'Wellness und Spa': { text: 'Auszeit mit Sauna, Massage und Pool.', ids: ['hot-0', 'hot-2'] },
+  Familienausflüge: { text: 'Tierpark, Technik und Abenteuer für alle.', ids: ['sight-0', 'sight-2', 'sight-1'] },
+  Nachtleben: { text: 'Clubs, Bars und späte Konzerte.', ids: ['mus-0', 'mus-1', 'din-2'] },
+  Stadtführungen: { text: 'Zu Fuß, per Rad oder mit dem Schiff.', ids: ['sight-2', 'sight-3'] },
+};
+
+/**
+ * Listenansicht einer Themenwelt bzw. Subkategorie: Kopf mit Titel und Angebotszahl, darunter die Angebote als
+ * Listenzeilen im Design der Listenansicht des Vorteilsportals – weiße Karte (Radius 24, ohne Rahmen), links das
+ * quadratische Bild (140, mobil 132), rechts Titel 18/22, Ort bzw. Termin, Beschreibung; Discount oben rechts, unten
+ * rechts Merken (Secondary-Icon-Button) und „Zum Angebot". Die ganze Zeile führt zur Angebotsdetailseite.
+ */
+function ThemeList({
+  city,
+  theme,
+  saved,
+  onToggle,
+  onBack,
+}: {
+  city: ExperienceCity;
+  theme: string;
+  saved: Record<string, boolean>;
+  onToggle: (id: string) => void;
+  onBack: () => void;
+}) {
+  const [, setListParams] = useSearchParams();
+  const offers = (THEME_OFFERS[theme]?.ids ?? [])
+    .map((id) => resolveOffer(city, `${city.key}-${id}`))
+    .filter((entry): entry is DetailOffer => entry !== null);
+  const open = (id: string) => {
+    setListParams({ stadt: city.name, angebot: id });
+    window.scrollTo({ top: 0 });
+  };
+  return (
+    <PageContainer>
+      <div className="flex flex-col gap-space-24 pt-space-8">
+        <div className="flex flex-col gap-space-8">
+          <Button variant="tertiary" size="sm" className="self-start" iconLeft={<Icon name="arrow-left" size="sm" />} onClick={onBack}>
+            Zurück zu {city.name}
+          </Button>
+          <h1 className="m-0 cdx-type-heading-h1 text-balance text-text-primary">
+            {theme} in {city.name}
+          </h1>
+          <p className="m-0 cdx-type-body-large text-text-secondary">{THEME_OFFERS[theme]?.text}</p>
+          <p role="status" className="m-0 cdx-type-body-medium text-text-secondary">
+            <strong className="font-semibold text-text-primary tabular-nums">{offers.length}</strong> {offers.length === 1 ? 'Angebot' : 'Angebote'}
+          </p>
+        </div>
+        <ul className="m-0 flex list-none flex-col gap-space-12 p-0">
+          {offers.map((offer) => (
+            <li key={offer.id}>
+              <article className="relative flex items-stretch gap-space-12 rounded-24 bg-bg-surface p-space-16 sm:gap-space-16">
+                <div className="aspect-square w-[132px] shrink-0 self-start overflow-hidden rounded-16 sm:w-[140px]">
+                  <img src={planImage(city, offer.id)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-space-8">
+                  <div className="flex min-w-0 flex-col gap-space-4">
+                    <div className="flex items-start gap-space-8">
+                      <h2 className="m-0 min-w-0 flex-1 cdx-type-heading-h3 !text-[18px] !leading-[22px] text-text-primary">
+                        <a
+                          href={hashHref(`${paths.world('experience')}?stadt=${encodeURIComponent(city.name)}&angebot=${offer.id}`)}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            open(offer.id);
+                          }}
+                          className="text-inherit no-underline before:absolute before:inset-0 before:content-[''] hover:underline"
+                        >
+                          {offer.title}
+                        </a>
+                      </h2>
+                      <span className="shrink-0">
+                        <DiscountBadge discount={offer.deal} size="sm" border="white" />
+                      </span>
+                    </div>
+                    {offer.rating ? <Rating readonly size="sm" value={Number(offer.rating.replace(',', '.'))} showValue aria-label={`Bewertung ${offer.rating} von 5`} /> : null}
+                    <p className="m-0 flex flex-wrap items-center gap-x-space-12 gap-y-space-4 cdx-type-label-strong text-text-primary">
+                      <span className="flex items-center gap-space-4">
+                        <Icon name={offer.metaIcon} size="md" />
+                        {offer.meta}
+                      </span>
+                      {offer.price ? (
+                        <span>
+                          ab {offer.price}
+                          {offer.priceNote ? ` ${offer.priceNote}` : ''}
+                        </span>
+                      ) : null}
+                    </p>
+                    <p className="m-0 line-clamp-2 cdx-type-body-medium text-text-primary">{offer.sub}</p>
+                  </div>
+                  <div className="relative z-10 mt-auto flex shrink-0 items-center gap-space-8 self-end">
+                    <IconButton
+                      variant="secondary"
+                      size="sm"
+                      label={saved[offer.id] ? `${offer.title} von der Merkliste entfernen` : `${offer.title} merken`}
+                      aria-pressed={Boolean(saved[offer.id])}
+                      icon={<Icon name={saved[offer.id] ? 'bookmark/filled' : 'bookmark/outline'} size="sm" />}
+                      onClick={() => onToggle(offer.id)}
+                    />
+                    <Button size="sm" iconRight={<Icon name="arrow-right" size="sm" />} aria-label={`Zum Angebot ${offer.title}`} onClick={() => open(offer.id)}>
+                      Zum Angebot
+                    </Button>
+                  </div>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </div>
     </PageContainer>
   );
 }
@@ -838,7 +972,6 @@ function Grid({ children }: { children: ReactNode; cols?: 3 | 4 }) {
  * Die Auswahl „Alles / Erlebnisse / Hotels / Events" blendet die passenden Abschnitte ein.
  */
 export function Experiences() {
-  const toast = useToast();
   // Zuerst wählt der Nutzer eine Stadt (Suche oder Schnellauswahl); erst danach erscheinen deren Angebote.
   // Die gewählte Stadt steht in der Adresse (`?stadt=…`), damit auch die Kopfzeile sie anzeigen und ändern kann.
   const [params, setParams] = useSearchParams();
@@ -952,13 +1085,18 @@ export function Experiences() {
   const resultCount = Math.round(city.total * SHARE[type] * share(filters.Zeitraum.length, 4) * share(filters.Kategorie.length, 5) * share(filters.Subkategorie.length, 8));
   const toggle = (id: string) => setSaved((state) => ({ ...state, [id]: !state[id] }));
   const show = { events: type === 'Alles' || type === 'Events', erlebnisse: type === 'Alles' || type === 'Erlebnisse', hotels: type === 'Alles' || type === 'Hotels' };
-  const soon = (label: string) => toast({ variant: 'info', description: `„${label}“ ist in dieser Vorschau noch nicht hinterlegt.` });
   // „Tagesplan ansehen" öffnet die redaktionelle Landingpage des Tagesplans (`?stadt=…&tagesplan=1`).
   const openPlan = (name: string) => {
     setParams({ stadt: name, tagesplan: '1' });
     window.scrollTo({ top: 0 });
   };
 
+  // Themenwelt-Kacheln öffnen die Listenansicht der Themenwelt (`?stadt=…&thema=…`).
+  const openTheme = (theme: string) => {
+    if (!selected) return;
+    setParams({ stadt: selected.name, thema: theme });
+    window.scrollTo({ top: 0 });
+  };
   const detail = selected ? resolveOffer(selected, params.get('angebot')) : null;
   if (selected && detail) {
     return (
@@ -966,6 +1104,22 @@ export function Experiences() {
         key={detail.id}
         city={selected}
         offer={detail}
+        saved={saved}
+        onToggle={toggle}
+        onBack={() => {
+          pick(selected.name);
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
+
+  const theme = params.get('thema');
+  if (selected && theme && THEME_OFFERS[theme]) {
+    return (
+      <ThemeList
+        city={selected}
+        theme={theme}
         saved={saved}
         onToggle={toggle}
         onBack={() => {
@@ -1287,7 +1441,7 @@ export function Experiences() {
                 <li key={key} className={index === 0 ? 'sm:col-span-2 lg:col-span-1 lg:row-span-2' : ''}>
                   <button
                     type="button"
-                    onClick={() => soon(title)}
+                    onClick={() => openTheme(title)}
                     className={`group relative isolate flex h-full w-full cursor-pointer flex-col justify-end overflow-hidden rounded-24 border-0 bg-gradient-brand p-space-16 text-left text-text-inverse ${
                       index === 0 ? 'min-h-[320px] lg:min-h-[536px]' : 'min-h-[260px]'
                     }`}
@@ -1321,7 +1475,7 @@ export function Experiences() {
                 className="w-[260px] shrink-0 snap-start lg:w-[280px]">
                 <button
                   type="button"
-                  onClick={() => soon(label)}
+                  onClick={() => openTheme(label)}
                   className="group flex h-full min-h-[156px] w-full cursor-pointer flex-col gap-space-8 rounded-24 border-0 bg-bg-surface p-space-16 text-left hover:shadow-elevation-overlay"
                 >
                   {/* Zuerst die Themenwelt, dann die kurze Erläuterung; unten rechts Angebotszahl und Pfeil. */}
