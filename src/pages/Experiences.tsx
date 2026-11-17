@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Button, Chip, DiscountBadge, Icon, IconButton, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
@@ -148,6 +149,12 @@ export function Experiences() {
   const [cityName, setCityName] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  // Jeder Aufruf der Produkt-Startseite (Logo, Produkt-Chip) beginnt wieder bei der Stadtwahl.
+  const location = useLocation();
+  useEffect(() => {
+    setCityName(null);
+    setQuery('');
+  }, [location.key]);
   const [focus, setFocus] = useState(false);
   const [type, setType] = useState<ExperienceType>('Alles');
   const [chips, setChips] = useState<Record<string, boolean>>({});

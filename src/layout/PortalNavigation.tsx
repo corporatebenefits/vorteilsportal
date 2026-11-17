@@ -60,6 +60,8 @@ export function PortalNavigation() {
   const headerRef = useRef<HTMLElement>(null);
   const LOGO_LABEL = "corporate benefits – zur Startseite";
   const appendixRef = useRef<{ name: string; color: string } | null>(null);
+  // Ziel des Logos: im Vorteilsportal die Startseite, in einer Produktwelt die Startseite dieses Produkts.
+  const logoTargetRef = useRef<{ path: string; label: string }>({ path: paths.home, label: LOGO_LABEL });
   useEffect(() => {
     // Alle Logos der Kopfzeile (Desktop- und Mobil-Ausführung), nicht die Signets in den Produktlinks.
     const logos =
@@ -71,7 +73,7 @@ export function PortalNavigation() {
       logo.dataset.homeLogo = "";
       logo.setAttribute("role", "link");
       logo.setAttribute("tabindex", "0");
-      logo.setAttribute("aria-label", LOGO_LABEL);
+      logo.setAttribute("aria-label", logoTargetRef.current.label);
       logo.style.cursor = "pointer";
       // Produktseiten ohne eigenes Logo-Artwork (Experiences, Cars): Zusatz in Produktfarbe unter dem cb-Logo;
       // steht nur das Signet (schmale Breite), rechts daneben.
@@ -92,7 +94,7 @@ export function PortalNavigation() {
     const go = (event: Event) => {
       if (event instanceof KeyboardEvent && event.key !== "Enter") return;
       if ((event.target as Element).closest("[data-home-logo]")) {
-        navigate(paths.home);
+        navigate(logoTargetRef.current.path);
         window.scrollTo({ top: 0 });
       }
     };
@@ -268,6 +270,9 @@ export function PortalNavigation() {
         ? { name: "Cars", color: "var(--cb-produkt-autohaus)" }
         : null;
   appendixRef.current = customMark;
+  logoTargetRef.current = world
+    ? { path: paths.world(world.id), label: `corporate benefits ${world.label} – zur Startseite von ${world.label}` }
+    : { path: paths.home, label: LOGO_LABEL };
   // Experiences: Die Navigation liegt transparent auf dem Bühnenbild (Theme `stage` der Bibliothek), solange die
   // Seite oben steht; beim Scrollen wird sie wieder weiß, damit der Inhalt darunter nicht durchscheint.
   const stagePage = world?.id === "experience";
