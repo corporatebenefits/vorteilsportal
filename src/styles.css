@@ -12,6 +12,24 @@ body,
   min-height: 100%;
 }
 
+/*
+ * Die Seite lässt sich nicht seitlich verschieben – in keinem Produkt (Vorteilsportal, cb Experiences, alle Welten):
+ * Was breiter ist als der Viewport, wird an der Seite abgeschnitten statt die Seite scrollbar zu machen (`clip` erzeugt
+ * anders als `hidden` keinen Scrollbereich, der sich per Touch doch ziehen ließe; `hidden` davor als Rückfall für ältere
+ * Browser). `overscroll-behavior` schaltet das elastische Nachziehen über den Seitenrand hinaus ab. Wischreihen innerhalb
+ * der Seite scrollen weiterhin in sich.
+ */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior: none;
+}
+#root {
+  overflow-x: clip;
+}
+
 body {
   background: var(--cdx-color-bg-canvas);
   color: var(--cdx-color-text-primary);

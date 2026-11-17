@@ -33,7 +33,7 @@ export function OfferThumb({
     >
       {rider && offer.special ? (
         <div className="-mb-[27px] [&>*]:w-full [&>*]:max-w-none">
-          <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial>
+          <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
       <div className={`relative ${fill ? 'aspect-square' : ''}`}>
@@ -86,7 +86,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
     <article className="relative flex flex-col">
       {offer.special ? (
         <div className="relative z-0 -mb-[27px] self-start">
-          <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial>
+          <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
       <div className="relative z-[1] flex items-stretch gap-space-12 h-[164px] rounded-24 bg-bg-surface p-space-16 sm:h-[172px] sm:gap-space-16">

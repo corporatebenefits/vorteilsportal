@@ -8,7 +8,7 @@ import { useIsTablet, useMediaQuery } from '../lib/useMediaQuery';
 import { usePortalState } from '../state/portal';
 
 const rider = (offer: Offer) =>
-  offer.special ? <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial> : undefined;
+  offer.special ? <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>{offer.special.label}</OfferSpecial> : undefined;
 
 /**
  * Die ganze Karte eines Banners führt zum Angebot – nicht nur der CTA. Klicks auf Links und Knöpfe in der Karte
