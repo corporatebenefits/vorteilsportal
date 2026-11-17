@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Chip, ContentBanner, DiscountBadge, Icon, IconButton, SegmentedControl } from '@cb/ui';
+import { Button, Chip, DiscountBadge, Icon, IconButton, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
 import { hashHref, paths } from '../lib/paths';
@@ -553,24 +553,33 @@ export function Experiences() {
               Beliebte Städte
             </h2>
           </div>
-          {/* Content-Banner der Bibliothek (`ContentBanner`): fünf Kacheln im Raster, Name und Angebotszahl im Fuß. */}
+          {/* Bannerkacheln wie die Stationen im Redaktionstipp: Hochformat (4:5), vollflächig mit dem Stadtfoto gefüllt,
+              der Stadtname als Pille oben links. Fünf nebeneinander; ein Klick wählt die Stadt. */}
           <ul className="m-0 grid list-none grid-cols-2 gap-space-16 p-0 sm:grid-cols-3 lg:grid-cols-5">
             {experienceCityChoices
               .filter((entry) => experienceBannerCities.includes(entry.name))
               .map((entry) => (
                 <li key={entry.name}>
-                  <ContentBanner
-                    title={entry.name}
-                    info={`${entry.total} Angebote`}
-                    imageSrc={experienceImage(`stadt-${entry.key}`)}
+                  <a
                     href={hashHref(`${paths.world('experience')}?stadt=${encodeURIComponent(entry.name)}`)}
+                    aria-label={`${entry.name}, ${entry.total} Angebote`}
                     onClick={(event) => {
                       event.preventDefault();
                       pick(entry.name);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="cb-city-banner w-full"
-                  />
+                    className="group relative block aspect-[4/5] overflow-hidden rounded-24 bg-brand-jet-black-300 no-underline"
+                  >
+                    <img
+                      src={experienceImage(`stadt-${entry.key}`)}
+                      alt=""
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-emphasized ease-standard group-hover:scale-105"
+                    />
+                    <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong text-text-primary">
+                      {entry.name}
+                    </span>
+                  </a>
                 </li>
               ))}
           </ul>
