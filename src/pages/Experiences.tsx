@@ -198,10 +198,11 @@ export function Experiences() {
         >
           <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]" />
-          <div className="flex flex-col gap-space-24">
-            <div className="flex max-w-[820px] flex-col gap-space-12">
+          {/* Alles mittig zentriert; die Headline in Light Sky Blue. */}
+          <div className="flex flex-col items-center gap-space-24 text-center">
+            <div className="flex max-w-[820px] flex-col items-center gap-space-12">
               {selected?.kicker ? <p className="m-0 cdx-type-label-badge uppercase tracking-[0.14em]">{selected.kicker}</p> : null}
-              <h1 className="m-0 cdx-type-heading-h1 text-balance md:!text-[48px] md:!leading-[52px]">
+              <h1 className="m-0 cdx-type-heading-h1 text-balance text-brand-light-sky-300 md:!text-[48px] md:!leading-[52px]">
                 {selected ? `Was möchten Sie in ${selected.name} erleben?` : 'Wo möchten Sie etwas erleben?'}
               </h1>
               <p className="m-0 max-w-[640px] cdx-type-body-large">
@@ -211,7 +212,7 @@ export function Experiences() {
               </p>
             </div>
 
-            <div className="relative flex max-w-[680px] flex-col gap-space-8 rounded-24 bg-bg-surface p-space-8 text-text-primary sm:flex-row sm:items-center sm:rounded-pill">
+            <div className="relative flex w-full max-w-[680px] text-left flex-col gap-space-8 rounded-24 bg-bg-surface p-space-8 text-text-primary sm:flex-row sm:items-center sm:rounded-pill">
               <label className="flex min-w-0 flex-1 cursor-text items-center gap-space-12 rounded-pill px-space-16 py-space-8 focus-within:shadow-[inset_0_0_0_2px_var(--cdx-color-border-strong)]">
                 <Icon name="location-pin/outline" size="md" />
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -277,7 +278,7 @@ export function Experiences() {
               ) : null}
             </div>
 
-            <div className="flex flex-wrap items-center gap-space-8">
+            <div className="flex flex-wrap items-center justify-center gap-space-8">
               <span className="cdx-type-label-strong">Beliebt</span>
               {experienceCityChoices.filter((entry) => experienceQuickCities.includes(entry.name)).map((entry) => (
                 <button
