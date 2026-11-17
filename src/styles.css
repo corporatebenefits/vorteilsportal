@@ -402,10 +402,13 @@ header [data-home-logo][data-appendix-layout='beside']::after {
 :root[data-stage] .cb-category-row::after {
   background: transparent !important;
 }
-/* Trennlinie über und unter der Kategorie-Zeile (weiß, 30 %) über die Content-Breite. */
+/* Trennlinien der Kategorie-Zeile auf dem Bild: oben zart (weiß, 15 %) über die Content-Breite, unten (weiß, 30 %)
+   über die ganze Breite bis an beide Ränder des Viewports. */
 :root[data-stage] .cb-category-row nav {
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+:root[data-stage] .cb-category-row {
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.3);
 }
 /* Chips als leicht transparentes Glas: weiße Fläche 15 % mit Weichzeichner, feiner heller Rand, weiße Schrift;
    Signet und Produktname der Produkt-Chips ebenfalls weiß. */
