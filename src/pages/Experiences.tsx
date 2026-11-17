@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Button, Chip, DiscountBadge, Icon, IconButton, Logo, SegmentedControl } from '@cb/ui';
+import { Button, Chip, DiscountBadge, Icon, IconButton, SegmentedControl } from '@cb/ui';
 import { PageContainer } from '../layout/PageContainer';
 import {
   experienceChips,
@@ -168,9 +168,6 @@ export function Experiences() {
         >
           {heroImage ? <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" /> : null}
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.28)] via-[rgba(15,15,20,0.2)] to-[rgba(15,15,20,0.78)]" />
-          <div className="absolute left-space-24 top-space-24 md:left-space-48 md:top-space-40">
-            <Logo design="light" signetOnly height={32} alt="" />
-          </div>
           <div className="flex flex-col gap-space-24">
             <div className="flex max-w-[820px] flex-col gap-space-12">
               {city.kicker ? <p className="m-0 cdx-type-label-badge uppercase tracking-[0.14em]">{city.kicker}</p> : null}

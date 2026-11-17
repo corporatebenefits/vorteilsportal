@@ -358,6 +358,7 @@ export function CategoryBar({
       <nav
         aria-label="Kategorien"
         {...(chipsFit ? { "data-fit": "" } : {})}
+        {...(chipsFit && items.length < 8 ? { "data-few": "" } : {})}
         className="cb-category-chips flex items-center gap-space-12 py-space-12"
       >
         {chipsFit ? null : (
@@ -426,6 +427,7 @@ export function CategoryBar({
             <li
               key={product.id}
               data-category-chip
+              data-product-chip
               className="shrink-0"
               {...(hasMouse
                 ? {

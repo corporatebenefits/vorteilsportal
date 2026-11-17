@@ -292,5 +292,12 @@
     "author": "vom Auftraggeber bereitgestellt",
     "license": "Projekt-Asset",
     "source": "Bildvorlage aus dem Chat, 16.11.2026"
+  },
+  {
+    "file": "experiences/*.webp",
+    "title": "Stadt- und Angebotsbilder Berlin aus dem Prototyp „cb Experiences“",
+    "author": "Prototyp cb Experiences (vom Auftraggeber bereitgestellt)",
+    "license": "Nutzung für die Vorschau; Rechte vor Livegang klären",
+    "source": "Prototyp-Artefakt cb Experiences"
   }
 ]

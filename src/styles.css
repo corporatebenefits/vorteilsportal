@@ -105,6 +105,14 @@ header nav[aria-label='Weitere Produkte'] a {
 .cb-category-chips[data-fit] ul .cdx-chip {
   padding-inline: 10px;
 }
+/* Wenige Kategorien (Produktwelt): nicht über die Breite verteilen – Kategorien links, Produkte rechts. */
+.cb-category-chips[data-few] ul {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.cb-category-chips[data-few] ul li[data-product-chip]:not(li[data-product-chip] ~ li[data-product-chip]) {
+  margin-left: auto;
+}
 /* Mobil und Tablet (unter 1000 px): Die erste Kopfzeile (Logo, Merkliste, Kontakt, Profil) dockt nicht an –
    der Kopf rückt um ihre Höhe nach oben aus dem Bild, angedockt bleiben Suche und Kategorie-Zeile. Beim
    Herunterscrollen blenden beide nach oben aus (`data-nav-hidden`), beim Hochscrollen wieder ein. */
