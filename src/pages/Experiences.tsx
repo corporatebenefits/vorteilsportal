@@ -463,7 +463,7 @@ function CardCarousel({ title, label, children }: { title: string; label: string
     list.scrollBy({ left: direction * (item.offsetWidth + 16), behavior: 'smooth' });
   };
   return (
-    <div className="flex min-w-0 flex-col gap-space-12 pt-space-8">
+    <div className="flex min-w-0 flex-col gap-space-12 pt-space-32">
       <div className="flex items-center justify-between gap-space-12">
         <h3 className="m-0 cdx-type-heading-h3 text-text-primary">{title}</h3>
         {state.scrollable ? (
@@ -473,7 +473,12 @@ function CardCarousel({ title, label, children }: { title: string; label: string
           </div>
         ) : null}
       </div>
-      <ul ref={listRef} aria-label={label} className="m-0 flex snap-x snap-mandatory list-none gap-space-16 overflow-x-auto p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Rundum Luft (mit negativem Außenabstand ausgeglichen), damit der Schatten der Karten nicht abgeschnitten wird. */}
+      <ul
+        ref={listRef}
+        aria-label={label}
+        className="-mx-space-16 -my-space-32 m-0 flex snap-x snap-mandatory scroll-px-space-16 list-none gap-space-16 overflow-x-auto px-space-16 py-space-32 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {children}
       </ul>
     </div>
@@ -784,12 +789,12 @@ export function Experiences() {
         </section>
     <PageContainer>
       {selected ? (
-      <div className="flex flex-col gap-space-44 pt-space-8">
+      <div className="flex flex-col gap-space-64 pt-space-8">
         {/* Filterleiste: Art der Angebote, die Filter Preis, Kategorie und Tageszeit sowie rechts die Trefferzahl zusammengefasst in einer weißen
             Leiste. Beim Herunterscrollen dockt sie direkt unter der Kopfnavigation an (sticky). Passt nicht alles in
             eine Zeile (mobil), lässt sich die Leiste seitlich wischen. Elemente in der
             größeren Stufe: Segmented Control `md` (48), Filter-Pillen 48. */}
-        <div ref={resultsRef} aria-hidden="true" className="-mb-space-44 h-space-0 scroll-mt-[96px]" />
+        <div ref={resultsRef} aria-hidden="true" className="-mb-space-64 h-space-0 scroll-mt-[96px]" />
         <div
           role="group"
           aria-label="Filter"
@@ -901,19 +906,21 @@ export function Experiences() {
           {/* Weitere Themenwelten als Karten in einer Reihe: horizontal scrollbar (wischen) oder mit den Pfeil-Knöpfen. */}
           <CardCarousel title="Weitere Themenwelten" label="Weitere Themenwelten">
             {experienceMoreThemes.map(([label, line, count]) => (
-              <li key={label} className="w-[72%] shrink-0 snap-start sm:w-[calc((100%-48px)/4)] lg:w-[calc((100%-64px)/5)]">
+              <li key={label} // Breite so, dass rechts immer eine weitere Karte im Anschnitt steht (3,5 bzw. 4,5 Karten sichtbar).
+                className="w-[72%] shrink-0 snap-start sm:w-[calc((100%-48px)/3.5)] lg:w-[calc((100%-64px)/4.5)]">
                 <button
                   type="button"
                   onClick={() => soon(label)}
-                  className="group flex h-full min-h-[148px] w-full cursor-pointer flex-col gap-space-8 rounded-24 border-0 bg-bg-surface p-space-16 text-left hover:shadow-elevation-overlay"
+                  className="group flex h-full min-h-[156px] w-full cursor-pointer flex-col gap-space-8 rounded-24 border-0 bg-bg-surface p-space-16 text-left hover:shadow-elevation-overlay"
                 >
-                  <span className="self-start rounded-pill bg-brand-light-sky-100 px-space-12 py-space-4 cdx-type-label-badge text-text-primary">
-                    {Math.max(1, Math.round((count * city.total) / 642))} Angebote
-                  </span>
+                  {/* Zuerst die Themenwelt, dann die kurze Erläuterung; unten rechts Angebotszahl und Pfeil. */}
                   <span className="cdx-type-heading-h3 text-text-primary">{label}</span>
-                  <span className="mt-auto flex items-end justify-between gap-space-8 cdx-type-body-medium text-text-secondary">
-                    {line}
-                    <Icon name="arrow-right" size="md" className="shrink-0 text-text-primary" />
+                  <span className="cdx-type-body-medium text-text-secondary">{line}</span>
+                  <span className="mt-auto flex items-center justify-end gap-space-12 pt-space-8">
+                    <span className="cdx-type-label-strong tabular-nums text-text-primary">{Math.max(1, Math.round((count * city.total) / 642))} Angebote</span>
+                    <span className="flex h-space-32 w-space-32 shrink-0 items-center justify-center rounded-pill border border-solid border-text-primary text-text-primary group-hover:bg-bg-hover">
+                      <Icon name="arrow-right" size="sm" />
+                    </span>
                   </span>
                 </button>
               </li>
