@@ -441,7 +441,21 @@ export function CategoryBar({
                   size="md"
                   selected={selected}
                   aria-current={selected ? "page" : undefined}
-                  onClick={() => onSelect(item.id)}
+                  // Ohne Hover (mobil und Touch): Der Tipp auf einen Chip öffnet zuerst die Kategorie mit ihren
+                  // Unterkategorien – mobil als zweite Ebene im Vollbild, auf dem Tablet im Menü darunter. Von dort führt
+                  // „Alle Angebote in …" oder eine Unterkategorie weiter (ein Tipp mehr). Mit Maus bleibt es beim Flyout
+                  // beim Überfahren und dem direkten Klick zur Kategorie.
+                  onClick={() => {
+                    if (compactMenu) {
+                      setOpen(true);
+                      setLevel(item.id);
+                    } else if (!hasMouse) {
+                      setPreviewId(item.id);
+                      setOpen(true);
+                    } else {
+                      onSelect(item.id);
+                    }
+                  }}
                 >
                   {item.label}
                 </Chip>
@@ -644,7 +658,8 @@ export function CategoryBar({
                       onMouseEnter={() => hoverPreview(item.id)}
                       onMouseLeave={cancelHover}
                       onFocus={() => setPreviewId(item.id)}
-                      onClick={() => onSelect(item.id)}
+                      // Touch: Der erste Tipp wählt die Vorschau, der zweite öffnet die Kategorie.
+                      onClick={() => (!hasMouse && preview?.id !== item.id ? setPreviewId(item.id) : onSelect(item.id))}
                     >
                       <span className="min-w-0">{item.label}</span>
                       <Icon
