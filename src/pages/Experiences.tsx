@@ -201,7 +201,7 @@ export function Experiences() {
           // Kopfzeile und Kategorie-Zeile): Die Navigation liegt transparent auf dem Bild.
           // Headline, Text und Suche stehen vertikal mittig in der Fläche unter der Navigation.
           style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
-          className={`relative isolate z-[1] mx-auto flex min-h-[560px] w-full flex-col justify-center bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[680px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-64 md:pb-[128px]' : 'pb-[136px] md:pb-[176px]'}`}
+          className={`relative isolate z-[1] mx-auto flex min-h-[460px] w-full flex-col justify-center bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
         >
           <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]" />
@@ -309,9 +309,15 @@ export function Experiences() {
           {/* Beliebte Städte: kleine Hochformat-Kacheln (4:5, vollflächiges Stadtfoto, Name als Pille), die zur Hälfte
               auf dem Bühnenbild und zur Hälfte auf der Seitenfläche liegen. Mobil als Wischreihe. */}
           {selected ? null : (
+          <div className="absolute inset-x-0 bottom-0 translate-y-1/2">
+          {/* Kleine Überschrift direkt über den Kacheln, auf dem Bühnenbild. */}
+          <h2 className="absolute inset-x-0 bottom-[calc(100%-20px)] m-0 px-space-16 text-center cdx-type-label-badge uppercase tracking-[0.14em] text-text-inverse">
+            Beliebte Reiseziele
+          </h2>
+          {/* Oben und unten gleich viel Luft (32), damit der Schatten der Kacheln nicht abgeschnitten wird. */}
           <ul
-            aria-label="Beliebte Städte"
-            className="cb-thin-scroll absolute inset-x-0 bottom-0 m-0 flex translate-y-1/2 list-none gap-space-12 overflow-x-auto px-space-16 py-space-4 md:justify-center md:gap-space-16 md:px-space-32"
+            aria-label="Beliebte Reiseziele"
+            className="cb-thin-scroll m-0 flex list-none gap-space-12 overflow-x-auto px-space-16 py-space-32 md:justify-center md:gap-space-16 md:overflow-visible md:px-space-32"
           >
             {experienceCityChoices
               .filter((entry) => experienceBannerCities.includes(entry.name))
@@ -340,6 +346,7 @@ export function Experiences() {
                 </li>
               ))}
           </ul>
+          </div>
           )}
         </section>
     <PageContainer>
