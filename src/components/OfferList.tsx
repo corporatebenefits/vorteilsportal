@@ -23,7 +23,7 @@ export function OfferThumb({
   rider?: boolean;
   /** Ring des Discount-Badges in der Farbe der Fläche darunter: Seitenfläche oder weiße Karte. */
   badgeBorder?: 'canvas' | 'white';
-  /** In der Listen-Karte: feste quadratische Bildfläche (132 mobil, 140 ab 760), so hoch wie der Karteninhalt. */
+  /** In der Listen-Karte: feste quadratische Bildfläche (132 mobil, 140 ab 760), so hoch wie der Karteninhalt; das Discount-Badge sitzt dort oben rechts in der Karte. */
   fill?: boolean;
 }) {
   const src = offer.logo ?? offer.image;
@@ -55,8 +55,8 @@ export function OfferThumb({
             <span className="cdx-type-heading-h4 text-center text-text-primary">{offer.brand}</span>
           )}
         </div>
-        {offer.discount ? (
-          <span className={`absolute bottom-space-0 right-space-0 ${fill ? '' : 'translate-y-1/2'}`}>
+        {offer.discount && !fill ? (
+          <span className="absolute bottom-space-0 right-space-0 translate-y-1/2">
             <DiscountBadge discount={offer.discount} size="sm" border={badgeBorder} />
           </span>
         ) : null}
@@ -95,14 +95,23 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
           einer Linie ab (Buttons am Fuß der Textspalte), so ist der Abstand zur Trennlinie in jeder Zeile gleich. */}
       <div className="flex min-w-0 flex-1 flex-col gap-space-8">
         <div className="flex min-w-0 flex-col gap-space-4">
-          <Heading className="line-clamp-2 cdx-type-heading-h3 !text-[18px] !leading-[22px] text-text-primary sm:line-clamp-1">
-            <Link
-              to={paths.offer(offer.id)}
-              className="text-inherit no-underline before:absolute before:inset-0 before:content-[''] hover:underline"
-            >
-              {offer.title}
-            </Link>
-          </Heading>
+          {/* Discount oben rechts in der Ecke der Karte: Abstand oben und rechts = Innenabstand der Karte (16), wie
+              „Zum Angebot" nach rechts und unten. */}
+          <div className="flex items-start gap-space-8">
+            <Heading className="line-clamp-2 min-w-0 flex-1 cdx-type-heading-h3 !text-[18px] !leading-[22px] text-text-primary sm:line-clamp-1">
+              <Link
+                to={paths.offer(offer.id)}
+                className="text-inherit no-underline before:absolute before:inset-0 before:content-[''] hover:underline"
+              >
+                {offer.title}
+              </Link>
+            </Heading>
+            {offer.discount ? (
+              <span className="shrink-0">
+                <DiscountBadge discount={offer.discount} size="sm" border="white" />
+              </span>
+            ) : null}
+          </div>
           {hasMeta ? (
             <p className="flex flex-wrap items-center gap-x-space-12 gap-y-space-4 cdx-type-label-strong text-text-primary">
               {offer.daysLeft !== undefined ? (

@@ -101,8 +101,8 @@ describe('Vorteilsportal', () => {
   it('öffnet eine Produktwelt', async () => {
     signIn();
     renderAt('/welt/experience');
-    expect(await screen.findByRole('heading', { level: 1, name: /^Experiences/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Cirque du Soleil ALIZÉ' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Was möchten Sie in Berlin erleben?' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Berlin, wie Sie es mögen' })).toBeInTheDocument();
     // Die Produktzeile der Bibliothek ist ausgeblendet; die Produkte stehen als Chips in der Kategorie-Zeile.
     const chips = within(screen.getByRole('navigation', { name: 'Kategorien' })).getAllByRole('button').map((chip) => chip.textContent);
     expect(chips).toEqual(expect.arrayContaining(['Vorteilsportal']));
