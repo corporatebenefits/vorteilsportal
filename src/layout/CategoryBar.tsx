@@ -546,14 +546,15 @@ export function CategoryBar({
                 )}
                 <IconButton variant="secondary" size="md" label="Menü schließen" icon={<Icon name="close" size="md" />} onClick={() => setOpen(false)} />
               </div>
-                <div className="min-h-0 flex-1 overflow-y-auto">
+                {/* Dezente Scrollbar: 4 px schmal, helles Grau, ohne Spur. */}
+                <div className="cb-thin-scroll min-h-0 flex-1 overflow-y-auto">
                   {levelItem ? (
                     // Zweite Ebene: die gewählte Kategorie mit Unterkategorien, Marken und Highlights.
                     pane(levelItem, "")
                   ) : (
                     <>
             {/* Mobil: Die Kategorien stehen groß im Vordergrund (Montserrat 20, Zeile 60, Trennlinien); die Produkte
-                darunter klein und zurückhaltend als kompakte Zeilen. */}
+                darunter in denselben Zeilen. */}
             <div className="flex flex-col px-space-16 pb-space-16 pt-space-8">
               <ul className="m-0 flex list-none flex-col p-0">
                 {items.map((item) => (
@@ -583,18 +584,20 @@ export function CategoryBar({
             </div>
 
             {products.length > 0 ? (
-              <div className="bg-neutral-50 px-space-16 py-space-16">
+              // Die Produkte stehen wie die Kategorien: gleiche Zeile (60 hoch, Montserrat 20 fett, Trennlinie), unter
+              // einer kleinen Überschrift; der Pfeil nach rechts zeigt den Wechsel in ein anderes Produkt.
+              <div className="flex flex-col px-space-16 pb-space-24 pt-space-8">
                 <p className="m-0 px-space-4 pb-space-4 cdx-type-meta-strong text-text-secondary">Weitere Produkte</p>
                 <ul className="m-0 flex list-none flex-col p-0">
                   {products.map((product) => (
-                    <li key={product.id}>
+                    <li key={product.id} className="border-0 border-b border-solid border-divider-default">
                       <button
                         type="button"
                         onClick={product.onSelect}
-                        className="flex h-space-40 w-full cursor-pointer items-center justify-between gap-space-12 rounded-8 border-0 bg-transparent px-space-4 text-left active:bg-bg-hover"
+                        className="flex h-[60px] w-full cursor-pointer items-center justify-between gap-space-12 border-0 bg-transparent px-space-4 text-left font-headline text-[20px] font-bold leading-[24px] text-text-primary active:bg-bg-hover"
                       >
-                        {hasProductMark(product.id) ? <ProductMark id={product.id} height={14} /> : <span className="cdx-type-body-medium text-text-primary">{product.label}</span>}
-                        <Icon name="arrow-right" size="sm" className="shrink-0 text-icon-secondary" />
+                        <span className="min-w-0">{product.label}</span>
+                        <Icon name="arrow-right" size="md" className="shrink-0 text-icon-primary" />
                       </button>
                     </li>
                   ))}
