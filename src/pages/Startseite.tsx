@@ -60,9 +60,8 @@ export function Startseite() {
             period={premiumDeal.period}
             category={premiumDeal.category}
             exclusivity={premiumDeal.exclusivity}
-            description={
-              reminder ? premiumDeal.reminderText : premiumDeal.description
-            }
+            // Der Text bleibt gleich, ob die Erinnerung ein- oder ausgeschaltet ist; nur der Button wechselt.
+            description={premiumDeal.description}
             imageSrc={premiumDeal.image}
             // Die Laufzeit steht rechts neben dem Reiter (nicht darin), auf der Höhe seines Textes.
             offerSpecial={

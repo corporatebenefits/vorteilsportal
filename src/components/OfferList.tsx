@@ -23,23 +23,23 @@ export function OfferThumb({
   rider?: boolean;
   /** Ring des Discount-Badges in der Farbe der Fläche darunter: Seitenfläche oder weiße Karte. */
   badgeBorder?: 'canvas' | 'white';
-  /** In der Listen-Karte: Das Bild füllt die Kartenhöhe – Abstand oben, links und unten gleich (Innenabstand der Karte). */
+  /** In der Listen-Karte: feste quadratische Bildfläche (132 mobil, 140 ab 760), so hoch wie der Karteninhalt. */
   fill?: boolean;
 }) {
   const src = offer.logo ?? offer.image;
   return (
     <div
-      className={`w-[116px] shrink-0 sm:w-[140px] ${fill ? 'flex flex-col self-stretch' : `self-start ${offer.discount ? 'pb-space-16' : ''}`}`}
+      className={`shrink-0 sm:w-[140px] ${fill ? 'w-[132px] self-start' : `w-[116px] self-start ${offer.discount ? 'pb-space-16' : ''}`}`}
     >
       {rider && offer.special ? (
         <div className="-mb-[27px] [&>*]:w-full [&>*]:max-w-none">
           <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
-      <div className={`relative ${fill ? 'flex min-h-[96px] flex-1 flex-col' : ''}`}>
+      <div className={`relative ${fill ? 'aspect-square' : ''}`}>
         <div
           className={`flex items-center justify-center overflow-hidden rounded-16 bg-bg-surface ${
-            fill ? 'flex-1' : 'h-[96px] px-space-12 pb-space-16 pt-space-12 sm:h-[104px]'
+            fill ? 'absolute inset-0' : 'h-[96px] px-space-12 pb-space-16 pt-space-12 sm:h-[104px]'
           }`}
         >
           {src ? (
@@ -89,13 +89,13 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
           <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
-      <div className="relative z-[1] flex items-stretch gap-space-12 rounded-24 bg-bg-surface p-space-16 sm:gap-space-16">
+      <div className="relative z-[1] flex items-stretch gap-space-12 h-[164px] rounded-24 bg-bg-surface p-space-16 sm:h-[172px] sm:gap-space-16">
       <OfferThumb offer={offer} rider={false} badgeBorder="white" fill />
       {/* Die Zeile endet unten immer bündig: Das Bild samt überstehendem Badge (16 px) und die Buttons schließen auf
           einer Linie ab (Buttons am Fuß der Textspalte), so ist der Abstand zur Trennlinie in jeder Zeile gleich. */}
       <div className="flex min-w-0 flex-1 flex-col gap-space-8">
         <div className="flex min-w-0 flex-col gap-space-4">
-          <Heading className="cdx-type-heading-h3 !text-[18px] !leading-[22px] text-text-primary">
+          <Heading className="line-clamp-2 cdx-type-heading-h3 !text-[18px] !leading-[22px] text-text-primary sm:line-clamp-1">
             <Link
               to={paths.offer(offer.id)}
               className="text-inherit no-underline before:absolute before:inset-0 before:content-[''] hover:underline"
@@ -119,7 +119,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
               ) : null}
             </p>
           ) : null}
-          <p className="cdx-type-body-medium text-text-primary">{offer.teaser}</p>
+          <p className="line-clamp-1 cdx-type-body-medium text-text-primary sm:line-clamp-2">{offer.teaser}</p>
         </div>
 
         {/* Merken als Secondary-Icon-Button (Outline) links neben dem CTA, gleiche Höhe – wie bei den Bannern. */}

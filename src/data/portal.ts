@@ -94,7 +94,6 @@ export const premiumDeal = {
   description:
     'Jeden Monat ein neuer Premium Deal – nur bei corporate benefits und nur für eine Woche. Diesen Monat aus der Kategorie Technik.',
   /** Text, sobald die Erinnerung eingeschaltet ist. */
-  reminderText: 'Ihre Erinnerung ist eingeschaltet. Wir benachrichtigen Sie, sobald der Premium Deal live ist.',
   cta: 'Erinnerung einschalten',
   ctaActive: 'Erinnerung ausschalten',
   /** Illustration im Bildbereich: nur einige Elektronikartikel (Linienzeichnung, transparent). */

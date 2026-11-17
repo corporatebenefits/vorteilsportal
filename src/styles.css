@@ -369,14 +369,14 @@ header [data-home-logo][data-appendix-layout='beside']::after {
   font-size: 12px;
 }
 
-/* Premium-Deal mit eingeschalteter Erinnerung: „Erinnerung ausschalten" nur noch als Tertiary-Button (ohne Fläche,
-   dunkle Schrift, Unterstreichung beim Überfahren). */
+/* Premium-Deal mit eingeschalteter Erinnerung: „Erinnerung ausschalten" als Secondary-Button (Outline: 1px Rahmen,
+   beim Überfahren 2px und Hover-Fläche – Werte der Bibliotheks-Variante `secondary`). */
 .cb-premium-deal--an .cdx-button {
-  background: transparent !important;
-  color: var(--cdx-color-text-primary) !important;
+  background: var(--cdx-color-action-secondary-bg) !important;
+  color: var(--cdx-color-action-secondary-text) !important;
+  box-shadow: inset 0 0 0 1px var(--cdx-color-action-secondary-border) !important;
 }
 .cb-premium-deal--an .cdx-button:hover {
-  background: var(--cdx-color-bg-hover) !important;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  background: var(--cdx-color-action-secondary-hover) !important;
+  box-shadow: inset 0 0 0 2px var(--cdx-color-action-secondary-border) !important;
 }
