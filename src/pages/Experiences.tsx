@@ -143,6 +143,55 @@ function ExperienceCard({
   );
 }
 
+/**
+ * Kartenreihe eines Städtetrips: drei Karten nebeneinander; gibt es mehr, lässt sich die Reihe als Karussell bewegen
+ * (wischen, scrollen oder mit den Pfeil-Knöpfen – je Klick eine Karte weiter).
+ */
+function TripCarousel({ label, children }: { label: string; children: ReactNode }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const [state, setState] = useState({ scrollable: false, start: true, end: false });
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const update = () =>
+      setState({
+        scrollable: list.scrollWidth > list.clientWidth + 1,
+        start: list.scrollLeft <= 1,
+        end: list.scrollLeft + list.clientWidth >= list.scrollWidth - 1,
+      });
+    update();
+    list.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      list.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+  const move = (direction: 1 | -1) => {
+    const list = listRef.current;
+    const item = list?.firstElementChild as HTMLElement | null;
+    if (!list || !item) return;
+    list.scrollBy({ left: direction * (item.offsetWidth + 16), behavior: 'smooth' });
+  };
+  return (
+    <div className="flex min-w-0 flex-col gap-space-12">
+      <ul
+        ref={listRef}
+        aria-label={label}
+        className="m-0 flex snap-x snap-mandatory list-none gap-space-16 overflow-x-auto p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {children}
+      </ul>
+      {state.scrollable ? (
+        <div className="flex justify-end gap-space-8">
+          <IconButton variant="secondary" size="sm" label="Vorherige Karte" disabled={state.start} icon={<Icon name="chevron-left" size="sm" />} onClick={() => move(-1)} />
+          <IconButton variant="secondary" size="sm" label="Nächste Karte" disabled={state.end} icon={<Icon name="chevron-right" size="sm" />} onClick={() => move(1)} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 const Grid = ({ children, cols }: { children: ReactNode; cols: 3 | 4 }) => (
   <ul className={`m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>{children}</ul>
 );
@@ -677,8 +726,8 @@ export function Experiences() {
               Unsere Redaktion hat zwei Wochenenden für Sie geplant – jede Station ist einzeln buchbar, mit Ihrem Mitarbeitervorteil.
             </p>
           </div>
-          {/* Je Stadt eine Zeile in einer umfassenden Bildkarte: links Dauer, Titel, Text und Button, rechts drei Angebote
-              der Stadt als Karten mit Bild, Vorteil und Preis – so ist zu sehen, was einen erwartet. */}
+          {/* Je Stadt eine Zeile: links Dauer, Titel, Text und Button, rechts die Angebote des Trips als Karten mit Bild,
+              Vorteil und Preis (Karussell ab vier Karten) – so ist zu sehen, was einen erwartet. */}
           <ul className="m-0 flex list-none flex-col gap-space-24 p-0">
             {experienceTrips.map((trip) => {
               const entry = experienceCityChoices.find((candidate) => candidate.name === trip.city);
@@ -688,30 +737,23 @@ export function Experiences() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               };
               return (
-                // Die Bildkarte umfasst die ganze Zeile: Das Stadtfoto liegt als Fläche hinter Text (links) und den drei
-                // Angebotskarten (rechts).
-                <li
-                  key={trip.city}
-                  className="relative isolate grid gap-space-24 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-16 md:p-space-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]"
-                >
-                  <img src={experienceImage(trip.image)} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-                  <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(15,15,20,0.62)]" />
-                  <article className="flex flex-col justify-end gap-space-12 p-space-8 text-text-inverse">
-                    <span className="mb-auto self-start rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong text-text-primary">
+                // Ohne umfassende Karte: links nur Text (Stadt und Dauer, Titel, Teaser, Angebotszahl, Button), rechts die
+                // Karten des Trips – bei mehr als drei als Karussell.
+                <li key={trip.city} className="grid items-center gap-space-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]">
+                  <article className="flex flex-col gap-space-12">
+                    <p className="m-0 cdx-type-label-badge uppercase tracking-[0.1em] text-text-secondary">
                       {trip.city} · {trip.duration}
-                    </span>
-                    <h3 className="m-0 cdx-type-heading-h2 text-balance">{trip.title}</h3>
-                    <p className="m-0 cdx-type-body-medium">{trip.text}</p>
-                    <div className="flex flex-wrap items-center justify-between gap-space-12 pt-space-4">
-                      <span className="cdx-type-body-small">
-                        <strong className="font-semibold tabular-nums">{entry.total}</strong> Angebote in {entry.name}
-                      </span>
-                      <Button variant="glass" size="md" iconRight={<Icon name="arrow-right" size="md" />} onClick={choose}>
-                        {entry.name} entdecken
-                      </Button>
-                    </div>
+                    </p>
+                    <h3 className="m-0 cdx-type-heading-h2 text-balance text-text-primary">{trip.title}</h3>
+                    <p className="m-0 cdx-type-body-medium text-text-secondary">{trip.text}</p>
+                    <p className="m-0 cdx-type-body-medium text-text-secondary">
+                      <strong className="font-semibold text-text-primary tabular-nums">{entry.total}</strong> Angebote in {entry.name}
+                    </p>
+                    <Button size="md" className="self-start" iconRight={<Icon name="arrow-right" size="md" />} onClick={choose}>
+                      {entry.name} entdecken
+                    </Button>
                   </article>
-                  <ul className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-3">
+                  <TripCarousel label={`Angebote für ${entry.name}`}>
                     {trip.stops.map((stop) => {
                       const id = `trip-${entry.key}-${stop.kind}-${stop.index}`;
                       const image = experienceImage(stop.image);
@@ -724,7 +766,7 @@ export function Experiences() {
                                 experienceDinner[stop.index]!,
                               );
                       return (
-                        <li key={id}>
+                        <li key={id} className="w-[78%] shrink-0 snap-start sm:w-[calc((100%-32px)/3)]">
                           <ExperienceCard
                             id={id}
                             image={image}
@@ -741,7 +783,7 @@ export function Experiences() {
                         </li>
                       );
                     })}
-                  </ul>
+                  </TripCarousel>
                 </li>
               );
             })}

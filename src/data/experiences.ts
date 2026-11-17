@@ -238,7 +238,7 @@ export const experienceQuickCities = ['Berlin', 'Hamburg', 'München', 'Stuttgar
 export const experienceBannerCities = ['Berlin', 'Hamburg', 'München', 'Stuttgart', 'Düsseldorf'];
 
 /**
- * Redaktionelle Städtetrips vor der Stadtwahl: Stadt, Bild, Dauer, Titel, Text und drei Angebote der Stadt als Karten
+ * Redaktionelle Städtetrips vor der Stadtwahl: Stadt, Bild, Dauer, Titel, Text und die Angebote des Trips als Karten
  * (Art: Show `mus`, Sehenswürdigkeit `sight`, Restaurant `din`; Index im Datensatz der Stadt; Bild).
  */
 export const experienceTrips: {
@@ -259,6 +259,8 @@ export const experienceTrips: {
       { kind: 'mus', index: 0, image: 'berlin-mus-0' },
       { kind: 'mus', index: 1, image: 'berlin-mus-1' },
       { kind: 'din', index: 0, image: 'berlin-din-0' },
+      { kind: 'mus', index: 3, image: 'berlin-mus-3' },
+      { kind: 'din', index: 1, image: 'berlin-din-1' },
     ],
   },
   {
