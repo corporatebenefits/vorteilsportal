@@ -21,7 +21,6 @@ import {
   experienceCityChoices,
   experienceCityHotels,
   experienceCityShops,
-  experienceQuickCities,
   experienceCities,
   experienceDinner,
   experienceHotels,
@@ -758,7 +757,8 @@ function CardCarousel({ title, label, children }: { title: string; label: string
       <ul
         ref={listRef}
         aria-label={label}
-        className="-mx-space-16 -my-space-32 m-0 flex snap-x snap-mandatory scroll-px-space-16 list-none gap-space-16 overflow-x-auto px-space-16 py-space-32 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        // Rechts läuft die Reihe über den Seitenrand hinaus bis an den Rand des Viewports (und beim Scrollen darüber).
+        className="-my-space-32 m-0 -ml-space-16 -mr-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] flex snap-x snap-mandatory scroll-px-space-16 list-none gap-space-16 overflow-x-auto py-space-32 pl-space-16 pr-[max(16px,calc((100vw-var(--cdx-layout-container-max))/2))] [scrollbar-width:none] md:-mr-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] md:pr-[max(32px,calc((100vw-var(--cdx-layout-container-max))/2))] [&::-webkit-scrollbar]:hidden"
       >
         {children}
       </ul>
@@ -1205,7 +1205,7 @@ export function Experiences() {
           <CardCarousel title="Weitere Themenwelten" label="Weitere Themenwelten">
             {experienceMoreThemes.map(([label, line, count]) => (
               <li key={label} // Breite so, dass rechts immer eine weitere Karte im Anschnitt steht (3,5 bzw. 4,5 Karten sichtbar).
-                className="w-[72%] shrink-0 snap-start sm:w-[calc((100%-48px)/3.5)] lg:w-[calc((100%-64px)/4.5)]">
+                className="w-[260px] shrink-0 snap-start lg:w-[280px]">
                 <button
                   type="button"
                   onClick={() => soon(label)}
@@ -1317,26 +1317,33 @@ export function Experiences() {
         {applied ? null : (
         <section aria-label="Weitere Reiseziele" className="flex flex-col gap-space-16">
           <SectionHead title="Lust auf eine andere Stadt?" />
-          <ul className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-3">
+          {/* Gleicher Aufbau wie die Städte-Kacheln der Startseite: Hochformat (4:5), vollflächiges Stadtfoto, Name als
+              Pille oben links. */}
+          <ul className="m-0 flex list-none flex-wrap gap-space-12 p-0 md:gap-space-16">
             {experienceCityChoices
-              .filter((entry) => entry.name !== cityName && experienceQuickCities.includes(entry.name))
-              .slice(0, 3)
+              .filter((entry) => entry.name !== cityName && experienceBannerCities.includes(entry.name))
               .map((entry) => (
-                <li key={entry.name}>
-                  <button
-                    type="button"
-                    onClick={() => {
+                <li key={entry.name} className="w-[calc((100%-12px)/2)] sm:w-[180px]">
+                  <a
+                    href={hashHref(`${paths.world('experience')}?stadt=${encodeURIComponent(entry.name)}`)}
+                    aria-label={`${entry.name}, ${entry.total} Angebote`}
+                    onClick={(event) => {
+                      event.preventDefault();
                       pick(entry.name);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="flex min-h-[120px] w-full cursor-pointer flex-col justify-end gap-space-4 rounded-24 border-0 bg-gradient-brand p-space-16 text-left text-text-inverse hover:opacity-90"
+                    className="group relative block aspect-[4/5] overflow-hidden rounded-24 bg-brand-jet-black-300 no-underline"
                   >
-                    <span className="cdx-type-heading-h2">{entry.name}</span>
-                    <span className="flex items-center justify-between gap-space-8 cdx-type-body-medium">
-                      {entry.meta}
-                      <Icon name="arrow-right" size="md" className="shrink-0" />
+                    <img
+                      src={experienceImage(`stadt-${entry.key}`)}
+                      alt=""
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-emphasized ease-standard group-hover:scale-105"
+                    />
+                    <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong text-text-primary">
+                      {entry.name}
                     </span>
-                  </button>
+                  </a>
                 </li>
               ))}
           </ul>
