@@ -12,7 +12,7 @@ import {
   SidebarBookmark,
   SidebarHinweis,
 } from '@cb/ui';
-import { Button, CheckboxRow, DiscountBadge, FilterPill, Icon, IconButton, OfferSpecial, Rating, SegmentedControl } from '@cb/ui';
+import { Button, CheckboxRow, DiscountBadge, FilterPill, SortPill, Icon, IconButton, OfferSpecial, Rating, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
 import { hashHref, paths } from '../lib/paths';
@@ -465,6 +465,20 @@ function DayPlanPage({
   );
 }
 
+type SuggestIcon = 'calendar/outline' | 'guests' | 'nights' | 'shopping-cart' | 'location-pin/outline' | 'alarm';
+/**
+ * Farben der Icon-Felder in den Suchvorschlägen (Fläche pastell, Icon kräftig) – je Art eine eigene Farbe wie in der
+ * Vorlage. Abweichung: Die Bibliothek hat dafür außer Light Sky keine Pastell-Tokens; die Werte stehen deshalb hier.
+ */
+const SUGGEST_TONES: Record<SuggestIcon, { bg: string; fg: string }> = {
+  'calendar/outline': { bg: '#F3D3DC', fg: '#A8325A' },
+  guests: { bg: '#F6E1CF', fg: '#B5651D' },
+  nights: { bg: '#C9DCF0', fg: '#2F5D8C' },
+  'shopping-cart': { bg: '#E6D0EC', fg: '#7B3F98' },
+  'location-pin/outline': { bg: '#D5E8D4', fg: '#3F7A3D' },
+  alarm: { bg: '#D3E4EA', fg: '#3C6E7E' },
+};
+
 interface DetailOffer {
   id: string;
   kind: 'mus' | 'din' | 'hot' | 'shop' | 'sight';
@@ -842,17 +856,16 @@ export function Experiences() {
   }, [cityName]);
   const [focus, setFocus] = useState(false);
   const [type, setType] = useState<ExperienceType>('Alles');
-  // Filter der Leiste: Preis, Kategorie, Tageszeit (je Mehrfachauswahl).
-  const [filters, setFilters] = useState<Record<'Preis' | 'Kategorie' | 'Tageszeit', string[]>>({ Preis: [], Kategorie: [], Tageszeit: [] });
-  const toggleFilter = (group: 'Preis' | 'Kategorie' | 'Tageszeit', value: string) =>
+  // Filter der Leiste: Zeitraum, Kategorie, Subkategorie (je Mehrfachauswahl) und rechts die Sortierung.
+  type FilterGroup = 'Zeitraum' | 'Kategorie' | 'Subkategorie';
+  const noFilters: Record<FilterGroup, string[]> = { Zeitraum: [], Kategorie: [], Subkategorie: [] };
+  const [filters, setFilters] = useState<Record<FilterGroup, string[]>>(noFilters);
+  const [sort, setSort] = useState('empfohlen');
+  const toggleFilter = (group: FilterGroup, value: string) =>
     setFilters((state) => ({ ...state, [group]: state[group].includes(value) ? state[group].filter((entry) => entry !== value) : [...state[group], value] }));
   const cat = (name: string) => filters.Kategorie.length === 0 || filters.Kategorie.includes(name);
-  const priceOk = (price?: string) => {
-    if (filters.Preis.length === 0) return true;
-    if (!price) return false;
-    const value = Number(price.replace(/[^0-9,]/g, '').replace(',', '.'));
-    return filters.Preis.some((range) => (range === 'bis 25 €' ? value <= 25 : range === '25 bis 50 €' ? value > 25 && value <= 50 : range === '50 bis 100 €' ? value > 50 && value <= 100 : value > 100));
-  };
+  // Der Preisfilter ist entfallen; die Prüfung bleibt als Stelle für spätere Karten-Filter stehen.
+  const priceOk = (price?: string) => price !== undefined || true;
   const [saved, setSaved] = useState<Record<string, boolean>>({});
   const themesRef = useRef<HTMLElement>(null);
   // Höhe der Navigation (Kopfzeile + Kategorie-Zeile): Um sie rückt die Bühne nach oben unter die Navigation.
@@ -910,6 +923,22 @@ export function Experiences() {
   const hits = (text: string, title: string, sub: string, kind: string) =>
     !text || `${title} ${sub}`.toLowerCase().includes(text) || kind.toLowerCase().split(' ').some((word) => word.startsWith(text));
   const offerSuggestions = offerItems.filter((item) => hits(needle, item.title, item.sub, item.kind)).slice(0, 7);
+  // Bereiche der Stadt als Vorschläge bei leerem Suchfeld: Ein Klick setzt den Kategorie-Filter bzw. öffnet den Tagesplan.
+  const showArea = (category: string) => {
+    setFilters((state) => ({ ...state, Kategorie: [category] }));
+    setType('Alles');
+    setFocus(false);
+    inputRef.current?.blur();
+    window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  };
+  const suggestAreas: { title: string; text: string; icon: SuggestIcon; run: () => void }[] = [
+    { title: 'Show und Theater', text: 'Entdecken Sie Musicals, Shows und Konzerte.', icon: 'calendar/outline', run: () => showArea('Shows und Musicals') },
+    { title: 'Restaurants', text: 'Vom Brunch bis zum Dinner über den Dächern.', icon: 'guests', run: () => showArea('Restaurants') },
+    { title: 'Hotels', text: 'Übernachten zu Ihren Mitarbeiterkonditionen.', icon: 'nights', run: () => showArea('Hotels') },
+    { title: 'Sehenswürdigkeiten', text: 'Entdecken Sie Touren, Museen und Ausflugsziele.', icon: 'location-pin/outline', run: () => showArea('Sehenswürdigkeiten') },
+    { title: 'Läden', text: 'Kaufhäuser, Höfe und Lieblingsläden der Stadt.', icon: 'shopping-cart', run: () => showArea('Läden') },
+    { title: 'Ein perfekter Tag', text: `Der Tagesplan unserer Redaktion für ${city.name}.`, icon: 'alarm', run: () => openPlan(city.name) },
+  ];
   const applied = term.trim().toLowerCase();
   const matches = (title: string, sub: string, kind: string) => hits(applied, title, sub, kind);
   const matchCount = offerItems.filter((item) => matches(item.title, item.sub, item.kind)).length;
@@ -920,7 +949,7 @@ export function Experiences() {
     window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
   };
   const share = (selectedCount: number, options: number) => (selectedCount === 0 ? 1 : selectedCount / options);
-  const resultCount = Math.round(city.total * SHARE[type] * share(filters.Preis.length, 4) * share(filters.Kategorie.length, 5) * share(filters.Tageszeit.length, 3));
+  const resultCount = Math.round(city.total * SHARE[type] * share(filters.Zeitraum.length, 4) * share(filters.Kategorie.length, 5) * share(filters.Subkategorie.length, 8));
   const toggle = (id: string) => setSaved((state) => ({ ...state, [id]: !state[id] }));
   const show = { events: type === 'Alles' || type === 'Events', erlebnisse: type === 'Alles' || type === 'Erlebnisse', hotels: type === 'Alles' || type === 'Hotels' };
   const soon = (label: string) => toast({ variant: 'info', description: `„${label}“ ist in dieser Vorschau noch nicht hinterlegt.` });
@@ -1037,27 +1066,40 @@ export function Experiences() {
               >
                 {selected ? 'Suchen' : 'Stadt wählen'}
               </Button>
-              {focus && selected && offerSuggestions.length > 0 ? (
-                <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-8 shadow-elevation-overlay">
-                  <p className="m-0 px-space-12 py-space-8 cdx-type-meta-strong text-text-secondary">
-                    {needle ? `Vorschläge in ${selected.name}` : `Beliebt in ${selected.name}`}
-                  </p>
-                  <ul className="cb-thin-scroll m-0 flex max-h-[264px] list-none flex-col overflow-y-auto p-0">
-                    {offerSuggestions.map((item) => (
-                      <li key={`${item.kind}-${item.title}`}>
+              {focus && selected && (needle ? offerSuggestions.length > 0 : true) ? (
+                // Vorschläge als Kacheln: farbiges Icon-Feld, Titel und kurze Beschreibung – zweispaltig mit Trennlinien;
+                // reicht die Breite nicht (unter 760 px), stehen die Vorschläge untereinander. Ohne Eingabe die Bereiche
+                // der Stadt, beim Tippen die passenden Angebote.
+                <div className="absolute inset-x-0 top-full z-overlay mt-space-8 rounded-24 bg-bg-surface p-space-16 shadow-elevation-overlay">
+                  <ul className="cb-thin-scroll m-0 grid max-h-[420px] list-none grid-cols-1 gap-x-space-32 overflow-y-auto p-0 sm:grid-cols-2">
+                    {(needle
+                      ? offerSuggestions.map((item) => ({
+                          key: `${item.kind}-${item.title}`,
+                          title: item.title,
+                          text: item.sub,
+                          icon: item.icon,
+                          tone: SUGGEST_TONES[item.icon],
+                          run: () => search(item.title),
+                        }))
+                      : suggestAreas.map((area) => ({ ...area, key: area.title, tone: SUGGEST_TONES[area.icon] }))
+                    ).map((item, index) => (
+                      // Trennlinie über jeder Zeile außer der ersten (einspaltig ab dem 2., zweispaltig ab dem 3. Eintrag).
+                      <li key={item.key} className={`border-0 border-solid border-divider-default ${index > 0 ? 'border-t' : ''} ${index === 1 ? 'sm:border-t-0' : ''}`}>
                         <button
                           type="button"
                           onMouseDown={(event) => {
                             event.preventDefault();
-                            search(item.title);
+                            item.run();
                           }}
-                          className="flex w-full cursor-pointer items-center gap-space-12 rounded-12 border-0 bg-transparent px-space-12 py-space-8 text-left hover:bg-neutral-100"
+                          className="flex w-full cursor-pointer items-start gap-space-12 rounded-12 border-0 bg-transparent px-space-4 py-space-12 text-left hover:bg-neutral-100"
                         >
-                          <span className="flex h-space-32 w-space-32 shrink-0 items-center justify-center rounded-pill bg-brand-light-sky-100 text-text-primary">
-                            <Icon name={item.icon} size="sm" />
+                          <span className="flex h-space-44 w-space-44 shrink-0 items-center justify-center rounded-12" style={{ background: item.tone.bg, color: item.tone.fg }}>
+                            <Icon name={item.icon} size="lg" />
                           </span>
-                          <span className="min-w-0 flex-1 cdx-type-label-strong text-text-primary">{item.title}</span>
-                          <span className="shrink-0 cdx-type-body-small text-text-secondary">{item.kind.split(' ')[0]}</span>
+                          <span className="flex min-w-0 flex-col gap-space-4">
+                            <span className="cdx-type-label-strong !text-[16px] !leading-[20px] text-text-primary">{item.title}</span>
+                            <span className="cdx-type-body-medium text-text-secondary">{item.text}</span>
+                          </span>
                         </button>
                       </li>
                     ))}
@@ -1135,7 +1177,7 @@ export function Experiences() {
     <PageContainer>
       {selected ? (
       <div className="flex flex-col gap-space-64 pt-space-8">
-        {/* Filterleiste: Art der Angebote, die Filter Preis, Kategorie und Tageszeit sowie rechts die Trefferzahl zusammengefasst in einer weißen
+        {/* Filterleiste: Art der Angebote, die Filter Zeitraum, Kategorie und Subkategorien sowie rechts die Sortierung zusammengefasst in einer weißen
             Leiste. Beim Herunterscrollen dockt sie direkt unter der Kopfnavigation an (sticky). Passt nicht alles in
             eine Zeile (mobil), lässt sich die Leiste seitlich wischen. Elemente in der
             größeren Stufe: Segmented Control `md` (48), Filter-Pillen 48. */}
@@ -1155,19 +1197,19 @@ export function Experiences() {
           />
           {(
             [
-              ['Preis', ['bis 25 €', '25 bis 50 €', '50 bis 100 €', 'über 100 €']],
+              ['Zeitraum', ['Heute', 'Dieses Wochenende', 'Nächste 7 Tage', 'Nächste 30 Tage']],
               ['Kategorie', ['Shows und Musicals', 'Restaurants', 'Hotels', 'Läden', 'Sehenswürdigkeiten']],
-              ['Tageszeit', ['Vormittag', 'Nachmittag', 'Abend']],
+              ['Subkategorie', ['Musical', 'Varieté', 'Konzert', 'Comedy', 'Fine Dining', 'Brunch', 'Museum', 'Stadtführung']],
             ] as const
           ).map(([group, options]) => (
             // Panel wie in der Filterleiste des Mitarbeiterautohauses: Checkbox-Zeilen mit Trefferzahl rechts.
-            <FilterPill key={group} label={group} count={filters[group].length} className="!h-space-48 !gap-space-8 !pl-space-20 !pr-space-12 !text-[14px] !leading-[20px]">
+            <FilterPill key={group} label={group === 'Subkategorie' ? 'Subkategorien' : group} count={filters[group].length} className="!h-space-48 !gap-space-8 !pl-space-20 !pr-space-12 !text-[14px] !leading-[20px]">
               <div className="grid gap-space-4">
                 {options.map((option, index) => (
                   <CheckboxRow
                     key={option}
                     label={option}
-                    count={Math.max(1, Math.round((city.total * SHARE[type] * [0.34, 0.27, 0.21, 0.11, 0.07][index]!) / (group === 'Tageszeit' ? 0.82 : 1)))}
+                    count={Math.max(1, Math.round((city.total * SHARE[type] * [0.34, 0.27, 0.21, 0.11, 0.07, 0.06, 0.05, 0.04][index]!) / (group === 'Zeitraum' ? 1.4 : 1)))}
                     checked={filters[group].includes(option)}
                     onChange={() => toggleFilter(group, option)}
                   />
@@ -1175,16 +1217,33 @@ export function Experiences() {
               </div>
             </FilterPill>
           ))}
-          {filters.Preis.length + filters.Kategorie.length + filters.Tageszeit.length > 0 ? (
+          {filters.Zeitraum.length + filters.Kategorie.length + filters.Subkategorie.length > 0 ? (
             <button
               type="button"
-              onClick={() => setFilters({ Preis: [], Kategorie: [], Tageszeit: [] })}
+              onClick={() => setFilters(noFilters)}
               className="cursor-pointer border-0 bg-transparent px-space-8 text-[14px] font-medium leading-[20px] text-text-primary underline-offset-4 hover:underline"
             >
               Zurücksetzen
             </button>
           ) : null}
-          <p role="status" className="m-0 ml-auto whitespace-nowrap pl-space-8 pr-space-12 cdx-type-body-large text-text-secondary">
+          {/* Rechts: Sortierung (Sortier-Pille der Bibliothek, in der größeren Stufe). */}
+          <SortPill
+            className="ml-auto !h-space-48 !pl-space-16 !text-[14px] !leading-[20px]"
+            prefix="Sortieren nach:"
+            value={sort}
+            onChange={(event) => setSort(event.target.value)}
+            options={[
+              { value: 'empfohlen', label: 'Empfohlen' },
+              { value: 'vorteil', label: 'Höchster Vorteil' },
+              { value: 'preis-auf', label: 'Preis aufsteigend' },
+              { value: 'preis-ab', label: 'Preis absteigend' },
+              { value: 'neu', label: 'Neueste zuerst' },
+            ]}
+          />
+        </div>
+        {/* Die Zahl der Angebote steht unter der Filterleiste. */}
+        <div className="-mt-space-48 flex flex-wrap items-center gap-space-12 px-space-8">
+          <p role="status" className="m-0 cdx-type-body-large text-text-secondary">
             {applied ? (
               <>
                 <strong className="font-semibold text-text-primary tabular-nums">{matchCount}</strong> Treffer für „{term}“ in {city.name}
@@ -1236,7 +1295,12 @@ export function Experiences() {
                     {image ? (
                       <img src={image} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-emphasized ease-standard group-hover:scale-105" />
                     ) : null}
-                    <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-image-shade" />
+                    {/* Abdunklung für die Schrift: unten fast deckend (88 %), bis zur Kachelmitte auslaufend. Damit hat der weiße Text
+                        auf jedem Motiv und in jeder Kachelgröße mindestens 4,5:1 Kontrast (auch auf einem weißen Bild). */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(15,15,20,0.88)_0%,rgba(15,15,20,0.8)_30%,rgba(15,15,20,0.45)_55%,rgba(15,15,20,0)_78%)]"
+                    />
                     <span className="mb-space-8 self-start rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-badge text-text-primary">
                       {Math.round((count * city.total) / 642)} Angebote
                     </span>
@@ -1368,11 +1432,12 @@ export function Experiences() {
           <SectionHead title="Lust auf eine andere Stadt?" />
           {/* Gleicher Aufbau wie die Städte-Kacheln der Startseite: Hochformat (4:5), vollflächiges Stadtfoto, Name als
               Pille oben links. */}
+          {/* Die Kacheln teilen sich die ganze Breite (mobil zwei je Zeile). */}
           <ul className="m-0 flex list-none flex-wrap gap-space-12 p-0 md:gap-space-16">
             {experienceCityChoices
               .filter((entry) => entry.name !== cityName && experienceBannerCities.includes(entry.name))
               .map((entry) => (
-                <li key={entry.name} className="w-[calc((100%-12px)/2)] sm:w-[180px]">
+                <li key={entry.name} className="min-w-[calc((100%-12px)/2)] flex-1 sm:min-w-0">
                   <a
                     href={hashHref(`${paths.world('experience')}?stadt=${encodeURIComponent(entry.name)}`)}
                     aria-label={`${entry.name}, ${entry.total} Angebote`}
