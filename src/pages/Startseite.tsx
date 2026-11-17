@@ -54,7 +54,7 @@ export function Startseite() {
           <PremiumBanner
             // CI-Hintergrundbild über die ganze Karte (mit Abdunklung für die Lesbarkeit); Panel und Bildbereich sind
             // dafür durchsichtig, rechts steht nur die Illustration.
-            className="cb-premium-deal"
+            className={`cb-premium-deal ${reminder ? "cb-premium-deal--an" : ""}`}
             brandName="corporate benefits"
             brandLogo={<Logo design="dark" height={56} />}
             period={premiumDeal.period}

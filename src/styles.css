@@ -368,3 +368,15 @@ header [data-home-logo][data-appendix-layout='below']::after {
 header [data-home-logo][data-appendix-layout='beside']::after {
   font-size: 12px;
 }
+
+/* Premium-Deal mit eingeschalteter Erinnerung: „Erinnerung ausschalten" nur noch als Tertiary-Button (ohne Fläche,
+   dunkle Schrift, Unterstreichung beim Überfahren). */
+.cb-premium-deal--an .cdx-button {
+  background: transparent !important;
+  color: var(--cdx-color-text-primary) !important;
+}
+.cb-premium-deal--an .cdx-button:hover {
+  background: var(--cdx-color-bg-hover) !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
