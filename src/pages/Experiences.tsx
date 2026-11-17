@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { Button, Chip, DiscountBadge, Icon, IconButton, SegmentedControl } from '@cb/ui';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import { PageContainer } from '../layout/PageContainer';
@@ -146,15 +146,13 @@ const Grid = ({ children, cols }: { children: ReactNode; cols: 3 | 4 }) => (
 export function Experiences() {
   const toast = useToast();
   // Zuerst wählt der Nutzer eine Stadt (Suche oder Schnellauswahl); erst danach erscheinen deren Angebote.
-  const [cityName, setCityName] = useState<string | null>(null);
+  // Die gewählte Stadt steht in der Adresse (`?stadt=…`), damit auch die Kopfzeile sie anzeigen und ändern kann.
+  const [params, setParams] = useSearchParams();
+  const cityName = params.get('stadt');
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  // Jeder Aufruf der Produkt-Startseite (Logo, Produkt-Chip) beginnt wieder bei der Stadtwahl.
-  const location = useLocation();
-  useEffect(() => {
-    setCityName(null);
-    setQuery('');
-  }, [location.key]);
+  // Wechselt die Stadt (auch über die Kopfzeile) oder beginnt die Seite neu, folgt das Suchfeld.
+  useEffect(() => setQuery(cityName ?? ''), [cityName]);
   const [focus, setFocus] = useState(false);
   const [type, setType] = useState<ExperienceType>('Alles');
   const [chips, setChips] = useState<Record<string, boolean>>({});
@@ -179,7 +177,7 @@ export function Experiences() {
   // Stadtbild, wenn eines vorliegt – sonst (und vor der Wahl) das CI-Hintergrundbild.
   const heroImage = (selected ? experienceImage(`hero-${city.key}`) : undefined) ?? ciBackground;
   const pick = (name: string) => {
-    setCityName(name);
+    setParams({ stadt: name });
     setQuery(name);
     setFocus(false);
   };

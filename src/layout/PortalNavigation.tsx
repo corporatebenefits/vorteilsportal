@@ -5,6 +5,7 @@ import { CompanyLogo, GroupNavigation, Icon, IconButton, type GroupProduct } fro
 import { categories, findCategory, subcategoryProposals, type CategoryId } from '../data/categories';
 import { katNavTeasers, offers } from '../data/offers';
 import { modeSections } from '../data/mode';
+import { ExperienceCityPicker } from "./ExperienceCityPicker";
 import { CategoryBar } from "./CategoryBar";
 import { UserMenu } from "./UserMenu";
 import { productWorlds, searchPlaceholder, unternehmen } from "../data/portal";
@@ -285,6 +286,15 @@ export function PortalNavigation() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [stagePage]);
   const stage = stagePage && !scrolled;
+  // Experiences: statt der Suche zeigt die Kopfzeile die gewählte Stadt (erst nach der Wahl) mit „Stadt ändern".
+  const experienceCity = stagePage ? params.get("stadt") : null;
+  const [cityTarget, setCityTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!stagePage) return;
+    setCityTarget(headerRef.current);
+    return () => setCityTarget(null);
+  }, [stagePage]);
+  const changeCity = (name: string) => navigate(`${paths.world("experience")}?stadt=${encodeURIComponent(name)}`);
   useEffect(() => {
     if (!stage) return;
     document.documentElement.setAttribute("data-stage", "");
@@ -358,9 +368,13 @@ export function PortalNavigation() {
         activeItemId={activeItemId}
         onItemChange={select}
         searchPlaceholder={searchPlaceholder}
-        onSearch={(query) => {
-          if (query.trim()) navigate(paths.search(query.trim()));
-        }}
+        {...(stagePage
+          ? {}
+          : {
+              onSearch: (query: string) => {
+                if (query.trim()) navigate(paths.search(query.trim()));
+              },
+            })}
         actions={[
           {
             id: "hilfe",
@@ -422,6 +436,20 @@ export function PortalNavigation() {
           }))}
         />
       ) : null}
+      {experienceCity && cityTarget
+        ? createPortal(
+            // `span` statt `div`: Die Kopfzeile blendet ihre Zeilen über die Position der `div`-Kinder aus.
+            <>
+              <span className="absolute left-1/2 top-[16px] hidden w-[320px] -translate-x-1/2 md:block">
+                <ExperienceCityPicker city={experienceCity} stage={stage} onChange={changeCity} />
+              </span>
+              <span className="block px-space-16 pb-space-12 md:hidden">
+                <ExperienceCityPicker city={experienceCity} stage={stage} onChange={changeCity} />
+              </span>
+            </>,
+            cityTarget,
+          )
+        : null}
       {mobileMetaNode
         ? createPortal(
             <>
