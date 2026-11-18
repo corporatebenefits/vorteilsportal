@@ -4,7 +4,7 @@ import { OfferFullsizeGrid, OfferGrid } from "../components/OfferCards";
 import { StartSidebar } from "../components/StartSidebar";
 import { PortalSkyscraper } from "../components/PortalSkyscraper";
 import { pickOffers, startBigsizeIds, startFullsizeIds } from "../data/offers";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { premiumDeal, unternehmen } from "../data/portal";
 import { readJson, writeJson } from "../lib/storage";
 import { useAuth } from "../state/auth";
@@ -27,17 +27,41 @@ export function Startseite() {
       return !value;
     });
 
+  // Seitennavigation und Skyscraper beginnen erst unter der Begrüßung – auf Höhe des ersten Banner-Rasters. Dafür wird
+  // die Höhe der Begrüßung gemessen (samt Abstand 16 zum Raster) und beiden Spalten als oberer Abstand gegeben. Unter
+  // 1100 steht die Seitennavigation unter dem Inhalt; dort entfällt der Abstand.
+  const headRef = useRef<HTMLDivElement>(null);
+  const [headOffset, setHeadOffset] = useState(0);
+  useLayoutEffect(() => {
+    const node = headRef.current;
+    if (!node) return;
+    // + 16 Abstand zum Raster + 29 sichtbare Höhe der Reiter („Neu"): bündig mit der Oberkante der Bannerkarten.
+    const measure = () => setHeadOffset(node.offsetHeight + 16 + 29);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  const lowered = (node: React.ReactNode) => (
+    <div className="max-lg:!mt-space-0" style={{ marginTop: headOffset }}>
+      {node}
+    </div>
+  );
+
   return (
-    <PageContainer aside={<StartSidebar />} skyscraper={<PortalSkyscraper />}>
+    <PageContainer aside={lowered(<StartSidebar />)} skyscraper={lowered(<PortalSkyscraper />)}>
       <div className="flex flex-col gap-space-44">
         {/* Begrüßung und erstes Raster stehen enger zusammen als die übrigen Sektionen. */}
         <div className="flex flex-col gap-space-16">
+          <div ref={headRef}>
           <SectionHeader
             as="h1"
             title={user ? `Willkommen, ${user.firstName}!` : "Willkommen!"}
             lead={`Deine Mitarbeiterangebote bei ${unternehmen.name} – hier sind die aktuellen Vorteile.`}
             className="mb-0"
           />
+          </div>
 
           <OfferFullsizeGrid
             offers={pickOffers(startFullsizeIds)}

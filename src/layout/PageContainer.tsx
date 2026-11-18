@@ -16,8 +16,8 @@ export function PageContainer({
   skyscraper?: ReactNode;
 }) {
   return (
-    // Oben 16 statt 32: Der Inhalt schließt enger an Navigation bzw. Kategorie-Zeile an.
-    <PageLayout className="!pt-space-16" aside={aside} skyscraper={aside ? skyscraper : undefined}>
+    // Oben 24: etwas Luft zwischen Navigation bzw. Kategorie-Zeile und Inhalt.
+    <PageLayout className="!pt-space-24" aside={aside} skyscraper={aside ? skyscraper : undefined}>
       {children}
     </PageLayout>
   );
