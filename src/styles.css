@@ -907,3 +907,76 @@ div:has(> .cb-premium-deal) {
     transform: none;
   }
 }
+
+/* Dunkle Navigation unter 1000 px (Smartphone und Tablet): derselbe Aufbau wie im hellen Design. Dunkel ist nur die
+   Kopfzeile mit der Suche; sie endet unten mit ihrer Rundung (Radius 40) – dahinter liegt keine Fläche. Die Kategorie-
+   Zeile darunter hat keine eigene Hintergrundfarbe (Seitenfläche) und zeigt Knopf und Chips wie im hellen Design. */
+@media (max-width: 999px) {
+  html:root[data-nav-dark] header.cdx-group-nav {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  html:root[data-nav-dark] header.cdx-group-nav > div:last-of-type {
+    box-shadow: 0 14px 24px -10px rgba(15, 15, 20, 0.45);
+  }
+  html:root[data-nav-dark] .cb-category-row,
+  html:root[data-nav-dark] .cb-category-row::before {
+    background: var(--cdx-color-bg-canvas) !important;
+    box-shadow: none !important;
+  }
+  html:root[data-nav-dark] .cb-category-row .cdx-button {
+    background: var(--cdx-color-action-primary-bg) !important;
+    box-shadow: none !important;
+    color: var(--cdx-color-action-primary-text) !important;
+  }
+  html:root[data-nav-dark] .cb-category-row .cdx-chip:not([aria-current='page']),
+  html:root[data-nav-dark] .cb-category-row .cdx-chip:not([aria-current='page']):hover {
+    background: transparent !important;
+    box-shadow: inset 0 0 0 1px var(--cdx-color-action-secondary-border) !important;
+    color: var(--cdx-color-text-primary) !important;
+  }
+  html:root[data-nav-dark] .cb-category-row .cdx-chip[aria-current='page'],
+  html:root[data-nav-dark] .cb-category-row [data-active-chip] .cdx-chip {
+    background: var(--cdx-color-brand-jet-black-300) !important;
+    box-shadow: none !important;
+    color: #fff !important;
+  }
+  html:root[data-nav-dark] .cb-category-row .cdx-chip[aria-current='page'] *,
+  html:root[data-nav-dark] .cb-category-row [data-active-chip] .cdx-chip * {
+    color: #fff !important;
+  }
+  html:root[data-nav-dark] .cb-category-row .cdx-chip:has(.cb-produkt-appendix),
+  html:root[data-nav-dark] .cb-category-row .cdx-chip:has(.cb-produkt-appendix):hover {
+    box-shadow: none !important;
+  }
+  html:root[data-nav-dark] .cb-category-row .cdx-chip .cb-produkt-appendix--neutral {
+    color: var(--cdx-color-brand-jet-black-300) !important;
+  }
+  html:root[data-nav-dark] .cb-category-row .cb-mark-on-light {
+    display: inline-flex;
+  }
+  html:root[data-nav-dark] .cb-category-row .cb-mark-on-dark {
+    display: none;
+  }
+  html:root[data-nav-dark] .cb-category-row .cdx-icon-button {
+    background: var(--cdx-color-bg-canvas) !important;
+    box-shadow: inset 0 0 0 1px var(--cdx-color-action-secondary-border) !important;
+    color: var(--cdx-color-text-primary) !important;
+  }
+  html:root[data-nav-dark] .cb-category-row > div:first-child,
+  html:root[data-nav-dark] .cb-category-row span[aria-hidden] {
+    border-color: var(--cdx-color-divider-default);
+  }
+}
+
+/* Dunkle Navigation ab 1000 px: „Alle Kategorien" als deckend weißer Knopf mit dunkler Schrift (kein Glas). */
+@media (min-width: 1000px) {
+  html:root[data-nav-dark] .cb-category-row .cdx-button {
+    background: #fff !important;
+    box-shadow: none !important;
+    color: var(--cdx-color-brand-jet-black-300) !important;
+  }
+  html:root[data-nav-dark] .cb-category-row .cdx-button:hover {
+    background: var(--cdx-color-brand-light-sky-100) !important;
+  }
+}
