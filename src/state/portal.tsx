@@ -17,6 +17,9 @@ interface PortalState {
   ratings: Record<string, number>;
   rate: (offerId: string, value: number) => void;
   premiumReminder: boolean;
+  /** Dunkle Kopfnavigation (Jet Black) statt der weißen – persönliche Einstellung, Standard: hell. */
+  headerDark: boolean;
+  setHeaderDark: (on: boolean) => void;
   setPremiumReminder: (on: boolean) => void;
 }
 
@@ -43,6 +46,7 @@ export function PortalStateProvider({ children }: { children: ReactNode }) {
   const [codes, setCodes] = usePersisted<Record<string, true>>('codes', {});
   const [ratings, setRatings] = usePersisted<Record<string, number>>('ratings', {});
   const [premiumReminder, setPremiumReminderState] = usePersisted<boolean>('premium-reminder', false);
+  const [headerDark, setHeaderDark] = usePersisted<boolean>('header-dark', false);
 
   const isBookmarked = useCallback((offerId: string) => bookmarks.includes(offerId), [bookmarks]);
 
@@ -110,8 +114,10 @@ export function PortalStateProvider({ children }: { children: ReactNode }) {
       rate,
       premiumReminder,
       setPremiumReminder,
+      headerDark,
+      setHeaderDark,
     }),
-    [bookmarks, isBookmarked, toggleBookmark, codes, markCodeGenerated, ratings, rate, premiumReminder, setPremiumReminder]
+    [bookmarks, isBookmarked, toggleBookmark, codes, markCodeGenerated, ratings, rate, premiumReminder, setPremiumReminder, headerDark, setHeaderDark]
   );
 
   return <PortalContext.Provider value={value}>{children}</PortalContext.Provider>;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useMatch, useNavigate, useSearchParams } from "react-router-dom";
+import { usePortalState } from '../state/portal';
 import { CompanyLogo, GroupNavigation, Icon, IconButton, type GroupProduct } from '@cb/ui';
 import { categories, findCategory, subcategoryProposals, type CategoryId } from '../data/categories';
 import { katNavTeasers, offers } from '../data/offers';
@@ -46,6 +47,7 @@ export function PortalNavigation() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { openDialog } = useDialogs();
+  const { headerDark } = usePortalState();
   const categoryMatch = useMatch("/angebote/:kategorie");
   const worldMatch = useMatch("/welt/:id");
   const [params] = useSearchParams();
@@ -306,6 +308,15 @@ export function PortalNavigation() {
     document.documentElement.setAttribute("data-stage", "");
     return () => document.documentElement.removeAttribute("data-stage");
   }, [stage]);
+  // Persönliche Einstellung „Dunkle Navigation": Kopfzeile und Kategorie-Zeile in Jet Black (Theme `dark` der Bibliothek),
+  // Buttons als Glas im dunklen Theme. Auf dem Bühnenbild von Experiences gilt weiter das transparente Theme.
+  const navDark = headerDark && !stage;
+  const dark = stage || headerDark;
+  useEffect(() => {
+    if (!navDark) return;
+    document.documentElement.setAttribute("data-nav-dark", "");
+    return () => document.documentElement.removeAttribute("data-nav-dark");
+  }, [navDark]);
   const items = world
     ? world.categories.map((id) => ({
         id,
@@ -342,7 +353,7 @@ export function PortalNavigation() {
         // Ab 1100 px steht die Suche genau in der Mitte der Content-Breite (nicht nur zwischen Logo und Aktionen);
         // darunter reicht der Platz neben dem Logo dafür nicht.
         className="[&>div:nth-of-type(3)]:hidden [&_button[aria-haspopup=dialog]]:hidden lg:[&>div:first-child>div>div:nth-child(2)>div]:absolute lg:[&>div:first-child>div>div:nth-child(2)>div]:left-1/2 lg:[&>div:first-child>div>div:nth-child(2)>div]:-translate-x-1/2"
-        theme={stage ? "stage" : "light"}
+        theme={stage ? "stage" : headerDark ? "dark" : "light"}
         products={products}
         activeProductId={customMark ? "vorteilsportal" : (world?.id ?? "vorteilsportal")}
         // Basis-Zeile: cb-Signet und rechts daneben das Logo des Unternehmens (Fokus `company` der Bibliothek).
@@ -449,12 +460,12 @@ export function PortalNavigation() {
             // `span` statt `div`: Die Kopfzeile blendet ihre Zeilen über die Position der `div`-Kinder aus.
             <>
               <span className="absolute left-1/2 top-[16px] hidden w-[320px] -translate-x-1/2 md:block">
-                <ExperienceCityPicker city={experienceCity} stage={stage} onChange={changeCity} />
+                <ExperienceCityPicker city={experienceCity} stage={dark} onChange={changeCity} />
               </span>
               {/* Mobil liegt die Stadt-Anzeige direkt unter der Kopfzeile auf dem Bühnenbild (nicht in der Kopfzeile):
                   So ändert sich die Höhe der Kopfzeile beim Scrollen nicht und die Seite springt nicht. */}
               <span className="absolute inset-x-space-0 top-full block px-space-16 pt-space-4 md:hidden">
-                <ExperienceCityPicker city={experienceCity} stage={stage} onChange={changeCity} />
+                <ExperienceCityPicker city={experienceCity} stage={dark} onChange={changeCity} />
               </span>
             </>,
             cityTarget,
@@ -464,24 +475,24 @@ export function PortalNavigation() {
         ? createPortal(
             <>
               <IconButton
-                variant={stage ? "glass" : "secondary"}
-                {...(stage ? { theme: "dark" as const } : {})}
+                variant={dark ? "glass" : "secondary"}
+                {...(dark ? { theme: "dark" as const } : {})}
                 size="md"
                 label="Merkliste"
                 icon={<Icon name="bookmark/outline" size="md" />}
                 onClick={() => navigate(paths.bookmarks)}
               />
               <IconButton
-                variant={stage ? "glass" : "secondary"}
-                {...(stage ? { theme: "dark" as const } : {})}
+                variant={dark ? "glass" : "secondary"}
+                {...(dark ? { theme: "dark" as const } : {})}
                 size="md"
                 label="Hilfe & Kontakt"
                 icon={<Icon name="headset" size="md" />}
                 onClick={() => openDialog('faq')}
               />
               <IconButton
-                variant={stage ? "glass" : "secondary"}
-                {...(stage ? { theme: "dark" as const } : {})}
+                variant={dark ? "glass" : "secondary"}
+                {...(dark ? { theme: "dark" as const } : {})}
                 size="md"
                 label={userName ? `Profil – ${userName}` : 'Profil'}
                 icon={<Icon name="user" size="md" />}

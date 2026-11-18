@@ -504,3 +504,45 @@ header [data-home-logo][data-appendix-layout='beside']::after {
 div:has(+ .cb-premium-deal) {
   margin-bottom: -27px !important;
 }
+
+/* Persönliche Einstellung „Dunkle Navigation" (`data-nav-dark`): Die Kopfzeile kommt im Theme `dark` der Bibliothek
+   (Jet Black); hier zieht die Kategorie-Zeile darunter nach – Jet Black, Chips als Glas mit weißer Schrift wie auf dem
+   Bühnenbild von Experiences. Der Rest der Seite bleibt hell. */
+:root[data-nav-dark] header.cdx-group-nav,
+:root[data-nav-dark] header.cdx-group-nav > div {
+  background: var(--cdx-color-brand-jet-black-300) !important;
+  border-color: transparent !important;
+}
+:root[data-nav-dark] .cb-category-row,
+:root[data-nav-dark] .cb-category-row::before,
+:root[data-nav-dark] .cb-category-row::after {
+  background: var(--cdx-color-brand-jet-black-300) !important;
+}
+:root[data-nav-dark] .cb-category-row nav {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+:root[data-nav-dark] .cb-category-row .cdx-chip {
+  background: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+}
+:root[data-nav-dark] .cb-category-row .cdx-chip:hover {
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+:root[data-nav-dark] .cb-category-row .cdx-chip .cb-produkt-appendix {
+  color: #fff !important;
+}
+:root[data-nav-dark] .cb-category-row .cdx-chip img,
+:root[data-nav-dark] .cb-category-row .cdx-chip svg {
+  filter: brightness(0) invert(1);
+}
+/* Der Knopf „Alle Kategorien" (Primary, Jet Black) hebt sich auf der dunklen Navigation als Glasfläche ab. */
+:root[data-nav-dark] .cb-category-row .cdx-button {
+  background: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3) !important;
+  color: #fff !important;
+}
+:root[data-nav-dark] .cb-category-row .cdx-button:hover {
+  background: rgba(255, 255, 255, 0.26) !important;
+}

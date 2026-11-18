@@ -67,7 +67,7 @@ export function UserMenu({
 }) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { premiumReminder, setPremiumReminder } = usePortalState();
+  const { premiumReminder, setPremiumReminder, headerDark, setHeaderDark } = usePortalState();
   const [newsletter, setNewsletter] = useState(() => readJson('newsletter', true));
   const [dialog, setDialog] = useState<'daten' | 'benachrichtigungen' | null>(null);
   const portal = findPortal(user?.portalId);
@@ -118,6 +118,10 @@ export function UserMenu({
               </button>
             </li>
           </ul>
+          {/* Darstellung: Die Kopfnavigation lässt sich auf Dunkel (Jet Black) stellen – nur sie, der Rest der Seite bleibt hell. */}
+          <div className="px-space-8">
+            <Switch id="konto-navigation-dunkel" label="Dunkle Navigation" checked={headerDark} onCheckedChange={setHeaderDark} />
+          </div>
           {products && products.length > 0 ? (
             // cb Experiences: statt des QR-Codes die cb-Produkte – ein Klick wechselt das Produkt.
             // Ohne Kasten: durch eine Linie von Kante zu Kante abgesetzt, die Zeilen wie die Menüpunkte darüber – so ist
