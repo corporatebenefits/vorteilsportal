@@ -514,12 +514,12 @@ div:has(+ .cb-premium-deal) {
   border-color: transparent !important;
 }
 :root[data-nav-dark] .cb-category-row,
-:root[data-nav-dark] .cb-category-row::before,
-:root[data-nav-dark] .cb-category-row::after {
+:root[data-nav-dark] .cb-category-row::before {
   background: var(--cdx-color-brand-jet-black-300) !important;
 }
-:root[data-nav-dark] .cb-category-row nav {
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+/* Trennlinie zwischen Kopfzeile und Kategorie-Zeile (über die Content-Breite): auf Jet Black weiß mit 15 %. */
+:root[data-nav-dark] .cb-category-row::after {
+  background: rgba(255, 255, 255, 0.15) !important;
 }
 :root[data-nav-dark] .cb-category-row .cdx-chip {
   background: rgba(255, 255, 255, 0.12) !important;
@@ -530,10 +530,17 @@ div:has(+ .cb-premium-deal) {
 :root[data-nav-dark] .cb-category-row .cdx-chip:hover {
   background: rgba(255, 255, 255, 0.26) !important;
 }
-:root[data-nav-dark] .cb-category-row .cdx-chip .cb-produkt-appendix {
+/* Produkt-Chips behalten auf der dunklen Navigation ihre Produktfarbe (Experiences, mystay+, Cars); nur „Vorteilsportal"
+   (sonst Jet Black) wird weiß. Statt des Signets für helle Flächen steht das Leitsignet für dunkle Flächen. */
+:root[data-nav-dark] .cb-category-row .cdx-chip .cb-produkt-appendix--neutral {
   color: #fff !important;
 }
-:root[data-nav-dark] .cb-category-row .cdx-chip img,
+:root[data-nav-dark] .cb-category-row .cb-mark-on-light {
+  display: none;
+}
+:root[data-nav-dark] .cb-category-row .cb-mark-on-dark {
+  display: inline-flex;
+}
 :root[data-nav-dark] .cb-category-row .cdx-chip svg {
   filter: brightness(0) invert(1);
 }
@@ -545,4 +552,28 @@ div:has(+ .cb-premium-deal) {
 }
 :root[data-nav-dark] .cb-category-row .cdx-button:hover {
   background: rgba(255, 255, 255, 0.26) !important;
+}
+
+/* Aktiver Navigationspunkt auf der dunklen Navigation: weiße Fläche mit dunkler Schrift (Umkehrung des aktiven Chips
+   der hellen Navigation, dort Jet Black mit weißer Schrift). */
+:root[data-nav-dark] .cb-category-row .cdx-chip[aria-current='page'],
+:root[data-nav-dark] .cb-category-row [data-active-chip] .cdx-chip,
+:root[data-nav-dark] .cb-category-row .cdx-chip[data-active-chip] {
+  background: #fff !important;
+  box-shadow: none !important;
+  color: var(--cdx-color-brand-jet-black-300) !important;
+}
+:root[data-nav-dark] .cb-category-row .cdx-chip[aria-current='page'] svg,
+:root[data-nav-dark] .cb-category-row [data-active-chip] .cdx-chip svg {
+  filter: none;
+}
+:root[data-nav-dark] .cb-category-row .cdx-chip[aria-current='page'] *,
+:root[data-nav-dark] .cb-category-row [data-active-chip] .cdx-chip * {
+  color: var(--cdx-color-brand-jet-black-300) !important;
+}
+/* Pfeil-Knöpfe zum Blättern der Kategorie-Zeile: auf Jet Black als Glas mit weißem Icon. */
+:root[data-nav-dark] .cb-category-row .cdx-icon-button {
+  background: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3) !important;
+  color: #fff !important;
 }

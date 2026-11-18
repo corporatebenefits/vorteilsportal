@@ -24,10 +24,15 @@ export function ProductMark({ id, height = 16 }: { id: string; height?: number }
   if (!mark) return null;
   return (
     <span className="inline-flex items-center gap-space-8">
-      <span aria-hidden="true" className="inline-flex">
+      {/* Signet für helle Flächen; auf der dunklen Navigation zeigt CSS stattdessen das Leitsignet für dunkle Flächen
+          (`design="light"`, farbiges Artwork). */}
+      <span aria-hidden="true" className="cb-mark-on-light inline-flex">
         <Logo signetOnly design="dark" height={height} />
       </span>
-      <span className="cb-produkt-appendix" style={{ color: mark.color }}>
+      <span aria-hidden="true" className="cb-mark-on-dark hidden">
+        <Logo signetOnly design="light" height={height} />
+      </span>
+      <span className={`cb-produkt-appendix ${id === 'vorteilsportal' ? 'cb-produkt-appendix--neutral' : ''}`} style={{ color: mark.color }}>
         {mark.name}
       </span>
     </span>
