@@ -528,15 +528,17 @@ export function CategoryBar({
 
       {!open && flyout ? (
         <div
-          className={`absolute inset-x-0 top-full z-overlay ${PAGE_CONTAINER}`}
+          // Verlängerung der Navigation: weiße Fläche über die ganze Breite, bündig unter der Kategorie-Zeile, ohne eigene
+          // Karte (kein Radius, kein Rahmen) – nur unten ein Schatten.
+          className={`absolute inset-x-0 top-full z-overlay border-0 border-t border-solid border-neutral-100 bg-bg-surface shadow-[0_28px_32px_-20px_rgba(15,15,20,0.28)] ${PAGE_CONTAINER}`}
         >
           <div
             data-category-flyout
             onMouseEnter={cancelFlyout}
             onMouseLeave={hideFlyout}
-            className="max-h-[calc(100dvh-140px)] overflow-y-auto rounded-24 border border-solid border-border-subtle shadow-elevation-overlay"
+            className="max-h-[calc(100dvh-140px)] overflow-y-auto"
           >
-            {pane(flyout, "", true)}
+            {pane(flyout, "!bg-bg-surface !px-space-0", true)}
           </div>
         </div>
       ) : null}
@@ -638,14 +640,16 @@ export function CategoryBar({
       {/* Tablet und Desktop: Menü als Fläche unter der Kategorie-Zeile (kein Vollbild). */}
       {open && !compactMenu ? (
         <div
-          className={`absolute inset-x-0 top-full z-overlay ${PAGE_CONTAINER}`}
+          // Verlängerung der Navigation: weiße Fläche über die ganze Breite, bündig unter der Kategorie-Zeile, ohne eigene
+          // Karte (kein Radius, kein Rahmen) – nur unten ein Schatten.
+          className={`absolute inset-x-0 top-full z-overlay border-0 border-t border-solid border-neutral-100 bg-bg-surface shadow-[0_28px_32px_-20px_rgba(15,15,20,0.28)] ${PAGE_CONTAINER}`}
         >
           <div
             id={menuId}
             role="region"
             aria-label="Alle Kategorien"
             // Höhe: was unter Kopf- und Kategorie-Zeile frei ist – bei üblichen Fensterhöhen passt alles ohne Scrollen.
-            className="grid max-h-[calc(100dvh-140px)] grid-cols-1 overflow-y-auto rounded-24 border border-border-subtle bg-bg-surface shadow-elevation-overlay md:grid-cols-[minmax(240px,1fr)_3fr]"
+            className="grid max-h-[calc(100dvh-140px)] grid-cols-1 overflow-y-auto bg-bg-surface md:grid-cols-[minmax(240px,1fr)_3fr]"
           >
             {/* Links: alle Kategorien untereinander (Montserrat, Pfeil rechts), die gewählte fett auf heller Fläche.
                 Ein kurzes Verweilen (60 ms) oder der Fokus wählt die Vorschau rechts. */}
