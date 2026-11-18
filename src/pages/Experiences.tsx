@@ -435,7 +435,10 @@ function ThemeCases({
           <div className="absolute inset-0 bg-[rgba(15,15,20,0.35)]" />
         </div>
       <div className="flex flex-col">
-      <div className="relative z-0 h-[29px] self-start overflow-hidden">
+      {/* Der Reiter läuft wie sonst unter die Karte. Weil die Karte hier durchsichtig ist, wird er entlang ihrer Kontur
+          beschnitten (Oberkante bei 29 px, Eckenradius 32): Er füllt die Ecke bis an den weißen Rand, scheint aber nicht
+          durch die Karte. */}
+      <div className="relative z-0 -mb-[27px] self-start" style={{ clipPath: 'path("M0 0H600V29.5H32A32 32 0 0 0 0.5 61V0Z")' }}>
         <OfferSpecial level="medium">Redaktionstipp</OfferSpecial>
       </div>
       <article className="relative z-[1] grid gap-space-32 rounded-32 border border-solid border-neutral-0 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48">
