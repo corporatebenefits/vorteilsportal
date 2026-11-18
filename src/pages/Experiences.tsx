@@ -420,26 +420,25 @@ function ThemeCases({
   const scrim = 'absolute inset-0 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_36%,rgba(15,15,20,0)_70%)]';
   return (
     <section aria-labelledby="exp-welten" className="flex flex-col gap-[56px] md:gap-[72px]">
-      <div className="flex flex-col items-center gap-space-8 text-center">
-        <h2 id="exp-welten" className="m-0 cdx-type-heading-h1 text-balance text-text-primary">
-          Noch kein Ziel? Lassen Sie sich inspirieren
-        </h2>
-        <p className="m-0 max-w-[640px] cdx-type-body-large text-text-secondary">
-          Die Themenwelten unserer Redaktion – unabhängig von der Stadt. Die Stadt wählen Sie später.
-        </p>
-      </div>
+      {/* Ohne sichtbare Überschrift und Unterzeile; die Sektion behält ihren Namen für Screenreader. */}
+      <h2 id="exp-welten" className="sr-only">
+        Themenwelten unserer Redaktion
+      </h2>
 
       {/* 1 · Veranstaltungen: dunkle Bühne, links der Text, rechts drei Plakate (mobil als Wischreihe über den Rand).
           Wie beim Tagesplan sitzt links oben der Reiter „Redaktionstipp" hinter der Karte (Überlappung 27). */}
-      <div className="flex flex-col">
-      <div className="relative z-0 -mb-[27px] self-start">
-        <OfferSpecial level="medium">Redaktionstipp</OfferSpecial>
-      </div>
-      <article className="relative isolate z-[1] grid gap-space-32 rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden rounded-32">
+      {/* Die Karte liegt in einer eigenen Sektion über die ganze Viewport-Breite mit dem CI-Hintergrundbild. Die Karte selbst
+          hat keine Fläche, nur einen weißen Rand; der Reiter sitzt weiter an ihrer Oberkante (sichtbare Höhe 29). */}
+      <div className="relative isolate mx-[calc(50%-50vw)] bg-brand-jet-black-300 px-[calc(50vw-50%)] py-space-48 md:py-[72px]">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
           <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-[rgba(15,15,20,0.35)]" />
         </div>
+      <div className="flex flex-col">
+      <div className="relative z-0 h-[29px] self-start overflow-hidden">
+        <OfferSpecial level="medium">Redaktionstipp</OfferSpecial>
+      </div>
+      <article className="relative z-[1] grid gap-space-32 rounded-32 border border-solid border-neutral-0 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48">
         <div className="flex flex-col gap-space-24">
           <div className="flex flex-col gap-space-16">
             <h3 className="m-0 cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Abende, die Applaus verdienen</h3>
@@ -452,7 +451,7 @@ function ThemeCases({
             Show und Theater entdecken
           </Button>
         </div>
-        <ul className="m-0 flex list-none gap-space-12 p-0 max-sm:mx-[calc(50%-50vw)] max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-16 max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-space-16">
+        <ul className="m-0 flex list-none gap-space-12 p-0 max-sm:-mx-space-24 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-24 max-sm:overflow-x-auto max-sm:px-space-24 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-space-16">
           {shows.map(({ city, offer, image }) => (
             <li key={offer.id} className="snap-start max-sm:w-[220px] max-sm:shrink-0">
               <button type="button" className={poster} onClick={() => onOffer(city, offer.id)}>
@@ -472,6 +471,7 @@ function ThemeCases({
           ))}
         </ul>
       </article>
+      </div>
       </div>
 
       {/* 2 · Restaurants: weiße Karte, links ein großes Bild, rechts Text und die Empfehlungen wie eine kleine Speisekarte. */}
