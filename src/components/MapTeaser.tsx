@@ -10,6 +10,11 @@ function Pin({ x, y, scale = 1, fill, dot }: { x: number; y: number; scale?: num
   );
 }
 
+/** Feine Bildkörnung wie im CI-Hintergrundbild: Rauschen als SVG-Filter, als Kachel über die Fläche gelegt. */
+const GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.1  0 0 0 0 0.12  0 0 0 0 0.2  0 0 0 0.55 0"/></filter><rect width="160" height="160" filter="url(#n)"/></svg>',
+)}")`;
+
 /**
  * Karten-Teaser ganz oben in der Sidenav, in den Farben des CI: helle Fläche in Light Sky, darauf eine gezeichnete
  * Karte (Straßen in Weiß, Fluss in einem dunkleren Blau) mit Standort-Pins in Jet Black – der Pin „in Ihrer Nähe" ist
@@ -20,7 +25,7 @@ export function MapTeaser({ count, onOpenMap }: { count: number; onOpenMap: () =
   const ink = 'var(--cdx-color-brand-jet-black-300)';
   const gold = 'var(--cdx-color-brand-gold-beige-400)';
   return (
-    <section aria-labelledby="karten-teaser-titel" className="flex flex-col overflow-hidden rounded-24 bg-brand-light-sky-300 text-text-primary">
+    <section aria-labelledby="karten-teaser-titel" className="relative isolate flex flex-col overflow-hidden rounded-24 bg-brand-light-sky-300 text-text-primary">
       <svg aria-hidden="true" viewBox="0 0 308 132" preserveAspectRatio="xMidYMid slice" className="block h-[132px] w-full">
         {/* Fluss */}
         <path d="M-10 104C40 84 70 118 118 100s70-58 120-52 60 30 90 22" fill="none" stroke="var(--cdx-color-brand-light-sky-400, #9dc0dd)" strokeWidth="18" strokeLinecap="round" opacity="0.7" />
@@ -45,7 +50,9 @@ export function MapTeaser({ count, onOpenMap }: { count: number; onOpenMap: () =
         <ellipse cx="160" cy="88" rx="13" ry="4.5" fill={ink} opacity="0.2" />
         <Pin x={160} y={88} scale={1.25} fill={gold} dot={ink} />
       </svg>
-      <div className="flex flex-col gap-space-12 p-space-16 pt-space-12">
+      {/* Körnung über der ganzen Fläche (Karte und Textbereich); Text und Button liegen darüber und bleiben klar. */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40 mix-blend-multiply" style={{ backgroundImage: GRAIN }} />
+      <div className="relative flex flex-col gap-space-12 p-space-16 pt-space-12">
         <div className="flex flex-col gap-space-4">
           {/* Die Zahl steht groß vor dem Satz – sie ist das Argument, die Karte zu öffnen. */}
           <p id="karten-teaser-titel" className="m-0 cdx-type-heading-h2 text-balance">
