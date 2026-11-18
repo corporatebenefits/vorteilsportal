@@ -7,7 +7,7 @@ import adventSpecialImg from '../assets/kampagnen/adventskalender-special.jpg';
 import adventPremiumImg from '../assets/kampagnen/adventskalender-premium.jpg';
 import adventTeaserImg from '../assets/kampagnen/adventskalender-teaser.jpg';
 import giftTeaserImg from '../assets/kampagnen/geschenkgutscheine-teaser.jpg';
-import skyscraperCewe from '../assets/kampagnen/skyscraper-cewe.jpg';
+import skyscraperDrykorn from '../assets/kampagnen/skyscraper-drykorn.jpg';
 import skyscraperGStar from '../assets/kampagnen/skyscraper-g-star.jpg';
 import listTeaserMomox from '../assets/kampagnen/list-teaser-momox.jpg';
 import listTeaserRoeckl from '../assets/kampagnen/list-teaser-roeckl.jpg';
@@ -152,7 +152,7 @@ export const sidebarLists = {
 
 /** Werbemittel: `skyscraper` (250×650) und `list-teaser` (688×58). */
 export const adSlots = {
-  skyscraperStart: { image: skyscraperCewe, alt: 'Mein CEWE FOTOBUCH', offerQuery: 'CEWE' },
+  skyscraperStart: { image: skyscraperDrykorn, alt: 'DRYKORN – People wear tomorrow', offerQuery: 'DRYKORN' },
   skyscraperMode: { image: skyscraperGStar, alt: 'G-STAR: bis zu 25% Rabatt', offerId: 'g-star' },
   listTeasers: {
     zero: { image: listTeaserMomox, alt: 'momox fashion: 15% Rabatt', offerId: 'momox-fashion' },
