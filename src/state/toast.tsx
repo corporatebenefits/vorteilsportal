@@ -55,6 +55,10 @@ export function ToastHost({ children }: { children: ReactNode }) {
             variant={toast.variant ?? 'success'}
             viewport={isDesktop ? 'desktop' : 'mobile'}
             defaultOpen
+            // Die Meldung verschwindet nach einigen Sekunden von selbst (Fehler bleiben etwas länger stehen); das X
+            // schließt sofort. Erfolgs- und Fehlermeldungen haben keinen Rand; das Icon steht oben auf Höhe der ersten Zeile.
+            duration={toast.variant === 'error' ? 8000 : 5000}
+            className={`cb-toast ${(toast.variant ?? 'success') === 'success' || toast.variant === 'error' ? 'cb-toast--plain' : ''}`}
             onOpenChange={(open) => {
               if (!open) remove(toast.id);
             }}

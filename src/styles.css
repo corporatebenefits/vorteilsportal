@@ -610,7 +610,27 @@ span.rounded-t-16.truncate::after {
   left: 0;
   height: 48px;
   border-top-left-radius: 32px;
-  box-shadow: 0 -2px 9px rgba(15, 15, 20, 0.32);
+  /* Weich und rundum gleichmäßig (ohne Versatz, mit etwas Ausdehnung): So liegt der Schatten auch in der Rundung der
+     linken Kartenecke auf dem Reiter. */
+  box-shadow:
+    0 0 14px 2px rgba(15, 15, 20, 0.15),
+    -6px 0 12px 3px rgba(15, 15, 20, 0.16);
   content: '';
   pointer-events: none;
+}
+
+/* Toasts: Erfolgs- und Fehlermeldung ohne Rand; das Icon beginnt oben mit der ersten Zeile (Überschrift). */
+.cb-toast--plain {
+  border: 0 !important;
+  box-shadow: var(--cdx-elevation-overlay, 0 8px 24px rgba(0, 0, 0, 0.16)) !important;
+}
+/* Das Icon liegt in einer inneren Zeile; diese und die äußere richten oben aus. Das Icon (20) wird um 2 px gesenkt,
+   damit es mittig zur ersten Zeile (Zeilenhöhe 24) steht; das Schließen-X ebenso oben. */
+.cb-toast,
+.cb-toast > div,
+.cb-toast > div > div {
+  align-items: flex-start !important;
+}
+.cb-toast svg:first-child {
+  margin-top: 2px;
 }
