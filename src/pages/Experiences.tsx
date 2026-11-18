@@ -194,12 +194,15 @@ function DayPlan({
   onAction,
   tone = 'dark',
   rider = true,
+  inCarousel = false,
 }: {
   city: ExperienceCity;
   onAction: () => void;
   tone?: 'dark' | 'light';
   /** Offer-Special „Redaktionstipp" als Reiter links oben. */
   rider?: boolean;
+  /** Karte in einer Wischreihe: Die Stationen stehen mobil im Raster (2 Spalten) statt in einer eigenen Wischreihe. */
+  inCarousel?: boolean;
 }) {
   const light = tone === 'light';
   return (
@@ -246,18 +249,18 @@ function DayPlan({
       {/* Mobil stehen alle Stationen nebeneinander in einer Wischreihe, die über die Karte hinaus bis an die Ränder des
           Viewports läuft (anfangs bündig mit dem Text, nach rechts angeschnitten). Titel und Text liegen dort auf dem Bild,
           damit sie auch außerhalb der Karte lesbar sind. Ab 760 das Raster. */}
-      <ol className={`m-0 flex list-none gap-space-12 p-0 max-sm:mx-[calc(50%-50vw)] max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:gap-space-16 ${city.day.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-4'}`}>
+      <ol className={`m-0 list-none gap-space-12 p-0 sm:grid sm:gap-space-16 ${inCarousel ? 'grid grid-cols-2' : 'flex max-sm:mx-[calc(50%-50vw)] max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden'} ${city.day.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-4'}`}>
         {city.day.map(([time, title, text], index) => {
           // Liegt für die Abendstation (Bühne) kein eigenes Motiv vor, steht dort ein Bühnenbild.
           const image = experienceImage(`${city.key}-day-${index}`) ?? (index === city.day.length - 1 ? experienceImage('berlin-mus-3') : undefined);
           return (
-            <li key={time} className="flex flex-col gap-space-12 max-sm:w-[240px] max-sm:shrink-0">
+            <li key={time} className={`flex flex-col gap-space-12 ${inCarousel ? '' : 'max-sm:w-[240px] max-sm:shrink-0'}`}>
               <div className={`relative aspect-[4/5] overflow-hidden rounded-24 ${light ? 'bg-neutral-100' : 'bg-glass-white-15'}`}>
                 {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
                 <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong tabular-nums text-text-primary">
                   {time} Uhr
                 </span>
-                <div className="absolute inset-0 flex flex-col justify-end gap-space-4 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_38%,rgba(15,15,20,0)_70%)] p-space-16 text-text-inverse sm:hidden">
+                <div className={`absolute inset-0 flex flex-col justify-end gap-space-4 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_38%,rgba(15,15,20,0)_70%)] p-space-16 text-text-inverse ${inCarousel ? 'hidden' : 'sm:hidden'}`}>
                   <h3 className="m-0 cdx-type-heading-h3 !leading-[20px]">
                     {index + 1}. {title}
                   </h3>
@@ -265,10 +268,10 @@ function DayPlan({
                 </div>
               </div>
               {/* Einfache Aufzählung in der Überschrift („1. …") statt einer Zahl im Kreis. */}
-              <h3 className="m-0 cdx-type-heading-h3 !leading-[20px] max-sm:hidden">
+              <h3 className={`m-0 cdx-type-heading-h3 !leading-[20px] ${inCarousel ? '' : 'max-sm:hidden'}`}>
                 {index + 1}. {title}
               </h3>
-              <p className="m-0 cdx-type-body-medium max-sm:hidden">{text}</p>
+              <p className={`m-0 cdx-type-body-medium ${inCarousel ? 'max-sm:cdx-type-body-small' : 'max-sm:hidden'}`}>{text}</p>
             </li>
           );
         })}
@@ -381,8 +384,13 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
         </p>
       </div>
 
-      {/* 1 · Veranstaltungen: dunkle Bühne, links der Text, rechts drei Plakate (mobil als Wischreihe über den Rand). */}
-      <article className="relative isolate grid gap-space-32 rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48">
+      {/* 1 · Veranstaltungen: dunkle Bühne, links der Text, rechts drei Plakate (mobil als Wischreihe über den Rand).
+          Wie beim Tagesplan sitzt links oben der Reiter „Redaktionstipp" hinter der Karte (Überlappung 27). */}
+      <div className="flex flex-col">
+      <div className="relative z-0 -mb-[27px] self-start">
+        <OfferSpecial level="medium">Redaktionstipp</OfferSpecial>
+      </div>
+      <article className="relative isolate z-[1] grid gap-space-32 rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48">
         <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden rounded-32">
           <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-[rgba(15,15,20,0.35)]" />
@@ -419,6 +427,7 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
           ))}
         </ul>
       </article>
+      </div>
 
       {/* 2 · Restaurants: weiße Karte, links ein großes Bild, rechts Text und die Empfehlungen wie eine kleine Speisekarte. */}
       <article className="grid overflow-hidden rounded-32 bg-bg-surface md:grid-cols-2">
@@ -2178,19 +2187,20 @@ export function Experiences() {
           city={experienceCityChoices[0]!}
           onAction={() => openPlan(experienceCityChoices[0]!.name)}
         />
-        {/* Darunter dieselbe Karte auf weißer Fläche und ohne Reiter für weitere Städte. */}
-        {DAY_PLAN_CITIES.map((name) => {
-          const entry = experienceCityChoices.find((candidate) => candidate.name === name);
-          return entry ? (
-            <DayPlan
-              key={name}
-              tone="light"
-              rider={false}
-              city={entry}
-              onAction={() => openPlan(entry.name)}
-            />
-          ) : null;
-        })}
+        {/* Die weiteren Tagespläne (weiße Karten, ohne Reiter) stehen nebeneinander in einer Wischreihe: wischen oder mit
+            den Pfeil-Knöpfen blättern; die nächste Karte ist rechts angeschnitten zu sehen. */}
+        <div className="-mt-space-32">
+          <CardCarousel title="Weitere Tagespläne" label="Weitere Tagespläne">
+            {DAY_PLAN_CITIES.map((name) => {
+              const entry = experienceCityChoices.find((candidate) => candidate.name === name);
+              return entry ? (
+                <li key={name} className="w-[88%] shrink-0 snap-start [&>div]:h-full [&>div>section]:h-full">
+                  <DayPlan tone="light" rider={false} inCarousel city={entry} onAction={() => openPlan(entry.name)} />
+                </li>
+              ) : null;
+            })}
+          </CardCarousel>
+        </div>
           </>
         ) : (
           // Einstieg nach Art: je Stadt eine Kartenreihe mit den Angeboten dieser Art – ein Klick führt zum Angebot, der
