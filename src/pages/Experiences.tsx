@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Children, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Accordion,
@@ -514,16 +514,24 @@ function ThemeCases({
         </div>
       </article>
 
-      {/* 3 · Hotels: breite Bildkachel mit Text und Button, darunter drei echte Hotel-Angebote als Angebotskarten. */}
+      {/* 3 · Hotels: ohne Bild – Überschrift mit Einleitung und Link, direkt auf dem Seitenhintergrund; darunter drei echte
+          Hotel-Angebote als Angebotskarten. */}
       <article className="flex flex-col gap-space-16">
-        <div className="relative isolate flex min-h-[320px] flex-col justify-end gap-space-16 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:min-h-[360px] md:p-space-48 ">
-          <img src={experienceImage('tw-berlin-hotels') ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-          <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.7)_40%,rgba(15,15,20,0.15)_80%)]" />
-          <h3 className="m-0 max-w-[520px] cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Aufwachen, wo es schön ist</h3>
-          <p className="m-0 max-w-[520px] cdx-type-body-large">Grandhotel, Design-Hotel oder ein Stadtbad von 1902: Häuser, in denen schon die Ankunft zum Erlebnis wird.</p>
-          <Button variant="secondary" theme="dark" size="lg" className="self-start" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onOpen('hotels')}>
-            Hotels entdecken
-          </Button>
+        <div className="flex flex-col gap-space-4">
+          <div className="flex flex-wrap items-center gap-x-space-16 gap-y-space-4">
+            <h3 className="m-0 cdx-type-heading-h2 text-text-primary">Aufwachen, wo es schön ist</h3>
+            <button
+              type="button"
+              onClick={() => onOpen('hotels')}
+              className="inline-flex cursor-pointer items-center gap-space-8 border-0 bg-transparent p-space-0 cdx-type-body-medium text-text-primary hover:underline"
+            >
+              Alle Hotels entdecken
+              <Icon name="arrow-right" size="sm" />
+            </button>
+          </div>
+          <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">
+            Grandhotel, Design-Hotel oder ein Stadtbad von 1902: Häuser, in denen schon die Ankunft zum Erlebnis wird – zu Ihren Mitarbeiterkonditionen.
+          </p>
         </div>
         {/* Darunter echte Hotel-Angebote als Angebotskarten (Bild, Rabatt, Bewertung, Adresse, Preis pro Nacht, Merken) –
             aus verschiedenen Städten; mobil als Wischreihe. Ein Klick öffnet das Angebot. */}
@@ -1248,7 +1256,11 @@ function ThemeList({
  * Kartenreihe als Karussell: horizontal scrollbar (wischen, scrollen) und mit zwei Pfeil-Knöpfen rechts neben dem Titel –
  * je Klick eine Karte weiter; am Anfang bzw. Ende ist der jeweilige Knopf deaktiviert.
  */
-function CardCarousel({ title, label, children }: { title: string; label: string; children: ReactNode }) {
+function CardCarousel({ title, label, children, loop = false }: { title: string; label: string; children: ReactNode; /** Endlos-Reihe: Die Karten wiederholen sich in beide Richtungen. */ loop?: boolean }) {
+  // Endlos-Reihe: Die Karten stehen dreimal hintereinander; die Reihe startet im mittleren Satz und springt beim Scrollen
+  // unbemerkt um genau einen Satz zurück bzw. vor, sobald sie den mittleren Satz verlässt.
+  const sets = loop ? [0, 1, 2] : [0];
+  const items = Children.toArray(children);
   const listRef = useRef<HTMLUListElement>(null);
   const [state, setState] = useState({ scrollable: false, start: true, end: false });
   useLayoutEffect(() => {
@@ -1257,17 +1269,35 @@ function CardCarousel({ title, label, children }: { title: string; label: string
     const update = () =>
       setState({
         scrollable: list.scrollWidth > list.clientWidth + 1,
-        start: list.scrollLeft <= 1,
-        end: list.scrollLeft + list.clientWidth >= list.scrollWidth - 1,
+        start: !loop && list.scrollLeft <= 1,
+        end: !loop && list.scrollLeft + list.clientWidth >= list.scrollWidth - 1,
       });
+    const first = list.firstElementChild as HTMLElement | null;
+    const setWidth = () => (first ? (first.offsetWidth + 16) * (list.children.length / 3) : 0);
+    let timer = 0;
+    const wrap = () => {
+      const width = setWidth();
+      if (!width) return;
+      if (list.scrollLeft < width * 0.5) list.scrollLeft += width;
+      else if (list.scrollLeft > width * 1.5) list.scrollLeft -= width;
+    };
+    if (loop) list.scrollLeft = setWidth();
+    const onScroll = () => {
+      update();
+      if (!loop) return;
+      // Erst nach dem Ausrollen umsetzen, damit das Einrasten nicht gestört wird.
+      window.clearTimeout(timer);
+      timer = window.setTimeout(wrap, 140);
+    };
     update();
-    list.addEventListener('scroll', update, { passive: true });
+    list.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', update);
     return () => {
-      list.removeEventListener('scroll', update);
+      window.clearTimeout(timer);
+      list.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', update);
     };
-  }, []);
+  }, [loop]);
   const move = (direction: 1 | -1) => {
     const list = listRef.current;
     const item = list?.firstElementChild as HTMLElement | null;
@@ -1293,7 +1323,11 @@ function CardCarousel({ title, label, children }: { title: string; label: string
         // Rechts läuft die Reihe über den Seitenrand hinaus bis an den Rand des Viewports (und beim Scrollen darüber).
         className={BLEED_LIST}
       >
-        {children}
+        {loop
+          ? sets.flatMap((set) =>
+              items.map((item, index) => (isValidElement(item) ? cloneElement(item, { key: `${set}-${index}` }) : item)),
+            )
+          : children}
       </ul>
     </div>
   );
@@ -2076,7 +2110,7 @@ export function Experiences() {
             })()}
           </div>
           {/* Weitere Themenwelten als Karten in einer Reihe: horizontal scrollbar (wischen) oder mit den Pfeil-Knöpfen. */}
-          <CardCarousel title="Weitere Themenwelten" label="Weitere Themenwelten">
+          <CardCarousel title="Weitere Themenwelten" label="Weitere Themenwelten" loop>
             {experienceMoreThemes.map(([label, line, count]) => (
               <li key={label} // Breite so, dass rechts immer eine weitere Karte im Anschnitt steht (3,5 bzw. 4,5 Karten sichtbar).
                 className="w-[200px] shrink-0 snap-start sm:w-[232px]">
@@ -2252,7 +2286,7 @@ export function Experiences() {
             </div>
             {/* Wischreihe mit Pfeil-Knöpfen (rechts über der Reihe); sie läuft bis an den Rand des Viewports. */}
             <div className="-mt-space-48">
-              <CardCarousel title="" label="Themen">
+              <CardCarousel title="" label="Themen" loop>
               {START_THEMES.map(([key, title, line, image]) => (
                 <li key={title} className="w-[200px] shrink-0 snap-start sm:w-[232px]">
                   <button
