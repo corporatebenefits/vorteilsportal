@@ -310,7 +310,7 @@ const ENTRIES: Record<EntryKey, { label: string; title: string; text: string; fi
     field: 'Veranstaltungen in',
     tiles: 'Beliebte Shows und Musicals',
     editorial: 'Vorhang auf: die Bühnen-Tipps unserer Redaktion',
-    lead: 'Große Musicals, kleine Varietés und Premieren – Stadt für Stadt ausgewählt und zu Ihren Mitarbeiterkonditionen buchbar.',
+    lead: 'Große Musicals, Konzerte und kleine Varietés aus ganz Deutschland – nach Themen sortiert und zu Ihren Mitarbeiterkonditionen buchbar.',
     category: 'Shows und Musicals',
   },
   restaurants: {
@@ -381,8 +381,43 @@ const START_THEMES: [EntryKey, string, string, string][] = [
   ['shops', 'Einkaufen', 'Kaufhäuser und Concept Stores.', 'tw-berlin-shops'],
   ['shops', 'Märkte', 'Markthallen und Wochenmärkte.', 'mnchen-day-0'],
 ];
-/** Städte, deren Angebote die redaktionellen Reihen der Einstiege zeigen. */
-const ENTRY_CITIES = ['Berlin', 'Hamburg', 'München', 'Düsseldorf'];
+interface WorldOffer {
+  city: ExperienceCity;
+  offer: DetailOffer;
+}
+/** Unterthemen der Themenseiten: Überschrift und Muster, nach dem ein Angebot (Titel und Unterzeile) dazugehört. Was zu
+ *  keinem Muster passt, steht im letzten Unterthema. */
+const WORLD_GROUPS: Record<Exclude<EntryKey, 'ziel'>, { kind: DetailOffer['kind']; groups: [string, RegExp | null][] }> = {
+  events: { kind: 'mus', groups: [['Musicals', /musical|könig der löwen/i], ['Konzerte und Klassik', /konzert|klassik|\boper\b/i], ['Shows, Varieté und Comedy', null]] },
+  restaurants: { kind: 'din', groups: [['Dinner mit Aussicht', /rooftop/i], ['Fine Dining', /chef/i], ['Weinbars', /wein/i], ['Brunch', null]] },
+  hotels: { kind: 'hot', groups: [['Grandhotels', /grandhotel|adlon|atlantic|bayerischer hof|breidenbacher|vier jahreszeiten|steigenberger|fontenay/i], ['Design- und Boutique-Hotels', null]] },
+  sights: { kind: 'sight', groups: [['Museen und Ausstellungen', /museum|galerie|sammlung|wunderland|gewölbe|welt/i], ['Touren und Schifffahrten', /führung|fahrt|tour/i], ['Wahrzeichen und Aussichten', null]] },
+  shops: { kind: 'shop', groups: [['Kaufhäuser', /kaufhaus|kadewe|alsterhaus|oberpollinger|dallmayr/i], ['Passagen, Höfe und Märkte', null]] },
+};
+const WORLD_CITIES = ['Berlin', 'Hamburg', 'München', 'Düsseldorf', 'Frankfurt', 'Stuttgart', 'Dresden'];
+/** Angebote einer Themenseite aus allen Städten, nach Unterthemen gruppiert (Städte reihum gemischt). */
+function worldGroups(entry: EntryKey): [string, WorldOffer[]][] {
+  if (entry === 'ziel') return [];
+  const { kind, groups } = WORLD_GROUPS[entry];
+  const all: WorldOffer[] = [];
+  for (let index = 0; index < 4; index += 1) {
+    for (const name of WORLD_CITIES) {
+      const city = experienceCityChoices.find((candidate) => candidate.name === name);
+      // Restaurants, Hotels und Läden haben nur in einigen Städten eigene Einträge; die übrigen wiederholen sie nur.
+      if (!city || (kind !== 'mus' && kind !== 'sight' && !['Berlin', 'Hamburg', 'München', 'Düsseldorf'].includes(name))) continue;
+      const offer = resolveOffer(city, `${city.key}-${kind === 'mus' ? 'mus' : kind === 'din' ? 'din' : kind === 'hot' ? 'hot' : kind === 'shop' ? 'shop' : 'sight'}-${index}`);
+      if (offer) all.push({ city, offer });
+    }
+  }
+  const rest = new Set(all);
+  return groups
+    .map(([head, pattern]): [string, WorldOffer[]] => {
+      const list = [...rest].filter(({ offer }) => !pattern || pattern.test(`${offer.title} ${offer.sub}`));
+      list.forEach((item) => rest.delete(item));
+      return [head, list];
+    })
+    .filter(([, list]) => list.length > 0);
+}
 
 /** Maske für Wischreihen: Die letzten 120 px vor dem rechten Rand blenden weich aus. */
 const FADE_RIGHT = 'linear-gradient(to right, #000 calc(100% - 120px), transparent 100%)';
@@ -1565,19 +1600,21 @@ export function Experiences() {
             href: `${paths.world('experience')}?stadt=${encodeURIComponent(candidate.name)}`,
             run: () => pick(candidate.name),
           }))
-      : (
-          {
-            events: ['berlin-mus-0', 'hamburg-mus-0', 'mnchen-mus-0', 'dsseldorf-mus-0', 'berlin-mus-1'],
-            restaurants: ['berlin-din-0', 'hamburg-din-1', 'mnchen-din-2', 'dsseldorf-din-3'],
-            hotels: ['berlin-hot-0', 'hamburg-hot-0', 'mnchen-hot-0', 'berlin-hot-2'],
-            sights: ['berlin-sight-1', 'hamburg-sight-3', 'mnchen-sight-1', 'dsseldorf-sight-0'],
-            shops: ['berlin-shop-0', 'hamburg-shop-0', 'mnchen-shop-0', 'dsseldorf-shop-0'],
-          } as const
-        )[entry].flatMap((id) => {
-          const target = experienceCityChoices.find((candidate) => id.startsWith(`${candidate.key}-`));
-          const offer = target ? resolveOffer(target, id) : null;
-          return target && offer ? [offerTile(target, id, offer.title)] : [];
-        });
+      : // Themenseite: viele Angebote der Art aus allen Städten als Kacheln (bis zu zwölf), reihum aus den Unterthemen.
+        (() => {
+          const groups = worldGroups(entry).map(([, list]) => list);
+          const mixed: WorldOffer[] = [];
+          for (let index = 0; mixed.length < 12 && groups.some((list) => list[index]); index += 1) {
+            for (const list of groups) if (list[index] && mixed.length < 12) mixed.push(list[index]!);
+          }
+          return mixed.map(({ city: target, offer }) => offerTile(target, offer.id, offer.title));
+        })();
+  // Städte einer Themenseite: nur die, in denen es Angebote dieses Themas gibt, mit deren Anzahl.
+  const worldCities = (() => {
+    const counts = new Map<ExperienceCity, number>();
+    for (const [, list] of worldGroups(entry)) for (const { city: target } of list) counts.set(target, (counts.get(target) ?? 0) + 1);
+    return [...counts].map(([target, count]) => ({ target, count }));
+  })();
   const detail = selected ? resolveOffer(selected, params.get('angebot')) : null;
   if (selected && detail) {
     return (
@@ -2351,86 +2388,36 @@ export function Experiences() {
         </div>
           </>
         ) : (
-          // Einstieg nach Art: je Stadt eine Kartenreihe mit den Angeboten dieser Art – ein Klick führt zum Angebot, der
-          // Link im Kopf zur Stadt mit gesetzter Kategorie.
-          ENTRY_CITIES.map((name) => {
-            const target = experienceCityChoices.find((candidate) => candidate.name === name);
-            if (!target) return null;
-            const head =
-              entry === 'events'
-                ? `Bühne frei in ${target.name}`
-                : entry === 'restaurants'
-                  ? `Hier isst ${target.name} am besten`
-                  : entry === 'hotels'
-                    ? `Übernachten in ${target.name}`
-                    : entry === 'sights'
-                      ? `Was Sie in ${target.name} gesehen haben sollten`
-                      : `Hier kauft ${target.name} am liebsten ein`;
-            return (
-              <section key={`${entry}-${name}`} aria-label={head} className="relative flex flex-col gap-space-16">
-                <div className="relative z-10 flex flex-wrap items-center gap-x-space-16 gap-y-space-4">
-                  <h3 className="m-0 cdx-type-heading-h2 text-text-primary">{head}</h3>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      pick(target.name);
-                      window.scrollTo({ top: 0 });
-                    }}
-                    className="inline-flex cursor-pointer items-center gap-space-8 border-0 bg-transparent p-space-0 cdx-type-body-medium text-text-primary hover:underline"
-                  >
-                    Alles in {target.name} ansehen
-                    <Icon name="arrow-right" size="sm" />
-                  </button>
-                </div>
-                <Grid>
-                  {entry === 'events'
-                    ? target.musicals.map(([title, sub, meta, price, deal], index) => {
-                        const id = `${target.key}-mus-${index}`;
-                        return (
-                          <li key={id}>
-                            <ExperienceCard id={id} image={planImage(target, id)} deal={deal} metaIcon="calendar/outline" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
-                          </li>
-                        );
-                      })
-                    : entry === 'restaurants'
-                      ? experienceDinner.map(([title, sub, price, deal], index) => {
-                          const id = `${target.key}-din-${index}`;
-                          return (
-                            <li key={id}>
-                              <ExperienceCard id={id} image={planImage(target, id)} deal={deal} metaIcon="location-pin/outline" meta={target.districts[index]!} title={title} sub={sub} price={price} priceNote="p. P." saved={Boolean(saved[id])} onToggle={toggle} />
-                            </li>
-                          );
-                        })
-                      : entry === 'sights'
-                        ? target.sights.map(([title, meta, sub, price, deal], index) => {
-                            const id = `${target.key}-sight-${index}`;
-                            return (
-                              <li key={id}>
-                                <ExperienceCard id={id} image={planImage(target, id)} deal={deal} metaIcon="alarm" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
-                              </li>
-                            );
-                          })
-                        : entry === 'shops'
-                          ? (experienceCityShops[target.key] ?? experienceShops).map(([title, sub, deal, place]: [string, string, string, string?], index) => {
-                              const id = `${target.key}-shop-${index}`;
-                              return (
-                                <li key={id}>
-                                  <ExperienceCard id={id} image={cardImage(id) ?? experienceImage(`stadt-${target.key}`)} deal={deal} metaIcon="location-pin/outline" meta={place ?? target.districts[(index + 1) % 4]!} title={title} sub={sub} saved={Boolean(saved[id])} onToggle={toggle} />
-                                </li>
-                              );
-                            })
-                      : (experienceCityHotels[target.key] ?? experienceHotels).map(([title, sub, rating, price, deal, district, address], index) => {
-                          const id = `${target.key}-hot-${index}`;
-                          return (
-                            <li key={id}>
-                              <ExperienceCard id={id} image={cardImage(id) ?? experienceImage(`stadt-${target.key}`)} deal={deal} metaIcon="location-pin/outline" meta={address ?? district ?? target.districts[index]!} title={title} sub={sub} price={price} priceNote="pro Nacht" rating={rating} saved={Boolean(saved[id])} onToggle={toggle} />
-                            </li>
-                          );
-                        })}
-                </Grid>
-              </section>
-            );
-          })
+          // Themenseite ohne Stadtfilter: Die Angebote dieser Art aus allen Städten stehen nach Unterthemen gruppiert
+          // (z. B. Musicals, Shows und Varieté, Konzerte) – je Unterthema eine Kartenreihe; die Stadt steht an jeder Karte.
+          worldGroups(entry).map(([head, list]) => (
+            <section key={`${entry}-${head}`} aria-label={head} className="relative flex flex-col gap-space-16">
+              <div className="relative z-10 flex flex-wrap items-baseline gap-x-space-16 gap-y-space-4">
+                <h3 className="m-0 cdx-type-heading-h2 text-text-primary">{head}</h3>
+                <span className="cdx-type-body-medium tabular-nums text-text-secondary">{list.length} Angebote</span>
+              </div>
+              <Grid>
+                {list.map(({ city: target, offer }) => (
+                  <li key={offer.id}>
+                    <ExperienceCard
+                      id={offer.id}
+                      image={planImage(target, offer.id)}
+                      deal={offer.deal}
+                      metaIcon={offer.kind === 'mus' ? 'calendar/outline' : 'location-pin/outline'}
+                      meta={offer.kind === 'mus' ? `${target.name} · ${offer.meta}` : offer.kind === 'hot' ? offer.meta : `${offer.meta} · ${target.name}`}
+                      title={offer.title}
+                      sub={offer.sub}
+                      {...(offer.price ? { price: offer.price } : {})}
+                      {...(offer.priceNote ? { priceNote: offer.priceNote } : {})}
+                      {...(offer.rating ? { rating: offer.rating } : {})}
+                      saved={Boolean(saved[offer.id])}
+                      onToggle={toggle}
+                    />
+                  </li>
+                ))}
+              </Grid>
+            </section>
+          ))
         )}
         </section>
         {entry === 'ziel' ? (
@@ -2448,28 +2435,34 @@ export function Experiences() {
           />
         ) : null}
         <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16">
+          {/* Auf dem Start alle Städte; auf einer Themenseite nur die Städte, in denen es Angebote dieses Themas gibt – mit
+              der Zahl dieser Angebote. Städte ohne Angebot erscheinen nicht. */}
           <div className="flex flex-col gap-space-4">
             <h2 id="exp-staedte" className="m-0 cdx-type-heading-h2 text-text-primary">
-              Alle Städte
+              {entry === 'ziel' ? 'Alle Städte' : `${ENTRIES[entry].label} in diesen Städten`}
             </h2>
             <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">
-              Erlebnisse gibt es in allen 16 Landeshauptstädten und in Frankfurt. Nach der Wahl sehen Sie die Angebote vor Ort.
+              {entry === 'ziel'
+                ? 'Erlebnisse gibt es in allen 16 Landeshauptstädten und in Frankfurt. Nach der Wahl sehen Sie die Angebote vor Ort.'
+                : `Angebote aus „${ENTRIES[entry].label}" gibt es aktuell in ${worldCities.length} Städten. Wählen Sie eine Stadt, um nur die Angebote dort zu sehen.`}
             </p>
           </div>
           <ul className="m-0 grid list-none grid-cols-2 gap-space-12 p-0 sm:grid-cols-3 lg:grid-cols-4">
-            {experienceCityChoices.map((entry) => (
-              <li key={entry.name}>
+            {(entry === 'ziel' ? experienceCityChoices.map((target) => ({ target, count: target.total })) : worldCities).map(({ target, count }) => (
+              <li key={target.name}>
                 <button
                   type="button"
                   onClick={() => {
-                    pick(entry.name);
+                    pick(target.name);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   className="group flex h-full w-full cursor-pointer items-center justify-between gap-space-8 rounded-24 border-0 bg-bg-surface p-space-16 text-left hover:shadow-elevation-overlay"
                 >
                   <span className="flex min-w-0 flex-col gap-space-4">
-                    <span className="cdx-type-heading-h3 text-text-primary">{entry.name}</span>
-                    <span className="cdx-type-body-small text-text-secondary">{entry.total} Angebote</span>
+                    <span className="cdx-type-heading-h3 text-text-primary">{target.name}</span>
+                    <span className="cdx-type-body-small text-text-secondary">
+                      {count} {count === 1 ? 'Angebot' : 'Angebote'}
+                    </span>
                   </span>
                   <Icon name="arrow-right" size="md" className="shrink-0 text-text-primary" />
                 </button>
