@@ -497,3 +497,10 @@ header [data-home-logo][data-appendix-layout='beside']::after {
 [data-mega-menu] .cb-thin-scroll::-webkit-scrollbar-thumb {
   background: var(--cdx-color-neutral-200);
 }
+
+/* Premium-Deal: Der Reiter (Offer-Special) überlappt die Karte bei `PremiumBanner` um 30 px, bei den Fullsize-/Bigsize-
+   Bannern um 27 px – dadurch saß „Premium-Deal" 3 px näher an der Karte als „Neu". Hier auf 27 px angeglichen (sichtbar
+   29 px), damit Text und Laufzeit denselben Abstand zur Karte haben wie bei den anderen Reitern. */
+div:has(+ .cb-premium-deal) {
+  margin-bottom: -27px !important;
+}

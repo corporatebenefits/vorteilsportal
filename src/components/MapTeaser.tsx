@@ -1,33 +1,59 @@
 import { Button, Icon } from '@cb/ui';
-import mapIllustration from '../assets/maps/karte-illustration.png';
+
+/** Standort-Pin der Illustration (Tropfenform mit Punkt), Spitze auf (x, y). */
+function Pin({ x, y, scale = 1, fill, dot }: { x: number; y: number; scale?: number; fill: string; dot: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d="M0 0C-9-11-14-17-14-25a14 14 0 0128 0c0 8-5 14-14 25z" fill={fill} />
+      <circle cx="0" cy="-25" r="5" fill={dot} />
+    </g>
+  );
+}
 
 /**
- * Karten-Teaser ganz oben in der Sidenav: illustrierte Karte mit Standort-Pins als Fläche, links oben die Zahl der
- * Angebote in der Nähe, unten der Knopf zur Karte. Ersetzt die Kartenvorschau der Bibliothek (`sidebar/karten-vorschau`)
- * durch das illustrative Motiv; die ganze Fläche führt zur Karte.
+ * Karten-Teaser ganz oben in der Sidenav, in den Farben des CI: helle Fläche in Light Sky, darauf eine gezeichnete
+ * Karte (Straßen in Weiß, Fluss in einem dunkleren Blau) mit Standort-Pins in Jet Black – der Pin „in Ihrer Nähe" ist
+ * in Gold-Beige hervorgehoben und trägt einen Ring. Darunter Zahl der Angebote, ein Satz zur Karte und der Button.
+ * Ersetzt das fotorealistische Kartenmotiv; es gibt kein Bild, nur die Illustration (skaliert verlustfrei).
  */
 export function MapTeaser({ count, onOpenMap }: { count: number; onOpenMap: () => void }) {
+  const ink = 'var(--cdx-color-brand-jet-black-300)';
+  const gold = 'var(--cdx-color-brand-gold-beige-400)';
   return (
-    <section aria-label="Angebote in Ihrer Nähe" className="relative isolate flex h-[248px] flex-col overflow-hidden rounded-24 bg-neutral-800 text-text-inverse">
-      <img src={mapIllustration} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[center_78%]" />
-      {/* Abdunklung hinter dem Text, damit er über Karte und Pins lesbar bleibt. */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[45%] bg-gradient-to-b from-neutral-800 from-55% to-transparent" />
-      {/* Eine Schriftgröße für den ganzen Satz; die Zahl der Angebote ist in Light Sky hervorgehoben. */}
-      <p className="m-0 p-space-16 cdx-type-heading-h3 !text-[18px] !leading-[24px]">
-        Entdecken Sie <span className="tabular-nums text-brand-light-sky-300">{count}</span>
-        <br />
-        Angebote in Ihrer Nähe
-      </p>
-      <div className="mt-auto p-space-12">
-        {/* Secondary-Button (Outline, dunkle Schrift) – auf der Karte mit weißer Fläche hinterlegt, damit er über Straßen
-            und Pins lesbar bleibt; beim Überfahren die Hover-Fläche der Variante. */}
-        <Button
-          variant="secondary"
-          size="md"
-          className="w-full !bg-bg-surface hover:!bg-action-secondary-hover"
-          iconRight={<Icon name="arrow-right" size="md" />}
-          onClick={onOpenMap}
-        >
+    <section aria-labelledby="karten-teaser-titel" className="flex flex-col overflow-hidden rounded-24 bg-brand-light-sky-300 text-text-primary">
+      <svg aria-hidden="true" viewBox="0 0 308 132" preserveAspectRatio="xMidYMid slice" className="block h-[132px] w-full">
+        {/* Fluss */}
+        <path d="M-10 104C40 84 70 118 118 100s70-58 120-52 60 30 90 22" fill="none" stroke="var(--cdx-color-brand-light-sky-400, #9dc0dd)" strokeWidth="18" strokeLinecap="round" opacity="0.7" />
+        {/* Straßen */}
+        <g fill="none" stroke="#fff" strokeLinecap="round" opacity="0.75">
+          <path d="M-10 34h110l46 30h172" strokeWidth="7" />
+          <path d="M52-10v62l-40 90" strokeWidth="7" />
+          <path d="M196-10l-24 70 30 82" strokeWidth="7" />
+          <path d="M100 34l-18 108" strokeWidth="4" />
+          <path d="M146 64l110-74" strokeWidth="4" />
+          <path d="M240 64v78" strokeWidth="4" />
+          <path d="M-10 70h44" strokeWidth="4" />
+          <path d="M270 20h48" strokeWidth="4" />
+        </g>
+        {/* Angebote in der Umgebung */}
+        <Pin x={62} y={62} scale={0.7} fill={ink} dot="#fff" />
+        <Pin x={236} y={44} scale={0.7} fill={ink} dot="#fff" />
+        <Pin x={270} y={112} scale={0.6} fill={ink} dot="#fff" />
+        <Pin x={112} y={122} scale={0.6} fill={ink} dot="#fff" />
+        {/* Ihr Standort: Ring auf der Karte, darüber der hervorgehobene Pin */}
+        <ellipse cx="160" cy="88" rx="26" ry="9" fill={ink} opacity="0.12" />
+        <ellipse cx="160" cy="88" rx="13" ry="4.5" fill={ink} opacity="0.2" />
+        <Pin x={160} y={88} scale={1.25} fill={gold} dot={ink} />
+      </svg>
+      <div className="flex flex-col gap-space-12 p-space-16 pt-space-12">
+        <div className="flex flex-col gap-space-4">
+          {/* Die Zahl steht groß vor dem Satz – sie ist das Argument, die Karte zu öffnen. */}
+          <p id="karten-teaser-titel" className="m-0 cdx-type-heading-h2 text-balance">
+            <span className="tabular-nums">{count}</span> Angebote in Ihrer Nähe
+          </p>
+          <p className="m-0 cdx-type-body-medium">Restaurants, Läden und Freizeit gleich um die Ecke – auf der Karte sehen Sie, was am nächsten liegt.</p>
+        </div>
+        <Button variant="primary" size="md" className="w-full justify-center" iconRight={<Icon name="arrow-right" size="md" />} onClick={onOpenMap}>
           Karte öffnen
         </Button>
       </div>

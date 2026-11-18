@@ -287,13 +287,6 @@
     "source": "–"
   },
   {
-    "file": "maps/karte-illustration.png",
-    "title": "Illustrierte Karte mit Standort-Pins (Karten-Teaser der Sidenav)",
-    "author": "vom Auftraggeber bereitgestellt",
-    "license": "Projekt-Asset",
-    "source": "Bildvorlage aus dem Chat, 16.11.2026"
-  },
-  {
     "file": "experiences/*.webp",
     "title": "Stadt- und Angebotsbilder Berlin aus dem Prototyp „cb Experiences“",
     "author": "Prototyp cb Experiences (vom Auftraggeber bereitgestellt)",
