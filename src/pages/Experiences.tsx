@@ -441,7 +441,7 @@ function ThemeCases({
       <div className="relative z-0 -mb-[27px] self-start" style={{ clipPath: 'path("M0 0H600V29.5H32A32 32 0 0 0 0.5 61V0Z")' }}>
         <OfferSpecial level="medium">Redaktionstipp</OfferSpecial>
       </div>
-      <article className="relative z-[1] grid gap-space-32 rounded-32 border border-solid border-neutral-0 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48">
+      <article className="relative z-[1] grid gap-space-32 rounded-32 border-[3px] border-solid border-neutral-0 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48">
         <div className="flex flex-col gap-space-24">
           <div className="flex flex-col gap-space-16">
             <h3 className="m-0 cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Abende, die Applaus verdienen</h3>
