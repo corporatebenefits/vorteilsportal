@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Button } from '@cb/ui';
-import ciBackground from '../assets/hero/buehne-start.jpg';
 import { readJson, writeJson } from '../lib/storage';
 import { useAuth } from '../state/auth';
 import { useToast } from '../state/toast';
@@ -10,6 +9,11 @@ import { useToast } from '../state/toast';
  * auf „Newsletter abonnieren" meldet direkt an (an die E-Mail-Adresse des Kontos); danach zeigt der Teaser die
  * Bestätigung und der Button wechselt zu „Newsletter abbestellen" (Secondary). Der Stand bleibt im Browser gespeichert.
  */
+/** Feine Bildkörnung wie im CI-Hintergrundbild (dieselbe wie im Karten-Teaser). */
+const GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0 0.1  0 0 0 0.55 0"/></filter><rect width="160" height="160" filter="url(#n)"/></svg>',
+)}")`;
+
 export function NewsletterTeaser() {
   const toast = useToast();
   const { user } = useAuth();
@@ -24,21 +28,40 @@ export function NewsletterTeaser() {
         : { variant: 'info', description: 'Sie haben den Newsletter abbestellt.' },
     );
   };
+  const ink = 'var(--cdx-color-brand-jet-black-300)';
   return (
-    // Werblicher Teaser auf dem CI-Hintergrundbild: illustratives Brief-Motiv (kein Icon-Button), Headline in Light Sky,
-    // weißer Text, Button im dunklen Theme.
-    <section aria-labelledby="newsletter-titel" className="relative isolate flex flex-col gap-space-16 overflow-hidden rounded-24 bg-brand-jet-black-300 p-space-20 text-text-inverse">
-      <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgba(15,15,20,0.35)]" />
-      {/* Illustration, mehrfarbig: Briefumschlag in Weiß, Funken (Plus-Zeichen und Punkt) in Gold (`brand/gold-beige/400`). */}
-      <svg aria-hidden="true" width="88" height="72" viewBox="0 0 88 72" fill="none" className="text-neutral-0">
-        <rect x="6" y="18" width="62" height="44" rx="8" stroke="currentColor" strokeWidth="3" />
-        <path d="M8 24l25.5 19a6 6 0 007 0L66 24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M8 58l19-16M66 58L47 42" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-        <path d="M76 4v12M70 10h12" stroke="var(--cdx-color-brand-gold-beige-400)" strokeWidth="3" strokeLinecap="round" />
-        <path d="M82 26v6M79 29h6" stroke="var(--cdx-color-brand-gold-beige-400)" strokeWidth="2.5" strokeLinecap="round" />
-        <circle cx="62" cy="8" r="2" fill="var(--cdx-color-brand-gold-beige-400)" />
+    // Aufbau wie der Karten-Teaser darüber, in einer zweiten CI-Farbe: Fläche in Gold-Beige mit feiner Körnung, oben eine
+    // gezeichnete Illustration (Umschlag in Jet Black, daraus ein Brief mit Prozentzeichen, Papierflieger auf gestrichelter
+    // Bahn, Funken in Weiß), darunter Überschrift, Text und Button.
+    <section aria-labelledby="newsletter-titel" className="relative isolate flex flex-col overflow-hidden rounded-24 bg-brand-gold-beige-300 text-text-primary">
+      <svg aria-hidden="true" viewBox="0 0 308 132" preserveAspectRatio="xMidYMid slice" className="block h-[132px] w-full">
+        {/* Flugbahn und Papierflieger */}
+        <path d="M-10 96C40 60 70 112 104 84" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 9" opacity="0.9" />
+        <path d="M204 60c26-34 60-30 80-54" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 9" opacity="0.9" />
+        <path d="M262 4l42 6-24 30-4-16z" fill={ink} />
+        <path d="M276 24l28-14" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+        {/* Umschlag mit Brief */}
+        <rect x="106" y="52" width="96" height="66" rx="8" fill={ink} />
+        <g transform="rotate(-6 154 56)">
+          <rect x="120" y="22" width="68" height="64" rx="6" fill="#fff" />
+          <text x="154" y="62" textAnchor="middle" fontFamily="Montserrat, sans-serif" fontWeight="800" fontSize="30" fill={ink}>
+            %
+          </text>
+        </g>
+        <path d="M106 74l48 30 48-30v36a8 8 0 01-8 8h-80a8 8 0 01-8-8z" fill={ink} />
+        <path d="M107 75l47 29 47-29" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.35" />
+        {/* Funken */}
+        <g stroke="#fff" strokeWidth="3" strokeLinecap="round">
+          <path d="M60 30v14M53 37h14" />
+          <path d="M236 92v10M231 97h10" />
+          <path d="M84 110v8M80 114h8" />
+        </g>
+        <circle cx="226" cy="40" r="3" fill="#fff" />
+        <circle cx="36" cy="64" r="2.5" fill="#fff" />
       </svg>
+      {/* Körnung über der ganzen Fläche; Text und Button liegen darüber. */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40 mix-blend-multiply" style={{ backgroundImage: GRAIN }} />
+      <div className="relative flex flex-col gap-space-12 p-space-16 pt-space-12">
       {/* Beide Zustände liegen im selben Rasterfeld übereinander; der nicht aktive ist unsichtbar, hält aber die Höhe.
           So ist der Teaser vor und nach dem Abonnieren gleich hoch und die Seite springt nicht. */}
       <div className="grid">
@@ -46,9 +69,9 @@ export function NewsletterTeaser() {
           <div
             key={String(state)}
             {...(state === subscribed ? { role: 'status' as const } : { 'aria-hidden': true })}
-            className={`col-start-1 row-start-1 flex flex-col gap-space-8 ${state === subscribed ? '' : 'invisible'}`}
+            className={`col-start-1 row-start-1 flex flex-col gap-space-4 ${state === subscribed ? '' : 'invisible'}`}
           >
-            <p {...(state === subscribed ? { id: 'newsletter-titel' } : {})} className="m-0 cdx-type-heading-h2 text-balance text-brand-light-sky-300">
+            <p {...(state === subscribed ? { id: 'newsletter-titel' } : {})} className="m-0 cdx-type-heading-h2 text-balance">
               {state ? 'Sie sind dabei!' : 'Die besten Deals zuerst für Sie'}
             </p>
             <p className="m-0 cdx-type-body-medium">
@@ -59,9 +82,10 @@ export function NewsletterTeaser() {
           </div>
         ))}
       </div>
-      <Button variant={subscribed ? 'secondary' : 'primary'} theme="dark" size="md" className="w-full justify-center" aria-pressed={subscribed} onClick={toggle}>
+      <Button variant={subscribed ? 'secondary' : 'primary'} size="md" className="w-full justify-center" aria-pressed={subscribed} onClick={toggle}>
         {subscribed ? 'Newsletter abbestellen' : 'Jetzt Newsletter abonnieren'}
       </Button>
+      </div>
     </section>
   );
 }
