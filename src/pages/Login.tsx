@@ -191,14 +191,17 @@ const TEXTS = {
     noAccount: 'Noch kein Account?',
     registerHint: 'Beim ersten Besuch ist eine einmalige Registrierung erforderlich – sie dauert nur eine Minute.',
     register: 'Hier registrieren',
-    benefitsTitle: 'Ihre Vorteile',
-    benefitsLead: 'Exklusive Mitarbeiterangebote starker Marken – an einem Ort.',
+    benefitsTitle: 'Ihre Vorteile mit corporate benefits',
+    // Linke Seite: corporate benefits allgemein – was die Plattform ist, was Mitarbeitende bekommen und was sie erwartet.
+    benefitsLead:
+      'Die Plattform für Mitarbeiterangebote: Über Ihr Unternehmen erhalten Sie dauerhaft Sonderkonditionen bei starken Marken.',
     benefits: [
-      { title: 'Über 1.500 Marken', text: 'Exklusive Nachlässe in allen Kategorien – von Mode bis Reisen.' },
-      { title: 'Kostenlos für Mitarbeitende', text: 'Keine Gebühren, keine Verpflichtungen – Ihr Unternehmen stellt das Portal bereit.' },
-      { title: 'Sicher und datensparsam', text: 'Ihre Daten dienen nur dem Zugang zur Plattform.' },
+      { title: 'Exklusive Rabatte bei über 1.500 Marken', text: 'Mode, Technik, Reisen, Tickets – zu Konditionen, die es im Handel nicht gibt.' },
+      { title: 'Für Sie kostenlos', text: 'Keine Gebühren, keine Verpflichtungen – eine Zusatzleistung Ihres Arbeitgebers.' },
+      { title: 'Laufend neue Angebote', text: 'Jede Woche neue Angebote, Specials und Aktionen.' },
+      { title: 'Sicher und datensparsam', text: 'Ihre Daten dienen nur dem Zugang und gehen nicht an die Marken.' },
     ],
-    brandsTitle: 'Eine Auswahl einer Vielzahl teilnehmender Marken',
+    brandsTitle: 'Diese und viele weitere Marken',
     legal: ['Kontakt', 'Impressum', 'Datenschutz', 'Barrierefreiheit'],
     language: 'Sprache',
   },
@@ -214,14 +217,16 @@ const TEXTS = {
     noAccount: 'No account yet?',
     registerHint: 'Your first visit requires a one-time registration – it only takes a minute.',
     register: 'Register here',
-    benefitsTitle: 'Your benefits',
-    benefitsLead: 'Exclusive employee offers from strong brands – all in one place.',
+    benefitsTitle: 'Your benefits with corporate benefits',
+    benefitsLead:
+      'The platform for employee offers: through your company you get lasting special conditions from strong brands.',
     benefits: [
-      { title: 'More than 1,500 brands', text: 'Exclusive discounts in every category – from fashion to travel.' },
-      { title: 'Free for employees', text: 'No fees, no obligations – your company provides the portal.' },
-      { title: 'Secure and privacy-friendly', text: 'Your data is only used to access the platform.' },
+      { title: 'Exclusive discounts from 1,500+ brands', text: 'Fashion, tech, travel, tickets – at conditions not available in retail.' },
+      { title: 'Free for you', text: 'No fees, no obligations – an additional benefit from your employer.' },
+      { title: 'New offers all the time', text: 'New offers, specials and campaigns every week.' },
+      { title: 'Secure and privacy-friendly', text: 'Your data is only used for access and is not passed on to the brands.' },
     ],
-    brandsTitle: 'A selection of our many participating brands',
+    brandsTitle: 'These and many more brands',
     legal: ['Contact', 'Legal notice', 'Privacy', 'Accessibility'],
     language: 'Language',
   },
@@ -321,7 +326,7 @@ export function Login() {
           {helpButton('dark')}
           {languageSwitch('dark')}
         </div>
-        <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-40 px-space-24 py-space-40 sm:justify-center sm:gap-space-12 sm:py-space-16">
+        <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-40 px-space-24 py-space-40 sm:justify-start sm:gap-space-12 sm:pb-space-16 sm:pt-[104px]">
           {/* Mobil steht der Sprachwechsel als eigene Zeile oben rechts auf der Bühne (neben dem 240 breiten Logo ist
               kein Platz); ab 760 px rechts oben auf der hellen Fläche. */}
           <div className="-mb-space-24 flex items-center justify-end gap-space-8 sm:hidden">
@@ -413,7 +418,7 @@ export function Login() {
           <Logo design="dark" height={40} />
         </div>
         <div
-          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 sm:justify-start sm:pb-space-24 lg:px-space-48"
+          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 sm:justify-start sm:gap-space-24 sm:pb-space-16 lg:px-space-48"
           style={headlineTop === null ? undefined : { ['--cb-headline-top' as string]: `${headlineTop}px` }}
         >
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
@@ -421,7 +426,7 @@ export function Login() {
             <TrustBar
               light
               className="mx-0 sm:grid-cols-1"
-              items={loginBenefits.items.map((item, index) => ({ ...item, ...t.benefits[index], icon: (
+              items={t.benefits.map((item, index) => ({ id: loginBenefits.items[index]?.id ?? `vorteil-${index}`, ...item, icon: (
                   // Aufzählungszeichen „+" als Schriftzeichen (heading/h2); im Icon-Set von @cb/ui gibt es kein Plus.
                   <span className="cdx-type-heading-h2 text-text-primary">+</span>
                 ),
