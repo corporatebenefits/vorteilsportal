@@ -280,7 +280,7 @@ function DayPlan({
       </ol>
       {/* Mobil in der Wischreihe: Die angeschnittene Station blendet am rechten Kartenrand weich nach Weiß aus. */}
       {inCarousel ? (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-y-space-0 -right-space-24 w-[72px] rounded-r-32 bg-gradient-to-l from-bg-surface to-transparent sm:hidden" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-space-0 -right-space-24 w-[128px] bg-[linear-gradient(to_left,#fff_0%,rgba(255,255,255,0.85)_18%,rgba(255,255,255,0.5)_48%,rgba(255,255,255,0.15)_78%,rgba(255,255,255,0)_100%)] sm:hidden" />
       ) : null}
       </div>
     </section>
