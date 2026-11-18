@@ -538,7 +538,7 @@ export function CategoryBar({
         <div
           // Verlängerung der Navigation: weiße Fläche über die ganze Breite, bündig unter der Kategorie-Zeile, ohne eigene
           // Karte (kein Radius, kein Rahmen) – nur unten ein Schatten.
-          className={`absolute inset-x-0 top-full z-overlay border-0 border-t border-solid border-neutral-100 bg-bg-surface shadow-[0_28px_32px_-20px_rgba(15,15,20,0.28)] ${PAGE_CONTAINER}`}
+          className={`cb-mega absolute inset-x-0 top-full z-overlay border-0 border-t border-solid border-neutral-100 bg-bg-surface shadow-[0_28px_32px_-20px_rgba(15,15,20,0.28)] ${PAGE_CONTAINER}`}
         >
           <div
             data-category-flyout
@@ -650,7 +650,7 @@ export function CategoryBar({
         <div
           // Verlängerung der Navigation: weiße Fläche über die ganze Breite, bündig unter der Kategorie-Zeile, ohne eigene
           // Karte (kein Radius, kein Rahmen) – nur unten ein Schatten.
-          className={`absolute inset-x-0 top-full z-overlay border-0 border-t border-solid border-neutral-100 bg-bg-surface shadow-[0_28px_32px_-20px_rgba(15,15,20,0.28)] ${PAGE_CONTAINER}`}
+          className={`cb-mega absolute inset-x-0 top-full z-overlay border-0 border-t border-solid border-neutral-100 bg-bg-surface shadow-[0_28px_32px_-20px_rgba(15,15,20,0.28)] ${PAGE_CONTAINER}`}
         >
           <div
             id={menuId}

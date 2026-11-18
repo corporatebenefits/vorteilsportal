@@ -1031,7 +1031,7 @@ function ExperienceDetail({
     <Sidenav
       role="region"
       aria-label="Angebot nutzen"
-      className="w-full md:w-full lg:sticky lg:top-[96px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&>div:last-of-type]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] [&_hr]:hidden"
+      className="w-full md:w-full lg:sticky lg:top-[96px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&>div:last-of-type]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] [&_hr]:hidden max-sm:-mx-space-16 max-sm:!w-[calc(100%+32px)] max-sm:!max-w-none max-sm:[&>div:last-of-type]:!rounded-24"
       offerSpecial={<OfferSpecial level="medium">{offer.deal} Mitarbeitervorteil</OfferSpecial>}
     >
       <SidenavSection title="Angebot nutzen" className="[&_h3]:!text-[20px] [&_h3]:!leading-[24px]">

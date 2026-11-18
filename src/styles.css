@@ -711,3 +711,60 @@ span.rounded-t-16.truncate::after {
 :root[data-nav-dark] .cb-category-row [data-flyout-chip] .cdx-chip * {
   color: var(--cdx-color-brand-jet-black-300) !important;
 }
+
+/* Kategorien-Menü im Dark Design der Navigation: dieselbe Jet-Black-Fläche wie die Navigation, weiße Schrift, Linien in
+   Weiß 15 %, Hover und gewählte Kategorie als Glasfläche. Gilt für das Dropdown beim Überfahren und „Alle Kategorien". */
+:root[data-nav-dark] .cb-mega,
+:root[data-nav-dark] .cb-mega > div,
+:root[data-nav-dark] .cb-mega section {
+  background: var(--cdx-color-brand-jet-black-300) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+:root[data-nav-dark] .cb-mega {
+  box-shadow: 0 28px 32px -20px rgba(0, 0, 0, 0.6) !important;
+}
+:root[data-nav-dark] .cb-mega :is(h2, h3, p, span, button, a, li) {
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+:root[data-nav-dark] .cb-mega svg {
+  color: #fff !important;
+}
+:root[data-nav-dark] .cb-mega button {
+  background: transparent !important;
+}
+:root[data-nav-dark] .cb-mega button:hover,
+:root[data-nav-dark] .cb-mega button:focus-visible,
+:root[data-nav-dark] .cb-mega button[aria-current],
+:root[data-nav-dark] .cb-mega button[aria-selected='true'],
+:root[data-nav-dark] .cb-mega li[data-active] > button {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+:root[data-nav-dark] .cb-mega * {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Banner-Karten (Fullsize und Bigsize): Beim Überfahren hebt sich die Karte samt Reiter ganz leicht an, darunter
+   erscheint ein sehr dezenter Schatten. Nur mit Maus; ohne Bewegung bei reduzierter Bewegung. */
+div:has(> .cb-banner-card) {
+  transition: transform 200ms ease;
+}
+.cb-banner-card {
+  transition: box-shadow 200ms ease;
+}
+@media (hover: hover) {
+  div:has(> .cb-banner-card):hover {
+    transform: translateY(-4px);
+  }
+  div:has(> .cb-banner-card):hover > .cb-banner-card {
+    box-shadow: 0 14px 24px -14px rgba(15, 15, 20, 0.28);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  div:has(> .cb-banner-card) {
+    transition: none;
+  }
+  div:has(> .cb-banner-card):hover {
+    transform: none;
+  }
+}

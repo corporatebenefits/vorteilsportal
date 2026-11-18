@@ -42,7 +42,7 @@ function QrCode({ value, size, label }: { value: string; size: number; label: st
 }
 
 const rowClass =
-  'flex w-full cursor-pointer items-center gap-space-12 rounded-8 border-0 bg-transparent px-space-8 py-space-8 text-left cdx-type-body-medium text-text-primary hover:bg-bg-hover';
+  'flex min-h-space-48 w-full cursor-pointer items-center gap-space-12 rounded-8 border-0 bg-transparent px-space-8 py-space-8 text-left cdx-type-body-medium text-text-primary hover:bg-bg-hover';
 
 /**
  * Nutzer-Dropdown am Profil-Knopf der Kopfzeile (statt einer eigenen Profilseite): Name, „Persönliche
