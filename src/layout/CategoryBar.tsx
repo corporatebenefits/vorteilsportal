@@ -296,7 +296,7 @@ export function CategoryBar({
       columns: 1 | 2,
     ) =>
       entries.length ? (
-        <div className="flex min-w-0 flex-col gap-space-12 max-sm:order-3">
+        <div className="flex min-w-0 flex-col gap-space-12 max-lg:order-3">
           <p className={titleClass}>{title}</p>
           <ul
             className={`-mx-space-12 m-0 grid list-none auto-cols-fr grid-flow-col content-start gap-x-space-24 p-0 ${roomy ? "gap-y-space-4" : ""} ${columns === 2 ? "max-sm:!grid-flow-row max-sm:!grid-rows-none" : ""}`}
@@ -326,7 +326,7 @@ export function CategoryBar({
           rechts die vier Kat-Nav-Teaser als Block aus zwei mal zwei – der Block beginnt oben auf Höhe des Kopfs. */}
       <div className="grid grid-cols-1 gap-space-24 lg:grid-rows-[auto_1fr] sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,min(424px,46%))]">
         {/* Kopf: Kategoriename, direkt daneben der Verweis auf alle Angebote. */}
-        <div className="flex flex-wrap items-baseline gap-x-space-32 gap-y-space-4 max-sm:order-1 sm:col-span-2">
+        <div className="flex flex-wrap items-baseline gap-x-space-32 gap-y-space-4 max-lg:order-1 sm:col-span-2">
           <h2 className="cdx-type-heading-h2 text-text-primary">{item.label}</h2>
           <button
             type="button"
@@ -338,7 +338,7 @@ export function CategoryBar({
           </button>
         </div>
         {wraps ? (
-          <div className="flex min-w-0 flex-col gap-space-24 max-sm:order-3 sm:col-span-2">
+          <div className="flex min-w-0 flex-col gap-space-24 max-lg:order-3 sm:col-span-2">
             {block("Unterkategorien", subEntries, SUB_ROWS, 2)}
             {block("Beliebte Marken", brandEntries.slice(0, 6), 3, 2)}
           </div>
@@ -349,10 +349,11 @@ export function CategoryBar({
           </>
         )}
         {item.teasers?.length ? (
-          // Auf dem Tablet (760–1099) stehen die vier Kat-Nav-Teaser klein in einer Reihe statt groß zu zweit.
+          // Auf dem Tablet (760–1099) stehen die vier Kat-Nav-Teaser klein in einer Reihe statt groß zu zweit – wie mobil direkt
+          // unter Kategoriename und „Alle Angebote", vor den Unterkategorien.
           // Mobil stehen die Kat-Nav-Teaser in einer Reihe direkt unter Kategoriename und „Alle Angebote" (seitlich
           // wischen, der nächste im Anschnitt); die Unterkategorien folgen darunter.
-          <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 sm:max-lg:grid-cols-4 max-sm:order-2 max-sm:-mx-space-16 max-sm:flex max-sm:overflow-x-auto max-sm:px-space-16 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
+          <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 sm:max-lg:grid-cols-4 max-lg:order-2 max-sm:-mx-space-16 max-sm:flex max-sm:overflow-x-auto max-sm:px-space-16 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
             {item.teasers.map((teaser) => (
               <li key={teaser.id} className="max-sm:w-[30%] max-sm:shrink-0">
                 <KatNavBanner
@@ -562,10 +563,11 @@ export function CategoryBar({
                 <IconButton variant="secondary" size="md" label="Menü schließen" icon={<Icon name="close" size="md" />} onClick={() => setOpen(false)} />
               </div>
                 {/* Dezente Scrollbar: 4 px schmal, helles Grau, ohne Spur. */}
-                <div className="cb-thin-scroll min-h-0 flex-1 overflow-y-auto">
+                <div className={`cb-thin-scroll min-h-0 flex-1 overflow-y-auto ${levelItem ? "bg-neutral-100" : ""}`}>
                   {levelItem ? (
                     // Zweite Ebene: die gewählte Kategorie mit Unterkategorien, Marken und Highlights.
-                    pane(levelItem, "")
+                    // Die Fläche unter der weißen Kopfzeile ist durchgehend etwas dunkler (`neutral/100`) und reicht bis zum unteren Rand.
+                    pane(levelItem, "min-h-full !bg-neutral-100")
                   ) : (
                     <>
             {/* Mobil: Die Kategorien stehen groß im Vordergrund (Montserrat 20, Zeile 60, Trennlinien); die Produkte
