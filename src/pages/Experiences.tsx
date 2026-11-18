@@ -215,7 +215,7 @@ function DayPlan({
       ) : null}
     <section
       aria-label="Redaktionstipp"
-      className={`relative isolate z-[1] grid gap-space-32 rounded-32 sm:overflow-hidden p-space-24 md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48 ${
+      className={`relative isolate z-[1] grid gap-space-32 rounded-32 ${inCarousel ? 'sm:overflow-hidden' : 'lg:overflow-hidden'} p-space-24 md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48 ${
           light ? 'bg-bg-surface text-text-primary' : 'bg-brand-jet-black-300 text-text-inverse'
         }`}
     >
@@ -251,18 +251,26 @@ function DayPlan({
           Viewports läuft (anfangs bündig mit dem Text, nach rechts angeschnitten). Titel und Text liegen dort auf dem Bild,
           damit sie auch außerhalb der Karte lesbar sind. Ab 760 das Raster. */}
       <div className="relative min-w-0">
-      <ol className={`m-0 list-none gap-space-12 p-0 sm:grid sm:gap-space-16 ${inCarousel ? 'flex max-sm:-mx-space-24 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-24 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-space-24 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden' : 'flex max-sm:mx-[calc(50%-50vw)] max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-16 max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden'} ${city.day.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-4'}`}>
+      <ol
+        className={`m-0 list-none gap-space-12 p-0 ${
+          inCarousel
+            ? `flex max-sm:-mx-space-24 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-24 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-space-24 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:gap-space-16 ${city.day.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-4'}`
+            : // Große Karte: unter 1100 px (Smartphone und Tablet) stehen die Stationen nebeneinander in einer Wischreihe, die
+              // über die Karte hinaus bis an die Ränder des Viewports läuft; ab 1100 px das Raster.
+              `flex max-lg:mx-[calc(50%-50vw)] max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-space-16 max-lg:overflow-x-auto max-lg:px-[calc(50vw-50%)] max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden md:max-lg:scroll-px-space-32 lg:grid lg:gap-space-16 ${city.day.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`
+        }`}
+      >
         {city.day.map(([time, title, text], index) => {
           // Liegt für die Abendstation (Bühne) kein eigenes Motiv vor, steht dort ein Bühnenbild.
           const image = experienceImage(`${city.key}-day-${index}`) ?? (index === city.day.length - 1 ? experienceImage('berlin-mus-3') : undefined);
           return (
-            <li key={time} className={`cb-lift-group flex flex-col gap-space-12 snap-start ${inCarousel ? 'max-sm:w-[180px] max-sm:shrink-0' : 'max-sm:w-[240px] max-sm:shrink-0'}`}>
+            <li key={time} className={`cb-lift-group flex flex-col gap-space-12 snap-start ${inCarousel ? 'max-sm:w-[180px] max-sm:shrink-0' : 'max-lg:w-[240px] max-lg:shrink-0'}`}>
               <div className={`relative aspect-[4/5] overflow-hidden rounded-24 ${light ? 'bg-neutral-100' : 'bg-glass-white-15'}`}>
                 {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
                 <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong tabular-nums text-text-primary">
                   {time} Uhr
                 </span>
-                <div className={`absolute inset-0 flex flex-col justify-end gap-space-4 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_38%,rgba(15,15,20,0)_70%)] p-space-16 text-text-inverse ${inCarousel ? 'hidden' : 'sm:hidden'}`}>
+                <div className={`absolute inset-0 flex flex-col justify-end gap-space-4 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_38%,rgba(15,15,20,0)_70%)] p-space-16 text-text-inverse ${inCarousel ? 'hidden' : 'lg:hidden'}`}>
                   <h3 className="m-0 cdx-type-heading-h3 !leading-[20px]">
                     {index + 1}. {title}
                   </h3>
@@ -270,10 +278,10 @@ function DayPlan({
                 </div>
               </div>
               {/* Einfache Aufzählung in der Überschrift („1. …") statt einer Zahl im Kreis. */}
-              <h3 className={`m-0 cdx-type-heading-h3 !leading-[20px] ${inCarousel ? '' : 'max-sm:hidden'}`}>
+              <h3 className={`m-0 cdx-type-heading-h3 !leading-[20px] ${inCarousel ? '' : 'max-lg:hidden'}`}>
                 {index + 1}. {title}
               </h3>
-              <p className={`m-0 cdx-type-body-medium ${inCarousel ? 'max-sm:cdx-type-body-small' : 'max-sm:hidden'}`}>{text}</p>
+              <p className={`m-0 cdx-type-body-medium ${inCarousel ? 'max-sm:cdx-type-body-small' : 'max-lg:hidden'}`}>{text}</p>
             </li>
           );
         })}
@@ -356,6 +364,17 @@ const ENTRIES: Record<EntryKey, { label: string; title: string; text: string; fi
 };
 /** Weitere Tagespläne auf dem Start (unter dem Berliner Plan), auf weißer Fläche. */
 const DAY_PLAN_CITIES = ['Hamburg', 'München', 'Düsseldorf'];
+/** Art je Themenwelt – bestimmt, bei welchem Filter (Erlebnisse, Hotels, Events) die Kachel erscheint. */
+const THEME_TYPES: Record<string, string> = { musicals: 'Events', dinner: 'Erlebnisse', sights: 'Erlebnisse', shops: 'Erlebnisse', hotels: 'Hotels' };
+const MORE_THEME_TYPES: Record<string, string> = {
+  'Comedy und Kabarett': 'Events',
+  Nachtleben: 'Events',
+  Museen: 'Erlebnisse',
+  'Rooftop-Bars': 'Erlebnisse',
+  Familienausflüge: 'Erlebnisse',
+  Stadtführungen: 'Erlebnisse',
+  'Wellness und Spa': 'Hotels',
+};
 /** Motive der „Weiteren Themenwelten" auf der Stadtseite (je Thema das passendste vorhandene Bild). */
 const MORE_THEME_IMAGES: Record<string, string> = {
   'Comedy und Kabarett': 'berlin-mus-3',
@@ -1633,6 +1652,10 @@ export function Experiences() {
     for (const [, list] of worldGroups(entry)) for (const { city: target } of list) counts.set(target, (counts.get(target) ?? 0) + 1);
     return [...counts].map(([target, count]) => ({ target, count }));
   })();
+  // Themenwelten der Stadtseite richten sich nach der gewählten Art (Alles, Erlebnisse, Hotels, Events).
+  const allThemes = type === 'Alles';
+  const themeList = experienceThemes.filter(([key]) => allThemes || THEME_TYPES[key] === type);
+  const moreThemeList = experienceMoreThemes.filter(([label]) => allThemes || MORE_THEME_TYPES[label] === type);
   const detail = selected ? resolveOffer(selected, params.get('angebot')) : null;
   if (selected && detail) {
     return (
@@ -2117,25 +2140,25 @@ export function Experiences() {
               erste Kachel bleibt stehen, die übrigen darunter als Wischreihe. Ab 1100 das Raster (eine große, vier kleine). */}
           <div
             role="list"
-            className="flex gap-space-16 max-sm:-mx-space-16 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-16 max-sm:overflow-x-auto max-sm:px-space-16 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:flex-col lg:grid lg:grid-cols-3 lg:grid-rows-2"
+            className={`flex gap-space-16 max-sm:-mx-space-16 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-16 max-sm:overflow-x-auto max-sm:px-space-16 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden ${allThemes ? 'sm:flex-col lg:grid lg:grid-cols-3 lg:grid-rows-2' : themeList.length === 1 ? 'sm:grid sm:grid-cols-1' : 'sm:grid sm:grid-cols-3'}`}
           >
             {(() => {
-              const tiles = experienceThemes.map(([key, title, line, count], index) => {
+              const tiles = themeList.map(([key, title, line, count], index) => {
               // Themenkachel: Motiv der Stadt, sonst das allgemeine Themenmotiv (bei Sehenswürdigkeiten das Stadtmotiv).
               const image = experienceImage(`tw-${city.key}-${key}`) ?? (key === 'sights' ? experienceImage(`stadt-${city.key}`) : experienceImage(`tw-berlin-${key}`)) ?? ciBackground;
               return (
                 <div
                   role="listitem"
                   key={key}
-                  className={`max-sm:w-[78%] max-sm:shrink-0 max-sm:snap-start ${
-                    index === 0 ? 'lg:row-span-2' : 'sm:max-lg:w-[320px] sm:max-lg:shrink-0 sm:max-lg:snap-start'
+                  className={`max-sm:shrink-0 max-sm:snap-start ${themeList.length === 1 ? 'max-sm:w-full' : 'max-sm:w-[78%]'} ${
+                    !allThemes ? '' : index === 0 ? 'lg:row-span-2' : 'sm:max-lg:w-[320px] sm:max-lg:shrink-0 sm:max-lg:snap-start'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => openTheme(title)}
                     className={`cb-lift group relative isolate flex h-full w-full cursor-pointer flex-col justify-end overflow-hidden rounded-24 border-0 bg-gradient-brand p-space-16 text-left text-text-inverse ${
-                      index === 0 ? 'min-h-[320px] lg:min-h-[536px]' : 'min-h-[260px]'
+                      !allThemes ? 'min-h-[260px] lg:min-h-[320px]' : index === 0 ? 'min-h-[320px] lg:min-h-[536px]' : 'min-h-[260px]'
                     }`}
                   >
                     {image ? (
@@ -2159,6 +2182,8 @@ export function Experiences() {
                 </div>
               );
               });
+              // Gefiltert (Erlebnisse, Hotels, Events): die passenden Kacheln gleich groß nebeneinander.
+              if (!allThemes) return tiles;
               return (
                 <>
                   {tiles[0]}
@@ -2170,8 +2195,9 @@ export function Experiences() {
             })()}
           </div>
           {/* Weitere Themenwelten als Karten in einer Reihe: horizontal scrollbar (wischen) oder mit den Pfeil-Knöpfen. */}
-          <CardCarousel title="Weitere Themenwelten" label="Weitere Themenwelten" loop>
-            {experienceMoreThemes.map(([label, line, count]) => (
+          {moreThemeList.length > 0 ? (
+          <CardCarousel key={type} title="Weitere Themenwelten" label="Weitere Themenwelten" loop={moreThemeList.length > 5}>
+            {moreThemeList.map(([label, line, count]) => (
               <li key={label} // Breite so, dass rechts immer eine weitere Karte im Anschnitt steht (3,5 bzw. 4,5 Karten sichtbar).
                 className="w-[200px] shrink-0 snap-start sm:w-[232px]">
                 {/* Bildkachel wie die Themen auf dem Start: Hochformat, Motiv vollflächig, Titel, Zeile und Angebotszahl
@@ -2199,6 +2225,7 @@ export function Experiences() {
               </li>
             ))}
           </CardCarousel>
+          ) : null}
         </section>
         )}
 
