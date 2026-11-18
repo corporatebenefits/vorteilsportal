@@ -356,6 +356,16 @@ const ENTRIES: Record<EntryKey, { label: string; title: string; text: string; fi
 };
 /** Weitere Tagespläne auf dem Start (unter dem Berliner Plan), auf weißer Fläche. */
 const DAY_PLAN_CITIES = ['Hamburg', 'München', 'Düsseldorf'];
+/** Motive der „Weiteren Themenwelten" auf der Stadtseite (je Thema das passendste vorhandene Bild). */
+const MORE_THEME_IMAGES: Record<string, string> = {
+  'Comedy und Kabarett': 'berlin-mus-3',
+  Museen: 'berlin-day-0',
+  'Rooftop-Bars': 'berlin-din-0',
+  'Wellness und Spa': 'tw-berlin-hotels',
+  Familienausflüge: 'berlin-sight-3',
+  Nachtleben: 'berlin-mus-0',
+  Stadtführungen: 'trip-hamburg-speicherstadt',
+};
 /** Themenwelt-Kacheln auf dem Start (ohne Stadtbezug): Schlüssel, Titel, Zeile, Bildmotiv – Motive aus mehreren Städten. */
 const START_THEMES: [EntryKey, string, string, string][] = [
   ['events', 'Shows und Theater', 'Große Bühnen und kleine Häuser.', 'tw-berlin-musicals'],
@@ -374,18 +384,23 @@ const START_THEMES: [EntryKey, string, string, string][] = [
 /** Städte, deren Angebote die redaktionellen Reihen der Einstiege zeigen. */
 const ENTRY_CITIES = ['Berlin', 'Hamburg', 'München', 'Düsseldorf'];
 
-/** Feine Bildkörnung wie im CI-Hintergrundbild (Rauschen als SVG-Filter, gekachelt). */
-const CASE_GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0"/></filter><rect width="160" height="160" filter="url(#n)"/></svg>',
-)}")`;
-
 /**
  * Themenwelten auf dem Start – städteunabhängig und redaktionell aufbereitet, jede in einem eigenen Format:
  * Veranstaltungen als dunkle Bühne mit Plakat-Kacheln, Restaurants als weiße Karte mit großem Bild und einer kleinen
  * „Karte" der Empfehlungen, Hotels als Bild-Mosaik. Der Button öffnet die Seite der Themenwelt (`?welt=…`), ein Klick
  * auf eine Empfehlung das Angebot.
  */
-function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOffer: (city: ExperienceCity, id: string) => void }) {
+function ThemeCases({
+  onOpen,
+  onOffer,
+  saved,
+  onToggle,
+}: {
+  onOpen: (key: EntryKey) => void;
+  onOffer: (city: ExperienceCity, id: string) => void;
+  saved: Record<string, boolean>;
+  onToggle: (id: string) => void;
+}) {
   const find = (id: string) => {
     const city = experienceCityChoices.find((candidate) => id.startsWith(`${candidate.key}-`));
     const offer = city ? resolveOffer(city, id) : null;
@@ -396,7 +411,7 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
   const shows = picks(['berlin-mus-0', 'hamburg-mus-0', 'mnchen-mus-0']);
   const tables = picks(['hamburg-din-0', 'mnchen-din-1', 'dsseldorf-din-2']);
   const beds = picks(['hamburg-hot-0', 'mnchen-hot-0', 'berlin-hot-0']);
-  const sights = picks(['berlin-sight-0', 'hamburg-sight-1', 'mnchen-sight-1', 'dsseldorf-sight-0']);
+  const sights = picks(['berlin-sight-0', 'hamburg-sight-2', 'mnchen-sight-1', 'dsseldorf-sight-0', 'frankfurt-sight-0', 'berlin-sight-1', 'hamburg-sight-0', 'mnchen-sight-0', 'dsseldorf-sight-3', 'berlin-sight-3', 'hamburg-sight-3', 'frankfurt-sight-1']);
   const stores = picks(['hamburg-shop-0', 'mnchen-shop-0', 'dsseldorf-shop-0']);
   const poster = 'group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-24 border-0 bg-brand-jet-black-300 p-space-0 text-left';
   const scrim = 'absolute inset-0 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_36%,rgba(15,15,20,0)_70%)]';
@@ -494,9 +509,9 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
         </div>
       </article>
 
-      {/* 3 · Hotels: Bild-Mosaik – eine große Kachel mit Text und Button, daneben zwei Häuser als kleinere Kacheln. */}
-      <article className="grid gap-space-16 lg:grid-cols-3">
-        <div className="relative isolate flex min-h-[380px] flex-col justify-end gap-space-16 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:min-h-[460px] md:p-space-48 lg:col-span-2">
+      {/* 3 · Hotels: breite Bildkachel mit Text und Button, darunter drei echte Hotel-Angebote als Angebotskarten. */}
+      <article className="flex flex-col gap-space-16">
+        <div className="relative isolate flex min-h-[320px] flex-col justify-end gap-space-16 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:min-h-[360px] md:p-space-48 ">
           <img src={experienceImage('tw-berlin-hotels') ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.7)_40%,rgba(15,15,20,0.15)_80%)]" />
           <h3 className="m-0 max-w-[520px] cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Aufwachen, wo es schön ist</h3>
@@ -505,50 +520,61 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
             Hotels entdecken
           </Button>
         </div>
-        <ul className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-3 lg:grid-cols-1">
-          {beds.map(({ city, offer, image }) => (
-            <li key={offer.id}>
-              <button type="button" className={`${poster} !aspect-auto h-full min-h-[200px] rounded-32`} onClick={() => onOffer(city, offer.id)}>
-                <img src={experienceImage(offer.id) ?? image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                <span aria-hidden="true" className={scrim} />
-                <span className="absolute inset-x-space-16 bottom-space-16 flex flex-col gap-space-4 text-text-inverse">
-                  <span className="cdx-type-label-badge uppercase tracking-[0.08em]">{city.name}</span>
-                  <span className="cdx-type-heading-h3 !leading-[20px]">{offer.title}</span>
-                  <span className="cdx-type-body-small">ab {offer.price} pro Nacht</span>
-                </span>
-              </button>
+        {/* Darunter echte Hotel-Angebote als Angebotskarten (Bild, Rabatt, Bewertung, Adresse, Preis pro Nacht, Merken) –
+            aus verschiedenen Städten; mobil als Wischreihe. Ein Klick öffnet das Angebot. */}
+        <ul className="m-0 flex list-none gap-space-16 p-0 max-sm:-mx-space-16 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-16 max-sm:overflow-x-auto max-sm:px-space-16 max-sm:pb-space-24 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3">
+          {beds.map(({ offer, image }) => (
+            <li key={offer.id} className="snap-start max-sm:w-[84%] max-sm:shrink-0">
+              <ExperienceCard
+                id={offer.id}
+                image={experienceImage(offer.id) ?? image}
+                deal={offer.deal}
+                metaIcon="location-pin/outline"
+                meta={offer.meta}
+                title={offer.title}
+                sub={offer.sub}
+                {...(offer.price ? { price: offer.price } : {})}
+                priceNote="pro Nacht"
+                {...(offer.rating ? { rating: offer.rating } : {})}
+                saved={Boolean(saved[offer.id])}
+                onToggle={onToggle}
+              />
             </li>
           ))}
         </ul>
       </article>
 
-      {/* 4 · Sehenswürdigkeiten: breites Bild, links der Text, rechts die Ziele als nummerierte Glas-Karten (2 × 2). */}
-      <article className="relative isolate grid gap-space-32 overflow-hidden rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-2 lg:items-end">
-        <img src={experienceImage('mnchen-sight-1') ?? experienceImage('tw-berlin-sights') ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(15,15,20,0.88)_0%,rgba(15,15,20,0.7)_45%,rgba(15,15,20,0.45)_100%)]" />
-        <div className="flex flex-col gap-space-24 lg:min-h-[340px] lg:justify-end">
+      {/* 4 · Sehenswürdigkeiten: illustrativer CI-Hintergrund (wie beim Redaktionstipp), links der Text, rechts eine
+          scrollbare Reihe mit vielen Zielen aus mehreren Städten als nummerierte Bildkacheln mit echten Motiven. */}
+      <article className="relative isolate grid gap-space-32 rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden rounded-32">
+          <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
+          <div className="absolute inset-0 bg-[rgba(15,15,20,0.35)]" />
+        </div>
+        <div className="flex flex-col gap-space-24">
           <div className="flex flex-col gap-space-16">
             <h3 className="m-0 cdx-type-heading-h1 text-balance md:!text-[40px] md:!leading-[44px]">Einmal im Leben gesehen haben</h3>
-            <p className="m-0 max-w-[460px] cdx-type-body-large">Wahrzeichen, Museen und Touren – mit Ticket vorab und ohne Warteschlange.</p>
+            <p className="m-0 cdx-type-body-large">Wahrzeichen, Museen und Touren aus ganz Deutschland – mit Ticket vorab und ohne Warteschlange.</p>
           </div>
           <Button variant="secondary" theme="dark" size="lg" className="self-start" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onOpen('sights')}>
             Sehenswürdigkeiten entdecken
           </Button>
         </div>
-        <ol className="m-0 grid list-none gap-space-12 p-0 sm:grid-cols-2">
-          {sights.map(({ city, offer }, index) => (
-            <li key={offer.id}>
-              <button
-                type="button"
-                onClick={() => onOffer(city, offer.id)}
-                className="flex h-full w-full cursor-pointer items-start gap-space-12 rounded-24 border-0 bg-glass-black-35 p-space-16 text-left text-text-inverse backdrop-blur-[6px] hover:bg-glass-white-15"
-              >
-                <span className="font-headline text-[28px] font-extrabold leading-[28px] text-brand-light-sky-300">{index + 1}</span>
-                <span className="flex min-w-0 flex-col gap-space-4">
+        {/* Die Reihe läuft rechts bis an den Kartenrand (mobil bis an den Viewport) und rastet beim Scrollen ein. */}
+        <ol className="-mr-space-24 m-0 flex min-w-0 list-none snap-x snap-mandatory gap-space-12 overflow-x-auto p-0 pr-space-24 [scrollbar-width:none] max-sm:-ml-space-24 max-sm:scroll-px-space-24 max-sm:pl-space-24 md:-mr-space-48 md:gap-space-16 md:pr-space-48 [&::-webkit-scrollbar]:hidden">
+          {sights.map(({ city, offer, image }, index) => (
+            <li key={offer.id} className="w-[200px] shrink-0 snap-start md:w-[220px]">
+              <button type="button" className={poster} onClick={() => onOffer(city, offer.id)}>
+                <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <span aria-hidden="true" className={scrim} />
+                <span className="absolute left-space-12 top-space-12 grid h-space-32 w-space-32 place-items-center rounded-pill bg-bg-surface font-headline text-[14px] font-extrabold leading-[1] text-text-primary">{index + 1}</span>
+                <span className="absolute right-space-12 top-space-12">
+                  <DiscountBadge discount={offer.deal} size="sm" border="white" className="!border-0 !shadow-none !outline-none !ring-0" />
+                </span>
+                <span className="absolute inset-x-space-16 bottom-space-16 flex flex-col gap-space-4 text-text-inverse">
+                  <span className="cdx-type-label-badge uppercase tracking-[0.08em]">{city.name}</span>
                   <span className="cdx-type-heading-h3 !leading-[20px]">{offer.title}</span>
-                  <span className="cdx-type-body-small">
-                    {city.name} · ab {offer.price}
-                  </span>
+                  <span className="cdx-type-body-small">ab {offer.price}</span>
                 </span>
               </button>
             </li>
@@ -557,7 +583,7 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
       </article>
 
       {/* 5 · Läden: Fläche in der Bildsprache des CI-Hintergrunds, aber in Gold- und Beigetönen bis fast Jet Black – weiche
-          Verläufe (hell unten links, dunkel oben rechts), eine große Kreisform mit Bogenkante und feine Körnung. Überschrift
+          Verläufe (hell unten links, dunkel oben rechts), und eine große Kreisform mit Bogenkante. Überschrift
           und Button in einer Zeile, darunter drei Adressen als Bildkarten. */}
       <article className="relative isolate flex flex-col gap-space-24 rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48">
         <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden rounded-32">
@@ -572,7 +598,6 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
             className="absolute -right-[12%] -top-[70%] aspect-square w-[70%] rounded-full"
             style={{ background: 'linear-gradient(200deg, rgba(232,211,180,0.34) 0%, rgba(232,211,180,0.1) 45%, rgba(232,211,180,0) 70%)' }}
           />
-          <span className="absolute inset-0 opacity-[0.22] mix-blend-overlay" style={{ backgroundImage: CASE_GRAIN }} />
         </div>
         <div className="flex flex-col gap-space-16 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-space-12">
@@ -727,10 +752,10 @@ function DayPlanPage({
         aria-label={`Tagesplan für ${city.name}`}
         data-stage-hero
         style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
-        className="relative isolate z-[1] mx-auto flex min-h-[380px] w-full flex-col justify-center rounded-b-[48px] md:rounded-b-[120px] bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] pb-space-48 text-text-inverse md:min-h-[440px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:pb-space-64"
+        className="relative isolate z-[1] mx-auto flex min-h-[380px] w-full flex-col justify-center bg-gradient-brand px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] pb-space-48 text-text-inverse md:min-h-[440px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] md:pb-space-64"
       >
-        <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full rounded-b-[48px] md:rounded-b-[120px] object-cover" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 rounded-b-[48px] md:rounded-b-[120px] bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.45)] to-[rgba(15,15,20,0.8)]" />
+        <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.45)] to-[rgba(15,15,20,0.8)]" />
         <div className="flex flex-col items-center gap-space-16 text-center">
           <h1 className="m-0 cdx-type-heading-h1 text-balance text-brand-light-sky-300 md:!text-[48px] md:!leading-[52px]">Ein perfekter Tag in {city.name}</h1>
           <p className="m-0 max-w-[680px] cdx-type-body-large">
@@ -1579,16 +1604,16 @@ export function Experiences() {
         <section
           aria-label={selected ? `Angebote in ${selected.name} suchen` : 'Reiseziel wählen'}
           data-stage-hero
-          // Unten links und rechts abgerundet (Radius 120, mobil 48).
+          // Die Bühne schließt unten gerade ab (ohne Rundung).
           // Vollflächig über die ganze Seitenbreite und bis unter die Navigation gezogen (negativer Abstand in Höhe von
           // Kopfzeile und Kategorie-Zeile): Die Navigation liegt transparent auf dem Bild.
           // Headline, Text und Suche stehen vertikal mittig in der Fläche unter der Navigation.
           style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
           // Bei geöffneten Vorschlägen liegt die Bühne über der Filterleiste, damit das Dropdown nicht darunter rutscht.
-          className={`relative isolate ${focus ? 'z-[calc(var(--cdx-z-sticky)-1)] max-sm:z-overlay' : 'z-[1]'} mx-auto flex min-h-[600px] w-full flex-col justify-center ${selected ? 'rounded-b-[48px] md:rounded-b-[120px]' : ''} bg-gradient-brand md:min-h-[540px] px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
+          className={`relative isolate ${focus ? 'z-[calc(var(--cdx-z-sticky)-1)] max-sm:z-overlay' : 'z-[1]'} mx-auto flex min-h-[600px] w-full flex-col justify-center  bg-gradient-brand md:min-h-[540px] px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
         >
-          <img src={heroImage} alt="" className={`absolute inset-0 -z-20 h-full w-full ${selected ? 'rounded-b-[48px] md:rounded-b-[120px]' : ''} object-cover`} />
-          <div aria-hidden="true" className={`absolute inset-0 -z-10 ${selected ? 'rounded-b-[48px] md:rounded-b-[120px]' : ''} bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]`} />
+          <img src={heroImage} alt="" className={`absolute inset-0 -z-20 h-full w-full  object-cover`} />
+          <div aria-hidden="true" className={`absolute inset-0 -z-10  bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]`} />
           {/* Alles mittig zentriert; die Headline in Light Sky Blue. */}
           {/* Über den Städte-Kacheln, damit die Vorschläge der Suche nicht dahinter liegen. */}
           {/* Themenwelt ohne Stadt: Weg zurück zur Übersicht – links direkt unter der Navigation, als Glas-Button (dunkel). */}
@@ -1824,7 +1849,7 @@ export function Experiences() {
                       tile.run();
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="group relative block aspect-[4/5] overflow-hidden rounded-24 bg-brand-jet-black-300 no-underline shadow-elevation-overlay"
+                    className="group relative block aspect-[4/5] overflow-hidden rounded-24 bg-brand-jet-black-300 no-underline shadow-elevation-overlay cb-lift"
                   >
                     <img src={tile.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                     <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_34%,rgba(15,15,20,0)_66%)]" />
@@ -2062,20 +2087,27 @@ export function Experiences() {
           <CardCarousel title="Weitere Themenwelten" label="Weitere Themenwelten">
             {experienceMoreThemes.map(([label, line, count]) => (
               <li key={label} // Breite so, dass rechts immer eine weitere Karte im Anschnitt steht (3,5 bzw. 4,5 Karten sichtbar).
-                className="w-[260px] shrink-0 snap-start lg:w-[280px]">
+                className="w-[200px] shrink-0 snap-start sm:w-[232px]">
+                {/* Bildkachel wie die Themen auf dem Start: Hochformat, Motiv vollflächig, Titel, Zeile und Angebotszahl
+                    gut lesbar unten auf einer Abdunklung. */}
                 <button
                   type="button"
                   onClick={() => openTheme(label)}
-                  className="group flex h-full min-h-[156px] w-full cursor-pointer flex-col gap-space-8 rounded-24 border-0 bg-bg-surface p-space-16 text-left hover:shadow-elevation-overlay"
+                  className="group relative isolate flex aspect-[3/4] w-full cursor-pointer flex-col justify-end gap-space-4 overflow-hidden rounded-24 border-0 bg-gradient-brand p-space-16 text-left text-text-inverse cb-lift"
                 >
-                  {/* Zuerst die Themenwelt, dann die kurze Erläuterung; unten rechts Angebotszahl und Pfeil. */}
-                  <span className="cdx-type-heading-h3 text-text-primary">{label}</span>
-                  <span className="cdx-type-body-medium text-text-secondary">{line}</span>
-                  <span className="mt-auto flex items-center justify-end gap-space-12 pt-space-8">
-                    <span className="cdx-type-label-strong tabular-nums text-text-primary">{Math.max(1, Math.round((count * city.total) / 642))} Angebote</span>
-                    <span className="flex h-space-32 w-space-32 shrink-0 items-center justify-center rounded-pill border border-solid border-text-primary text-text-primary group-hover:bg-bg-hover">
-                      <Icon name="arrow-right" size="sm" />
-                    </span>
+                  <img src={experienceImage(MORE_THEME_IMAGES[label] ?? '') ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.78)_28%,rgba(15,15,20,0.3)_55%,rgba(15,15,20,0)_75%)]"
+                  />
+                  <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-badge tabular-nums text-text-primary">
+                    {Math.max(1, Math.round((count * city.total) / 642))} Angebote
+                  </span>
+                  <span className="cdx-type-heading-h2 text-balance">{label}</span>
+                  <span className="cdx-type-body-medium">{line}</span>
+                  <span className="mt-space-4 inline-flex items-center gap-space-8 cdx-type-label-button-m">
+                    Entdecken
+                    <Icon name="arrow-right" size="sm" />
                   </span>
                 </button>
               </li>
@@ -2237,7 +2269,7 @@ export function Experiences() {
                       setParams({ welt: key });
                       window.scrollTo({ top: 0 });
                     }}
-                    className="group relative isolate flex aspect-[3/4] w-full cursor-pointer flex-col justify-end gap-space-4 overflow-hidden rounded-24 border-0 bg-gradient-brand p-space-16 text-left text-text-inverse"
+                    className="group relative isolate flex aspect-[3/4] w-full cursor-pointer flex-col justify-end gap-space-4 overflow-hidden rounded-24 border-0 bg-gradient-brand p-space-16 text-left text-text-inverse cb-lift"
                   >
                     <img src={experienceImage(image) ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
                     <span
@@ -2383,6 +2415,8 @@ export function Experiences() {
               setParams({ stadt: target.name, angebot: id });
               window.scrollTo({ top: 0 });
             }}
+            saved={saved}
+            onToggle={toggle}
           />
         ) : null}
         <section aria-labelledby="exp-staedte" className="flex flex-col gap-space-16">

@@ -640,3 +640,27 @@ span.rounded-t-16.truncate::after {
 .cb-back-link {
   margin-left: calc(-1 * var(--cb-back-pad, 16px));
 }
+
+/* Bildkacheln (beliebte Reiseziele, Themenwelten): Beim Überfahren hebt sich die Kachel leicht an und wirft einen
+   dezenten Schatten. Nur für Geräte mit Maus; ohne Bewegung, wenn reduzierte Bewegung gewünscht ist. */
+.cb-lift {
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+@media (hover: hover) {
+  .cb-lift:hover,
+  .cb-lift:focus-visible {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 24px -12px rgba(15, 15, 20, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-lift {
+    transition: none;
+  }
+  .cb-lift:hover,
+  .cb-lift:focus-visible {
+    transform: none;
+  }
+}
