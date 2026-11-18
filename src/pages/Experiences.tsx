@@ -419,7 +419,7 @@ function ThemeCases({
   const poster = 'group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-24 border-0 bg-brand-jet-black-300 p-space-0 text-left';
   const scrim = 'absolute inset-0 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_36%,rgba(15,15,20,0)_70%)]';
   return (
-    <section aria-labelledby="exp-welten" className="flex flex-col gap-space-24">
+    <section aria-labelledby="exp-welten" className="flex flex-col gap-[56px] md:gap-[72px]">
       <div className="flex flex-col items-center gap-space-8 text-center">
         <h2 id="exp-welten" className="m-0 cdx-type-heading-h1 text-balance text-text-primary">
           Noch kein Ziel? Lassen Sie sich inspirieren
@@ -2269,22 +2269,22 @@ export function Experiences() {
       </div>
       ) : (
         // Vor der Stadtwahl: alle wählbaren Städte als Kacheln – ein Klick wählt die Stadt und zeigt ihre Angebote.
-        <div className="flex flex-col gap-space-44 pt-[132px] md:pt-[176px]">
+        <div className="flex flex-col gap-[64px] pt-[148px] md:gap-[88px] md:pt-[200px]">
         {/* „Noch kein Ziel, aber eine Idee": Themen ohne Stadtbezug, direkt unter den beliebten Reisezielen. Gleich große
             Hochformat-Kacheln nebeneinander (keine ist größer) in einer Wischreihe mit Pfeil-Knöpfen, Titel und Zeile gut
             lesbar unten auf dem Bild. Ein Klick öffnet die Seite des Themas (`?welt=…`), die Stadt wird dort gewählt. */}
         {entry === 'ziel' ? (
           <section aria-labelledby="exp-themen-start" className="flex flex-col gap-space-16">
-            <div className="flex flex-col gap-space-4">
-              <h2 id="exp-themen-start" className="m-0 cdx-type-heading-h2 text-text-primary">
+            <div className="flex flex-col items-center gap-space-8 text-center">
+              <h2 id="exp-themen-start" className="m-0 cdx-type-heading-h1 text-balance text-text-primary">
                 Noch kein Ziel, aber eine Idee?
               </h2>
-              <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">
+              <p className="m-0 max-w-[640px] cdx-type-body-large text-text-secondary">
                 Wählen Sie, was Sie erleben möchten – wir zeigen Ihnen die besten Angebote dazu in ganz Deutschland. Wohin es geht, entscheiden Sie danach.
               </p>
             </div>
             {/* Wischreihe mit Pfeil-Knöpfen (rechts über der Reihe); sie läuft bis an den Rand des Viewports. */}
-            <div className="-mt-space-48">
+            <div className="-mt-space-32">
               <CardCarousel title="" label="Themen" loop>
               {START_THEMES.map(([key, title, line, image]) => (
                 <li key={title} className="w-[200px] shrink-0 snap-start sm:w-[232px]">
@@ -2316,7 +2316,7 @@ export function Experiences() {
         ) : null}
         {/* Redaktionelle Städtetrips: große Bildkarten mit Dauer, Titel, Text und vier Stationen aus den Angeboten der
             Stadt (Show, Sehenswürdigkeiten, Restaurant) samt Preis und Vorteil – ein Vorgeschmack auf die Stadt. */}
-        <section aria-labelledby="exp-trips" className="flex flex-col gap-space-24">
+        <section aria-labelledby="exp-trips" className="flex flex-col gap-space-32 md:gap-space-48">
           {/* Auf dem Start steht keine sichtbare Überschrift über den Tagesplänen (nur für Screenreader); die Themenwelt-Seiten
               behalten ihre werbliche Überschrift (h1-Größe, mittig). */}
           <h2 id="exp-trips" className={entry === 'ziel' ? 'sr-only' : 'm-0 text-center cdx-type-heading-h1 text-balance text-text-primary'}>
