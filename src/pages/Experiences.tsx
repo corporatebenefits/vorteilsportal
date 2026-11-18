@@ -1031,7 +1031,7 @@ function ExperienceDetail({
     <Sidenav
       role="region"
       aria-label="Angebot nutzen"
-      className="w-full md:w-full lg:sticky lg:top-[96px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&>div]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] [&_hr]:hidden"
+      className="w-full md:w-full lg:sticky lg:top-[96px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&>div:last-of-type]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] [&_hr]:hidden"
       offerSpecial={<OfferSpecial level="medium">{offer.deal} Mitarbeitervorteil</OfferSpecial>}
     >
       <SidenavSection title="Angebot nutzen" className="[&_h3]:!text-[20px] [&_h3]:!leading-[24px]">
@@ -1074,6 +1074,7 @@ function ExperienceDetail({
     </Sidenav>
   );
   return (
+    <>
     <PageContainer aside={isDesktop ? sidebar : undefined}>
       <article aria-labelledby="exp-angebot-titel" className={`flex flex-col gap-space-32 ${isDesktop ? 'pt-[26px]' : ''}`}>
         <div className="flex flex-col gap-space-12">
@@ -1144,12 +1145,17 @@ function ExperienceDetail({
           </Accordion>
         </section>
 
+      </article>
+    </PageContainer>
+    {/* Cross-Selling gehört nicht mehr zum Angebot: Es steht unter dem Seitenraster über die volle Inhaltsbreite – die
+        Seitennavigation endet mit den häufigen Fragen. Nach unten mit mehr Abstand zum Seitenende. */}
+    <div className="mx-auto w-full px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] pb-[72px] pt-space-32 md:pb-[104px] md:pt-space-48">
         {others.length > 0 ? (
           <section aria-labelledby="exp-angebot-mehr" className="flex flex-col gap-space-16">
             <h2 id="exp-angebot-mehr" className="m-0 cdx-type-heading-h2 text-text-primary">
               Das könnte Ihnen auch gefallen
             </h2>
-            <ul className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-3">
+            <ul className="m-0 grid list-none grid-cols-1 gap-space-16 p-0 sm:grid-cols-2 lg:grid-cols-3">
               {others.map((entry) => (
                 <li key={entry.id}>
                   <ExperienceCard
@@ -1171,8 +1177,8 @@ function ExperienceDetail({
             </ul>
           </section>
         ) : null}
-      </article>
-    </PageContainer>
+    </div>
+    </>
   );
 }
 

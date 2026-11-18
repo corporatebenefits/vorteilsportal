@@ -250,6 +250,7 @@ export function Angebotsdetail() {
   const brands = offer.detail?.brands;
 
   return (
+    <>
     <PageContainer aside={isDesktop ? <DetailSidebar offer={offer} /> : undefined}>
       {/* Mit Offer-Special-Reiter über der Seitenleiste beginnt der Inhalt auf Höhe der Karte (26 px tiefer), nicht des Reiters. */}
       <article
@@ -327,6 +328,11 @@ export function Angebotsdetail() {
 
         <Standort offer={offer} />
 
+      </article>
+    </PageContainer>
+    {/* Cross-Selling unter dem Seitenraster (volle Inhaltsbreite), mit mehr Abstand zum Seitenende; die Seitennavigation
+        endet mit dem Angebot. */}
+    <div className="mx-auto w-full px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] pb-[72px] pt-space-32 md:pb-[104px] md:pt-space-48">
         {similar.length > 0 ? (
           <section aria-labelledby="aehnlich">
             <SectionHeader
@@ -342,7 +348,7 @@ export function Angebotsdetail() {
             )}
           </section>
         ) : null}
-      </article>
-    </PageContainer>
+    </div>
+    </>
   );
 }
