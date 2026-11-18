@@ -31,7 +31,7 @@ export function NewsletterTeaser() {
   const ink = 'var(--cdx-color-brand-jet-black-300)';
   return (
     // Aufbau wie der Karten-Teaser darüber, in einer zweiten CI-Farbe: Fläche in Gold-Beige mit feiner Körnung, oben eine
-    // gezeichnete, symmetrische Illustration als rundes Outline-Icon (Umschlag mit Brief und Prozentzeichen in Jet Black,
+    // gezeichnete, symmetrische Illustration als rundes Outline-Icon (geöffneter Umschlag mit Brief in Jet Black,
     // Funken in Weiß), darunter Überschrift, Text und Button.
     <section aria-labelledby="newsletter-titel" className="relative isolate flex flex-col overflow-hidden rounded-24 bg-brand-gold-beige-300 text-text-primary">
       <svg aria-hidden="true" viewBox="0 0 308 132" preserveAspectRatio="xMidYMid slice" className="block h-[132px] w-full overflow-visible">
@@ -39,14 +39,14 @@ export function NewsletterTeaser() {
         <circle cx="154" cy="78" r="60" fill="#fff" opacity="0.3" />
         {/* Motiv als rundes Outline-Icon wie im Icon-Set des CI: gleichmäßige Linie, runde Enden und Ecken, keine Füllung. */}
         <g fill="none" stroke={ink} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-          {/* Brief, der aus dem Umschlag ragt, mit Prozentzeichen */}
-          <path d="M122 79V32a10 10 0 0110-10h44a10 10 0 0110 10v47" />
-          <circle cx="143" cy="40" r="5" />
-          <circle cx="165" cy="58" r="5" />
-          <path d="M167 35l-26 28" />
-          {/* Umschlag */}
-          <path d="M122 58h-8a12 12 0 00-12 12v38a12 12 0 0012 12h80a12 12 0 0012-12V70a12 12 0 00-12-12h-8" />
-          <path d="M104 67l43 30a12 12 0 0014 0l43-30" />
+          {/* Geöffneter Umschlag: aufgeklappte Lasche mit Spitze oben, darin der Brief mit zwei Zeilen */}
+          <path d="M104 58l14-10M132 36l22-16 22 16M190 48l14 10" />
+          <path d="M118 73V44a8 8 0 018-8h56a8 8 0 018 8v29" />
+          <path d="M136 54h36M136 66h36" />
+          {/* Körper des Umschlags mit den Falzen der Seiten- und der unteren Lasche */}
+          <path d="M104 58v50a10 10 0 0010 10h80a10 10 0 0010-10V58" />
+          <path d="M104 60l34 32M204 60l-34 32" />
+          <path d="M108 115l46-35 46 35" />
         </g>
         {/* Funken: Plus-Zeichen und Ringe als Outline in Weiß, links und rechts gespiegelt */}
         <g fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round">
