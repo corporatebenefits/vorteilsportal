@@ -349,6 +349,14 @@ const ENTRIES: Record<EntryKey, { label: string; title: string; text: string; fi
 };
 /** Weitere Tagespläne auf dem Start (unter dem Berliner Plan), auf weißer Fläche. */
 const DAY_PLAN_CITIES = ['Hamburg', 'München', 'Düsseldorf'];
+/** Themenwelt-Kacheln auf dem Start (ohne Stadtbezug): Schlüssel, Titel, Zeile, Bildmotiv – Motive aus mehreren Städten. */
+const START_THEMES: [EntryKey, string, string, string][] = [
+  ['events', 'Show und Theater', 'Musicals, Shows und Konzerte.', 'tw-berlin-musicals'],
+  ['restaurants', 'Restaurants', 'Vom Brunch bis zum Dinner über den Dächern.', 'tw-berlin-dinner'],
+  ['hotels', 'Hotels', 'Übernachten zu Ihren Mitarbeiterkonditionen.', 'hamburg-hot-0'],
+  ['sights', 'Sehenswürdigkeiten', 'Touren, Museen und Ausflugsziele.', 'mnchen-sight-1'],
+  ['shops', 'Läden', 'Kaufhäuser, Höfe und Lieblingsläden.', 'dsseldorf-shop-0'],
+];
 /** Städte, deren Angebote die redaktionellen Reihen der Einstiege zeigen. */
 const ENTRY_CITIES = ['Berlin', 'Hamburg', 'München', 'Düsseldorf'];
 
@@ -2170,6 +2178,45 @@ export function Experiences() {
       ) : (
         // Vor der Stadtwahl: alle wählbaren Städte als Kacheln – ein Klick wählt die Stadt und zeigt ihre Angebote.
         <div className="flex flex-col gap-space-44 pt-[132px] md:pt-[176px]">
+        {/* Themenwelten ohne Stadtbezug, direkt unter den beliebten Reisezielen: Kacheln wie auf der Stadtseite (eine große,
+            vier kleinere; mobil und auf dem Tablet als Wischreihe). Ein Klick öffnet die Seite der Themenwelt (`?welt=…`). */}
+        {entry === 'ziel' ? (
+          <section aria-labelledby="exp-themen-start" className="flex flex-col gap-space-16">
+            <div className="flex flex-col gap-space-4">
+              <h2 id="exp-themen-start" className="m-0 cdx-type-heading-h2 text-text-primary">
+                Worauf haben Sie Lust?
+              </h2>
+              <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">Stöbern Sie nach Thema – in ganz Deutschland. Die Stadt wählen Sie danach.</p>
+            </div>
+            <ul className="m-0 flex list-none gap-space-16 p-0 max-lg:-mx-space-16 max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-space-16 max-lg:overflow-x-auto max-lg:px-space-16 max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden md:max-lg:-mx-space-32 md:max-lg:scroll-px-space-32 md:max-lg:px-space-32 lg:grid lg:grid-cols-3 lg:grid-rows-2">
+              {START_THEMES.map(([key, title, line, image], index) => (
+                <li key={key} className={`max-lg:w-[78%] max-lg:shrink-0 max-lg:snap-start sm:max-lg:w-[320px] ${index === 0 ? 'lg:row-span-2' : ''}`}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setParams({ welt: key });
+                      window.scrollTo({ top: 0 });
+                    }}
+                    className={`group relative isolate flex h-full w-full cursor-pointer flex-col justify-end overflow-hidden rounded-24 border-0 bg-gradient-brand p-space-16 text-left text-text-inverse ${
+                      index === 0 ? 'min-h-[260px] lg:min-h-[536px]' : 'min-h-[260px]'
+                    }`}
+                  >
+                    <img src={experienceImage(image) ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(15,15,20,0.88)_0%,rgba(15,15,20,0.8)_30%,rgba(15,15,20,0.45)_55%,rgba(15,15,20,0)_78%)]"
+                    />
+                    <span className={index === 0 ? 'cdx-type-heading-h1' : 'cdx-type-heading-h2'}>{title}</span>
+                    <span className="flex items-center justify-between gap-space-8 cdx-type-body-medium">
+                      {line}
+                      <Icon name="arrow-right" size="md" className="shrink-0" />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         {/* Redaktionelle Städtetrips: große Bildkarten mit Dauer, Titel, Text und vier Stationen aus den Angeboten der
             Stadt (Show, Sehenswürdigkeiten, Restaurant) samt Preis und Vorteil – ein Vorgeschmack auf die Stadt. */}
         <section aria-labelledby="exp-trips" className="flex flex-col gap-space-24">
