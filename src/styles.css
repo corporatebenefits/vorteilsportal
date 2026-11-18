@@ -768,3 +768,27 @@ div:has(> .cb-banner-card) {
     transform: none;
   }
 }
+
+/* Premium-Deal: dieselbe Hover-Bewegung wie die Banner-Karten (Karte samt Reiter 4 px anheben, dezenter Schatten). */
+div:has(> .cb-premium-deal) {
+  transition: transform 200ms ease;
+}
+.cb-premium-deal {
+  transition: box-shadow 200ms ease;
+}
+@media (hover: hover) {
+  div:has(> .cb-premium-deal):hover {
+    transform: translateY(-4px);
+  }
+  div:has(> .cb-premium-deal):hover > .cb-premium-deal {
+    box-shadow: 0 14px 24px -14px rgba(15, 15, 20, 0.28);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  div:has(> .cb-premium-deal) {
+    transition: none;
+  }
+  div:has(> .cb-premium-deal):hover {
+    transform: none;
+  }
+}
