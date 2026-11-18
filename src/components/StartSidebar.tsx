@@ -1,11 +1,12 @@
 import { useNavigate } from 'react-router-dom';
-import { Sidenav, SidebarSpecial } from '@cb/ui';
+import { Sidenav } from '@cb/ui';
 import { localOffers } from '../data/offers';
 import { sidebarLists, sidebarSpecials } from '../data/portal';
 import { hashHref, paths } from '../lib/paths';
 import { MapTeaser } from './MapTeaser';
 import { SidebarOfferList } from './SidebarOfferList';
 import { NewsletterTeaser } from './NewsletterTeaser';
+import { AdventTeaser } from './AdventTeaser';
 
 /**
  * Sidenav der Start- und Kategorieseiten (Figma `sidenav`, Konfiguration „Startseite Vorteilsportal"):
@@ -28,8 +29,8 @@ export function StartSidebar({ variant = 'start', className }: { variant?: 'star
           href: hashHref(`${isMode ? paths.category('mode') : paths.offers}?sortierung=neu`),
         }}
       />
-      {/* Startseite: Newsletter-Teaser anstelle des Special-Banners; die Kategorie Mode behält ihr Special. */}
-      {isMode ? <SidebarSpecial title={special.title} imageSrc={special.image} imageAlt={special.imageAlt} href={special.href} /> : <NewsletterTeaser />}
+      {/* Startseite: Newsletter-Teaser anstelle des Special-Banners; die Kategorie Mode zeigt ihr Special als Teaser-Kachel. */}
+      {isMode ? <AdventTeaser href={special.href} /> : <NewsletterTeaser />}
       {/* Die Liste „Top 5 Angebote Ihrer Kolleg:innen" entfällt auf der Startseite; die Kategorie Mode behält sie. */}
       {isMode ? <SidebarOfferList title="Top 5 Angebote Ihrer Kolleg:innen" items={sidebarLists.modeTop} /> : null}
     </Sidenav>
