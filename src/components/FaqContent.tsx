@@ -2,7 +2,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert } f
 import { faqNotice, faqs } from '../data/portal';
 
 /** Hilfe & FAQ (Figma cb-App „Platformsuche_FAQ"): Hinweis + Accordion. */
-export function FaqContent({ defaultOpen = 2 }: { defaultOpen?: number }) {
+export function FaqContent({ defaultOpen = 0 }: { defaultOpen?: number }) {
   return (
     <div className="flex flex-col gap-space-16">
       <Alert variant="info" title="Bitte berücksichtigen Sie," description={faqNotice} role="note" />

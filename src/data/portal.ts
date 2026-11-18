@@ -213,6 +213,11 @@ export const faqNotice =
 
 export const faqs = [
   {
+    question: 'Gibt es Mitarbeiter- oder Mitgliederangebote für mein Unternehmen oder meinen Verband?',
+    answer:
+      'Bitte wenden Sie sich an die zuständige Ansprechperson bei Ihrem Arbeitgeber oder Verband, um zu erfahren, ob bereits eine Partnerschaft besteht. Falls nicht, ist es häufig sinnvoll, den Wunsch beim Betriebsrat, bei der Personalabteilung oder bei den Zuständigen im Verband zu äußern.',
+  },
+  {
     question: 'Was ist corporate benefits?',
     answer:
       'corporate benefits betreibt Vorteilsportale für Unternehmen und Verbände. Über Ihr Portal erhalten Sie als Mitarbeitende oder Mitglied exklusive Rabatte bei Marken, Shops und Dienstleistern.',
@@ -221,11 +226,6 @@ export const faqs = [
     question: 'Was kann das Vorteilsportal?',
     answer:
       'Sie finden Angebote nach Kategorien, über die Suche und auf der Karte in Ihrer Nähe. Vorteilscodes generieren Sie direkt beim Angebot, Favoriten speichern Sie auf Ihrer Merkliste.',
-  },
-  {
-    question: 'Gibt es Mitarbeiter- oder Mitgliederangebote für mein Unternehmen oder meinen Verband?',
-    answer:
-      'Bitte wenden Sie sich an die zuständige Ansprechperson bei Ihrem Arbeitgeber oder Verband, um zu erfahren, ob bereits eine Partnerschaft besteht. Falls nicht, ist es häufig sinnvoll, den Wunsch beim Betriebsrat, bei der Personalabteilung oder bei den Zuständigen im Verband zu äußern.',
   },
   {
     question: 'Wie kann ich mich anmelden?',
