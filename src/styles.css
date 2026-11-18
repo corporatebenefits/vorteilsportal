@@ -586,3 +586,13 @@ div:has(+ .cb-premium-deal) {
 :root[data-nav-dark] .cb-category-row .cdx-chip:has(.cb-produkt-appendix):hover {
   background: rgba(255, 255, 255, 0.14) !important;
 }
+/* Produkt-Chips auch im hellen Design ohne Pill (kein Rand, keine Fläche): nur Signet und Produktname in der
+   Produktfarbe; beim Überfahren die Hover-Fläche der Chips. */
+.cb-category-row .cdx-chip:has(.cb-produkt-appendix) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+:root:not([data-nav-dark]):not([data-stage]) .cb-category-row .cdx-chip:has(.cb-produkt-appendix):hover {
+  background: var(--cdx-color-bg-hover) !important;
+}
