@@ -31,34 +31,29 @@ export function NewsletterTeaser() {
   const ink = 'var(--cdx-color-brand-jet-black-300)';
   return (
     // Aufbau wie der Karten-Teaser darüber, in einer zweiten CI-Farbe: Fläche in Gold-Beige mit feiner Körnung, oben eine
-    // gezeichnete, symmetrische Illustration (zwei helle Ringe, mittig der Umschlag in Jet Black mit geradem Brief und
-    // Prozent-Siegel, Funken in Weiß), darunter Überschrift, Text und Button.
+    // gezeichnete, symmetrische Illustration als rundes Outline-Icon (Umschlag mit Brief und Prozentzeichen in Jet Black,
+    // Funken in Weiß), darunter Überschrift, Text und Button.
     <section aria-labelledby="newsletter-titel" className="relative isolate flex flex-col overflow-hidden rounded-24 bg-brand-gold-beige-300 text-text-primary">
       <svg aria-hidden="true" viewBox="0 0 308 132" preserveAspectRatio="xMidYMid slice" className="block h-[132px] w-full overflow-visible">
-        {/* Ruhiger, symmetrischer Aufbau: zwei Ringe als Bühne, mittig der Umschlag mit geradem Brief. */}
-        <circle cx="154" cy="78" r="86" fill="#fff" opacity="0.22" />
-        <circle cx="154" cy="78" r="58" fill="#fff" opacity="0.3" />
-        {/* Umschlag (Rückseite) */}
-        <rect x="102" y="54" width="104" height="68" rx="10" fill={ink} />
-        {/* Brief: Prozent-Siegel und zwei Textzeilen */}
-        <rect x="116" y="20" width="76" height="74" rx="8" fill="#fff" />
-        <circle cx="154" cy="46" r="14" fill={ink} />
-        <text x="154" y="52" textAnchor="middle" fontFamily="Montserrat, sans-serif" fontWeight="800" fontSize="16" fill="#fff">
-          %
-        </text>
-        <rect x="132" y="68" width="44" height="4" rx="2" fill={ink} opacity="0.28" />
-        <rect x="140" y="78" width="28" height="4" rx="2" fill={ink} opacity="0.28" />
-        {/* Umschlag (Vorderseite) mit Falz */}
-        <path d="M102 78l52 28 52-28v34a10 10 0 01-10 10h-84a10 10 0 01-10-10z" fill={ink} />
-        <path d="M103 79l51 27 51-27" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.4" />
-        {/* Funken: links und rechts spiegelgleich */}
-        <g fill="#fff">
-          <path d="M62 30l3.5 9.5L75 43l-9.5 3.5L62 56l-3.5-9.5L49 43l9.5-3.5z" />
-          <path d="M246 30l3.5 9.5L259 43l-9.5 3.5L246 56l-3.5-9.5L233 43l9.5-3.5z" />
-          <circle cx="42" cy="92" r="3" />
-          <circle cx="266" cy="92" r="3" />
-          <circle cx="82" cy="104" r="2" />
-          <circle cx="226" cy="104" r="2" />
+        {/* Helle Kreisfläche als ruhige Bühne. */}
+        <circle cx="154" cy="78" r="60" fill="#fff" opacity="0.3" />
+        {/* Motiv als rundes Outline-Icon wie im Icon-Set des CI: gleichmäßige Linie, runde Enden und Ecken, keine Füllung. */}
+        <g fill="none" stroke={ink} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+          {/* Brief, der aus dem Umschlag ragt, mit Prozentzeichen */}
+          <path d="M122 79V32a10 10 0 0110-10h44a10 10 0 0110 10v47" />
+          <circle cx="143" cy="40" r="5" />
+          <circle cx="165" cy="58" r="5" />
+          <path d="M167 35l-26 28" />
+          {/* Umschlag */}
+          <path d="M122 58h-8a12 12 0 00-12 12v38a12 12 0 0012 12h80a12 12 0 0012-12V70a12 12 0 00-12-12h-8" />
+          <path d="M104 67l43 30a12 12 0 0014 0l43-30" />
+        </g>
+        {/* Funken: Plus-Zeichen und Ringe als Outline in Weiß, links und rechts gespiegelt */}
+        <g fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round">
+          <path d="M62 33v20M52 43h20" />
+          <path d="M246 33v20M236 43h20" />
+          <circle cx="42" cy="94" r="4" />
+          <circle cx="266" cy="94" r="4" />
         </g>
       </svg>
       {/* Körnung über der ganzen Fläche; Text und Button liegen darüber. */}
