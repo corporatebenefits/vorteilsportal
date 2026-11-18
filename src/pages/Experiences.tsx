@@ -122,7 +122,7 @@ function ExperienceCard({
     </p>
   );
   return (
-    <article className={`relative flex h-full flex-col overflow-hidden rounded-24 ${surface === 'canvas' ? 'bg-bg-canvas' : 'bg-bg-surface'}`}>
+    <article className={`cb-lift relative flex h-full flex-col overflow-hidden rounded-24 ${surface === 'canvas' ? 'bg-bg-canvas' : 'bg-bg-surface'}`}>
       {image ? (
         // Bildformat wie beim `fullsize-banner` der Bibliothek (316:150).
         <div className="relative aspect-[316/150]">
@@ -256,7 +256,7 @@ function DayPlan({
           // Liegt für die Abendstation (Bühne) kein eigenes Motiv vor, steht dort ein Bühnenbild.
           const image = experienceImage(`${city.key}-day-${index}`) ?? (index === city.day.length - 1 ? experienceImage('berlin-mus-3') : undefined);
           return (
-            <li key={time} className={`flex flex-col gap-space-12 snap-start ${inCarousel ? 'max-sm:w-[180px] max-sm:shrink-0' : 'max-sm:w-[240px] max-sm:shrink-0'}`}>
+            <li key={time} className={`cb-lift-group flex flex-col gap-space-12 snap-start ${inCarousel ? 'max-sm:w-[180px] max-sm:shrink-0' : 'max-sm:w-[240px] max-sm:shrink-0'}`}>
               <div className={`relative aspect-[4/5] overflow-hidden rounded-24 ${light ? 'bg-neutral-100' : 'bg-glass-white-15'}`}>
                 {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
                 <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong tabular-nums text-text-primary">
@@ -451,7 +451,7 @@ function ThemeCases({
   const beds = picks(['hamburg-hot-0', 'mnchen-hot-0', 'berlin-hot-0']);
   const sights = picks(['berlin-sight-0', 'hamburg-sight-2', 'mnchen-sight-1', 'dsseldorf-sight-0', 'frankfurt-sight-0', 'berlin-sight-1', 'hamburg-sight-0', 'mnchen-sight-0', 'dsseldorf-sight-3', 'berlin-sight-3', 'hamburg-sight-3', 'frankfurt-sight-1']);
   const stores = picks(['hamburg-shop-0', 'mnchen-shop-0', 'dsseldorf-shop-0', 'berlin-shop-0', 'berlin-shop-1', 'berlin-shop-2', 'hamburg-shop-1', 'mnchen-shop-1', 'dsseldorf-shop-2', 'hamburg-shop-2', 'mnchen-shop-2', 'dsseldorf-shop-1']);
-  const poster = 'group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-24 border-0 bg-brand-jet-black-300 p-space-0 text-left';
+  const poster = 'cb-lift group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-24 border-0 bg-brand-jet-black-300 p-space-0 text-left';
   const scrim = 'absolute inset-0 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_36%,rgba(15,15,20,0)_70%)]';
   return (
     <section aria-labelledby="exp-welten" className="flex flex-col gap-[56px] md:gap-[72px]">
@@ -1246,7 +1246,7 @@ function ThemeList({
         <ul className="m-0 flex list-none flex-col gap-space-12 p-0">
           {offers.map((offer) => (
             <li key={offer.id}>
-              <article className="relative flex items-stretch gap-space-12 rounded-24 bg-bg-surface p-space-16 sm:gap-space-16">
+              <article className="cb-lift relative flex items-stretch gap-space-12 rounded-24 bg-bg-surface p-space-16 sm:gap-space-16">
                 <div className="aspect-square w-[132px] shrink-0 self-start overflow-hidden rounded-16 sm:w-[140px]">
                   <img src={planImage(city, offer.id)} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </div>
@@ -2134,7 +2134,7 @@ export function Experiences() {
                   <button
                     type="button"
                     onClick={() => openTheme(title)}
-                    className={`group relative isolate flex h-full w-full cursor-pointer flex-col justify-end overflow-hidden rounded-24 border-0 bg-gradient-brand p-space-16 text-left text-text-inverse ${
+                    className={`cb-lift group relative isolate flex h-full w-full cursor-pointer flex-col justify-end overflow-hidden rounded-24 border-0 bg-gradient-brand p-space-16 text-left text-text-inverse ${
                       index === 0 ? 'min-h-[320px] lg:min-h-[536px]' : 'min-h-[260px]'
                     }`}
                   >
@@ -2307,7 +2307,7 @@ export function Experiences() {
                       pick(entry.name);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="group relative block aspect-[4/5] overflow-hidden rounded-24 bg-brand-jet-black-300 no-underline"
+                    className="cb-lift group relative block aspect-[4/5] overflow-hidden rounded-24 bg-brand-jet-black-300 no-underline"
                   >
                     <img
                       src={experienceImage(`stadt-${entry.key}`)}
@@ -2477,7 +2477,7 @@ export function Experiences() {
                     pick(target.name);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="group flex h-full w-full cursor-pointer items-center justify-between gap-space-8 rounded-24 border-0 bg-bg-surface p-space-16 text-left hover:shadow-elevation-overlay"
+                  className="group flex h-full w-full cursor-pointer items-center justify-between gap-space-8 rounded-24 border-0 bg-bg-surface p-space-16 text-left cb-lift"
                 >
                   <span className="flex min-w-0 flex-col gap-space-4">
                     <span className="cdx-type-heading-h3 text-text-primary">{target.name}</span>

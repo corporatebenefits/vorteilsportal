@@ -641,26 +641,39 @@ span.rounded-t-16.truncate::after {
   margin-left: calc(-1 * var(--cb-back-pad, 16px));
 }
 
-/* Bildkacheln (beliebte Reiseziele, Themenwelten): Beim Überfahren hebt sich die Kachel leicht an und wirft einen
-   dezenten Schatten. Nur für Geräte mit Maus; ohne Bewegung, wenn reduzierte Bewegung gewünscht ist. */
-.cb-lift {
+/* Einheitlicher Hover für alle Karten und Kacheln in cb Experiences (Angebotskarten, Bildkacheln, Plakate, Stationen der
+   Tagespläne, Städte): Die Karte hebt sich um 4 px und wirft einen dezenten Schatten – derselbe Effekt wie bei den
+   Bannern im Vorteilsportal. `cb-lift-group` hebt eine Gruppe aus Bild und Text gemeinsam, der Schatten liegt am Bild.
+   Nur für Geräte mit Maus; ohne Bewegung, wenn reduzierte Bewegung gewünscht ist. */
+.cb-lift,
+.cb-lift-group {
   transition:
     transform 200ms ease,
     box-shadow 200ms ease;
 }
+.cb-lift-group > :first-child {
+  transition: box-shadow 200ms ease;
+}
 @media (hover: hover) {
   .cb-lift:hover,
-  .cb-lift:focus-visible {
-    transform: translateY(-6px);
-    box-shadow: 0 14px 24px -12px rgba(15, 15, 20, 0.35);
+  .cb-lift:focus-visible,
+  .cb-lift-group:hover {
+    transform: translateY(-4px);
+  }
+  .cb-lift:hover,
+  .cb-lift:focus-visible,
+  .cb-lift-group:hover > :first-child {
+    box-shadow: 0 14px 24px -14px rgba(15, 15, 20, 0.28);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cb-lift {
+  .cb-lift,
+  .cb-lift-group {
     transition: none;
   }
   .cb-lift:hover,
-  .cb-lift:focus-visible {
+  .cb-lift:focus-visible,
+  .cb-lift-group:hover {
     transform: none;
   }
 }
