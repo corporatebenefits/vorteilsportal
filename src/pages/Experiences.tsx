@@ -412,7 +412,7 @@ function ThemeCases({
   const tables = picks(['hamburg-din-0', 'mnchen-din-1', 'dsseldorf-din-2']);
   const beds = picks(['hamburg-hot-0', 'mnchen-hot-0', 'berlin-hot-0']);
   const sights = picks(['berlin-sight-0', 'hamburg-sight-2', 'mnchen-sight-1', 'dsseldorf-sight-0', 'frankfurt-sight-0', 'berlin-sight-1', 'hamburg-sight-0', 'mnchen-sight-0', 'dsseldorf-sight-3', 'berlin-sight-3', 'hamburg-sight-3', 'frankfurt-sight-1']);
-  const stores = picks(['hamburg-shop-0', 'mnchen-shop-0', 'dsseldorf-shop-0']);
+  const stores = picks(['hamburg-shop-0', 'mnchen-shop-0', 'dsseldorf-shop-0', 'berlin-shop-0', 'berlin-shop-1', 'berlin-shop-2', 'hamburg-shop-1', 'mnchen-shop-1', 'dsseldorf-shop-2', 'hamburg-shop-2', 'mnchen-shop-2', 'dsseldorf-shop-1']);
   const poster = 'group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-24 border-0 bg-brand-jet-black-300 p-space-0 text-left';
   const scrim = 'absolute inset-0 bg-[linear-gradient(to_top,rgba(15,15,20,0.9)_0%,rgba(15,15,20,0.6)_36%,rgba(15,15,20,0)_70%)]';
   return (
@@ -495,9 +495,14 @@ function ThemeCases({
                       {city.name} · {offer.sub}
                     </span>
                   </span>
-                  <span className="flex shrink-0 items-baseline gap-space-4 whitespace-nowrap">
-                    <span className="cdx-type-body-caption text-text-secondary">ab</span>
-                    <span className="cdx-type-heading-h3">{offer.price}</span>
+                  {/* Rechts: Ersparnis als Discount-Badge, darunter der Preis. */}
+                  <span className="flex shrink-0 flex-col items-end gap-space-4">
+                    <DiscountBadge discount={offer.deal} size="sm" border="white" className="!border-0 !shadow-none !outline-none !ring-0" />
+                    <span className="flex items-baseline gap-space-4 whitespace-nowrap">
+                      <span className="cdx-type-body-caption text-text-secondary">ab</span>
+                      <span className="cdx-type-heading-h3">{offer.price}</span>
+                      <span className="cdx-type-body-caption text-text-secondary">p. P.</span>
+                    </span>
                   </span>
                 </button>
               </li>
@@ -582,54 +587,41 @@ function ThemeCases({
         </ol>
       </article>
 
-      {/* 5 · Läden: Fläche in der Bildsprache des CI-Hintergrunds, aber in Gold- und Beigetönen bis fast Jet Black – weiche
-          Verläufe (hell unten links, dunkel oben rechts), und eine große Kreisform mit Bogenkante. Überschrift
-          und Button in einer Zeile, darunter drei Adressen als Bildkarten. */}
-      <article className="relative isolate flex flex-col gap-space-24 rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden rounded-32">
-          <span
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(90% 120% at 0% 100%, rgba(232,211,180,0.95) 0%, rgba(178,138,91,0.75) 32%, rgba(178,138,91,0) 68%), radial-gradient(70% 90% at 100% 0%, rgba(20,18,16,0.9) 0%, rgba(20,18,16,0) 70%), linear-gradient(120deg, #6b543a 0%, #3a3028 55%, #1f1c1a 100%)',
-            }}
-          />
-          <span
-            className="absolute -right-[12%] -top-[70%] aspect-square w-[70%] rounded-full"
-            style={{ background: 'linear-gradient(200deg, rgba(232,211,180,0.34) 0%, rgba(232,211,180,0.1) 45%, rgba(232,211,180,0) 70%)' }}
-          />
-        </div>
-        <div className="flex flex-col gap-space-16 md:flex-row md:items-end md:justify-between">
-          <div className="flex flex-col gap-space-12">
-            <h3 className="m-0 cdx-type-heading-h1 text-balance">Mitbringsel mit Geschichte</h3>
-            <p className="m-0 max-w-[520px] cdx-type-body-large">Kaufhäuser, Höfe und Lieblingsläden, an denen sich das Stöbern lohnt.</p>
+      {/* 5 · Läden: ohne eigene Fläche direkt auf dem Seitenhintergrund, über die volle Breite – Überschrift, Text und Link,
+          darunter viele Adressen aus mehreren Städten als Angebotskarten (Bild, Discount-Badge am Kartenrand, Ort, Text,
+          Merken) in einer Wischreihe mit Pfeil-Knöpfen. */}
+      <article className="relative flex flex-col gap-space-16">
+        <div className="relative z-10 flex flex-col gap-space-4">
+          <div className="flex flex-wrap items-center gap-x-space-16 gap-y-space-4">
+            <h3 className="m-0 cdx-type-heading-h2 text-text-primary">Mitbringsel mit Geschichte</h3>
+            <button
+              type="button"
+              onClick={() => onOpen('shops')}
+              className="inline-flex cursor-pointer items-center gap-space-8 border-0 bg-transparent p-space-0 cdx-type-body-medium text-text-primary hover:underline"
+            >
+              Alle Läden entdecken
+              <Icon name="arrow-right" size="sm" />
+            </button>
           </div>
-          <Button variant="secondary" theme="dark" size="lg" className="self-start md:self-auto" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onOpen('shops')}>
-            Läden entdecken
-          </Button>
+          <p className="m-0 max-w-[640px] cdx-type-body-medium text-text-secondary">Kaufhäuser, Höfe und Lieblingsläden, an denen sich das Stöbern lohnt.</p>
         </div>
-        <ul className="m-0 flex list-none gap-space-12 p-0 max-sm:mx-[calc(50%-50vw)] max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-16 max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-space-16">
+        <Grid>
           {stores.map(({ city, offer }) => (
-            <li key={offer.id} className="snap-start max-sm:w-[240px] max-sm:shrink-0">
-              <button
-                type="button"
-                onClick={() => onOffer(city, offer.id)}
-                className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-24 border-0 bg-bg-surface p-space-0 text-left text-text-primary"
-              >
-                <span className="relative block aspect-[16/10] w-full bg-neutral-100">
-                  <img src={experienceImage(offer.id) ?? ciBackground} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                  <span className="absolute bottom-space-12 right-space-12">
-                    <DiscountBadge discount={offer.deal} size="sm" border="white" className="!border-0 !shadow-none !outline-none !ring-0" />
-                  </span>
-                </span>
-                <span className="flex flex-col gap-space-4 p-space-16">
-                  <span className="cdx-type-heading-h3 !leading-[20px] group-hover:underline">{offer.title}</span>
-                  <span className="cdx-type-body-medium text-text-secondary">{city.name}</span>
-                </span>
-              </button>
+            <li key={offer.id}>
+              <ExperienceCard
+                id={offer.id}
+                image={experienceImage(offer.id) ?? experienceImage(`stadt-${city.key}`)}
+                deal={offer.deal}
+                metaIcon="location-pin/outline"
+                meta={`${offer.meta} · ${city.name}`}
+                title={offer.title}
+                sub={offer.sub}
+                saved={Boolean(saved[offer.id])}
+                onToggle={onToggle}
+              />
             </li>
           ))}
-        </ul>
+        </Grid>
       </article>
     </section>
   );
