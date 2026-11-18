@@ -291,13 +291,18 @@ export function Login() {
     <div className="grid min-h-screen grid-cols-1 bg-bg-canvas sm:grid-cols-2">
       {/* Zweispaltig ab 760 px (Tablet quer und Desktop), darunter gestapelt. Am Desktop passt alles in einen Viewport;
           mobil ist Platz – dort stehen die Elemente der Bühne mit größeren Abständen. */}
-      {/* Links – Bühne (Regelwerk §3.0d): Willkommen, Login und Registrierung. */}
+      {/* Rechts (ab 760 px) – Bühne (Regelwerk §3.0d): Willkommen, Login und Registrierung. Mobil steht sie oben. */}
       <main
         id="main"
-        className="relative flex flex-col bg-gradient-hero bg-cover bg-center text-text-inverse"
+        className="relative flex flex-col bg-gradient-hero bg-cover bg-center text-text-inverse sm:order-2"
         style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
+        {/* Hilfe & FAQ und Sprachwechsel rechts oben auf der Bühne (ab 760 px; mobil als eigene Zeile darunter). */}
+        <div className="absolute right-space-0 top-space-0 z-10 hidden items-center gap-space-8 px-space-24 pt-space-16 sm:flex lg:px-space-48">
+          {helpButton('dark')}
+          {languageSwitch('dark')}
+        </div>
         <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-40 px-space-24 py-space-40 sm:justify-center sm:gap-space-12 sm:py-space-16">
           {/* Mobil steht der Sprachwechsel als eigene Zeile oben rechts auf der Bühne (neben dem 240 breiten Logo ist
               kein Platz); ab 760 px rechts oben auf der hellen Fläche. */}
@@ -381,19 +386,10 @@ export function Login() {
             </Button>
           </section>
         </div>
-        {/* Copyright ganz links unten auf der Bühne (ab 760 px). */}
-        <p className="relative hidden px-space-24 py-space-16 cdx-type-body-small text-text-inverse sm:block lg:px-space-48">
-          {footerLegal.copyright}
-        </p>
       </main>
 
-      {/* Rechts – helle Fläche: Vorteilskommunikation und Marken. */}
-      <aside aria-label={t.benefitsTitle} className="relative flex flex-col bg-bg-surface">
-        {/* Sprachwechsel rechts oben (ab 760 px; mobil auf der Bühne). */}
-        <div className="absolute right-space-0 top-space-0 hidden items-center gap-space-8 px-space-24 pt-space-16 sm:flex lg:px-space-48">
-          {helpButton('light')}
-          {languageSwitch('light')}
-        </div>
+      {/* Links (ab 760 px) – helle Fläche: Vorteilskommunikation und Marken. */}
+      <aside aria-label={t.benefitsTitle} className="relative flex flex-col bg-bg-surface sm:order-1">
         <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 sm:justify-center sm:py-space-24 lg:px-space-48">
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
             <SectionHeader as="h2" id="vorteile-titel" title={t.benefitsTitle} lead={t.benefitsLead} />
@@ -423,14 +419,14 @@ export function Login() {
           </section>
 
         </div>
-        {/* Rechtliches am unteren Rand der rechten Fläche, ohne Trennlinie. */}
-        <footer className="flex flex-wrap items-center justify-between gap-x-space-16 gap-y-space-8 px-space-24 py-space-16 cdx-type-body-small text-text-secondary sm:justify-end lg:px-space-48">
-          {/* Ab 760 px steht das Copyright ganz links unten auf der Bühne; mobil hier am Seitenende. */}
-          <span className="sm:hidden">{footerLegal.copyright}</span>
-          <ul className="flex flex-wrap gap-x-space-16 gap-y-space-8">
+        {/* Rechtliches links unten: zuerst das Copyright, direkt danach die Meta-Links – dezent in Sekundärfarbe und ohne
+            Unterstreichung (nur beim Überfahren). */}
+        <footer className="flex flex-wrap items-center gap-x-space-16 gap-y-space-8 px-space-24 py-space-16 cdx-type-body-small text-text-secondary lg:px-space-48">
+          <span>{footerLegal.copyright}</span>
+          <ul className="m-0 flex list-none flex-wrap gap-x-space-16 gap-y-space-8 p-0">
             {footerLegal.links.map((link, index) => (
               <li key={link.label}>
-                <a href={link.href} target="_blank" rel="noreferrer" className="text-text-primary underline decoration-dashed underline-offset-4 hover:decoration-solid">
+                <a href={link.href} target="_blank" rel="noreferrer" className="text-text-secondary no-underline hover:text-text-primary hover:underline hover:underline-offset-4">
                   {t.legal[index] ?? link.label}
                 </a>
               </li>
