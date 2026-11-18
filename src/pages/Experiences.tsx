@@ -201,7 +201,8 @@ function DayPlan({
   tone?: 'dark' | 'light';
   /** Offer-Special „Redaktionstipp" als Reiter links oben. */
   rider?: boolean;
-  /** Karte in einer Wischreihe: Die Stationen stehen mobil im Raster (2 Spalten) statt in einer eigenen Wischreihe. */
+  /** Karte in einer Wischreihe: Die Stationen sind mobil innerhalb der Karte seitlich wischbar (bis an den Kartenrand),
+   *  Titel und Text stehen unter dem Bild. */
   inCarousel?: boolean;
 }) {
   const light = tone === 'light';
@@ -249,12 +250,12 @@ function DayPlan({
       {/* Mobil stehen alle Stationen nebeneinander in einer Wischreihe, die über die Karte hinaus bis an die Ränder des
           Viewports läuft (anfangs bündig mit dem Text, nach rechts angeschnitten). Titel und Text liegen dort auf dem Bild,
           damit sie auch außerhalb der Karte lesbar sind. Ab 760 das Raster. */}
-      <ol className={`m-0 list-none gap-space-12 p-0 sm:grid sm:gap-space-16 ${inCarousel ? 'grid grid-cols-2' : 'flex max-sm:mx-[calc(50%-50vw)] max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden'} ${city.day.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-4'}`}>
+      <ol className={`m-0 list-none gap-space-12 p-0 sm:grid sm:gap-space-16 ${inCarousel ? 'flex max-sm:-mx-space-24 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-space-24 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden' : 'flex max-sm:mx-[calc(50%-50vw)] max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden'} ${city.day.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-4'}`}>
         {city.day.map(([time, title, text], index) => {
           // Liegt für die Abendstation (Bühne) kein eigenes Motiv vor, steht dort ein Bühnenbild.
           const image = experienceImage(`${city.key}-day-${index}`) ?? (index === city.day.length - 1 ? experienceImage('berlin-mus-3') : undefined);
           return (
-            <li key={time} className={`flex flex-col gap-space-12 ${inCarousel ? '' : 'max-sm:w-[240px] max-sm:shrink-0'}`}>
+            <li key={time} className={`flex flex-col gap-space-12 ${inCarousel ? 'max-sm:w-[180px] max-sm:shrink-0' : 'max-sm:w-[240px] max-sm:shrink-0'}`}>
               <div className={`relative aspect-[4/5] overflow-hidden rounded-24 ${light ? 'bg-neutral-100' : 'bg-glass-white-15'}`}>
                 {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
                 <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong tabular-nums text-text-primary">
