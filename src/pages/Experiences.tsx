@@ -250,12 +250,13 @@ function DayPlan({
       {/* Mobil stehen alle Stationen nebeneinander in einer Wischreihe, die über die Karte hinaus bis an die Ränder des
           Viewports läuft (anfangs bündig mit dem Text, nach rechts angeschnitten). Titel und Text liegen dort auf dem Bild,
           damit sie auch außerhalb der Karte lesbar sind. Ab 760 das Raster. */}
-      <ol className={`m-0 list-none gap-space-12 p-0 sm:grid sm:gap-space-16 ${inCarousel ? 'flex max-sm:-mx-space-24 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-space-24 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden' : 'flex max-sm:mx-[calc(50%-50vw)] max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden'} ${city.day.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-4'}`}>
+      <div className="relative min-w-0">
+      <ol className={`m-0 list-none gap-space-12 p-0 sm:grid sm:gap-space-16 ${inCarousel ? 'flex max-sm:-mx-space-24 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-24 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-space-24 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden' : 'flex max-sm:mx-[calc(50%-50vw)] max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-16 max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden'} ${city.day.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 md:grid-cols-4'}`}>
         {city.day.map(([time, title, text], index) => {
           // Liegt für die Abendstation (Bühne) kein eigenes Motiv vor, steht dort ein Bühnenbild.
           const image = experienceImage(`${city.key}-day-${index}`) ?? (index === city.day.length - 1 ? experienceImage('berlin-mus-3') : undefined);
           return (
-            <li key={time} className={`flex flex-col gap-space-12 ${inCarousel ? 'max-sm:w-[180px] max-sm:shrink-0' : 'max-sm:w-[240px] max-sm:shrink-0'}`}>
+            <li key={time} className={`flex flex-col gap-space-12 snap-start ${inCarousel ? 'max-sm:w-[180px] max-sm:shrink-0' : 'max-sm:w-[240px] max-sm:shrink-0'}`}>
               <div className={`relative aspect-[4/5] overflow-hidden rounded-24 ${light ? 'bg-neutral-100' : 'bg-glass-white-15'}`}>
                 {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : null}
                 <span className="absolute left-space-12 top-space-12 rounded-pill bg-bg-surface px-space-12 py-space-4 cdx-type-label-strong tabular-nums text-text-primary">
@@ -277,6 +278,11 @@ function DayPlan({
           );
         })}
       </ol>
+      {/* Mobil in der Wischreihe: Die angeschnittene Station blendet am rechten Kartenrand weich nach Weiß aus. */}
+      {inCarousel ? (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-space-0 -right-space-24 w-[72px] rounded-r-32 bg-gradient-to-l from-bg-surface to-transparent sm:hidden" />
+      ) : null}
+      </div>
     </section>
     </div>
   );
@@ -352,14 +358,26 @@ const ENTRIES: Record<EntryKey, { label: string; title: string; text: string; fi
 const DAY_PLAN_CITIES = ['Hamburg', 'München', 'Düsseldorf'];
 /** Themenwelt-Kacheln auf dem Start (ohne Stadtbezug): Schlüssel, Titel, Zeile, Bildmotiv – Motive aus mehreren Städten. */
 const START_THEMES: [EntryKey, string, string, string][] = [
-  ['events', 'Shows und Theater', 'Musicals, Konzerte, Varieté und Festivals.', 'tw-berlin-musicals'],
-  ['restaurants', 'Essen gehen', 'Vom Brunch bis zum Dinner über den Dächern.', 'berlin-din-0'],
-  ['hotels', 'Übernachten', 'Grandhotel, Design-Hotel oder Boutique-Haus.', 'tw-berlin-hotels'],
-  ['sights', 'Sehenswertes', 'Touren, Museen und Ausflugsziele.', 'mnchen-sight-1'],
-  ['shops', 'Einkaufen', 'Kaufhäuser, Höfe und Lieblingsläden.', 'tw-berlin-shops'],
+  ['events', 'Shows und Theater', 'Große Bühnen und kleine Häuser.', 'tw-berlin-musicals'],
+  ['events', 'Musicals', 'Von der Premiere bis zum Klassiker.', 'hamburg-day-2'],
+  ['events', 'Konzerte', 'Klassik, Pop und Galas.', 'berlin-mus-2'],
+  ['events', 'Varieté und Comedy', 'Artistik, Kabarett und Lachen.', 'berlin-mus-3'],
+  ['restaurants', 'Essen gehen', 'Dinner über den Dächern.', 'berlin-din-0'],
+  ['restaurants', 'Brunch', 'Lange Vormittage am Wochenende.', 'berlin-din-3'],
+  ['hotels', 'Übernachten', 'Grandhotel oder Boutique-Haus.', 'tw-berlin-hotels'],
+  ['sights', 'Sehenswertes', 'Schlösser, Türme und Wahrzeichen.', 'mnchen-sight-1'],
+  ['sights', 'Museen', 'Kunst, Geschichte und Technik.', 'berlin-day-0'],
+  ['sights', 'Schifffahrten', 'Hafen, Fluss und Kanäle.', 'trip-hamburg-hafen'],
+  ['shops', 'Einkaufen', 'Kaufhäuser und Concept Stores.', 'tw-berlin-shops'],
+  ['shops', 'Märkte', 'Markthallen und Wochenmärkte.', 'mnchen-day-0'],
 ];
 /** Städte, deren Angebote die redaktionellen Reihen der Einstiege zeigen. */
 const ENTRY_CITIES = ['Berlin', 'Hamburg', 'München', 'Düsseldorf'];
+
+/** Feine Bildkörnung wie im CI-Hintergrundbild (Rauschen als SVG-Filter, gekachelt). */
+const CASE_GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0"/></filter><rect width="160" height="160" filter="url(#n)"/></svg>',
+)}")`;
 
 /**
  * Themenwelten auf dem Start – städteunabhängig und redaktionell aufbereitet, jede in einem eigenen Format:
@@ -416,9 +434,9 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
             Show und Theater entdecken
           </Button>
         </div>
-        <ul className="m-0 flex list-none gap-space-12 p-0 max-sm:mx-[calc(50%-50vw)] max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-space-16">
+        <ul className="m-0 flex list-none gap-space-12 p-0 max-sm:mx-[calc(50%-50vw)] max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-16 max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-space-16">
           {shows.map(({ city, offer, image }) => (
-            <li key={offer.id} className="max-sm:w-[220px] max-sm:shrink-0">
+            <li key={offer.id} className="snap-start max-sm:w-[220px] max-sm:shrink-0">
               <button type="button" className={poster} onClick={() => onOffer(city, offer.id)}>
                 <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                 <span aria-hidden="true" className={scrim} />
@@ -538,20 +556,36 @@ function ThemeCases({ onOpen, onOffer }: { onOpen: (key: EntryKey) => void; onOf
         </ol>
       </article>
 
-      {/* 5 · Läden: helle Fläche in Gold-Beige, Überschrift und Button in einer Zeile, darunter drei Adressen als Bildkarten. */}
-      <article className="flex flex-col gap-space-24 rounded-32 bg-brand-gold-beige-300 p-space-24 text-text-primary md:p-space-48">
+      {/* 5 · Läden: Fläche in der Bildsprache des CI-Hintergrunds, aber in Gold- und Beigetönen bis fast Jet Black – weiche
+          Verläufe (hell unten links, dunkel oben rechts), eine große Kreisform mit Bogenkante und feine Körnung. Überschrift
+          und Button in einer Zeile, darunter drei Adressen als Bildkarten. */}
+      <article className="relative isolate flex flex-col gap-space-24 rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden rounded-32">
+          <span
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(90% 120% at 0% 100%, rgba(232,211,180,0.95) 0%, rgba(178,138,91,0.75) 32%, rgba(178,138,91,0) 68%), radial-gradient(70% 90% at 100% 0%, rgba(20,18,16,0.9) 0%, rgba(20,18,16,0) 70%), linear-gradient(120deg, #6b543a 0%, #3a3028 55%, #1f1c1a 100%)',
+            }}
+          />
+          <span
+            className="absolute -right-[12%] -top-[70%] aspect-square w-[70%] rounded-full"
+            style={{ background: 'linear-gradient(200deg, rgba(232,211,180,0.34) 0%, rgba(232,211,180,0.1) 45%, rgba(232,211,180,0) 70%)' }}
+          />
+          <span className="absolute inset-0 opacity-[0.22] mix-blend-overlay" style={{ backgroundImage: CASE_GRAIN }} />
+        </div>
         <div className="flex flex-col gap-space-16 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-space-12">
             <h3 className="m-0 cdx-type-heading-h1 text-balance">Mitbringsel mit Geschichte</h3>
             <p className="m-0 max-w-[520px] cdx-type-body-large">Kaufhäuser, Höfe und Lieblingsläden, an denen sich das Stöbern lohnt.</p>
           </div>
-          <Button size="lg" className="self-start md:self-auto" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onOpen('shops')}>
+          <Button variant="secondary" theme="dark" size="lg" className="self-start md:self-auto" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onOpen('shops')}>
             Läden entdecken
           </Button>
         </div>
-        <ul className="m-0 flex list-none gap-space-12 p-0 max-sm:mx-[calc(50%-50vw)] max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-space-16">
+        <ul className="m-0 flex list-none gap-space-12 p-0 max-sm:mx-[calc(50%-50vw)] max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-space-16 max-sm:overflow-x-auto max-sm:px-[calc(50vw-50%)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-space-16">
           {stores.map(({ city, offer }) => (
-            <li key={offer.id} className="max-sm:w-[240px] max-sm:shrink-0">
+            <li key={offer.id} className="snap-start max-sm:w-[240px] max-sm:shrink-0">
               <button
                 type="button"
                 onClick={() => onOffer(city, offer.id)}
@@ -711,7 +745,7 @@ function DayPlanPage({
 
       <PageContainer>
         <div className="flex flex-col gap-space-32 pt-space-8">
-          <Button variant="tertiary" size="sm" className="self-start" iconLeft={<Icon name="arrow-left" size="sm" />} onClick={onBack}>
+          <Button variant="tertiary" size="sm" className="cb-back-link self-start" iconLeft={<Icon name="arrow-left" size="sm" />} onClick={onBack}>
             Zurück zu {city.name}
           </Button>
 
@@ -925,7 +959,7 @@ function ExperienceDetail({
     <Sidenav
       role="region"
       aria-label="Angebot nutzen"
-      className="w-full md:w-full lg:sticky lg:top-[96px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&_hr]:hidden"
+      className="w-full md:w-full lg:sticky lg:top-[96px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&>div]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] [&_hr]:hidden"
       offerSpecial={<OfferSpecial level="medium">{offer.deal} Mitarbeitervorteil</OfferSpecial>}
     >
       <SidenavSection title="Angebot nutzen" className="[&_h3]:!text-[20px] [&_h3]:!leading-[24px]">
@@ -971,7 +1005,7 @@ function ExperienceDetail({
     <PageContainer aside={isDesktop ? sidebar : undefined}>
       <article aria-labelledby="exp-angebot-titel" className={`flex flex-col gap-space-32 ${isDesktop ? 'pt-[26px]' : ''}`}>
         <div className="flex flex-col gap-space-12">
-          <Button variant="tertiary" size="sm" className="self-start" iconLeft={<Icon name="arrow-left" size="sm" />} onClick={onBack}>
+          <Button variant="tertiary" size="sm" className="cb-back-link self-start" iconLeft={<Icon name="arrow-left" size="sm" />} onClick={onBack}>
             Zurück zu {city.name}
           </Button>
           <h1 id="exp-angebot-titel" className="m-0 cdx-type-heading-h1 text-balance text-text-primary">
@@ -1118,7 +1152,7 @@ function ThemeList({
     <PageContainer>
       <div className="flex flex-col gap-space-24 pt-space-8">
         <div className="flex flex-col gap-space-8">
-          <Button variant="tertiary" size="sm" className="self-start" iconLeft={<Icon name="arrow-left" size="sm" />} onClick={onBack}>
+          <Button variant="tertiary" size="sm" className="cb-back-link self-start" iconLeft={<Icon name="arrow-left" size="sm" />} onClick={onBack}>
             Zurück zu {city.name}
           </Button>
           <h1 className="m-0 cdx-type-heading-h1 text-balance text-text-primary">
@@ -1551,10 +1585,10 @@ export function Experiences() {
           // Headline, Text und Suche stehen vertikal mittig in der Fläche unter der Navigation.
           style={{ marginTop: -navHeight, paddingTop: navHeight + 16 }}
           // Bei geöffneten Vorschlägen liegt die Bühne über der Filterleiste, damit das Dropdown nicht darunter rutscht.
-          className={`relative isolate ${focus ? 'z-[calc(var(--cdx-z-sticky)-1)] max-sm:z-overlay' : 'z-[1]'} mx-auto flex min-h-[600px] w-full flex-col justify-center rounded-b-[48px] md:rounded-b-[120px] bg-gradient-brand md:min-h-[540px] px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
+          className={`relative isolate ${focus ? 'z-[calc(var(--cdx-z-sticky)-1)] max-sm:z-overlay' : 'z-[1]'} mx-auto flex min-h-[600px] w-full flex-col justify-center ${selected ? 'rounded-b-[48px] md:rounded-b-[120px]' : ''} bg-gradient-brand md:min-h-[540px] px-[max(16px,calc((100%-var(--cdx-layout-container-max))/2))] text-text-inverse md:min-h-[540px] md:px-[max(32px,calc((100%-var(--cdx-layout-container-max))/2))] ${selected ? 'pb-space-48 md:pb-[88px]' : 'pb-[140px] md:pb-[172px]'}`}
         >
-          <img src={heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full rounded-b-[48px] md:rounded-b-[120px] object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 rounded-b-[48px] md:rounded-b-[120px] bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]" />
+          <img src={heroImage} alt="" className={`absolute inset-0 -z-20 h-full w-full ${selected ? 'rounded-b-[48px] md:rounded-b-[120px]' : ''} object-cover`} />
+          <div aria-hidden="true" className={`absolute inset-0 -z-10 ${selected ? 'rounded-b-[48px] md:rounded-b-[120px]' : ''} bg-gradient-to-b from-[rgba(15,15,20,0.55)] via-[rgba(15,15,20,0.4)] to-[rgba(15,15,20,0.78)]`} />
           {/* Alles mittig zentriert; die Headline in Light Sky Blue. */}
           {/* Über den Städte-Kacheln, damit die Vorschläge der Suche nicht dahinter liegen. */}
           {/* Themenwelt ohne Stadt: Weg zurück zur Übersicht – links direkt unter der Navigation, als Glas-Button (dunkel). */}
@@ -2179,9 +2213,9 @@ export function Experiences() {
       ) : (
         // Vor der Stadtwahl: alle wählbaren Städte als Kacheln – ein Klick wählt die Stadt und zeigt ihre Angebote.
         <div className="flex flex-col gap-space-44 pt-[132px] md:pt-[176px]">
-        {/* „Noch kein Ziel, aber eine Idee": Themen ohne Stadtbezug, direkt unter den beliebten Reisezielen. Fünf gleich große
-            Hochformat-Kacheln nebeneinander (keine ist größer), Titel und Zeile gut lesbar unten auf dem Bild; unter 1100 als
-            Wischreihe. Ein Klick öffnet die Seite des Themas (`?welt=…`), die Stadt wird dort gewählt. */}
+        {/* „Noch kein Ziel, aber eine Idee": Themen ohne Stadtbezug, direkt unter den beliebten Reisezielen. Gleich große
+            Hochformat-Kacheln nebeneinander (keine ist größer) in einer Wischreihe mit Pfeil-Knöpfen, Titel und Zeile gut
+            lesbar unten auf dem Bild. Ein Klick öffnet die Seite des Themas (`?welt=…`), die Stadt wird dort gewählt. */}
         {entry === 'ziel' ? (
           <section aria-labelledby="exp-themen-start" className="flex flex-col gap-space-16">
             <div className="flex flex-col gap-space-4">
@@ -2192,9 +2226,11 @@ export function Experiences() {
                 Wählen Sie, was Sie erleben möchten – wir zeigen Ihnen die besten Angebote dazu in ganz Deutschland. Wohin es geht, entscheiden Sie danach.
               </p>
             </div>
-            <ul className="m-0 flex list-none gap-space-16 p-0 max-lg:-mx-space-16 max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-space-16 max-lg:overflow-x-auto max-lg:px-space-16 max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden md:max-lg:-mx-space-32 md:max-lg:scroll-px-space-32 md:max-lg:px-space-32 lg:grid lg:grid-cols-5">
+            {/* Wischreihe mit Pfeil-Knöpfen (rechts über der Reihe); sie läuft bis an den Rand des Viewports. */}
+            <div className="-mt-space-48">
+              <CardCarousel title="" label="Themen">
               {START_THEMES.map(([key, title, line, image]) => (
-                <li key={key} className="max-lg:w-[220px] max-lg:shrink-0 max-lg:snap-start">
+                <li key={title} className="w-[200px] shrink-0 snap-start sm:w-[232px]">
                   <button
                     type="button"
                     onClick={() => {
@@ -2217,7 +2253,8 @@ export function Experiences() {
                   </button>
                 </li>
               ))}
-            </ul>
+              </CardCarousel>
+            </div>
           </section>
         ) : null}
         {/* Redaktionelle Städtetrips: große Bildkarten mit Dauer, Titel, Text und vier Stationen aus den Angeboten der
