@@ -1661,7 +1661,7 @@ export function Experiences() {
           ) : null}
           {/* Mobil liegt bei gewählter Stadt die Stadt-Anzeige unter der Kopfzeile auf dem Bild – dafür oben Platz lassen.
               In einer Themenwelt steht dort der Zurück-Button. */}
-          <div className={`relative z-10 flex flex-col items-center gap-space-32 text-center md:gap-space-24 ${selected ? 'max-md:mt-[56px]' : entry !== 'ziel' ? 'mt-[56px]' : ''}`}>
+          <div className={`relative z-10 flex flex-col items-center gap-space-32 text-center md:gap-space-24 ${selected ? 'max-sm:mt-[56px]' : entry !== 'ziel' ? 'mt-[56px]' : ''}`}>
             <div className="flex max-w-[820px] flex-col items-center gap-space-16 md:gap-space-12">
               <h1 className="m-0 cdx-type-heading-h1 text-balance text-brand-light-sky-300 md:!text-[48px] md:!leading-[52px]">
                 {selected ? `Was möchten Sie in ${selected.name} erleben?` : ENTRIES[entry].title}

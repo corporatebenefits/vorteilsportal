@@ -459,12 +459,12 @@ export function PortalNavigation() {
         ? createPortal(
             // `span` statt `div`: Die Kopfzeile blendet ihre Zeilen über die Position der `div`-Kinder aus.
             <>
-              <span className="absolute left-1/2 top-[16px] hidden w-[320px] -translate-x-1/2 md:block">
+              <span className="absolute left-1/2 top-[10px] hidden w-[240px] -translate-x-1/2 sm:block md:top-[16px] md:w-[320px]">
                 <ExperienceCityPicker city={experienceCity} stage={dark} onChange={changeCity} />
               </span>
-              {/* Mobil liegt die Stadt-Anzeige direkt unter der Kopfzeile auf dem Bühnenbild (nicht in der Kopfzeile):
+              {/* Ab Tablet (760) steht die Stadt-Anzeige mittig in der ersten Zeile der Kopfzeile. Nur auf dem Smartphone liegt sie direkt unter der Kopfzeile auf dem Bühnenbild (nicht in der Kopfzeile):
                   So ändert sich die Höhe der Kopfzeile beim Scrollen nicht und die Seite springt nicht. */}
-              <span className="absolute inset-x-space-0 top-full block px-space-16 pt-space-4 md:hidden">
+              <span className="absolute inset-x-space-0 top-full block px-space-16 pt-space-4 sm:hidden">
                 <ExperienceCityPicker city={experienceCity} stage={dark} onChange={changeCity} />
               </span>
             </>,
