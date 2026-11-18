@@ -439,7 +439,7 @@ export function CategoryBar({
                 // Solange das Dropdown dieser Kategorie offen ist (auch wenn die Maus schon im Dropdown steht), bleibt
                 // der Chip hervorgehoben.
                 {...(!open && flyout?.id === item.id ? { "data-flyout-chip": "" } : {})}
-                {...(hasMouse
+                {...(hasMouse && !compactMenu
                   ? {
                       onMouseEnter: () => showFlyout(item.id),
                       onMouseLeave: hideFlyout,
@@ -455,9 +455,10 @@ export function CategoryBar({
                   // „Alle Angebote in …" oder eine Unterkategorie weiter (ein Tipp mehr). Mit Maus bleibt es beim Flyout
                   // beim Überfahren und dem direkten Klick zur Kategorie.
                   onClick={() => {
+                    // Unter 1000 px (Tablet und Smartphone) gibt es weder Hover-Flyout noch Menü am Chip: Der Chip führt
+                    // direkt zur Kategorie, das Vollbild-Menü öffnet ausschließlich „Alle Kategorien".
                     if (compactMenu) {
-                      setOpen(true);
-                      setLevel(item.id);
+                      onSelect(item.id);
                     } else if (!hasMouse) {
                       setPreviewId(item.id);
                       setOpen(true);
@@ -477,7 +478,7 @@ export function CategoryBar({
               data-category-chip
               data-product-chip
               className="shrink-0"
-              {...(hasMouse
+              {...(hasMouse && !compactMenu
                 ? {
                     onMouseEnter: (event: ReactMouseEvent<HTMLLIElement>) =>
                       showProduct(product.id, event.currentTarget),

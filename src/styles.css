@@ -980,3 +980,15 @@ div:has(> .cb-premium-deal) {
     background: var(--cdx-color-brand-light-sky-100) !important;
   }
 }
+
+/* Dunkles Menü („Alle Kategorien" bei dunkler Navigation): Die Produkt-Logos im Fuß stehen in der Fassung für dunkle
+   Flächen (`design="light"`), das Appendix behält seine Produktfarbe. */
+:root[data-nav-dark] .cb-mega .cb-mark-on-light {
+  display: none !important;
+}
+:root[data-nav-dark] .cb-mega .cb-mark-on-dark {
+  display: block !important;
+}
+:root[data-nav-dark] .cb-mega .cb-lockup-appendix {
+  color: var(--cb-lockup) !important;
+}

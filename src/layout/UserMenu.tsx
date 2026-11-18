@@ -104,6 +104,8 @@ export function UserMenu({
             <p className="cdx-type-heading-h3 text-text-primary">{name}</p>
             <p className="truncate cdx-type-body-small text-text-secondary">{user?.email}</p>
           </div>
+          {/* cb Experiences zeigt nur, wer angemeldet ist, die cb-Produkte und „Abmelden" – ohne Kontopunkte. */}
+          {products && products.length > 0 ? null : (
           <ul className="m-0 flex list-none flex-col p-0">
             <li>
               <button type="button" className={rowClass} onClick={() => openDialog('daten')}>
@@ -129,6 +131,7 @@ export function UserMenu({
               </label>
             </li>
           </ul>
+          )}
           {products && products.length > 0 ? (
             // cb Experiences: statt des QR-Codes die cb-Produkte – ein Klick wechselt das Produkt.
             // Ohne Kasten: durch eine Linie von Kante zu Kante abgesetzt, die Zeilen wie die Menüpunkte darüber – so ist

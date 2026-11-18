@@ -47,16 +47,31 @@ export function ProductMark({ id, height = 16 }: { id: string; height?: number }
  */
 export function ProductLockup({ id, company, height = 40 }: { id: string; company: LogoCompany; height?: number }) {
   const mark = MARKS[id];
-  if (!mark || id === 'mystay') return <Logo company={company} design="dark" height={height} />;
+  // Beide Fassungen liegen im DOM: für helle Flächen `design="dark"`, im dunklen Menü zeigt CSS `design="light"`.
+  if (!mark || id === 'mystay')
+    return (
+      <>
+        <span className="cb-mark-on-light inline-flex">
+          <Logo company={company} design="dark" height={height} />
+        </span>
+        <span className="cb-mark-on-dark hidden">
+          <Logo company={company} design="light" height={height} />
+        </span>
+      </>
+    );
   return (
     <span className="relative inline-block" role="img" aria-label={`corporate benefits ${mark.name}`}>
-      <span aria-hidden="true" className="block">
+      <span aria-hidden="true" className="cb-mark-on-light block">
         <Logo company="benefits" design="dark" height={height} />
+      </span>
+      <span aria-hidden="true" className="cb-mark-on-dark hidden">
+        <Logo company="benefits" design="light" height={height} />
       </span>
       <span
         aria-hidden="true"
-        className="absolute right-space-0 whitespace-nowrap uppercase"
+        className="cb-lockup-appendix absolute right-space-0 whitespace-nowrap uppercase"
         style={{
+          ['--cb-lockup' as string]: mark.color,
           color: mark.color,
           top: `${height * 0.7}px`,
           font: `800 ${height * 0.25}px/1 var(--cdx-font-family-headline)`,
