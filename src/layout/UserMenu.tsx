@@ -117,11 +117,18 @@ export function UserMenu({
                 Benachrichtigungen
               </button>
             </li>
+            {/* Dritter Punkt in derselben Zeilenform (Icon, Text, gleiche Höhe und Hover): Die ganze Zeile schaltet die
+                dunkle Kopfnavigation; rechts zeigt der Schalter den Stand. Nur die Navigation wird dunkel. */}
+            <li>
+              <label htmlFor="konto-navigation-dunkel" className={`${rowClass} justify-between`}>
+                <span className="flex items-center gap-space-12">
+                  <Icon name="nights" size="md" />
+                  Dunkle Navigation
+                </span>
+                <Switch id="konto-navigation-dunkel" aria-label="Dunkle Navigation" checked={headerDark} onCheckedChange={setHeaderDark} />
+              </label>
+            </li>
           </ul>
-          {/* Darstellung: Die Kopfnavigation lässt sich auf Dunkel (Jet Black) stellen – nur sie, der Rest der Seite bleibt hell. */}
-          <div className="px-space-8">
-            <Switch id="konto-navigation-dunkel" label="Dunkle Navigation" checked={headerDark} onCheckedChange={setHeaderDark} />
-          </div>
           {products && products.length > 0 ? (
             // cb Experiences: statt des QR-Codes die cb-Produkte – ein Klick wechselt das Produkt.
             // Ohne Kasten: durch eine Linie von Kante zu Kante abgesetzt, die Zeilen wie die Menüpunkte darüber – so ist

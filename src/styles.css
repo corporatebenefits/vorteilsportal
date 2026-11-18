@@ -596,3 +596,21 @@ div:has(+ .cb-premium-deal) {
 :root:not([data-nav-dark]):not([data-stage]) .cb-category-row .cdx-chip:has(.cb-produkt-appendix):hover {
   background: var(--cdx-color-bg-hover) !important;
 }
+
+/* Offer-Special: leichter Schlagschatten, den die Karte auf den Reiter wirft. Der Schatten sitzt im Reiter selbst
+   (der `overflow: hidden` hat) als unsichtbare Form mit der Kontur der Kartenoberkante (Radius 32 links oben) – so fällt er
+   nur auf den Reiter und nicht auf die Seitenfläche dahinter. Sichtbare Reiterhöhe 29 px. */
+span.rounded-t-16.truncate {
+  position: relative;
+}
+span.rounded-t-16.truncate::after {
+  position: absolute;
+  top: 29px;
+  right: -40px;
+  left: 0;
+  height: 48px;
+  border-top-left-radius: 32px;
+  box-shadow: 0 -2px 9px rgba(15, 15, 20, 0.32);
+  content: '';
+  pointer-events: none;
+}

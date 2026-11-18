@@ -35,13 +35,10 @@ export function NewsletterTeaser() {
     // Funken in Weiß), darunter Überschrift, Text und Button.
     <section aria-labelledby="newsletter-titel" className="relative isolate flex flex-col overflow-hidden rounded-24 bg-brand-gold-beige-300 text-text-primary">
       <svg aria-hidden="true" viewBox="0 0 308 132" preserveAspectRatio="xMidYMid slice" className="block h-[132px] w-full">
-        {/* Hintergrund wie bei der Karte darüber – kräftige Bänder statt einer Kreisfläche: ein dunkleres Band in Gold-Beige
-            (wie dort der Fluss) und breite weiße Bahnen (wie dort die Straßen). Auf ihnen kommt die Körnung gut zur Geltung. */}
-        <path d="M-10 100C40 80 70 114 118 96s70-58 120-52 60 30 90 22" fill="none" stroke="var(--cdx-color-brand-gold-beige-400)" strokeWidth="18" strokeLinecap="round" opacity="0.7" />
-        <g fill="none" stroke="#fff" strokeLinecap="round" opacity="0.75">
-          <path d="M-10 30C50 10 96 62 154 40s96-44 164-18" strokeWidth="7" />
-          <path d="M-10 128c60-34 110 8 164-10s100-40 164-14" strokeWidth="7" />
-        </g>
+        {/* Hintergrund aus zwei großen, ruhigen Flächen mit Wellenkante: oben eine helle, unten eine dunklere in
+            Gold-Beige; dazwischen bleibt die Kachelfarbe stehen. Auf den Flächen kommt die Körnung gut zur Geltung. */}
+        <path d="M-10-10h328v46c-58-20-98 30-164 12S60 6-10 40z" fill="#fff" opacity="0.38" />
+        <path d="M-10 142V98c60-26 106 20 164 4s96-40 164-14v54z" fill="var(--cdx-color-brand-gold-beige-400)" opacity="0.55" />
         {/* Deckende Flächen in der Kachelfarbe hinter dem Icon, damit die Bänder nicht durch den Umschlag laufen. */}
         <g fill="var(--cdx-color-brand-gold-beige-300)">
           <path d="M104 58l50-38 50 38z" />
@@ -61,10 +58,10 @@ export function NewsletterTeaser() {
         </g>
         {/* Funken: Plus-Zeichen und Ringe als Outline in Weiß, in den freien Flächen zwischen den Bändern */}
         <g fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round">
-          <path d="M62 46v20M52 56h20" />
-          <path d="M246 62v20M236 72h20" />
-          <circle cx="30" cy="58" r="4" />
-          <circle cx="278" cy="72" r="4" />
+          <path d="M58 56v20M48 66h20" />
+          <path d="M250 50v20M240 60h20" />
+          <circle cx="26" cy="66" r="4" />
+          <circle cx="282" cy="60" r="4" />
         </g>
       </svg>
       {/* Körnung über der ganzen Fläche; Text und Button liegen darüber. */}
