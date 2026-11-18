@@ -843,3 +843,29 @@ div:has(> .cb-premium-deal) {
 :root[data-nav-dark] .cb-category-row [data-flyout-chip]:not([data-active-chip]) .cdx-chip * {
   color: #fff !important;
 }
+
+/* Smartphone und Tablet (unter 1000 px): Die Seite zeigt rechts keine Scrollbar; gescrollt wird weiterhin per Wischen,
+   Rad oder Tastatur. */
+@media (max-width: 999px) {
+  html,
+  body {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+/* Bigsize-Banner: Der Rand des Rabatt-Badges folgt der Fläche dahinter – grau wie die Seite, beim Überfahren weiß wie die
+   angehobene Fläche. */
+.cb-banner-cell--md .cb-banner-card .bg-discount-bg {
+  transition: border-color 200ms ease;
+}
+@media (hover: hover) {
+  .cb-banner-cell--md:hover .cb-banner-card .bg-discount-bg {
+    border-color: var(--cdx-color-bg-surface) !important;
+  }
+}
