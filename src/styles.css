@@ -882,3 +882,28 @@ div:has(> .cb-premium-deal) {
     border-color: var(--cdx-color-bg-surface) !important;
   }
 }
+
+/* Listen-Karten (Kategorien, Suche, Merkliste): derselbe Hover wie bei den Bannern – Karte samt Reiter 4 px anheben,
+   dezenter Schatten unter der weißen Fläche. Nur mit Maus; ohne Bewegung bei reduzierter Bewegung. */
+.cb-list-card {
+  transition: transform 200ms ease;
+}
+.cb-list-card__surface {
+  transition: box-shadow 200ms ease;
+}
+@media (hover: hover) {
+  .cb-list-card:hover {
+    transform: translateY(-4px);
+  }
+  .cb-list-card:hover .cb-list-card__surface {
+    box-shadow: 0 14px 24px -14px rgba(15, 15, 20, 0.28);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-list-card {
+    transition: none;
+  }
+  .cb-list-card:hover {
+    transform: none;
+  }
+}

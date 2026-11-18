@@ -83,13 +83,13 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
   // sitzt als Reiter auf der Karte: Er ragt 29 px über ihre Oberkante und liegt dahinter (Überlappung 27), wie bei
   // den Bannern.
   return (
-    <article className="relative flex flex-col">
+    <article className="cb-list-card relative flex flex-col">
       {offer.special ? (
         <div className="relative z-0 -mb-[27px] self-start">
           <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
-      <div className="relative z-[1] flex items-stretch gap-space-12 h-[164px] rounded-24 bg-bg-surface p-space-16 sm:h-[172px] sm:gap-space-16">
+      <div className="cb-list-card__surface relative z-[1] flex items-stretch gap-space-12 h-[164px] rounded-24 bg-bg-surface p-space-16 sm:h-[172px] sm:gap-space-16">
       <OfferThumb offer={offer} rider={false} badgeBorder="white" fill />
       {/* Die Zeile endet unten immer bündig: Das Bild samt überstehendem Badge (16 px) und die Buttons schließen auf
           einer Linie ab (Buttons am Fuß der Textspalte), so ist der Abstand zur Trennlinie in jeder Zeile gleich. */}
