@@ -1097,7 +1097,9 @@ function ExperienceDetail({
             ) : null}
           </p>
           {offer.rating ? <Rating readonly size="sm" value={Number(offer.rating.replace(',', '.'))} showValue aria-label={`Bewertung ${offer.rating} von 5`} /> : null}
-          <div className="relative aspect-[16/9] overflow-hidden rounded-24 bg-bg-surface">
+          {/* Das Bild nimmt höchstens die halbe Inhaltsbreite ein (mobil die ganze), wie das Einzelbild der Angebotsdetailseite
+              im Vorteilsportal. Gäbe es mehrere Bilder, stünden sie rechts daneben untereinander (dort: `OfferGallery`). */}
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-24 bg-bg-surface sm:w-1/2 sm:min-w-[400px]">
             <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" />
             <span className="absolute bottom-space-16 right-space-16">
               <DiscountBadge discount={offer.deal} size="lg" border="white" />

@@ -323,10 +323,11 @@ export function CategoryBar({
     >
       {/* Drei Spalten: links die Unterkategorien als Liste, daneben die beliebten Marken als Namensliste (ohne Logo;
           bei mehr als acht Unterkategorien erst unter diesen),
-          rechts die vier Kat-Nav-Teaser als Block aus zwei mal zwei – der Block beginnt oben auf Höhe des Kopfs. */}
+          rechts die vier Kat-Nav-Teaser als Block aus zwei mal zwei – ihre Überschrift steht auf einer Linie mit den
+          Spaltenüberschriften daneben. */}
       <div className="grid grid-cols-1 gap-space-24 lg:grid-rows-[auto_1fr] sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,min(424px,46%))]">
         {/* Kopf: Kategoriename, direkt daneben der Verweis auf alle Angebote. */}
-        <div className="flex flex-wrap items-baseline gap-x-space-32 gap-y-space-4 max-lg:order-1 sm:col-span-2">
+        <div className="flex flex-wrap items-baseline gap-x-space-32 gap-y-space-4 max-lg:order-1 sm:col-span-2 lg:col-span-3">
           <h2 className="cdx-type-heading-h2 text-text-primary">{item.label}</h2>
           <button
             type="button"
@@ -353,7 +354,7 @@ export function CategoryBar({
           // unter Kategoriename und „Alle Angebote", vor den Unterkategorien.
           // Mobil stehen die Kat-Nav-Teaser in einer Reihe direkt unter Kategoriename und „Alle Angebote" (seitlich
           // wischen, der nächste im Anschnitt); die Unterkategorien folgen darunter.
-          <div className="flex min-w-0 flex-col gap-space-12 max-lg:order-2 sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
+          <div className="flex min-w-0 flex-col gap-space-12 max-lg:order-2 sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-start-2">
           {/* Kleine Überschrift über den Kat-Nav-Teasern, in der Form der Spaltenüberschriften daneben. */}
           <p className={titleClass}>Angebote des Monats in {item.label}</p>
           <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 sm:max-lg:grid-cols-4 max-sm:-mx-space-16 max-sm:flex max-sm:overflow-x-auto max-sm:px-space-16 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
@@ -435,6 +436,9 @@ export function CategoryBar({
                 data-category-chip
                 className="shrink-0"
                 {...(selected ? { "data-active-chip": "" } : {})}
+                // Solange das Dropdown dieser Kategorie offen ist (auch wenn die Maus schon im Dropdown steht), bleibt
+                // der Chip hervorgehoben.
+                {...(!open && flyout?.id === item.id ? { "data-flyout-chip": "" } : {})}
                 {...(hasMouse
                   ? {
                       onMouseEnter: () => showFlyout(item.id),

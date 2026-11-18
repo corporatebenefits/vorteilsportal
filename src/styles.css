@@ -696,3 +696,18 @@ span.rounded-t-16.truncate::after {
     padding-top: var(--cb-headline-top, 96px);
   }
 }
+
+/* Kategorie-Chip, dessen Dropdown gerade offen ist: bleibt im Hover-Design (helle Fläche, 2-px-Rand), auch wenn die
+   Maus schon im Dropdown steht. Auf der dunklen Navigation die weiße Fläche des aktiven Chips. */
+.cb-category-row [data-flyout-chip] .cdx-chip {
+  background: var(--cdx-color-action-secondary-hover) !important;
+  box-shadow: inset 0 0 0 2px var(--cdx-color-action-secondary-border) !important;
+}
+:root[data-nav-dark] .cb-category-row [data-flyout-chip] .cdx-chip {
+  background: #fff !important;
+  box-shadow: none !important;
+  color: var(--cdx-color-brand-jet-black-300) !important;
+}
+:root[data-nav-dark] .cb-category-row [data-flyout-chip] .cdx-chip * {
+  color: var(--cdx-color-brand-jet-black-300) !important;
+}
