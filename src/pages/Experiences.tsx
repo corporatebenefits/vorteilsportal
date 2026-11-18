@@ -723,13 +723,23 @@ const PLAN_IMAGES: Record<string, string> = {
   'frankfurt-mus-0': 'frankfurt-day-3',
 };
 function planImage(city: ExperienceCity, id: string): string {
-  const [, kind, index] = id.match(/-(mus|din|sight)-(\d)$/) ?? [];
-  const generic = kind === 'din' ? `berlin-din-${index}` : kind === 'mus' ? (index === '0' ? 'berlin-mus-2' : 'berlin-mus-3') : `stadt-${city.key}`;
-  return experienceImage(id) ?? experienceImage(PLAN_IMAGES[id] ?? '') ?? experienceImage(generic) ?? ciBackground;
+  const [, kind, digits] = id.match(/-(mus|din|hot|shop|sight)-(\d+)$/) ?? [];
+  const index = Number(digits ?? 0);
+  // Themenmotive ohne Stadtbezug (Bühne, Küche, Brunch, Hotelzimmer, Laden) für Angebote ohne eigenes Bild – nie das
+  // Foto eines anderen Hauses oder einer anderen Stadt.
+  const generic =
+    kind === 'din'
+      ? ['berlin-din-1', 'berlin-din-1', 'tw-berlin-dinner', 'berlin-din-3'][index % 4]!
+      : kind === 'mus'
+        ? ['tw-berlin-musicals', 'berlin-mus-2', 'berlin-mus-3', 'berlin-mus-2'][index % 4]!
+        : kind === 'hot'
+          ? 'tw-berlin-hotels'
+          : kind === 'shop'
+            ? 'tw-berlin-shops'
+            : `stadt-${city.key}`;
+  return experienceImage(id) ?? experienceImage(PLAN_IMAGES[id] ?? '') ?? experienceImage(generic) ?? experienceImage(`stadt-${city.key}`) ?? ciBackground;
 }
 
-/** Bild einer Karte auf der Stadtseite: das eigene Motiv oder ein zugeordnetes Motiv der Stadt (sonst ohne Bild). */
-const cardImage = (id: string): string | undefined => experienceImage(id) ?? experienceImage(PLAN_IMAGES[id] ?? '');
 
 /** Angebote der Stadt, die zu einer Station des Tagesplans passen (je Tageszeit zwei bis drei). */
 function planOffers(city: ExperienceCity, part: ReturnType<typeof dayPart>): PlanOffer[] {
@@ -777,7 +787,7 @@ function DayPlanPage({
   onToggle: (id: string) => void;
   onBack: () => void;
 }) {
-  const heroImage = experienceImage(`hero-${city.key}`) ?? ciBackground;
+  const heroImage = experienceImage(`hero-${city.key}`) ?? experienceImage(`stadt-${city.key}`) ?? ciBackground;
   const stations = city.day.map(([time, title, text]) => {
     const part = dayPart(time);
     return { time, title, text, part, offers: planOffers(city, part) };
@@ -1495,7 +1505,7 @@ export function Experiences() {
   const selected = experienceCityChoices.find((candidate) => candidate.name === cityName);
   const city = selected ?? experienceCities[0]!;
   // Stadtbild, wenn eines vorliegt – sonst (und vor der Wahl) das CI-Hintergrundbild.
-  const heroImage = (selected ? experienceImage(`hero-${city.key}`) : undefined) ?? ciBackground;
+  const heroImage = (selected ? (experienceImage(`hero-${city.key}`) ?? experienceImage(`stadt-${city.key}`)) : undefined) ?? ciBackground;
   const pick = (name: string) => {
     // Aus einem Einstieg nach Art (Veranstaltungen, Restaurants, Hotels) zeigt die Stadtseite gleich diese Kategorie.
     const category = selected ? undefined : ENTRIES[entry].category;
@@ -1939,7 +1949,9 @@ export function Experiences() {
         </section>
     <PageContainer>
       {selected ? (
-      <div className="flex flex-col gap-space-64 pt-space-8">
+      // Die Filterleiste (64 hoch) liegt zur Hälfte auf der Bühne: Der Inhalt rückt um den oberen Seitenabstand (24 + 8)
+      // und die halbe Leistenhöhe (32) nach oben.
+      <div className="relative z-[2] -mt-[64px] flex flex-col gap-space-64 pt-space-8">
         {/* Filterleiste: Art der Angebote, die Filter Zeitraum, Kategorie und Subkategorien sowie rechts die Sortierung zusammengefasst in einer weißen
             Leiste. Beim Herunterscrollen dockt sie direkt unter der Kopfnavigation an (sticky). Passt nicht alles in
             eine Zeile (mobil), lässt sich die Leiste seitlich wischen. Elemente in der
@@ -2101,7 +2113,8 @@ export function Experiences() {
           >
             {(() => {
               const tiles = experienceThemes.map(([key, title, line, count], index) => {
-              const image = experienceImage(`tw-${city.key}-${key}`);
+              // Themenkachel: Motiv der Stadt, sonst das allgemeine Themenmotiv (bei Sehenswürdigkeiten das Stadtmotiv).
+              const image = experienceImage(`tw-${city.key}-${key}`) ?? (key === 'sights' ? experienceImage(`stadt-${city.key}`) : experienceImage(`tw-berlin-${key}`)) ?? ciBackground;
               return (
                 <div
                   role="listitem"
@@ -2190,7 +2203,7 @@ export function Experiences() {
                 const id = `${city.key}-mus-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={cardImage(id)} deal={deal} metaIcon="calendar/outline" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={planImage(city, id)} deal={deal} metaIcon="calendar/outline" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}
@@ -2207,7 +2220,7 @@ export function Experiences() {
                 const id = `${city.key}-din-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={cardImage(id)} deal={deal} metaIcon="location-pin/outline" meta={city.districts[index]!} title={title} sub={sub} price={price} priceNote="p. P." saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={planImage(city, id)} deal={deal} metaIcon="location-pin/outline" meta={city.districts[index]!} title={title} sub={sub} price={price} priceNote="p. P." saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}
@@ -2226,7 +2239,7 @@ export function Experiences() {
                 const id = `${city.key}-hot-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={cardImage(id)} deal={deal} metaIcon="location-pin/outline" meta={address ?? district ?? city.districts[index]!} title={title} sub={sub} price={price} priceNote="pro Nacht" rating={rating} saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={planImage(city, id)} deal={deal} metaIcon="location-pin/outline" meta={address ?? district ?? city.districts[index]!} title={title} sub={sub} price={price} priceNote="pro Nacht" rating={rating} saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}
@@ -2243,7 +2256,7 @@ export function Experiences() {
                 const id = `${city.key}-shop-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={cardImage(id)} deal={deal} metaIcon="location-pin/outline" meta={place ?? city.districts[(index + 1) % 4]!} title={title} sub={sub} saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={planImage(city, id)} deal={deal} metaIcon="location-pin/outline" meta={place ?? city.districts[(index + 1) % 4]!} title={title} sub={sub} saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}
@@ -2260,7 +2273,7 @@ export function Experiences() {
                 const id = `${city.key}-sight-${index}`;
                 return (
                   <li key={id}>
-                    <ExperienceCard id={id} image={cardImage(id)} deal={deal} metaIcon="alarm" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
+                    <ExperienceCard id={id} image={planImage(city, id)} deal={deal} metaIcon="alarm" meta={meta} title={title} sub={sub} price={price} saved={Boolean(saved[id])} onToggle={toggle} />
                   </li>
                 );
               })}

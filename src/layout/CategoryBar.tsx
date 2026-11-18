@@ -353,7 +353,10 @@ export function CategoryBar({
           // unter Kategoriename und „Alle Angebote", vor den Unterkategorien.
           // Mobil stehen die Kat-Nav-Teaser in einer Reihe direkt unter Kategoriename und „Alle Angebote" (seitlich
           // wischen, der nächste im Anschnitt); die Unterkategorien folgen darunter.
-          <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 sm:max-lg:grid-cols-4 max-lg:order-2 max-sm:-mx-space-16 max-sm:flex max-sm:overflow-x-auto max-sm:px-space-16 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
+          <div className="flex min-w-0 flex-col gap-space-12 max-lg:order-2 sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
+          {/* Kleine Überschrift über den Kat-Nav-Teasern, in der Form der Spaltenüberschriften daneben. */}
+          <p className={titleClass}>Angebote des Monats in {item.label}</p>
+          <ul className="m-0 grid list-none grid-cols-2 content-start gap-space-12 p-0 sm:max-lg:grid-cols-4 max-sm:-mx-space-16 max-sm:flex max-sm:overflow-x-auto max-sm:px-space-16 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
             {item.teasers.map((teaser) => (
               <li key={teaser.id} className="max-sm:w-[30%] max-sm:shrink-0">
                 <KatNavBanner
@@ -365,6 +368,7 @@ export function CategoryBar({
               </li>
             ))}
           </ul>
+          </div>
         ) : null}
       </div>
     </section>
