@@ -744,27 +744,50 @@ span.rounded-t-16.truncate::after {
   border-color: rgba(255, 255, 255, 0.15);
 }
 
-/* Banner-Karten (Fullsize und Bigsize): Beim Überfahren hebt sich die Karte samt Reiter ganz leicht an, darunter
-   erscheint ein sehr dezenter Schatten. Nur mit Maus; ohne Bewegung bei reduzierter Bewegung. */
-div:has(> .cb-banner-card) {
+/* Banner-Karten (Fullsize und Bigsize): Beim Überfahren hebt sich die ganze Rasterzelle ganz leicht an – Karte, Reiter
+   und der Merken-Knopf (der bei Bigsize neben der Karte in der Zelle liegt) bewegen sich gemeinsam. Fullsize: dezenter
+   Schatten unter der weißen Karte. Bigsize (Bild ohne Kartenfläche): Um das Banner liegt eine unsichtbare Karte mit
+   12 px Schutzrand, die beim Überfahren als weiße, angehobene Fläche mit dezentem Schatten sichtbar wird; der Reiter
+   sitzt an ihrer Oberkante. Nur mit Maus; ohne Bewegung bei reduzierter Bewegung. */
+.cb-banner-cell {
   transition: transform 200ms ease;
 }
-.cb-banner-card {
+.cb-banner-cell--lg .cb-banner-card {
   transition: box-shadow 200ms ease;
 }
+.cb-banner-cell--md > div:first-child::before {
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  border-radius: 24px;
+  background: transparent;
+  content: '';
+  pointer-events: none;
+  transition:
+    background 200ms ease,
+    box-shadow 200ms ease;
+}
+/* Mit Reiter beginnt die Fläche erst an der Karte (sichtbare Reiterhöhe 29), 12 px darüber. */
+.cb-banner-cell--md > div:first-child:has(.rounded-t-16)::before {
+  top: 17px;
+}
 @media (hover: hover) {
-  div:has(> .cb-banner-card):hover {
+  .cb-banner-cell:hover {
     transform: translateY(-4px);
   }
-  div:has(> .cb-banner-card):hover > .cb-banner-card {
+  .cb-banner-cell--lg:hover .cb-banner-card {
+    box-shadow: 0 14px 24px -14px rgba(15, 15, 20, 0.28);
+  }
+  .cb-banner-cell--md:hover > div:first-child::before {
+    background: var(--cdx-color-bg-surface);
     box-shadow: 0 14px 24px -14px rgba(15, 15, 20, 0.28);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  div:has(> .cb-banner-card) {
+  .cb-banner-cell {
     transition: none;
   }
-  div:has(> .cb-banner-card):hover {
+  .cb-banner-cell:hover {
     transform: none;
   }
 }
