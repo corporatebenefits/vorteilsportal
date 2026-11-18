@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Button,
   Checkbox,
   Icon,
   Input,
+  Logo,
   CompanyLogo,
   LoginForm,
   SectionHeader,
@@ -241,6 +242,23 @@ export function Login() {
   const portal = findPortal(state.portalId) ?? portals[0]!;
 
   const [language, setLanguage] = useLanguage();
+  // Ab 760 px beginnen die Vorteile links auf der Höhe der Headline rechts: deren Oberkante wird gemessen und der linken
+  // Spalte als oberer Abstand gegeben.
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  const [headlineTop, setHeadlineTop] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const node = headlineRef.current;
+    if (!node) return;
+    const measure = () => setHeadlineTop(Math.round(node.getBoundingClientRect().top + window.scrollY));
+    measure();
+    window.addEventListener('resize', measure);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(document.body);
+    return () => {
+      window.removeEventListener('resize', measure);
+      observer?.disconnect();
+    };
+  }, [language]);
   const t = TEXTS[language];
   // Hilfe & FAQ: Secondary-Button mit Icon und Text, oben rechts links neben der Sprachwahl.
   const helpButton = (theme: 'light' | 'dark') => (
@@ -324,7 +342,7 @@ export function Login() {
 
           <div className="flex flex-col gap-space-4">
             {/* Headline mit unterstrichenem Unternehmensnamen, darunter die Initiative als Subline. */}
-            <h1 className="cdx-type-heading-h2 text-text-inverse">
+            <h1 ref={headlineRef} className="cdx-type-heading-h2 text-text-inverse">
               {t.portalPrefix} <span className="underline decoration-2 underline-offset-4">{unternehmen.name}</span>
             </h1>
             <p className="cdx-type-body-medium text-text-inverse">{t.initiative}</p>
@@ -390,7 +408,14 @@ export function Login() {
 
       {/* Links (ab 760 px) – helle Fläche: Vorteilskommunikation und Marken. */}
       <aside aria-label={t.benefitsTitle} className="relative flex flex-col bg-bg-surface sm:order-1">
-        <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 sm:justify-center sm:py-space-24 lg:px-space-48">
+        {/* corporate-benefits-Logo links oben in der Ecke (ab 760 px). */}
+        <div className="absolute left-space-0 top-space-0 hidden px-space-24 pt-space-16 sm:block lg:px-space-48">
+          <Logo design="dark" height={40} />
+        </div>
+        <div
+          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 sm:justify-start sm:pb-space-24 lg:px-space-48"
+          style={headlineTop === null ? undefined : { ['--cb-headline-top' as string]: `${headlineTop}px` }}
+        >
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
             <SectionHeader as="h2" id="vorteile-titel" title={t.benefitsTitle} lead={t.benefitsLead} />
             <TrustBar
