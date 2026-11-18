@@ -992,3 +992,24 @@ div:has(> .cb-premium-deal) {
 :root[data-nav-dark] .cb-mega .cb-lockup-appendix {
   color: var(--cb-lockup) !important;
 }
+
+/* Dunkle Navigation unter 1000 px: Auch das Überfahren folgt dem hellen Design (die Zeile liegt auf der hellen
+   Seitenfläche) – Chips Light Sky mit dunklem Rand und dunkler Schrift, „Alle Kategorien" dunkler. Die Glas-Hover der
+   dunklen Navigation (weiß auf Glas) gelten nur ab 1000 px. */
+@media (max-width: 999px) {
+  html:root[data-nav-dark] .cb-category-row .cdx-chip:not([aria-current='page']):not(:has(.cb-produkt-appendix)) {
+    background: #fff !important;
+  }
+  html:root[data-nav-dark] .cb-category-row .cdx-chip:not([aria-current='page']):not(:has(.cb-produkt-appendix)):hover {
+    background: var(--cdx-color-brand-light-sky-100) !important;
+    box-shadow: inset 0 0 0 2px var(--cdx-color-brand-jet-black-300) !important;
+    color: var(--cdx-color-text-primary) !important;
+  }
+  html:root[data-nav-dark] .cb-category-row .cdx-chip:has(.cb-produkt-appendix):hover {
+    background: var(--cdx-color-bg-hover) !important;
+  }
+  html:root[data-nav-dark] .cb-category-row .cdx-button:hover {
+    background: #212024 !important;
+    color: #fff !important;
+  }
+}
