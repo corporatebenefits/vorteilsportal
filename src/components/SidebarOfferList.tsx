@@ -20,8 +20,10 @@ export function SidebarOfferList({ title, items, link }: { title: string; items:
   return (
     // Überschrift eine Stufe größer (20/24 statt 14) – wie „Angebot nutzen" auf der Detailseite –, damit sie zu den
     // Einträgen darunter (14, Zeilenhöhe 44) passt.
-    <SidenavSection title={title} className="[&_h3]:!text-[20px] [&_h3]:!leading-[24px]">
-      <div className="flex flex-col gap-space-16">
+    <SidenavSection title={title} className="py-space-8 [&_h3]:!text-[20px] [&_h3]:!leading-[24px]">
+      {/* Überschrift, Liste und Button rücken zusammen (Text zu Text je 16), nach außen bleibt mehr Luft (32) – so ist die
+          Liste als ein Abschnitt zu erkennen. Die Zeilen sind 44 hoch, ihr Text sitzt 12 von der Zeilenkante. */}
+      <div className="-mt-space-8 flex flex-col gap-space-4">
         {/* Ruhige Liste: jede Zeile gleich hoch (44), einzeilig (lange Namen enden mit „…"), feine Trennlinie zwischen
             den Zeilen und ein stets sichtbarer Pfeil rechts – so ist klar, wo ein Angebot beginnt und endet. */}
         <ul className="m-0 flex list-none flex-col p-0">

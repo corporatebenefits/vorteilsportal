@@ -34,9 +34,20 @@ export function NewsletterTeaser() {
     // gezeichnete, symmetrische Illustration als rundes Outline-Icon (geöffneter Umschlag mit Brief in Jet Black,
     // Funken in Weiß), darunter Überschrift, Text und Button.
     <section aria-labelledby="newsletter-titel" className="relative isolate flex flex-col overflow-hidden rounded-24 bg-brand-gold-beige-300 text-text-primary">
-      <svg aria-hidden="true" viewBox="0 0 308 132" preserveAspectRatio="xMidYMid slice" className="block h-[132px] w-full overflow-visible">
-        {/* Helle Kreisfläche als ruhige Bühne. */}
-        <circle cx="154" cy="78" r="60" fill="#fff" opacity="0.3" />
+      <svg aria-hidden="true" viewBox="0 0 308 132" preserveAspectRatio="xMidYMid slice" className="block h-[132px] w-full">
+        {/* Hintergrund wie bei der Karte darüber – kräftige Bänder statt einer Kreisfläche: ein dunkleres Band in Gold-Beige
+            (wie dort der Fluss) und breite weiße Bahnen (wie dort die Straßen). Auf ihnen kommt die Körnung gut zur Geltung. */}
+        <path d="M-10 100C40 80 70 114 118 96s70-58 120-52 60 30 90 22" fill="none" stroke="var(--cdx-color-brand-gold-beige-400)" strokeWidth="18" strokeLinecap="round" opacity="0.7" />
+        <g fill="none" stroke="#fff" strokeLinecap="round" opacity="0.75">
+          <path d="M-10 30C50 10 96 62 154 40s96-44 164-18" strokeWidth="7" />
+          <path d="M-10 128c60-34 110 8 164-10s100-40 164-14" strokeWidth="7" />
+        </g>
+        {/* Deckende Flächen in der Kachelfarbe hinter dem Icon, damit die Bänder nicht durch den Umschlag laufen. */}
+        <g fill="var(--cdx-color-brand-gold-beige-300)">
+          <path d="M104 58l50-38 50 38z" />
+          <rect x="118" y="36" width="72" height="50" rx="8" />
+          <path d="M104 58v50a10 10 0 0010 10h80a10 10 0 0010-10V58l-50 30z" />
+        </g>
         {/* Motiv als rundes Outline-Icon wie im Icon-Set des CI: gleichmäßige Linie, runde Enden und Ecken, keine Füllung. */}
         <g fill="none" stroke={ink} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
           {/* Geöffneter Umschlag: aufgeklappte Lasche mit Spitze oben, darin der Brief mit zwei Zeilen */}
@@ -48,12 +59,12 @@ export function NewsletterTeaser() {
           <path d="M104 60l34 32M204 60l-34 32" />
           <path d="M108 115l46-35 46 35" />
         </g>
-        {/* Funken: Plus-Zeichen und Ringe als Outline in Weiß, links und rechts gespiegelt */}
+        {/* Funken: Plus-Zeichen und Ringe als Outline in Weiß, in den freien Flächen zwischen den Bändern */}
         <g fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round">
-          <path d="M62 33v20M52 43h20" />
-          <path d="M246 33v20M236 43h20" />
-          <circle cx="42" cy="94" r="4" />
-          <circle cx="266" cy="94" r="4" />
+          <path d="M62 46v20M52 56h20" />
+          <path d="M246 62v20M236 72h20" />
+          <circle cx="30" cy="58" r="4" />
+          <circle cx="278" cy="72" r="4" />
         </g>
       </svg>
       {/* Körnung über der ganzen Fläche; Text und Button liegen darüber. */}
