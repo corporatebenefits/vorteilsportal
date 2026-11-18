@@ -815,3 +815,31 @@ div:has(> .cb-premium-deal) {
     transform: none;
   }
 }
+
+/* Dunkle Navigation: Der Schatten nach unten ist derselbe wie im hellen Design, wirkt unter der dunklen Fläche aber
+   schwächer – deshalb hier etwas kräftiger und weiter, damit er auf der hellen Seite sichtbar bleibt. */
+@media (min-width: 1000px) {
+  :root[data-nav-dark] .cb-category-row {
+    box-shadow: 0 14px 24px -10px rgba(15, 15, 20, 0.45) !important;
+  }
+}
+@media (max-width: 999px) {
+  :root[data-nav-dark] header.cdx-group-nav {
+    box-shadow: 0 14px 24px -10px rgba(15, 15, 20, 0.45) !important;
+  }
+}
+:root[data-nav-dark][data-experience] header.cdx-group-nav {
+  box-shadow: 0 14px 24px -10px rgba(15, 15, 20, 0.45) !important;
+}
+
+/* Dunkle Navigation: Kategorie-Chips beim Überfahren und bei offenem Dropdown wie im hellen Design – hellere Fläche und
+   kräftiger 2-px-Rand (dort Light Sky mit dunklem Rand, hier Glas mit weißem Rand). Der aktive Chip bleibt weiß. */
+:root[data-nav-dark] .cb-category-row .cdx-chip:not([aria-current='page']):not(:has(.cb-produkt-appendix)):hover,
+:root[data-nav-dark] .cb-category-row [data-flyout-chip]:not([data-active-chip]) .cdx-chip {
+  background: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 0 0 2px #fff !important;
+  color: #fff !important;
+}
+:root[data-nav-dark] .cb-category-row [data-flyout-chip]:not([data-active-chip]) .cdx-chip * {
+  color: #fff !important;
+}
