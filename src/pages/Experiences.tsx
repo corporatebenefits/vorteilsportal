@@ -384,6 +384,9 @@ const START_THEMES: [EntryKey, string, string, string][] = [
 /** Städte, deren Angebote die redaktionellen Reihen der Einstiege zeigen. */
 const ENTRY_CITIES = ['Berlin', 'Hamburg', 'München', 'Düsseldorf'];
 
+/** Maske für Wischreihen: Die letzten 120 px vor dem rechten Rand blenden weich aus. */
+const FADE_RIGHT = 'linear-gradient(to right, #000 calc(100% - 120px), transparent 100%)';
+
 /**
  * Themenwelten auf dem Start – städteunabhängig und redaktionell aufbereitet, jede in einem eigenen Format:
  * Veranstaltungen als dunkle Bühne mit Plakat-Kacheln, Restaurants als weiße Karte mit großem Bild und einer kleinen
@@ -558,7 +561,7 @@ function ThemeCases({
       </article>
 
       {/* 4 · Sehenswürdigkeiten: illustrativer CI-Hintergrund (wie beim Redaktionstipp), links der Text, rechts eine
-          scrollbare Reihe mit vielen Zielen aus mehreren Städten als nummerierte Bildkacheln mit echten Motiven. */}
+          scrollbare Reihe mit vielen Zielen aus mehreren Städten als Bildkacheln mit echten Motiven – nur Ort und Name, ohne Nummer, Rabatt und Preis. */}
       <article className="relative isolate grid gap-space-32 rounded-32 bg-brand-jet-black-300 p-space-24 text-text-inverse md:p-space-48 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-space-48">
         <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden rounded-32">
           <img src={ciBackground} alt="" loading="lazy" className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
@@ -573,21 +576,17 @@ function ThemeCases({
             Sehenswürdigkeiten entdecken
           </Button>
         </div>
-        {/* Die Reihe läuft rechts bis an den Kartenrand (mobil bis an den Viewport) und rastet beim Scrollen ein. */}
-        <ol className="-mr-space-24 m-0 flex min-w-0 list-none snap-x snap-mandatory gap-space-12 overflow-x-auto p-0 pr-space-24 [scrollbar-width:none] max-sm:-ml-space-24 max-sm:scroll-px-space-24 max-sm:pl-space-24 md:-mr-space-48 md:gap-space-16 md:pr-space-48 [&::-webkit-scrollbar]:hidden">
-          {sights.map(({ city, offer, image }, index) => (
+        {/* Die Reihe läuft rechts bis an den Kartenrand (mobil bis an den Viewport) und rastet beim Scrollen ein. Die Kachel im
+            Anschnitt blendet zum rechten Rand hin weich aus (Maske, damit der Hintergrund der Karte durchscheint). */}
+        <ol style={{ maskImage: FADE_RIGHT, WebkitMaskImage: FADE_RIGHT }} className="-mr-space-24 m-0 flex min-w-0 list-none snap-x snap-mandatory gap-space-12 overflow-x-auto p-0 pr-space-24 [scrollbar-width:none] max-sm:-ml-space-24 max-sm:scroll-px-space-24 max-sm:pl-space-24 md:-mr-space-48 md:gap-space-16 md:pr-space-48 [&::-webkit-scrollbar]:hidden">
+          {sights.map(({ city, offer, image }) => (
             <li key={offer.id} className="w-[200px] shrink-0 snap-start md:w-[220px]">
               <button type="button" className={poster} onClick={() => onOffer(city, offer.id)}>
                 <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                 <span aria-hidden="true" className={scrim} />
-                <span className="absolute left-space-12 top-space-12 grid h-space-32 w-space-32 place-items-center rounded-pill bg-bg-surface font-headline text-[14px] font-extrabold leading-[1] text-text-primary">{index + 1}</span>
-                <span className="absolute right-space-12 top-space-12">
-                  <DiscountBadge discount={offer.deal} size="sm" border="white" className="!border-0 !shadow-none !outline-none !ring-0" />
-                </span>
                 <span className="absolute inset-x-space-16 bottom-space-16 flex flex-col gap-space-4 text-text-inverse">
                   <span className="cdx-type-label-badge uppercase tracking-[0.08em]">{city.name}</span>
                   <span className="cdx-type-heading-h3 !leading-[20px]">{offer.title}</span>
-                  <span className="cdx-type-body-small">ab {offer.price}</span>
                 </span>
               </button>
             </li>
