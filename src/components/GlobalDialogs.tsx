@@ -83,6 +83,8 @@ export function GlobalDialogs() {
           if (!next) closeDialog();
         }}
         title="Hilfe & FAQ"
+        // Desktop: Panel von rechts statt eines Modals.
+        side
       >
         <FaqContent />
       </ResponsiveDialog>
