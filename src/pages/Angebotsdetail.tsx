@@ -79,6 +79,8 @@ function TextBlock({ block }: { block: OfferBlock }) {
  */
 function Intro({ offer }: { offer: Offer }) {
   const [first, ...more] = offer.body;
+  // Ein einzelner kurzer Absatz steht ganz da – „Mehr anzeigen" hätte nichts auszuklappen.
+  const short = more.length === 1 && typeof more[0] === 'string' && more[0].length < 320;
   return (
     <section
       id="angebot"
@@ -95,7 +97,11 @@ function Intro({ offer }: { offer: Offer }) {
             <TextBlock block={first} />
           </div>
         ) : null}
-        {more.length > 0 ? (
+        {short ? (
+          <div className="cdx-type-body-medium text-text-secondary">
+            <TextBlock block={more[0]!} />
+          </div>
+        ) : more.length > 0 ? (
           <ExpandCollapse key={offer.id} lines={3}>
             {more.map((block, index) => (
               <TextBlock key={index} block={block} />
@@ -286,6 +292,14 @@ export function Angebotsdetail() {
 
         <Intro offer={offer} />
 
+        {/* Kampagnenbild: unter dem beschreibenden Text, vor Bedingungen und häufigen Fragen. */}
+        {offer.detail?.campaign ? (
+          // Höchstens so breit wie das Motiv des Portals (690), damit es scharf bleibt und den Text nicht erdrückt.
+          <div className="max-w-[690px]">
+            <DetailKampagnenBanner imageSrc={offer.detail.campaign} imageAlt={`${offer.brand}: ${offer.discountText}`} />
+          </div>
+        ) : null}
+
         <section id="bedingungen" aria-labelledby="bedingungen-titel" className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12">
           <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="!mb-space-0" />
           {conditions ? <FaqAnswer faq={conditions} className="cdx-type-body-medium text-text-secondary" /> : null}
@@ -304,10 +318,6 @@ export function Angebotsdetail() {
             }
           />
         </section>
-
-        {offer.detail?.campaign ? (
-          <DetailKampagnenBanner imageSrc={offer.detail.campaign} imageAlt={`${offer.brand}: ${offer.discountText}`} />
-        ) : null}
 
         {brands ? (
           <section id="marken" aria-labelledby="marken-titel" className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col">

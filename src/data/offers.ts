@@ -86,7 +86,7 @@ const gallery = (id: string) =>
     .filter((file) => file.startsWith(`../assets/galerie/${id}-`))
     .sort()
     .map((file) => galleryFiles[file]!);
-/** Alle Bilder eines Angebots: Motiv oder Banner zuerst, dann weitere Bilder und das Kampagnenmotiv. Das
+/** Alle Bilder eines Angebots: Motiv oder Banner zuerst, dann weitere Bilder (das Kampagnenbild steht eigens unter dem Text). Das
  * Markenlogo gehört nicht dazu: Galeriebilder füllen ihre Fläche ganz aus, ein Logo würde dabei beschnitten. */
 export const offerImages = (offer: Offer): string[] => [
   ...new Set(
@@ -94,7 +94,6 @@ export const offerImages = (offer: Offer): string[] => [
       offer.detail?.hero ?? offer.image,
       ...gallery(offer.id),
       offer.detail?.hero ? offer.image : undefined,
-      offer.detail?.campaign,
     ].filter(
       (src): src is string => Boolean(src)
     )
@@ -461,7 +460,14 @@ const OFFER_CONTACTS: Record<string, OfferContact> = {
 export const offers: Offer[] = buildOffers().map((offer) => {
   const contact = OFFER_CONTACTS[offer.id];
   const faqs = OFFER_FAQS[offer.id];
-  return { ...offer, ...(contact ? { contact } : {}), ...(faqs ? { faqs } : {}) };
+  // Kampagnenbild je Angebot: `assets/detail/<id>-kampagne.jpg`.
+  const campaign = detailFiles[`../assets/detail/${offer.id}-kampagne.jpg`];
+  return {
+    ...offer,
+    ...(contact ? { contact } : {}),
+    ...(faqs ? { faqs } : {}),
+    ...(campaign ? { detail: { ...offer.detail, campaign } } : {}),
+  };
 });
 
 export function findOffer(id: string | undefined): Offer | undefined {
