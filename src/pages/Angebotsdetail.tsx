@@ -22,6 +22,7 @@ import { MapCanvas } from '../components/map/MapCanvas';
 import { MapMarker, PlacePin } from '../components/map/MapPins';
 import { findCategory } from '../data/categories';
 import { findOffer, offerImages, offers, type Offer } from '../data/offers';
+import type { OfferBlock } from '../data/offerTexts';
 import { confidentialityNotice } from '../data/portal';
 import { formatDaysLeft, formatDistance } from '../lib/format';
 import { similarOffers } from '../lib/offerQueries';
@@ -55,19 +56,29 @@ function Hero({ offer }: { offer: Offer }) {
   return <OfferGallery images={offerImages(offer)} brand={offer.brand} />;
 }
 
-/** Fiktiver Beschreibungstext (Blindtext) für den ausklappbaren Abschnitt – echte Texte liefert später das Portal. */
-const LOREM =
-  'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi.';
+/** Ein Textblock der Detailseite: Absatz, hervorgehobener Einstieg (fett) oder Liste mit optionaler Überschrift. */
+function TextBlock({ block }: { block: OfferBlock }) {
+  if (typeof block === 'string') return <p className="m-0 mt-space-12 first:mt-space-0">{block}</p>;
+  if ('lead' in block) return <p className="m-0 mt-space-12 font-bold text-text-primary first:mt-space-0">{block.lead}</p>;
+  return (
+    <div className="mt-space-12 first:mt-space-0">
+      {block.title ? <p className="m-0 mb-space-8 font-bold text-text-primary">{block.title}</p> : null}
+      <ul className="m-0 flex list-disc flex-col gap-space-4 pl-space-20">
+        {block.list.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /**
  * Logo mit Discount-Badge wie in den Listenzeilen der Kategorieseite (ohne Rahmen, `radius/16`, Badge zur Hälfte
- * auf der Unterkante) links, rechts Headline, Subline und ein ausklappbarer Beschreibungstext (`expand-collapse`).
+ * auf der Unterkante) links, rechts die Headline des Angebots und der Angebotstext: Der erste Block steht immer
+ * ganz da, der Rest klappt aus (`expand-collapse`) – Angebotstexte reichen von zwei Absätzen bis zu langen Listen.
  */
 function Intro({ offer }: { offer: Offer }) {
-  const headline = offer.discount
-    ? `Erhalten Sie ${offer.discountText} bei ${offer.brand}!`
-    : `Ihr Angebot bei ${offer.brand}`;
-  const [subline, ...more] = offer.description;
+  const [first, ...more] = offer.body;
   return (
     <section
       id="angebot"
@@ -77,25 +88,19 @@ function Intro({ offer }: { offer: Offer }) {
       <OfferThumb offer={offer} rider={false} />
       <div className="flex min-w-0 flex-1 flex-col gap-space-12">
         <h2 id="beschreibung" className="cdx-type-heading-h2 text-text-primary">
-          {headline}
+          {offer.headline}
         </h2>
-        {subline ? <p className="cdx-type-body-large text-text-primary">{subline}</p> : null}
-        <ExpandCollapse lines={3}>
-          {more.length > 0 ? `${more.join(' ')} ` : ''}
-          {LOREM}
-        </ExpandCollapse>
-        {offer.highlights ? (
-          <>
-            <p className="cdx-type-label-strong text-text-primary">{offer.brand} bietet Ihnen:</p>
-            <ul className="flex flex-col gap-space-8">
-              {offer.highlights.map((highlight) => (
-                <li key={highlight} className="flex items-start gap-space-8 cdx-type-body-medium text-text-primary">
-                  <Icon name="checkmark" size="md" className="shrink-0 text-icon-primary" />
-                  {highlight}
-                </li>
-              ))}
-            </ul>
-          </>
+        {first ? (
+          <div className={typeof first === 'string' ? 'cdx-type-body-large text-text-primary' : 'cdx-type-body-medium text-text-primary'}>
+            <TextBlock block={first} />
+          </div>
+        ) : null}
+        {more.length > 0 ? (
+          <ExpandCollapse key={offer.id} lines={3}>
+            {more.map((block, index) => (
+              <TextBlock key={index} block={block} />
+            ))}
+          </ExpandCollapse>
         ) : null}
       </div>
     </section>

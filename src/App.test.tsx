@@ -88,7 +88,7 @@ describe('Vorteilsportal', () => {
     signIn();
     renderAt('/angebot/about-you');
     expect(await screen.findByRole('heading', { level: 1, name: 'ABOUT YOU' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Erhalten Sie 15% Rabatt bei ABOUT YOU!' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Ihr neues Lieblingsoutfit von ABOUT YOU' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Häufige Fragen, schnell beantwortet' })).toBeInTheDocument();
     expect(screen.getAllByText('Online 15%').length).toBeGreaterThan(0);
 

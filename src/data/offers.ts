@@ -1,5 +1,6 @@
 import type { CategoryId } from './categories';
 import { modeRows, modeSections, type ModeRow } from './mode';
+import { offerText, type OfferBlock } from './offerTexts';
 
 /**
  * Angebote des Vorteilsportals (Stand 13.11.2026). Banner, Logos, Texte, Rabatte und Entfernungen
@@ -50,10 +51,10 @@ export interface Offer {
   discountText: string;
   /** Kurztext der Karten und Listen. */
   teaser: string;
-  /** Beschreibung der Detailseite (Absätze). */
-  description: string[];
-  /** „… bietet Ihnen:" */
-  highlights?: string[];
+  /** Headline der Detailseite. */
+  headline: string;
+  /** Text der Detailseite: Absätze, hervorgehobener Einstieg, Listen (`offerTexts.ts`). */
+  body: OfferBlock[];
   options: OfferCode[];
   faqs: OfferFaq[];
   /** Kontakt des Anbieters für Fragen zum Angebot (Hinweis in der Seitenleiste): E-Mail-Adresse und/oder Telefonnummer. */
@@ -76,7 +77,7 @@ export interface Offer {
 }
 
 const bannerFiles = import.meta.glob<string>('../assets/angebote/*.jpg', { eager: true, import: 'default' });
-const logoFiles = import.meta.glob<string>('../assets/logos/*.png', { eager: true, import: 'default' });
+const logoFiles = import.meta.glob<string>('../assets/{logos,brands}/*.png', { eager: true, import: 'default' });
 const detailFiles = import.meta.glob<string>('../assets/detail/*.{jpg,png}', { eager: true, import: 'default' });
 const galleryFiles = import.meta.glob<string>('../assets/galerie/*.jpg', { eager: true, import: 'default' });
 /** Weitere Bilder eines Angebots für die Galerie der Detailseite: `assets/galerie/<id>-<n>.jpg`. */
@@ -100,7 +101,7 @@ export const offerImages = (offer: Offer): string[] => [
   ),
 ];
 const banner = (id: string) => bannerFiles[`../assets/angebote/${id}.jpg`];
-const logo = (id: string) => logoFiles[`../assets/logos/${id}.png`];
+const logo = (id: string) => logoFiles[`../assets/logos/${id}.png`] ?? logoFiles[`../assets/brands/${id}.png`];
 const detailFile = (name: string) => detailFiles[`../assets/detail/${name}`]!;
 
 /* ── Rabatt-Schreibweise ─────────────────────────────────────────────────────────── */
@@ -182,14 +183,18 @@ function defaultFaqs(discountText: string, local: boolean): OfferFaq[] {
     },
     {
       question: 'Welche Bedingungen sollten Sie beachten?',
-      answer:
-        'Bitte beachten Sie, dass der Rabattcode am Ende des Bestellvorgangs eingegeben werden muss. Der Code ist persönlich und kann pro Option nur einmal generiert werden. Es gelten die Bedingungen des Anbieters.',
+      list: [
+        'Der Rabattcode ist persönlich, nicht übertragbar und ausschließlich zum privaten Gebrauch bestimmt.',
+        'Nicht kombinierbar mit anderen Aktionen, Rabatten oder Gutscheinen.',
+        'Gilt nicht für Versandkosten und Geschenkgutscheine.',
+        'Keine Barauszahlung oder rückwirkende Anrechnung.',
+      ],
     },
     {
       question: 'Wie lösen Sie das Angebot ein?',
       answer: local
-        ? 'Das Angebot kann online und vor Ort in Anspruch genommen werden.'
-        : 'Das Angebot kann ausschließlich online in Anspruch genommen werden.',
+        ? 'Das Angebot kann online und vor Ort in Anspruch genommen werden. Online geben Sie den Rabattcode am Ende des Bestellvorgangs ein, vor Ort zeigen Sie ihn an der Kasse vor.'
+        : 'Das Angebot kann ausschließlich online in Anspruch genommen werden. Geben Sie den Rabattcode am Ende des Bestellvorgangs im Onlineshop ein.',
     },
   ];
 }
@@ -268,6 +273,21 @@ const bigsizeRows: StartRow[] = [
   start('palazzo', 'PALAZZO - Die Dinner-Show im Spiegelpalast', 'tickets', '20', 'Sichern Sie sich das Vorteilsangebot für die Dinner-Show PALAZZO im Spiegelpalast und sparen Sie 20% auf den regulären Preis!', { distanceKm: 3.1 }),
 ];
 
+/**
+ * Weitere Angebote ohne Banner (nur Liste und Detailseite): Detailtexte aus dem Portal übernommen (`offerTexts.ts`).
+ * Bilder liegen für sie nicht vor.
+ */
+const listRows: (StartRow & { daysLeft?: number })[] = [
+  start('wmf', 'WMF', 'technik', '<30', 'Smarte Küchenhelfer für höchsten Genuss: 20% auf Kaffeevollautomaten, Avantgarde Küchenmaschine und Pizzaiolo Pro Pizzaofen, 30% auf das restliche Sortiment.'),
+  {
+    ...start('kitchenaid', 'KitchenAid', 'technik', '<50', 'Befristete Aktion: Feiern Sie Weihnachten mit KitchenAid! Sichern Sie sich bis zu 50% statt bis zu 40% auf Küchenfavoriten.'),
+  },
+  {
+    ...start('philips', 'Philips', 'beauty-gesundheit', '<50', 'Weihnachten wird schöner mit Philips! Sparen Sie bis zum 31.12.2026 bis zu 50% statt bis zu 40% auf ausgewählte Produkte rund um Körperpflege.'),
+    daysLeft: 22,
+  },
+];
+
 /* ── Zusammenbau ─────────────────────────────────────────────────────────────────── */
 
 const isLocal = (distanceKm: number | undefined) => distanceKm !== undefined && distanceKm <= 30;
@@ -281,7 +301,7 @@ function fromStart(row: StartRow, format: 'fullsize' | 'bigsize', index: number)
     category: row.category,
     ...parsed,
     teaser: row.teaser,
-    description: [row.teaser],
+    ...offerText({ id: row.id, brand: row.brand, category: row.category, teaser: row.teaser }),
     options: defaultOptions(row.id, row.brand, parsed.discountText, isLocal(row.distanceKm)),
     faqs: defaultFaqs(parsed.discountText, isLocal(row.distanceKm)),
     image: banner(row.id),
@@ -313,7 +333,7 @@ function fromMode(row: ModeRow, index: number): Offer {
     category: 'mode',
     ...parsed,
     teaser: row.teaser,
-    description: [row.teaser],
+    ...offerText({ id: row.id, brand, category: 'mode', teaser: row.teaser }),
     options: defaultOptions(row.id, brand, parsed.discountText, isLocal(row.distanceKm)),
     faqs: defaultFaqs(parsed.discountText, isLocal(row.distanceKm)),
     logo: logo(row.id === 'luamaya-adventskalender' ? 'luamaya' : row.id),
@@ -328,11 +348,6 @@ function fromMode(row: ModeRow, index: number): Offer {
 
 /** ABOUT YOU: Inhalte der Angebotsdetailseite. */
 const aboutYou: Partial<Offer> = {
-  description: [
-    'Lassen Sie sich beim Shoppen gerne von neuen, aktuellen Trends inspirieren und sind auf der Suche nach Ihrem neuen Lieblingsoutfit? Entdecken Sie noch heute neueste Mode bei ABOUT YOU - Europas persönlichstem Fashion Online Shop.',
-    'Bei ABOUT YOU können Sie aus über 600.000 Produkten von mehr als 3.000 Marken wählen. Der Online Shop steht für ein vielfältiges Sortiment an hochwertiger Damen-, Herren- und Kindermode. Erleben Sie Ihr personalisiertes Shopping Erlebnis und entdecken Sie neueste Outfit Trends zum Nachshoppen.',
-  ],
-  highlights: ['Großes Sortiment an Top-Marken', 'Kauf auf Rechnung', 'Schnelle Lieferung', '30 Tage Rückgaberecht'],
   options: [
     {
       name: 'Online 15%',
@@ -389,6 +404,10 @@ function buildOffers(): Offer[] {
     // Fossil und Floris van Bommel stehen auf der Startseite und in der Mode-Liste: ein Angebot.
     byId.set(row.id, existing ? { ...existing, logo: fromList.logo, popularity: Math.max(existing.popularity, fromList.popularity) } : fromList);
   });
+  listRows.forEach((row, index) => {
+    const offer = fromStart(row, 'bigsize', index + fullsizeRows.length + bigsizeRows.length);
+    byId.set(row.id, { ...offer, format: undefined, image: undefined, daysLeft: row.daysLeft });
+  });
   byId.set('about-you', { ...byId.get('about-you')!, ...aboutYou });
   return [...byId.values()];
 }
@@ -411,6 +430,25 @@ const OFFER_FAQS: Record<string, OfferFaq[]> = {
     {
       question: 'Wie lösen Sie das Angebot ein?',
       list: ['Geben Sie den Gutscheincode im Onlineshop ein.'],
+    },
+  ],
+  wmf: [
+    {
+      question: 'Was ist Ihr Mitarbeitervorteil?',
+      answer:
+        'Gerne bieten wir Ihnen einen Nachlass von 20% auf Kaffeevollautomaten, Avantgarde Küchenmaschine und Pizzaiolo Pro Pizzaofen und 30% auf das restliche Sortiment im WMF Onlineshop an.',
+    },
+    {
+      question: 'Welche Bedingungen sollten Sie beachten?',
+      answer: [
+        'Den 20% Nachlass erhalten Sie ausschließlich auf die Kaffeevollautomaten 840L, 890L, 640, den Pizzaiolo Pro Pizzaofen, sowie die Avantgarde Küchenmaschine.',
+        'Beim 30% Nachlass sind ausgeschlossen: alle mit „Sale", „Lagerverkauf" und „Black Week" gekennzeichneten Produkte, alle Bundles, die Kaffeevollautomaten 640, 680, 880L, 780, die Espresso Pro, Espresso Pro Silk sowie alle Planchas und Outdoor-Produkte.',
+        'Bitte beachten Sie, dass Sie nur 1x pro Monat einen Gutschein anfordern können. Dieser muss im Onlineshop eingegeben werden. Es gelten die Lieferbedingungen gemäß WMF Onlineshop. Der Gutschein ist nicht mit anderen Rabatten und Aktionen, sowie dem Affiliate-Programm kombinierbar und gilt nicht für Versandkosten. Eine Barauszahlung des Gutscheinwertes ist nicht möglich. Der Nutzer ist dazu angehalten, den Gutschein ausschließlich zum persönlichen Gebrauch zu nutzen.',
+      ],
+    },
+    {
+      question: 'Wie lösen Sie das Angebot ein?',
+      answer: 'Das Angebot kann ausschließlich online in Anspruch genommen werden.',
     },
   ],
 };
