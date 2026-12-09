@@ -109,9 +109,9 @@ const detailFile = (name: string) => detailFiles[`../assets/detail/${name}`]!;
 function parseDiscount(spec: string) {
   if (!spec) return { discount: '', discountValue: 0, discountText: 'Sonderkonditionen' };
   const value = Number(spec.replace(/[<>]/, ''));
-  if (spec.startsWith('<')) return { discount: `< -${value}%`, discountValue: value, discountText: `bis zu ${value}% Rabatt` };
-  if (spec.startsWith('>')) return { discount: `> -${value}%`, discountValue: value, discountText: `ab ${value}% Rabatt` };
-  return { discount: `-${value}%`, discountValue: value, discountText: `${value}% Rabatt` };
+  if (spec.startsWith('<')) return { discount: `< ${value}%`, discountValue: value, discountText: `bis zu ${value}% Rabatt` };
+  if (spec.startsWith('>')) return { discount: `> ${value}%`, discountValue: value, discountText: `ab ${value}% Rabatt` };
+  return { discount: `${value}%`, discountValue: value, discountText: `${value}% Rabatt` };
 }
 
 /* ── Standorte: Kartenausschnitt Berlin-Mitte, 1200 × 1200 px, ca. 2,9 m je px ────────── */

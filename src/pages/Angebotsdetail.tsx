@@ -54,7 +54,7 @@ function Hero({ offer }: { offer: Offer }) {
  * Kampagnenbild rechts vom Markenlogo (Logo 140 + Abstand 24) – die Spalte unter dem Logo bleibt leer. Unter 760
  * steht das Logo über dem Text, dort gilt die ganze Breite.
  */
-const TEXT_COLUMN = 'sm:pl-[164px]';
+const TEXT_COLUMN = '';
 
 /** Ein Textblock der Detailseite: Absatz, hervorgehobener Einstieg (fett) oder Liste mit optionaler Überschrift. */
 function TextBlock({ block }: { block: OfferBlock }) {
@@ -87,7 +87,10 @@ function Intro({ offer }: { offer: Offer }) {
       aria-labelledby="beschreibung"
       className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-16 sm:flex-row sm:items-start sm:gap-space-24"
     >
-      <OfferThumb offer={offer} rider={false} />
+      {/* Ab 760 steht das Logo in der eigenen, mitlaufenden Spalte links (siehe Seite). */}
+      <div className="sm:hidden">
+        <OfferThumb offer={offer} rider={false} />
+      </div>
       <div className="flex min-w-0 flex-1 flex-col gap-space-12">
         <h2 id="beschreibung" className="cdx-type-heading-h2 text-text-primary">
           {offer.headline}
@@ -305,6 +308,13 @@ export function Angebotsdetail() {
           ]}
         />
 
+        {/* Ab 760: Das Markenlogo steht links in eigener Spalte, bleibt beim Scrollen unter den Sprungmarken stehen und
+            läuft so neben allen Textabschnitten mit. */}
+        <div className="sm:grid sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-x-space-24">
+          <div className="hidden self-start sm:sticky sm:top-[calc(var(--cb-anchor-offset,180px)+16px)] sm:block">
+            <OfferThumb offer={offer} rider={false} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-space-32">
         <Intro offer={offer} />
 
         <section id="bedingungen" aria-labelledby="bedingungen-titel" className={`${TEXT_COLUMN} flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12`}>
@@ -354,6 +364,8 @@ export function Angebotsdetail() {
         </section>
 
         <Standort offer={offer} />
+          </div>
+        </div>
 
       </article>
     </PageContainer>
