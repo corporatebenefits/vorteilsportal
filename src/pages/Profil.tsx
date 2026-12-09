@@ -99,7 +99,7 @@ export function Profil() {
 
         <div>
           <Button
-            variant="secondary-ghost"
+            variant="secondary"
             size="lg"
             onClick={() => {
               logout();

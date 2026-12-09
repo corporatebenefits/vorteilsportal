@@ -1,4 +1,4 @@
-import { OfferSpecial, Sidebar, SidebarBewertung, SidebarBookmark, SidebarHinweis } from '@cb/ui';
+import { OfferSpecial, Sidenav, SidebarBewertung, SidebarBookmark, SidebarHinweis } from '@cb/ui';
 import type { Offer } from '../data/offers';
 import { hashHref, paths } from '../lib/paths';
 import { usePortalState } from '../state/portal';
@@ -29,16 +29,18 @@ export function OfferBewertung({ offer }: { offer: Offer }) {
 }
 
 /**
- * Sidebar der Angebotsdetailseite (Figma `sidebar`, Konfiguration „Angebotsdetail Vorteilsportal"):
+ * Sidenav der Angebotsdetailseite (Figma `sidenav`, Konfiguration „Angebotsdetail Vorteilsportal"):
  * Kaufoptionen · Hinweis · Merkliste, Bewertung im Footer-Slot. Ein Offer-Special-Reiter sitzt
- * über der Karte, wenn das Angebot einen hat.
+ * über der Karte, wenn das Angebot einen hat. Ab 1100 angedockt (24 px unter der Fensteroberkante).
  */
 export function DetailSidebar({ offer }: { offer: Offer }) {
   const { isBookmarked, toggleBookmark } = usePortalState();
   return (
-    <Sidebar
+    <Sidenav
       aria-label="Angebot nutzen"
-      className="lg:sticky lg:top-space-24"
+      sticky
+      stickyTop={24}
+      desktopFrom="lg"
       offerSpecial={
         offer.special ? <OfferSpecial type={offer.special.type}>{offer.special.label}</OfferSpecial> : undefined
       }
@@ -47,6 +49,6 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
       <OfferCodes offer={offer} />
       <OfferHinweis offer={offer} />
       <SidebarBookmark bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
-    </Sidebar>
+    </Sidenav>
   );
 }

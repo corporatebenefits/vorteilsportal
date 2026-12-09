@@ -255,7 +255,7 @@ export function Login() {
           </button>
         </Link>
       </div>
-      <Button variant="glassDark" className="w-full" onClick={() => setRegisterOpen(true)}>
+      <Button variant="glass" theme="dark" className="w-full" onClick={() => setRegisterOpen(true)}>
         Kein Account? Jetzt registrieren!
       </Button>
       <p className="rounded-16 bg-surface-glass-dark px-space-16 py-space-12 cdx-type-body-small text-text-inverse">
@@ -319,7 +319,8 @@ export function Login() {
   const cornerTab = (
     <div className="absolute right-space-0 top-space-0 z-10 flex h-[56px] items-center gap-space-8 rounded-bl-32 bg-neutral-900 px-space-16">
       <IconButton
-        variant="glassDark"
+        variant="glass"
+        theme="dark"
         size="sm"
         label="Hilfe & FAQ"
         icon={<Icon name="questionmark" size="md" />}

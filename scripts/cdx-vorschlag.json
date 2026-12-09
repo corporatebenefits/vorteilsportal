@@ -5,7 +5,7 @@
   "dateien": [
     "src/styles.css",
     "src/state/toast.tsx",
-    "src/layout/MobileHeader.tsx",
+    "src/layout/PortalHeader.tsx",
     "src/layout/HeaderActions.tsx",
     "src/components/EmptyState.tsx",
     "src/components/map/MapPins.tsx"

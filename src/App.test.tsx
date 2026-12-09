@@ -44,7 +44,8 @@ describe('Vorteilsportal', () => {
     await user.click(within(card).getByRole('button', { name: 'Merken' }));
     expect(await screen.findByText('Rituals ist jetzt auf Ihrer Merkliste.')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Merkliste, 1 gespeichert/ }));
+    // Die GroupNavigation rendert Desktop- und mobile Kopfzeile (per CSS umgeschaltet) – beide tragen die Merkliste.
+    await user.click(screen.getAllByRole('button', { name: /Merkliste, 1 gespeichert/ })[0]!);
     expect(await screen.findByRole('heading', { level: 1, name: 'Merkliste' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Rituals' })).toBeInTheDocument();
   });
