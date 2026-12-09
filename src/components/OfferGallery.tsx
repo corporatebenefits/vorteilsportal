@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icon } from '@cb/ui';
 import { useMediaQuery } from '../lib/useMediaQuery';
 
 const INTERVAL_MS = 5000;
@@ -43,6 +42,22 @@ export function OfferGallery({
       list.scrollTo({ left: list.scrollLeft + itemBox.left - listBox.left - (listBox.width - itemBox.width) / 2, behavior });
     }
   }, [index, reducedMotion]);
+  // Weicher Auslauf der Vorschauliste an der Seite, an der Bilder abgeschnitten sind (oben/unten, mobil links/rechts).
+  const [fade, setFade] = useState({ start: false, end: false });
+  const updateFade = () => {
+    const list = listRef.current;
+    if (!list) return;
+    const vertical = list.scrollHeight > list.clientHeight + 1;
+    const position = vertical ? list.scrollTop : list.scrollLeft;
+    const rest = vertical ? list.scrollHeight - list.clientHeight : list.scrollWidth - list.clientWidth;
+    const next = { start: position > 2, end: position < rest - 2 };
+    setFade((value) => (value.start === next.start && value.end === next.end ? value : next));
+  };
+  useEffect(() => {
+    updateFade();
+    window.addEventListener('resize', updateFade);
+    return () => window.removeEventListener('resize', updateFade);
+  }, [images]);
   if (images.length === 0) return null;
   const many = images.length > 1;
   const current = Math.min(index, images.length - 1);
@@ -120,7 +135,10 @@ export function OfferGallery({
                 onClick={() => setStopped((value) => !value)}
                 className="flex h-space-24 w-space-24 cursor-pointer items-center justify-center rounded-pill border-0 bg-transparent p-space-0 text-white"
               >
-                <Icon name={stopped ? 'play' : 'pause'} size="sm" />
+                {/* Gefüllte Symbole der Material Icons („play_arrow", „pause") – schlichter als die Outline-Icons. */}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d={stopped ? 'M8 5v14l11-7z' : 'M6 19h4V5H6v14zm8-14v14h4V5h-4z'} />
+                </svg>
               </button>
             )}
           </div>
@@ -133,7 +151,9 @@ export function OfferGallery({
         <ul
           ref={listRef}
           aria-label="Alle Bilder"
-          className="m-0 flex list-none gap-space-8 overflow-x-auto p-0 sm:absolute sm:inset-0 sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden cb-thin-scroll"
+          onScroll={updateFade}
+          style={{ '--fade-start': fade.start ? 'transparent' : '#000', '--fade-end': fade.end ? 'transparent' : '#000' } as React.CSSProperties}
+          className="m-0 flex list-none gap-space-8 overflow-x-auto p-0 [mask-image:linear-gradient(to_right,var(--fade-start),#000_40px,#000_calc(100%-40px),var(--fade-end))] sm:absolute sm:inset-0 sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden sm:[mask-image:linear-gradient(to_bottom,var(--fade-start),#000_56px,#000_calc(100%-56px),var(--fade-end))] cb-thin-scroll"
         >
           {images.map((src, position) => {
             const active = position === current;
