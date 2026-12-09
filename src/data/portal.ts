@@ -53,7 +53,7 @@ export const productWorlds = [
     id: 'experience',
     company: 'tickets',
     label: 'Experiences',
-    appendix: 'Experiences',
+    appendix: 'Tickets',
     title: 'Experiences',
     claim: 'Redaktionell ausgewählte Angebote in Ihrer Stadt erkunden: Events, Shows und Erlebnisse zu Mitarbeiterkonditionen.',
     categories: ['tickets', 'freizeit'],

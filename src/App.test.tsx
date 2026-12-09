@@ -61,7 +61,7 @@ describe('Vorteilsportal', () => {
 
     const navigation = screen.getByRole('navigation', { name: 'Kategorien' });
     const chips = within(navigation).getAllByRole('listitem');
-    expect(chips.filter((chip) => chip.hasAttribute('data-product-chip')).map((chip) => chip.textContent)).toEqual(['Experiences', 'mystay+', 'Cars']);
+    expect(chips.filter((chip) => chip.hasAttribute('data-product-chip')).map((chip) => chip.textContent)).toEqual(['Tickets', 'mystay+', 'Cars']);
     expect(chips.filter((chip) => !chip.hasAttribute('data-product-chip'))).toHaveLength(12);
   });
 
