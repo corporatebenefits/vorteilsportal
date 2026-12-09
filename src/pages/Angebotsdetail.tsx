@@ -114,8 +114,10 @@ function Sprungmarken({ items }: { items: { id: string; label: string }[] }) {
   const ids = items.map((item) => item.id).join(',');
   useEffect(() => {
     const measure = () => {
-      const row = document.querySelector<HTMLElement>('.cb-category-row');
-      const offset = row ? (parseFloat(getComputedStyle(row).top) || 0) + row.offsetHeight : 0;
+      // Unterkante der angedockten Navigation: Unter 1000 px dockt die erste Kopfzeile nicht an (`--cdx-group-nav-head-row`).
+      const header = document.querySelector<HTMLElement>('header.cdx-group-nav');
+      const headRow = header ? parseFloat(getComputedStyle(header).getPropertyValue('--cdx-group-nav-head-row')) || 0 : 0;
+      const offset = header ? header.offsetHeight - headRow : 0;
       setTop(offset);
       const bar = barRef.current?.offsetHeight ?? 48;
       document.documentElement.style.setProperty('--cb-anchor-offset', `${offset + bar}px`);

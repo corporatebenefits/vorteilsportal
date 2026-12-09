@@ -59,9 +59,10 @@ describe('Vorteilsportal', () => {
     expect(screen.getByRole('heading', { name: 'PALAZZO - Die Dinner-Show im Spiegelpalast' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Erinnerung einschalten/ })).toBeInTheDocument();
 
-    const worlds = screen.getByRole('navigation', { name: 'Weitere Produkte' });
-    expect(within(worlds).getAllByRole('link').map((link) => link.textContent)).toEqual(['Experiences', 'mystay+', 'Cars']);
-    expect(within(screen.getByRole('navigation', { name: 'Hauptnavigation' })).getAllByRole('link')).toHaveLength(12);
+    const navigation = screen.getByRole('navigation', { name: 'Kategorien' });
+    const chips = within(navigation).getAllByRole('listitem');
+    expect(chips.filter((chip) => chip.hasAttribute('data-product-chip')).map((chip) => chip.textContent)).toEqual(['Experiences', 'mystay+', 'Cars']);
+    expect(chips.filter((chip) => !chip.hasAttribute('data-product-chip'))).toHaveLength(12);
   });
 
   it('führt über das Logo zur Startseite', async () => {

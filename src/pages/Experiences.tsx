@@ -1515,7 +1515,7 @@ export function Experiences() {
     };
   }, []);
   useLayoutEffect(() => {
-    const parts = [document.querySelector<HTMLElement>('header.cdx-group-nav'), document.querySelector<HTMLElement>('.cb-category-row')].filter(
+    const parts = [document.querySelector<HTMLElement>('header.cdx-group-nav')].filter(
       (part): part is HTMLElement => part !== null,
     );
     const measure = () => setNavHeight(parts.reduce((sum, part) => sum + part.offsetHeight, 0));

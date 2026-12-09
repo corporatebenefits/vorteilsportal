@@ -62,8 +62,8 @@ export function UserMenu({
   onClose: () => void;
   /** cb-Produkte, die das Menü anstelle des QR-Codes zeigt (in cb Experiences). */
   products?: { id: string; path: string }[] | undefined;
-  onPointerEnter: () => void;
-  onPointerLeave: () => void;
+  onPointerEnter: React.PointerEventHandler<HTMLElement>;
+  onPointerLeave: React.PointerEventHandler<HTMLElement>;
 }) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();

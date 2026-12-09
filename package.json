@@ -16,7 +16,7 @@
     "update:cb-ui": "node scripts/update-cb-ui.mjs"
   },
   "dependencies": {
-    "@cb/ui": "file:vendor/cb-ui-0.5.0.tgz",
+    "@cb/ui": "file:vendor/cb-ui-0.7.1.tgz",
     "@fontsource/montserrat": "^5.3.0",
     "@fontsource/open-sans": "^5.3.0",
     "@radix-ui/react-dialog": "^1.1.23",

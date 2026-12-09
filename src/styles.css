@@ -42,132 +42,6 @@ body {
 [id] {
   scroll-margin-top: var(--cdx-space-24);
 }
-
-/*
- * Banner-Raster: Karten einer Reihe sind gleich hoch, die CTAs stehen auf einer Linie. Die Zelle füllt
- * die Rasterzeile, die Karte (`cb-banner-card` = className von Fullsize-/BigsizeBanner) füllt die
- * Zelle, der Textblock füllt die Karte und schiebt den Knopf ans Kartenende. Ab 760 px (Raster
- * mehrspaltig); darunter stehen die Banner einzeln untereinander.
- */
-@media (min-width: 760px) {
-  .cb-banner-cell {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-  .cb-banner-cell > * {
-    flex: 1 1 auto;
-  }
-  .cb-banner-card {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-  }
-  .cb-banner-card > :last-child {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-  }
-  .cb-banner-card > :last-child > .cdx-button {
-    margin-top: auto;
-  }
-}
-
-/*
- * Merken-Knopf neben dem CTA: Die Zelle trägt den Knopf (absolut, unten links in der Karte), der CTA
- * rückt um Knopfbreite + 8 px nach rechts. Das Glass-Lesezeichen der Bibliothek auf dem Bild entfällt.
- */
-.cb-banner-cell {
-  position: relative;
-}
-.cb-banner-cell--lg {
-  --cb-bookmark: var(--cdx-space-48);
-}
-.cb-banner-cell--md {
-  --cb-bookmark: var(--cdx-space-40);
-}
-.cb-banner-card .cdx-button {
-  width: calc(100% - var(--cb-bookmark) - var(--cdx-space-8));
-  margin-left: auto;
-}
-.cb-banner-card button[aria-pressed] {
-  display: none;
-}
-
-/*
- * Die Karten füllen ihre Rasterspalte in jeder Breite. Die Banner von @cb/ui sind sonst auf ihre
- * Figma-Breite begrenzt (Fullsize 353, Bigsize 227) – in breiteren Spalten entstünden Lücken zur
- * Nachbarkarte und zur Sidenav.
- */
-.cb-banner-card {
-  max-width: none;
-}
-
-/*
- * Navigation in Montserrat: die Chips der Kategorie-Zeile und die Navigationspunkte der
- * Gruppen-Navigation (in @cb/ui Open Sans).
- */
-.cb-category-chips .cdx-chip,
-.cb-category-chips .cdx-chip *,
-header nav[aria-label='Hauptnavigation'] a,
-header nav[aria-label='Weitere Produkte'] a {
-  font-family: var(--cdx-font-family-headline);
-}
-/* Kategorie-Zeile, solange alle Chips (Kategorien und Produkte) in die Content-Breite von 1400 px passen
-   (`data-fit`): Die Chips verteilen sich über die ganze Breite, mit etwas schmalerem Innenabstand (10 statt 12).
-   Passen sie nicht mehr, gilt der feste Abstand der Reihe (12 px) und die Reihe lässt sich blättern. */
-.cb-category-chips[data-fit] ul {
-  justify-content: space-between;
-  gap: 4px;
-}
-.cb-category-chips[data-fit] ul .cdx-chip {
-  padding-inline: 10px;
-}
-/* Wenige Kategorien (Produktwelt): nicht über die Breite verteilen – Kategorien links, Produkte rechts. */
-.cb-category-chips[data-few] ul {
-  justify-content: flex-start;
-  gap: 8px;
-}
-.cb-category-chips[data-few] ul li[data-product-chip]:not(li[data-product-chip] ~ li[data-product-chip]) {
-  margin-left: auto;
-}
-/* Mobil und Tablet (unter 1000 px): Die erste Kopfzeile (Logo, Merkliste, Kontakt, Profil) dockt nicht an –
-   der Kopf rückt um ihre Höhe nach oben aus dem Bild, angedockt bleiben Suche und Kategorie-Zeile. Beim
-   Herunterscrollen blenden beide nach oben aus (`data-nav-hidden`), beim Hochscrollen wieder ein. */
-@media (max-width: 999px) {
-  header.cdx-group-nav {
-    top: calc(-1 * var(--cb-head-row, 60px));
-  }
-  header.cdx-group-nav,
-  .cb-category-row {
-    transition:
-      transform 240ms ease,
-      opacity 240ms ease;
-  }
-  html[data-nav-hidden] header.cdx-group-nav,
-  html[data-nav-hidden] .cb-category-row {
-    transform: translateY(-140px);
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-@media (max-width: 999px) and (prefers-reduced-motion: reduce) {
-  header.cdx-group-nav,
-  .cb-category-row {
-    transition: none;
-  }
-}
-/* Aktive Kategorie in der Kategorie-Zeile: nicht wie ein Primary-CTA, sondern mit kräftigem Rahmen in Jet Black
-   (2 px, nach innen gezeichnet – die Chip-Größe bleibt) und der Hover-Fläche des Secondary-Buttons. */
-.cb-category-chips li[data-active-chip] .cdx-chip {
-  background: var(--cdx-color-action-secondary-hover) !important;
-  border-color: var(--cdx-color-action-secondary-border) !important;
-  box-shadow: inset 0 0 0 1px var(--cdx-color-action-secondary-border);
-  color: var(--cdx-color-action-secondary-text) !important;
-}
-.cb-category-chips li[data-active-chip] .cdx-chip * {
-  color: inherit !important;
-}
 /* Sprungziele (Abschnitte der Liste) liegen unter Kopfzeile und Kategorie-Zeile frei. */
 [id^='abschnitt-'] {
   scroll-margin-top: 160px;
@@ -182,34 +56,6 @@ header nav[aria-label='Weitere Produkte'] a {
   --cb-produkt-tickets: #9d69e6;
   --cb-produkt-mystay: #b28a5b;
   --cb-produkt-autohaus: #11a629;
-}
-/* Appendix: Montserrat ExtraBold 12/16 (Größe von `label/badge`), Versalien, leicht gesperrt. */
-.cb-produkt-appendix,
-header nav[aria-label='Weitere Produkte'] a[href*='/welt/'] {
-  font: 800 var(--cdx-font-size-12, 12px) / var(--cdx-line-height-16, 16px) var(--cdx-font-family-headline);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-header nav[aria-label='Weitere Produkte'] a[href$='/welt/experience'] {
-  color: var(--cb-produkt-tickets);
-}
-header nav[aria-label='Weitere Produkte'] a[href$='/welt/mystay'] {
-  color: var(--cb-produkt-mystay);
-}
-header nav[aria-label='Weitere Produkte'] a[href$='/welt/cars'] {
-  color: var(--cb-produkt-autohaus);
-}
-
-/*
- * Montserrat läuft breiter als Open Sans: Mit den Abständen der Bibliothek bräuchte Zeile 2 rund
- * 1320 px und würde in jeder Breite einklappen (Inhalt max. 1280). Etwas engere Abstände halten die
- * zwölf Kategorien und drei Produkte bei voller Inhaltsbreite in einer Reihe.
- */
-header nav[aria-label='Hauptnavigation'] > ul {
-  column-gap: var(--cdx-space-8);
-}
-header nav[aria-label='Weitere Produkte'] > ul {
-  gap: var(--cdx-space-16);
 }
 
 /* Inhaltsbreite des Portals: bis 1400 px (Bibliothek: 1280). Gilt für Kopfzeile, Kategorie-Zeile, Seitenraster und Footer. */
@@ -373,28 +219,6 @@ html[data-nav-hidden] .cb-anchor-bar {
   white-space: pre;
 }
 
-/* Kopfzeile auf den Produktseiten Experiences und Cars: Zusatz in Produktfarbe am cb-Logo – unter dem Schriftzug
-   rechtsbündig (wie im Logo-Lock-up), neben dem Signet, wenn nur das Signet Platz hat. */
-header [data-home-logo][data-appendix] {
-  position: relative;
-}
-header [data-home-logo][data-appendix]::after {
-  color: var(--cb-appendix-color);
-  content: attr(data-appendix);
-  font: 800 10px/1 var(--cdx-font-family-headline);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-header [data-home-logo][data-appendix-layout='below']::after {
-  position: absolute;
-  top: 72%;
-  right: 0;
-}
-header [data-home-logo][data-appendix-layout='beside']::after {
-  font-size: 12px;
-}
-
 /* Premium-Deal mit eingeschalteter Erinnerung: „Erinnerung ausschalten" als Secondary-Button (Outline: 1px Rahmen,
    beim Überfahren 2px und Hover-Fläche – Werte der Bibliotheks-Variante `secondary`). */
 .cb-premium-deal--an .cdx-button {
@@ -415,39 +239,6 @@ header [data-home-logo][data-appendix-layout='beside']::after {
   border-color: transparent !important;
   box-shadow: none !important;
 }
-:root[data-stage] .cb-category-row,
-:root[data-stage] .cb-category-row::before,
-:root[data-stage] .cb-category-row::after {
-  background: transparent !important;
-}
-/* Trennlinien der Kategorie-Zeile auf dem Bild: oben zart (weiß, 15 %) über die Content-Breite, unten (weiß, 30 %)
-   über die ganze Breite bis an beide Ränder des Viewports. */
-:root[data-stage] .cb-category-row nav {
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-}
-:root[data-stage] .cb-category-row {
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.3);
-}
-/* Chips als leicht transparentes Glas: weiße Fläche 15 % mit Weichzeichner, feiner heller Rand, weiße Schrift;
-   Signet und Produktname der Produkt-Chips ebenfalls weiß. */
-:root[data-stage] .cb-category-row .cdx-chip {
-  background: rgba(255, 255, 255, 0.15) !important;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
-  border-color: transparent !important;
-  color: #fff !important;
-}
-:root[data-stage] .cb-category-row .cdx-chip:hover {
-  background: rgba(255, 255, 255, 0.3) !important;
-}
-:root[data-stage] .cb-category-row .cdx-chip .cb-produkt-appendix {
-  color: #fff !important;
-}
-:root[data-stage] .cb-category-row .cdx-chip img,
-:root[data-stage] .cb-category-row .cdx-chip svg {
-  filter: brightness(0) invert(1);
-}
 
 /* cb Experiences ohne Kategorie-Zeile: Unter der Kopfzeile bleibt die zarte obere Trennlinie über die Content-Breite
    (auf dem Bild weiß 15 %, auf der weißen Kopfzeile neutral/100). */
@@ -466,135 +257,11 @@ header [data-home-logo][data-appendix-layout='beside']::after {
   }
 }
 
-/* Kopfnavigation: ganz leichter, diffuser Schatten nach unten. Am Desktop liegt er unter der Kategorie-Zeile (dem
-   unteren Abschluss der weißen Navigation), mobil und in cb Experiences (ohne Kategorie-Zeile) unter der Kopfzeile.
-   Auf dem Bühnenbild (transparente Navigation) entfällt er. */
-@media (min-width: 1000px) {
-  .cb-category-row {
-    box-shadow: 0 10px 24px -14px rgba(41, 40, 45, 0.18);
-  }
-}
-@media (max-width: 999px) {
-  header.cdx-group-nav {
-    box-shadow: 0 10px 24px -14px rgba(41, 40, 45, 0.18);
-  }
-}
-:root[data-experience]:not([data-stage]) header.cdx-group-nav {
-  box-shadow: 0 10px 24px -14px rgba(41, 40, 45, 0.18);
-}
-:root[data-stage] .cb-category-row,
-:root[data-stage] header.cdx-group-nav {
-  box-shadow: none;
-}
-
-/* Scrollbar im mobilen Vollbild-Menü noch zurückhaltender: sehr helles Grau. */
-[data-mega-menu] .cb-thin-scroll {
-  scrollbar-color: var(--cdx-color-neutral-200) transparent;
-}
-[data-mega-menu] .cb-thin-scroll::-webkit-scrollbar {
-  width: 3px;
-}
-[data-mega-menu] .cb-thin-scroll::-webkit-scrollbar-thumb {
-  background: var(--cdx-color-neutral-200);
-}
-
 /* Premium-Deal: Der Reiter (Offer-Special) überlappt die Karte bei `PremiumBanner` um 30 px, bei den Fullsize-/Bigsize-
    Bannern um 27 px – dadurch saß „Premium-Deal" 3 px näher an der Karte als „Neu". Hier auf 27 px angeglichen (sichtbar
    29 px), damit Text und Laufzeit denselben Abstand zur Karte haben wie bei den anderen Reitern. */
 div:has(+ .cb-premium-deal) {
   margin-bottom: -27px !important;
-}
-
-/* Persönliche Einstellung „Dunkle Navigation" (`data-nav-dark`): Die Kopfzeile kommt im Theme `dark` der Bibliothek
-   (Jet Black); hier zieht die Kategorie-Zeile darunter nach – Jet Black, Chips als Glas mit weißer Schrift wie auf dem
-   Bühnenbild von Experiences. Der Rest der Seite bleibt hell. */
-:root[data-nav-dark] header.cdx-group-nav,
-:root[data-nav-dark] header.cdx-group-nav > div {
-  background: var(--cdx-color-brand-jet-black-300) !important;
-  border-color: transparent !important;
-}
-:root[data-nav-dark] .cb-category-row,
-:root[data-nav-dark] .cb-category-row::before {
-  background: var(--cdx-color-brand-jet-black-300) !important;
-}
-/* Trennlinie zwischen Kopfzeile und Kategorie-Zeile (über die Content-Breite): auf Jet Black weiß mit 15 %. */
-:root[data-nav-dark] .cb-category-row::after {
-  background: rgba(255, 255, 255, 0.15) !important;
-}
-:root[data-nav-dark] .cb-category-row .cdx-chip {
-  background: rgba(255, 255, 255, 0.12) !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3) !important;
-  border-color: transparent !important;
-  color: #fff !important;
-}
-:root[data-nav-dark] .cb-category-row .cdx-chip:hover {
-  background: rgba(255, 255, 255, 0.26) !important;
-}
-/* Produkt-Chips behalten auf der dunklen Navigation ihre Produktfarbe (Experiences, mystay+, Cars); nur „Vorteilsportal"
-   (sonst Jet Black) wird weiß. Statt des Signets für helle Flächen steht das Leitsignet für dunkle Flächen. */
-:root[data-nav-dark] .cb-category-row .cdx-chip .cb-produkt-appendix--neutral {
-  color: #fff !important;
-}
-:root[data-nav-dark] .cb-category-row .cb-mark-on-light {
-  display: none;
-}
-:root[data-nav-dark] .cb-category-row .cb-mark-on-dark {
-  display: inline-flex;
-}
-:root[data-nav-dark] .cb-category-row .cdx-chip svg {
-  filter: brightness(0) invert(1);
-}
-/* Der Knopf „Alle Kategorien" (Primary, Jet Black) hebt sich auf der dunklen Navigation als Glasfläche ab. */
-:root[data-nav-dark] .cb-category-row .cdx-button {
-  background: rgba(255, 255, 255, 0.12) !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3) !important;
-  color: #fff !important;
-}
-:root[data-nav-dark] .cb-category-row .cdx-button:hover {
-  background: rgba(255, 255, 255, 0.26) !important;
-}
-
-/* Aktiver Navigationspunkt auf der dunklen Navigation: weiße Fläche mit dunkler Schrift (Umkehrung des aktiven Chips
-   der hellen Navigation, dort Jet Black mit weißer Schrift). */
-:root[data-nav-dark] .cb-category-row .cdx-chip[aria-current='page'],
-:root[data-nav-dark] .cb-category-row [data-active-chip] .cdx-chip,
-:root[data-nav-dark] .cb-category-row .cdx-chip[data-active-chip] {
-  background: #fff !important;
-  box-shadow: none !important;
-  color: var(--cdx-color-brand-jet-black-300) !important;
-}
-:root[data-nav-dark] .cb-category-row .cdx-chip[aria-current='page'] svg,
-:root[data-nav-dark] .cb-category-row [data-active-chip] .cdx-chip svg {
-  filter: none;
-}
-:root[data-nav-dark] .cb-category-row .cdx-chip[aria-current='page'] *,
-:root[data-nav-dark] .cb-category-row [data-active-chip] .cdx-chip * {
-  color: var(--cdx-color-brand-jet-black-300) !important;
-}
-/* Pfeil-Knöpfe zum Blättern der Kategorie-Zeile: auf Jet Black als Glas mit weißem Icon. */
-:root[data-nav-dark] .cb-category-row .cdx-icon-button {
-  background: rgba(255, 255, 255, 0.12) !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3) !important;
-  color: #fff !important;
-}
-/* Produkt-Chips auf der dunklen Navigation ohne Pill-Umrandung und ohne Fläche: nur Signet und Produktname in der
-   Produktfarbe; beim Überfahren die Glasfläche der übrigen Chips. */
-:root[data-nav-dark] .cb-category-row .cdx-chip:has(.cb-produkt-appendix) {
-  background: transparent !important;
-  box-shadow: none !important;
-}
-:root[data-nav-dark] .cb-category-row .cdx-chip:has(.cb-produkt-appendix):hover {
-  background: rgba(255, 255, 255, 0.14) !important;
-}
-/* Produkt-Chips auch im hellen Design ohne Pill (kein Rand, keine Fläche): nur Signet und Produktname in der
-   Produktfarbe; beim Überfahren die Hover-Fläche der Chips. */
-.cb-category-row .cdx-chip:has(.cb-produkt-appendix) {
-  background: transparent !important;
-  box-shadow: none !important;
-  border-color: transparent !important;
-}
-:root:not([data-nav-dark]):not([data-stage]) .cb-category-row .cdx-chip:has(.cb-produkt-appendix):hover {
-  background: var(--cdx-color-bg-hover) !important;
 }
 
 /* Offer-Special: leichter Schlagschatten, den die Karte auf den Reiter wirft. Der Schatten sitzt im Reiter selbst
@@ -709,100 +376,9 @@ span.rounded-t-16.truncate::after {
     padding-top: var(--cb-headline-top, 96px);
   }
 }
-
-/* Kategorie-Chip, dessen Dropdown gerade offen ist: bleibt im Hover-Design (helle Fläche, 2-px-Rand), auch wenn die
-   Maus schon im Dropdown steht. Auf der dunklen Navigation die weiße Fläche des aktiven Chips. */
-.cb-category-row [data-flyout-chip] .cdx-chip {
-  background: var(--cdx-color-action-secondary-hover) !important;
-  box-shadow: inset 0 0 0 2px var(--cdx-color-action-secondary-border) !important;
-}
-:root[data-nav-dark] .cb-category-row [data-flyout-chip] .cdx-chip {
-  background: #fff !important;
-  box-shadow: none !important;
-  color: var(--cdx-color-brand-jet-black-300) !important;
-}
-:root[data-nav-dark] .cb-category-row [data-flyout-chip] .cdx-chip * {
-  color: var(--cdx-color-brand-jet-black-300) !important;
-}
-
-/* Kategorien-Menü im Dark Design der Navigation: dieselbe Jet-Black-Fläche wie die Navigation, weiße Schrift, Linien in
-   Weiß 15 %, Hover und gewählte Kategorie als Glasfläche. Gilt für das Dropdown beim Überfahren und „Alle Kategorien". */
-:root[data-nav-dark] .cb-mega,
-:root[data-nav-dark] .cb-mega > div,
-:root[data-nav-dark] .cb-mega section {
-  background: var(--cdx-color-brand-jet-black-300) !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-}
-:root[data-nav-dark] .cb-mega {
-  box-shadow: 0 28px 32px -20px rgba(0, 0, 0, 0.6) !important;
-}
 :root[data-nav-dark] .cb-mega :is(h2, h3, p, span, button, a, li) {
   color: #fff !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
-}
-:root[data-nav-dark] .cb-mega svg {
-  color: #fff !important;
-}
-:root[data-nav-dark] .cb-mega button {
-  background: transparent !important;
-}
-:root[data-nav-dark] .cb-mega button:hover,
-:root[data-nav-dark] .cb-mega button:focus-visible,
-:root[data-nav-dark] .cb-mega button[aria-current],
-:root[data-nav-dark] .cb-mega button[aria-selected='true'],
-:root[data-nav-dark] .cb-mega li[data-active] > button {
-  background: rgba(255, 255, 255, 0.14) !important;
-}
-:root[data-nav-dark] .cb-mega * {
-  border-color: rgba(255, 255, 255, 0.15);
-}
-
-/* Banner-Karten (Fullsize und Bigsize): Beim Überfahren hebt sich die ganze Rasterzelle ganz leicht an – Karte, Reiter
-   und der Merken-Knopf (der bei Bigsize neben der Karte in der Zelle liegt) bewegen sich gemeinsam. Fullsize: dezenter
-   Schatten unter der weißen Karte. Bigsize (Bild ohne Kartenfläche): Um das Banner liegt eine unsichtbare Karte mit
-   12 px Schutzrand, die beim Überfahren als weiße, angehobene Fläche mit dezentem Schatten sichtbar wird; der Reiter
-   sitzt an ihrer Oberkante. Nur mit Maus; ohne Bewegung bei reduzierter Bewegung. */
-.cb-banner-cell {
-  transition: transform 200ms ease;
-}
-.cb-banner-cell--lg .cb-banner-card {
-  transition: box-shadow 200ms ease;
-}
-.cb-banner-cell--md > div:first-child::before {
-  position: absolute;
-  inset: -12px;
-  z-index: -1;
-  border-radius: 24px;
-  background: transparent;
-  content: '';
-  pointer-events: none;
-  transition:
-    background 200ms ease,
-    box-shadow 200ms ease;
-}
-/* Mit Reiter beginnt die Fläche erst an der Karte (sichtbare Reiterhöhe 29), 12 px darüber. */
-.cb-banner-cell--md > div:first-child:has(.rounded-t-16)::before {
-  top: 17px;
-}
-@media (hover: hover) {
-  .cb-banner-cell:hover {
-    transform: translateY(-4px);
-  }
-  .cb-banner-cell--lg:hover .cb-banner-card {
-    box-shadow: 0 14px 24px -14px rgba(15, 15, 20, 0.28);
-  }
-  .cb-banner-cell--md:hover > div:first-child::before {
-    background: var(--cdx-color-bg-surface);
-    box-shadow: 0 14px 24px -14px rgba(15, 15, 20, 0.28);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cb-banner-cell {
-    transition: none;
-  }
-  .cb-banner-cell:hover {
-    transform: none;
-  }
 }
 
 /* Premium-Deal: dieselbe Hover-Bewegung wie die Banner-Karten (Karte samt Reiter 4 px anheben, dezenter Schatten). */
@@ -829,34 +405,6 @@ div:has(> .cb-premium-deal) {
   }
 }
 
-/* Dunkle Navigation: Der Schatten nach unten ist derselbe wie im hellen Design, wirkt unter der dunklen Fläche aber
-   schwächer – deshalb hier etwas kräftiger und weiter, damit er auf der hellen Seite sichtbar bleibt. */
-@media (min-width: 1000px) {
-  :root[data-nav-dark] .cb-category-row {
-    box-shadow: 0 14px 24px -10px rgba(15, 15, 20, 0.45) !important;
-  }
-}
-@media (max-width: 999px) {
-  :root[data-nav-dark] header.cdx-group-nav {
-    box-shadow: 0 14px 24px -10px rgba(15, 15, 20, 0.45) !important;
-  }
-}
-:root[data-nav-dark][data-experience] header.cdx-group-nav {
-  box-shadow: 0 14px 24px -10px rgba(15, 15, 20, 0.45) !important;
-}
-
-/* Dunkle Navigation: Kategorie-Chips beim Überfahren und bei offenem Dropdown wie im hellen Design – hellere Fläche und
-   kräftiger 2-px-Rand (dort Light Sky mit dunklem Rand, hier Glas mit weißem Rand). Der aktive Chip bleibt weiß. */
-:root[data-nav-dark] .cb-category-row .cdx-chip:not([aria-current='page']):not(:has(.cb-produkt-appendix)):hover,
-:root[data-nav-dark] .cb-category-row [data-flyout-chip]:not([data-active-chip]) .cdx-chip {
-  background: rgba(255, 255, 255, 0.22) !important;
-  box-shadow: inset 0 0 0 2px #fff !important;
-  color: #fff !important;
-}
-:root[data-nav-dark] .cb-category-row [data-flyout-chip]:not([data-active-chip]) .cdx-chip * {
-  color: #fff !important;
-}
-
 /* Smartphone und Tablet (unter 1000 px): Die Seite zeigt rechts keine Scrollbar; gescrollt wird weiterhin per Wischen,
    Rad oder Tastatur. */
 @media (max-width: 999px) {
@@ -869,17 +417,6 @@ div:has(> .cb-premium-deal) {
     display: none;
     width: 0;
     height: 0;
-  }
-}
-
-/* Bigsize-Banner: Der Rand des Rabatt-Badges folgt der Fläche dahinter – grau wie die Seite, beim Überfahren weiß wie die
-   angehobene Fläche. */
-.cb-banner-cell--md .cb-banner-card .bg-discount-bg {
-  transition: border-color 200ms ease;
-}
-@media (hover: hover) {
-  .cb-banner-cell--md:hover .cb-banner-card .bg-discount-bg {
-    border-color: var(--cdx-color-bg-surface) !important;
   }
 }
 
@@ -908,108 +445,9 @@ div:has(> .cb-premium-deal) {
   }
 }
 
-/* Dunkle Navigation unter 1000 px (Smartphone und Tablet): derselbe Aufbau wie im hellen Design. Dunkel ist nur die
-   Kopfzeile mit der Suche; sie endet unten mit ihrer Rundung (Radius 40) – dahinter liegt keine Fläche. Die Kategorie-
-   Zeile darunter hat keine eigene Hintergrundfarbe (Seitenfläche) und zeigt Knopf und Chips wie im hellen Design. */
-@media (max-width: 999px) {
-  html:root[data-nav-dark] header.cdx-group-nav {
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-  html:root[data-nav-dark] header.cdx-group-nav > div:last-of-type {
-    box-shadow: 0 14px 24px -10px rgba(15, 15, 20, 0.45);
-  }
-  html:root[data-nav-dark] .cb-category-row,
-  html:root[data-nav-dark] .cb-category-row::before {
-    background: var(--cdx-color-bg-canvas) !important;
-    box-shadow: none !important;
-  }
-  html:root[data-nav-dark] .cb-category-row .cdx-button {
-    background: var(--cdx-color-action-primary-bg) !important;
-    box-shadow: none !important;
-    color: var(--cdx-color-action-primary-text) !important;
-  }
-  html:root[data-nav-dark] .cb-category-row .cdx-chip:not([aria-current='page']),
-  html:root[data-nav-dark] .cb-category-row .cdx-chip:not([aria-current='page']):hover {
-    background: transparent !important;
-    box-shadow: inset 0 0 0 1px var(--cdx-color-action-secondary-border) !important;
-    color: var(--cdx-color-text-primary) !important;
-  }
-  html:root[data-nav-dark] .cb-category-row .cdx-chip[aria-current='page'],
-  html:root[data-nav-dark] .cb-category-row [data-active-chip] .cdx-chip {
-    background: var(--cdx-color-brand-jet-black-300) !important;
-    box-shadow: none !important;
-    color: #fff !important;
-  }
-  html:root[data-nav-dark] .cb-category-row .cdx-chip[aria-current='page'] *,
-  html:root[data-nav-dark] .cb-category-row [data-active-chip] .cdx-chip * {
-    color: #fff !important;
-  }
-  html:root[data-nav-dark] .cb-category-row .cdx-chip:has(.cb-produkt-appendix),
-  html:root[data-nav-dark] .cb-category-row .cdx-chip:has(.cb-produkt-appendix):hover {
-    box-shadow: none !important;
-  }
-  html:root[data-nav-dark] .cb-category-row .cdx-chip .cb-produkt-appendix--neutral {
-    color: var(--cdx-color-brand-jet-black-300) !important;
-  }
-  html:root[data-nav-dark] .cb-category-row .cb-mark-on-light {
-    display: inline-flex;
-  }
-  html:root[data-nav-dark] .cb-category-row .cb-mark-on-dark {
-    display: none;
-  }
-  html:root[data-nav-dark] .cb-category-row .cdx-icon-button {
-    background: var(--cdx-color-bg-canvas) !important;
-    box-shadow: inset 0 0 0 1px var(--cdx-color-action-secondary-border) !important;
-    color: var(--cdx-color-text-primary) !important;
-  }
-  html:root[data-nav-dark] .cb-category-row > div:first-child,
-  html:root[data-nav-dark] .cb-category-row span[aria-hidden] {
-    border-color: var(--cdx-color-divider-default);
-  }
-}
-
-/* Dunkle Navigation ab 1000 px: „Alle Kategorien" als deckend weißer Knopf mit dunkler Schrift (kein Glas). */
-@media (min-width: 1000px) {
-  html:root[data-nav-dark] .cb-category-row .cdx-button {
-    background: #fff !important;
-    box-shadow: none !important;
-    color: var(--cdx-color-brand-jet-black-300) !important;
-  }
-  html:root[data-nav-dark] .cb-category-row .cdx-button:hover {
-    background: var(--cdx-color-brand-light-sky-100) !important;
-  }
-}
-
-/* Dunkles Menü („Alle Kategorien" bei dunkler Navigation): Die Produkt-Logos im Fuß stehen in der Fassung für dunkle
-   Flächen (`design="light"`), das Appendix behält seine Produktfarbe. */
-:root[data-nav-dark] .cb-mega .cb-mark-on-light {
-  display: none !important;
-}
-:root[data-nav-dark] .cb-mega .cb-mark-on-dark {
-  display: block !important;
-}
-:root[data-nav-dark] .cb-mega .cb-lockup-appendix {
-  color: var(--cb-lockup) !important;
-}
-
-/* Dunkle Navigation unter 1000 px: Auch das Überfahren folgt dem hellen Design (die Zeile liegt auf der hellen
-   Seitenfläche) – Chips Light Sky mit dunklem Rand und dunkler Schrift, „Alle Kategorien" dunkler. Die Glas-Hover der
-   dunklen Navigation (weiß auf Glas) gelten nur ab 1000 px. */
-@media (max-width: 999px) {
-  html:root[data-nav-dark] .cb-category-row .cdx-chip:not([aria-current='page']):not(:has(.cb-produkt-appendix)) {
-    background: #fff !important;
-  }
-  html:root[data-nav-dark] .cb-category-row .cdx-chip:not([aria-current='page']):not(:has(.cb-produkt-appendix)):hover {
-    background: var(--cdx-color-brand-light-sky-100) !important;
-    box-shadow: inset 0 0 0 2px var(--cdx-color-brand-jet-black-300) !important;
-    color: var(--cdx-color-text-primary) !important;
-  }
-  html:root[data-nav-dark] .cb-category-row .cdx-chip:has(.cb-produkt-appendix):hover {
-    background: var(--cdx-color-bg-hover) !important;
-  }
-  html:root[data-nav-dark] .cb-category-row .cdx-button:hover {
-    background: #212024 !important;
-    color: #fff !important;
-  }
+/* Kategorie-Zeile, solange alle Chips in die Content-Breite passen: Innenabstand 10 statt 12. Die Bibliothek (0.7.1)
+   setzt dafür `px-[10px]`, das im Stylesheet des Portals gegen `px-space-12` verliert – ohne diese Regel schwankt die
+   Zeile bei 1440 px zwischen beiden Darstellungen und schneidet den letzten Produkt-Chip ab. */
+.cdx-category-nav ul.justify-between .cdx-chip {
+  padding-inline: 10px;
 }
