@@ -25,8 +25,8 @@ describe('Angebotsdaten', () => {
 
   it('schreibt Rabatte als fest, „bis zu" und „ab"', () => {
     expect(findOffer('about-you')).toMatchObject({ discount: '-15%', discountText: '15% Rabatt' });
-    expect(findOffer('fossil')).toMatchObject({ discount: 'bis -46%', discountText: 'bis zu 46% Rabatt' });
-    expect(findOffer('boggi-milano')).toMatchObject({ discount: 'ab -20%' });
+    expect(findOffer('fossil')).toMatchObject({ discount: '< -46%', discountText: 'bis zu 46% Rabatt' });
+    expect(findOffer('boggi-milano')).toMatchObject({ discount: '> -20%' });
     expect(findOffer('cupra')).toMatchObject({ discount: '', discountValue: 0 });
   });
 });

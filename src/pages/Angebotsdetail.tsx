@@ -49,6 +49,13 @@ function Hero({ offer }: { offer: Offer }) {
   return <OfferGallery images={offerImages(offer)} brand={offer.brand} />;
 }
 
+/**
+ * Textspalte der Detailseite: Bedingungen, Marken, häufige Fragen und Standort beginnen wie Beschreibung und
+ * Kampagnenbild rechts vom Markenlogo (Logo 140 + Abstand 24) – die Spalte unter dem Logo bleibt leer. Unter 760
+ * steht das Logo über dem Text, dort gilt die ganze Breite.
+ */
+const TEXT_COLUMN = 'sm:pl-[164px]';
+
 /** Ein Textblock der Detailseite: Absatz, hervorgehobener Einstieg (fett) oder Liste mit optionaler Überschrift. */
 function TextBlock({ block }: { block: OfferBlock }) {
   if (typeof block === 'string') return <p className="m-0 mt-space-12 first:mt-space-0">{block}</p>;
@@ -218,7 +225,7 @@ function Standort({ offer }: { offer: Offer }) {
   const store = offer.store;
   if (!store) return null;
   return (
-    <section aria-labelledby="standort" className="flex flex-col gap-space-16">
+    <section aria-labelledby="standort" className={`${TEXT_COLUMN} flex flex-col gap-space-16`}>
       <div className="flex flex-wrap items-center justify-between gap-space-12">
         <h2 id="standort" className="cdx-type-heading-h2 text-text-primary">
           In Ihrer Nähe: {formatDistance(store.distanceKm)}
@@ -300,7 +307,7 @@ export function Angebotsdetail() {
 
         <Intro offer={offer} />
 
-        <section id="bedingungen" aria-labelledby="bedingungen-titel" className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12">
+        <section id="bedingungen" aria-labelledby="bedingungen-titel" className={`${TEXT_COLUMN} flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12`}>
           <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="!mb-space-0" />
           {conditions ? <FaqAnswer faq={conditions} className="cdx-type-body-medium text-text-secondary" /> : null}
           <Alert
@@ -320,7 +327,7 @@ export function Angebotsdetail() {
         </section>
 
         {brands ? (
-          <section id="marken" aria-labelledby="marken-titel" className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col">
+          <section id="marken" aria-labelledby="marken-titel" className={`${TEXT_COLUMN} flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col`}>
             <SectionHeader as="h2" id="marken-titel" title="Unsere Marken" />
             <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-3 md:grid-cols-5">
               {brands.map((brand) => (
@@ -332,7 +339,7 @@ export function Angebotsdetail() {
           </section>
         ) : null}
 
-        <section id="fragen" aria-labelledby="faq" className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col">
+        <section id="fragen" aria-labelledby="faq" className={`${TEXT_COLUMN} flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col`}>
           <SectionHeader as="h2" id="faq" title="Häufige Fragen, schnell beantwortet" />
           <Accordion type="single" collapsible defaultValue="faq-0">
             {offer.faqs.map((faq, index) => (

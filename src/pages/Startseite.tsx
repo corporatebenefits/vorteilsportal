@@ -4,7 +4,7 @@ import { OfferFullsizeGrid, OfferGrid } from "../components/OfferCards";
 import { StartSidebar } from "../components/StartSidebar";
 import { PortalSkyscraper } from "../components/PortalSkyscraper";
 import { pickOffers, startBigsizeIds, startFullsizeIds } from "../data/offers";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { premiumDeal } from "../data/portal";
 import { readJson, writeJson } from "../lib/storage";
 import { useAuth } from "../state/auth";
@@ -26,6 +26,20 @@ export function Startseite() {
       writeJson("premium-deal-erinnerung", !value);
       return !value;
     });
+
+  // Breite des Reiters „Premium-Deal": Daneben steht die Laufzeit.
+  const dealRef = useRef<HTMLDivElement>(null);
+  const [riderWidth, setRiderWidth] = useState(118);
+  useEffect(() => {
+    const measure = () => {
+      const rider = dealRef.current?.querySelector<HTMLElement>("[data-level]");
+      if (rider?.offsetWidth) setRiderWidth(rider.offsetWidth);
+    };
+    measure();
+    void document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
 
   // Seitennavigation und Skyscraper beginnen bündig mit der Oberkante der Bannerkarten – unter den Reitern („Neu"),
   // deren sichtbare Höhe 29 px ist. Unter 1100 steht die Seitennavigation unter dem Inhalt; dort entfällt der Abstand.
@@ -52,10 +66,21 @@ export function Startseite() {
 
         {/* Premium-Deal nach der Figma-Vorlage: Ankündigung mit Erinnerung statt eines Links zum Angebot. */}
         <div
+          ref={dealRef}
+          className="relative"
           style={{
             ["--cb-premium-bg" as string]: `url(${premiumDeal.background})`,
           }}
         >
+          {/* Die Laufzeit steht rechts neben dem Reiter, auf der Höhe seines Textes – außerhalb des Reiter-Bereichs
+              der Karte: Dessen Schatten läge sonst als grauer Streifen hinter dem Datum. */}
+          <span
+            className="absolute top-space-8 z-10 flex items-center gap-space-4 cdx-type-label-badge text-text-primary"
+            style={{ left: riderWidth + 12 }}
+          >
+            <Icon name="alarm" size="sm" />
+            {premiumDeal.period}
+          </span>
           <PremiumBanner
             // CI-Hintergrundbild über die ganze Karte (mit Abdunklung für die Lesbarkeit); Panel und Bildbereich sind
             // dafür durchsichtig, rechts steht nur die Illustration.
@@ -69,15 +94,7 @@ export function Startseite() {
             description={premiumDeal.description}
             imageSrc={premiumDeal.image}
             // Die Laufzeit steht rechts neben dem Reiter (nicht darin), auf der Höhe seines Textes.
-            offerSpecial={
-              <span className="flex items-start gap-space-12">
-                <OfferSpecial level="high">Premium-Deal</OfferSpecial>
-                <span className="flex items-center gap-space-4 pt-space-8 cdx-type-label-badge text-text-primary">
-                  <Icon name="alarm" size="sm" />
-                  {premiumDeal.period}
-                </span>
-              </span>
-            }
+            offerSpecial={<OfferSpecial level="high">Premium-Deal</OfferSpecial>}
             cta={reminder ? premiumDeal.ctaActive : premiumDeal.cta}
             onClick={toggleReminder}
             bookmark={false}

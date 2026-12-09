@@ -43,7 +43,7 @@ export interface Offer {
   /** Titel in Listen, z. B. „Bär Schuhe - November-Special" (sonst die Marke). */
   title: string;
   category: CategoryId;
-  /** Anzeige im Discount-Badge: „-15%", „bis -46%", „ab -10%". Ohne Rabatt (CUPRA) leer. */
+  /** Anzeige im Discount-Badge: „-15%", „< -46%" (bis zu), „> -10%" (ab). Ohne Rabatt (CUPRA) leer. */
   discount: string;
   /** Rabatt in Prozent für die Sortierung. */
   discountValue: number;
@@ -109,8 +109,8 @@ const detailFile = (name: string) => detailFiles[`../assets/detail/${name}`]!;
 function parseDiscount(spec: string) {
   if (!spec) return { discount: '', discountValue: 0, discountText: 'Sonderkonditionen' };
   const value = Number(spec.replace(/[<>]/, ''));
-  if (spec.startsWith('<')) return { discount: `bis -${value}%`, discountValue: value, discountText: `bis zu ${value}% Rabatt` };
-  if (spec.startsWith('>')) return { discount: `ab -${value}%`, discountValue: value, discountText: `ab ${value}% Rabatt` };
+  if (spec.startsWith('<')) return { discount: `< -${value}%`, discountValue: value, discountText: `bis zu ${value}% Rabatt` };
+  if (spec.startsWith('>')) return { discount: `> -${value}%`, discountValue: value, discountText: `ab ${value}% Rabatt` };
   return { discount: `-${value}%`, discountValue: value, discountText: `${value}% Rabatt` };
 }
 
