@@ -108,6 +108,14 @@ function Intro({ offer }: { offer: Offer }) {
             ))}
           </ExpandCollapse>
         ) : null}
+        {/* Kampagnenbild: unter dem beschreibenden Text und genau so breit wie er – die Spalte unter dem Logo bleibt leer. */}
+        {offer.detail?.campaign ? (
+          <DetailKampagnenBanner
+            imageSrc={offer.detail.campaign}
+            imageAlt={`${offer.brand}: ${offer.discountText}`}
+            className="mt-space-12"
+          />
+        ) : null}
       </div>
     </section>
   );
@@ -291,14 +299,6 @@ export function Angebotsdetail() {
         />
 
         <Intro offer={offer} />
-
-        {/* Kampagnenbild: unter dem beschreibenden Text, vor Bedingungen und häufigen Fragen. */}
-        {offer.detail?.campaign ? (
-          // Höchstens so breit wie das Motiv des Portals (690), damit es scharf bleibt und den Text nicht erdrückt.
-          <div className="max-w-[690px]">
-            <DetailKampagnenBanner imageSrc={offer.detail.campaign} imageAlt={`${offer.brand}: ${offer.discountText}`} />
-          </div>
-        ) : null}
 
         <section id="bedingungen" aria-labelledby="bedingungen-titel" className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12">
           <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="!mb-space-0" />

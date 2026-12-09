@@ -32,15 +32,17 @@ export function OfferGallery({
     const list = listRef.current;
     const item = list?.children[index] as HTMLElement | undefined;
     if (!list || !item) return;
+    // Die Liste gleitet zum gewählten Bild, damit der Wechsel sichtbar wird.
+    const behavior = reducedMotion ? 'auto' : 'smooth';
     const listBox = list.getBoundingClientRect();
     const itemBox = item.getBoundingClientRect();
     if (itemBox.top < listBox.top || itemBox.bottom > listBox.bottom) {
-      list.scrollTo({ top: list.scrollTop + itemBox.top - listBox.top - (listBox.height - itemBox.height) / 2 });
+      list.scrollTo({ top: list.scrollTop + itemBox.top - listBox.top - (listBox.height - itemBox.height) / 2, behavior });
     }
     if (itemBox.left < listBox.left || itemBox.right > listBox.right) {
-      list.scrollTo({ left: list.scrollLeft + itemBox.left - listBox.left - (listBox.width - itemBox.width) / 2 });
+      list.scrollTo({ left: list.scrollLeft + itemBox.left - listBox.left - (listBox.width - itemBox.width) / 2, behavior });
     }
-  }, [index]);
+  }, [index, reducedMotion]);
   if (images.length === 0) return null;
   const many = images.length > 1;
   const current = Math.min(index, images.length - 1);
@@ -126,7 +128,7 @@ export function OfferGallery({
         </div>
 
       {many ? (
-        // Die Spalte ist so hoch wie das Hauptbild; mehr als drei Vorschauen lassen sich darin scrollen.
+        // Die Spalte ist so hoch wie das Hauptbild; ab vier Vorschauen ist die vierte angeschnitten – man sieht, dass es weitergeht.
         <div className="relative min-w-0 sm:col-start-2 sm:row-start-1">
         <ul
           ref={listRef}
@@ -138,15 +140,17 @@ export function OfferGallery({
             return (
               <li
                 key={src}
-                className={`w-[96px] shrink-0 sm:w-auto ${images.length > 3 ? 'sm:h-[calc((100%-16px)/3)]' : 'sm:min-h-0 sm:flex-1'}`}
+                className={`w-[96px] shrink-0 sm:w-auto ${images.length > 3 ? 'sm:h-[calc((100%-24px)/3.4)]' : 'sm:min-h-0 sm:flex-1'}`}
               >
                 <button
                   type="button"
                   aria-label={`Bild ${position + 1} anzeigen`}
                   aria-pressed={active}
                   onClick={() => setIndex(position)}
-                  className={`block aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-12 border-2 sm:aspect-auto sm:h-full border-solid bg-bg-surface p-space-0 ${
-                    active ? 'border-text-primary' : 'border-transparent hover:border-border-strong'
+                  // Ohne Rahmen; der gewählte Zustand ist ein kräftiger Rahmen, der nach innen auf dem Bild liegt –
+                  // Bild und Fläche behalten ihre Größe, nichts springt.
+                  className={`block aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-12 border-0 bg-bg-surface p-space-0 outline outline-4 -outline-offset-4 transition-[outline-color] duration-200 sm:aspect-auto sm:h-full ${
+                    active ? 'outline-text-primary' : 'outline-transparent hover:outline-border-strong'
                   }`}
                 >
                   <img src={src} alt="" loading="lazy" className="block h-full w-full object-cover" />
