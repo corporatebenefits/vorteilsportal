@@ -127,7 +127,13 @@ export function UserMenu({
                   <Icon name="nights" size="md" />
                   Dunkle Navigation
                 </span>
-                <Switch id="konto-navigation-dunkel" aria-label="Dunkle Navigation" checked={headerDark} onCheckedChange={setHeaderDark} />
+                {/* Eingeschaltet ist die Bahn in @cb/ui beige (`bg/surface-v2` = gold-beige/100); hier hellblau wie ihr Hover (`styles.css`). */}
+                <Switch
+                  id="konto-navigation-dunkel"
+                  aria-label="Dunkle Navigation"
+                  checked={headerDark}
+                  onCheckedChange={setHeaderDark}
+                />
               </label>
             </li>
           </ul>

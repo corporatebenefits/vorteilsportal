@@ -451,3 +451,32 @@ div:has(> .cb-premium-deal) {
 .cdx-category-nav ul.justify-between .cdx-chip {
   padding-inline: 10px;
 }
+
+/* Kategorie-Menü: Die Einträge der Unterkategorien ragen mit ihrer Hover-Fläche 12 px nach links über den Inhalt
+   hinaus (`-mx-space-12` in @cb/ui) und wurden vom scrollbaren Bereich abgeschnitten. Der Bereich reicht deshalb
+   12 px weiter nach außen und gleicht das mit Innenabstand aus – der Inhalt bleibt, wo er ist. */
+div:has(> .cdx-category-content) {
+  margin-inline: -12px;
+  padding-inline: 12px;
+}
+
+/* Kategorie-Zeile unter 1000 px: „Alle Kategorien" als Tertiary-Button (ohne Fläche) statt Primary. @cb/ui bietet
+   dafür keine Eigenschaft; die Farben sind die Tertiary-Tokens des Buttons. Die Zeile liegt dort in heller wie
+   dunkler Navigation auf der hellen Seitenfläche, deshalb gilt in beiden derselbe Stil (`!important` gegen die
+   Theme-Variante der Bibliothek). */
+.cdx-category-nav nav > button[aria-expanded] {
+  background-color: transparent !important;
+  color: var(--cdx-color-brand-jet-black-300, #343338) !important;
+}
+.cdx-category-nav nav > button[aria-expanded]:hover {
+  background-color: var(--cdx-color-brand-light-sky-100) !important;
+}
+.cdx-category-nav nav > button[aria-expanded]:active {
+  background-color: var(--cdx-color-brand-light-sky-200) !important;
+}
+
+/* Schalter „Dunkle Navigation" im Kontomenü: Eingeschaltet ist die Bahn in @cb/ui beige (`bg/surface-v2` =
+   gold-beige/100). Hier hellblau, passend zur Zeile und zum Hover des Schalters. */
+#konto-navigation-dunkel[data-state='checked'] {
+  background-color: var(--cdx-color-brand-light-sky-200) !important;
+}
