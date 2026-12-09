@@ -29,6 +29,15 @@ interface MapCanvasProps {
   overlay?: ReactNode;
   /** Ziehen zum Verschieben (Standard an). */
   pannable?: boolean;
+  /** Sichtbarer Ausschnitt in Prozent der Kartenfläche – bei jedem Verschieben, Zoomen und Größenwechsel. */
+  onViewChange?: (view: MapView) => void;
+}
+
+export interface MapView {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
 }
 
 interface Offset {
@@ -54,6 +63,7 @@ export function MapCanvas({
   children,
   overlay,
   pannable = true,
+  onViewChange,
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -113,6 +123,19 @@ export function MapCanvas({
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nur bei neuem Fokus
   }, [focus?.key, stage.width > 0]);
+
+  /* Sichtbaren Ausschnitt melden. */
+  const viewChange = useRef(onViewChange);
+  viewChange.current = onViewChange;
+  useEffect(() => {
+    if (!stage.width || !stage.height) return;
+    viewChange.current?.({
+      x0: (-offset.x / stage.width) * 100,
+      y0: (-offset.y / stage.height) * 100,
+      x1: ((size.width - offset.x) / stage.width) * 100,
+      y1: ((size.height - offset.y) / stage.height) * 100,
+    });
+  }, [offset.x, offset.y, size.width, size.height, stage.width, stage.height]);
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!pannable || event.button !== 0) return;

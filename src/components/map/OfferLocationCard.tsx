@@ -17,6 +17,8 @@ export function OfferLocationCard({
   onClose,
   headingLevel = 3,
   className,
+  distanceKm,
+  showTeaser = false,
 }: {
   offer: Offer;
   /** Überschriftenebene je nach Kontext (Liste unter h1 → 2, im Sheet unter dem Titel → 3). */
@@ -26,17 +28,22 @@ export function OfferLocationCard({
   onSelect?: () => void;
   onClose?: () => void;
   className?: string;
+  /** Entfernung zum gewählten Standort (sonst die hinterlegte zum Standard-Standort). */
+  distanceKm?: number | undefined;
+  /** Kurzer Beschreibungstext des Angebots unter Marke und Entfernung. */
+  showTeaser?: boolean;
 }) {
   const navigate = useNavigate();
   const store = offer.store;
   if (!store) return null;
 
   const isPreview = variant === 'preview';
+  const distance = distanceKm ?? store.distanceKm;
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
   return (
     <article
-      aria-label={`${offer.brand}, ${formatDistance(store.distanceKm)}`}
+      aria-label={`${offer.brand}, ${formatDistance(distance)}`}
       className={cn(
         'relative flex flex-col gap-space-12',
         isPreview
@@ -71,10 +78,11 @@ export function OfferLocationCard({
           </Heading>
           <p className="flex items-center gap-space-4 cdx-type-body-small text-text-primary">
             <Icon name="location-pin/outline" size="sm" className="shrink-0" />
-            <span>{formatDistance(store.distanceKm)} entfernt</span>
+            <span>{formatDistance(distance)} entfernt</span>
           </p>
         </div>
       </div>
+      {showTeaser ? <p className="m-0 line-clamp-2 cdx-type-body-small text-text-secondary">{offer.teaser}</p> : null}
       <div className="relative flex items-center justify-between gap-space-12">
         <span className="flex items-center gap-space-4 cdx-type-label-strong text-text-primary">
           <Icon name="percent-discount" size="md" />

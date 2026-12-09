@@ -1,36 +1,142 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { DragSheet, Icon, IconButton, SearchField } from '@cb/ui';
+import { Button, DragSheet, Icon, IconButton, SearchField } from '@cb/ui';
 import { PageContainer } from '../layout/PageContainer';
-import { MapCanvas, type MapFocus } from '../components/map/MapCanvas';
+import { MapCanvas, type MapFocus, type MapView } from '../components/map/MapCanvas';
 import { ClusterPin, MapMarker, OfferPin, UserDot } from '../components/map/MapPins';
 import { OfferLocationCard } from '../components/map/OfferLocationCard';
-import { findOffer, localOffers, USER_MAP_POSITION, type Offer } from '../data/offers';
+import { findOffer, localOffers, type Offer } from '../data/offers';
+import { DEFAULT_LOCATION, distanceKm, findPlace, geoToMap, type MapLocation } from '../lib/mapGeo';
 import { anchorFor, clusterPins } from '../lib/mapClusters';
 import { countLabel } from '../lib/format';
 import { useIsDesktop } from '../lib/useMediaQuery';
 import { cn } from '../lib/cn';
-import { useToast } from '../state/toast';
 import mapImage from '../assets/maps/berlin-mitte.jpg';
 
 const MAP = { width: 1200, height: 1200 };
-/** Eigener Standort: 10117 Berlin. */
-const USER_POSITION = USER_MAP_POSITION;
 const ZOOM_STEPS = [1, 1.5, 2, 2.5];
 
 /**
  * Karte „Angebote in Ihrer Nähe" (Pins, Cluster und Vorschau nach Figma cb-App „APP_Karte_Angebote"):
- * Pins mit Rabatt-Signet, Cluster „weitere Angebote", eigener Standort, Suche nach Stadt/PLZ und
- * Vorschaukarte beim Antippen. Desktop: Liste links, Karte rechts. Mobil als normale Webseite:
- * Karte im Seitenfluss, Filialliste darunter, Cluster-Liste im Drag-Sheet.
+ * Pins mit Rabatt-Signet, Cluster „weitere Angebote", eigener Standort und Vorschaukarte beim Antippen.
+ * Der Standort steht über der Liste und lässt sich ändern (Stadt/PLZ) oder ermitteln (Ortung des Browsers);
+ * Entfernungen und Reihenfolge richten sich danach. Desktop: Karte randlos über zwei Drittel der Fläche
+ * unter der Navigation, links die Angebote, die im sichtbaren Kartenausschnitt liegen. Mobil als normale
+ * Webseite: Karte im Seitenfluss, Filialliste darunter, Cluster-Liste im Drag-Sheet.
  */
+function StandortFeld({
+  location,
+  onChange,
+}: {
+  location: MapLocation;
+  onChange: (location: MapLocation) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  const search = (value: string) => {
+    const term = value.trim();
+    if (!term) return;
+    const place = findPlace(term);
+    if (!place) {
+      setMessage(
+        `„${term}“ liegt außerhalb des Kartenausschnitts Berlin-Mitte. Möglich sind zum Beispiel 10115, 10178, Alexanderplatz oder Potsdamer Platz.`
+      );
+      return;
+    }
+    setMessage(null);
+    setQuery('');
+    onChange(place);
+  };
+
+  const locate = () => {
+    if (!('geolocation' in navigator)) {
+      setMessage('Ihr Browser unterstützt keine Standortermittlung. Bitte geben Sie Stadt oder PLZ ein.');
+      return;
+    }
+    setLocating(true);
+    setMessage(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocating(false);
+        const point = geoToMap(position.coords.latitude, position.coords.longitude);
+        if (!point) {
+          setMessage(
+            `Ihr ermittelter Standort liegt außerhalb des Kartenausschnitts Berlin-Mitte – es bleibt bei ${location.label}.`
+          );
+          return;
+        }
+        onChange({ label: 'Ihr aktueller Standort', ...point });
+      },
+      () => {
+        setLocating(false);
+        setMessage(
+          'Der Standort konnte nicht ermittelt werden. Bitte erlauben Sie den Zugriff im Browser oder geben Sie Stadt oder PLZ ein.'
+        );
+      },
+      { timeout: 8000, maximumAge: 60000 }
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-space-12">
+      <p className="m-0 flex items-center gap-space-4 cdx-type-body-medium text-text-secondary">
+        <Icon name="location-pin/filled" size="md" className="shrink-0 text-icon-primary" />
+        <span>
+          Ihr Standort: <strong className="font-semibold text-text-primary">{location.label}</strong>
+        </span>
+      </p>
+      <div className="flex flex-wrap items-center gap-space-8">
+        <div className="min-w-[220px] flex-1">
+          <SearchField
+            size="md"
+            placeholder="Stadt oder PLZ eingeben"
+            aria-label="Standort ändern: Stadt oder PLZ"
+            value={query}
+            onValueChange={(value) => {
+              setQuery(value);
+              setMessage(null);
+            }}
+            onSearch={search}
+          />
+        </div>
+        <Button variant="secondary" size="md" onClick={locate} disabled={locating}>
+          {locating ? 'Standort wird ermittelt …' : 'Standort ermitteln'}
+        </Button>
+      </div>
+      <p role="status" className={cn('m-0 cdx-type-body-small text-text-secondary', !message && 'sr-only')}>
+        {message}
+      </p>
+    </div>
+  );
+}
+
 export function Karte() {
   const isDesktop = useIsDesktop();
-  const toast = useToast();
   const location = useLocation();
   const initialId = (location.state as { focus?: string } | null)?.focus;
 
-  const offers = useMemo(() => localOffers().sort((a, b) => a.store!.distanceKm - b.store!.distanceKm), []);
+  const [userLocation, setUserLocation] = useState<MapLocation>(DEFAULT_LOCATION);
+  const [view, setView] = useState<MapView | null>(null);
+  /* Entfernung zum gewählten Standort; am Ausgangsstandort gelten die hinterlegten Werte. */
+  const distanceOf = useMemo(
+    () => (offer: Offer) =>
+      userLocation === DEFAULT_LOCATION ? offer.store!.distanceKm : distanceKm(userLocation, offer.store!.map),
+    [userLocation]
+  );
+  const offers = useMemo(() => localOffers().sort((a, b) => distanceOf(a) - distanceOf(b)), [distanceOf]);
+  /* Desktop: Die Liste zeigt, was im sichtbaren Kartenausschnitt liegt. */
+  const visibleOffers = useMemo(
+    () =>
+      view
+        ? offers.filter(({ store }) => {
+            const { x, y } = store!.map;
+            return x >= view.x0 && x <= view.x1 && y >= view.y0 && y <= view.y1;
+          })
+        : offers,
+    [offers, view]
+  );
   const [selectedId, setSelectedId] = useState<string | null>(initialId ?? null);
   const [clusterIds, setClusterIds] = useState<string[] | null>(null);
   const [zoomIndex, setZoomIndex] = useState(initialId ? 1 : 0);
@@ -48,13 +154,34 @@ export function Karte() {
     if (center && offer.store) setFocus({ ...offer.store.map, key: `${offer.id}-${Date.now()}` });
   };
 
-  const onSearch = (value: string) => {
-    if (!value.trim()) return;
-    toast({
-      variant: 'info',
-      description: `Die Karte zeigt den Ausschnitt Berlin-Mitte rund um Ihren Standort 10117 Berlin – „${value.trim()}“ liegt außerhalb.`,
-    });
+  const changeLocation = (next: MapLocation) => {
+    setUserLocation(next);
+    setSelectedId(null);
+    setClusterIds(null);
+    setFocus({ x: next.x, y: next.y, key: `standort-${Date.now()}` });
   };
+
+  /* Desktop: Die Fläche füllt den Viewport unter der Navigation – deren Höhe wird gemessen. */
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [frameTop, setFrameTop] = useState(0);
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const update = () => setFrameTop(Math.round(frame.getBoundingClientRect().top + window.scrollY));
+    update();
+    window.addEventListener('resize', update);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(document.body);
+    return () => {
+      window.removeEventListener('resize', update);
+      observer?.disconnect();
+    };
+  }, [isDesktop]);
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (!selectedId) return;
+    listRef.current?.querySelector(`[data-offer="${selectedId}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [selectedId]);
 
   const controls = (
     <div
@@ -69,7 +196,7 @@ export function Karte() {
         size="md"
         label="Auf meinen Standort zentrieren"
         icon={<Icon name="location-pin/filled" size="lg" />}
-        onClick={() => setFocus({ ...USER_POSITION, key: Date.now() })}
+        onClick={() => setFocus({ x: userLocation.x, y: userLocation.y, key: Date.now() })}
         className="rounded-8 bg-bg-surface text-icon-primary shadow-elevation-control hover:bg-neutral-100"
       />
       <IconButton
@@ -93,12 +220,6 @@ export function Karte() {
     </div>
   );
 
-  const attribution = (
-    <p className="pointer-events-none absolute bottom-space-4 left-space-8 z-20 cdx-type-body-caption text-text-secondary">
-      Kartenmotiv aus dem CDX-Figma-File
-    </p>
-  );
-
   const map = (
     <MapCanvas
       image={mapImage}
@@ -108,11 +229,9 @@ export function Karte() {
       focus={focus}
       label="Karte mit Angeboten in Ihrer Nähe"
       className="h-full w-full"
+      onViewChange={setView}
       overlay={
-        <>
-          {controls}
-          {attribution}
-        </>
+controls
       }
     >
       {(stage) => {
@@ -122,7 +241,7 @@ export function Karte() {
         );
         return (
           <>
-            <MapMarker x={USER_POSITION.x} y={USER_POSITION.y}>
+            <MapMarker x={userLocation.x} y={userLocation.y}>
               <UserDot />
             </MapMarker>
             {clusters.map((cluster) => {
@@ -160,68 +279,85 @@ export function Karte() {
     <ul className="flex flex-col gap-space-12">
       {clusterOffers.map((offer) => (
         <li key={offer.id}>
-          <OfferLocationCard offer={offer} onSelect={() => select(offer, true)} />
+          <OfferLocationCard offer={offer} distanceKm={distanceOf(offer)} onSelect={() => select(offer, true)} />
         </li>
       ))}
     </ul>
   );
 
-  /* ── Desktop: Liste links, Karte rechts (im Seitenverhältnis des Motivs, ganz sichtbar) ── */
+  /* ── Desktop: Karte randlos über zwei Drittel, links die Angebote im sichtbaren Ausschnitt ── */
   if (isDesktop) {
     return (
-      <PageContainer>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-space-24">
-          <section aria-labelledby="karte-titel" className="flex min-w-0 flex-col gap-space-16">
-            <header className="flex flex-col gap-space-8">
+      <main id="main" tabIndex={-1} className="outline-none">
+        <div
+          ref={frameRef}
+          className="grid min-h-[560px] grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+          style={{ height: `calc(100vh - ${frameTop}px)` }}
+        >
+          <section aria-labelledby="karte-titel" className="flex min-h-0 min-w-0 flex-col">
+            <header className="flex flex-col gap-space-16 border-b border-border-subtle px-space-24 pb-space-16 pt-space-24">
               <h1 id="karte-titel" className="cdx-type-heading-h2 text-text-primary">
                 Angebote in Ihrer Nähe
               </h1>
-              <p className="cdx-type-body-medium text-text-secondary">
-                {countLabel(offers.length, 'Standort', 'Standorte')} mit Vorteilen rund um 10117 Berlin.
+              <StandortFeld location={userLocation} onChange={changeLocation} />
+              <p role="status" className="m-0 cdx-type-body-small text-text-secondary">
+                {countLabel(visibleOffers.length, 'Angebot', 'Angebote')} im Kartenausschnitt
+                {visibleOffers.length < offers.length ? ` (von ${offers.length})` : ''}
               </p>
             </header>
-            <SearchField size="md" placeholder="Stadt oder PLZ eingeben" aria-label="Stadt oder PLZ" onSearch={onSearch} />
-            <ul className="grid grid-cols-1 gap-space-12 xl:grid-cols-2">
-              {offers.map((offer) => (
-                <li key={offer.id}>
-                  <OfferLocationCard
-                    offer={offer}
-                    headingLevel={2}
-                    selected={offer.id === selectedId}
-                    onSelect={() => select(offer, true)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-          <div className="relative">
-            <div className="sticky top-space-16 aspect-[402/764] h-[calc(100vh-var(--cdx-space-32))] max-h-[860px] min-h-[600px] overflow-hidden rounded-24 border border-border-subtle">
-              {map}
-              {selected ? (
-                <div className="absolute inset-x-space-16 top-space-16 z-30">
-                  <OfferLocationCard offer={selected} variant="preview" headingLevel={2} onClose={() => setSelectedId(null)} />
-                </div>
-              ) : null}
-              {clusterIds ? (
-                <div className="absolute inset-x-space-16 top-space-16 z-30 flex max-h-[calc(100%-var(--cdx-space-32))] flex-col gap-space-12 overflow-y-auto rounded-24 bg-bg-surface p-space-16 shadow-elevation-modal">
-                  <div className="flex items-center justify-between gap-space-8">
-                    <h2 className="cdx-type-heading-h3 text-text-primary">Angebote an diesem Ort</h2>
-                    <IconButton
-                      variant="tertiary"
-                      size="md"
-                      label="Liste schließen"
-                      icon={<Icon name="close" size="lg" />}
-                      onClick={() => setClusterIds(null)}
-                      className="text-icon-primary"
+            {visibleOffers.length ? (
+              <ul ref={listRef} className="m-0 flex min-h-0 flex-1 list-none flex-col gap-space-12 overflow-y-auto px-space-24 py-space-16">
+                {visibleOffers.map((offer) => (
+                  <li key={offer.id} data-offer={offer.id}>
+                    <OfferLocationCard
+                      offer={offer}
+                      headingLevel={2}
+                      showTeaser
+                      distanceKm={distanceOf(offer)}
+                      selected={offer.id === selectedId}
+                      onSelect={() => select(offer, true)}
                     />
-                  </div>
-                  {clusterList}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="m-0 px-space-24 py-space-16 cdx-type-body-medium text-text-secondary">
+                In diesem Kartenausschnitt liegt kein Angebot. Verschieben oder verkleinern Sie die Karte.
+              </p>
+            )}
+          </section>
+          <div className="relative min-h-0 overflow-hidden">
+            {map}
+            {selected ? (
+              <div className="absolute left-space-16 top-space-16 z-30 w-[min(420px,calc(100%-88px))]">
+                <OfferLocationCard
+                  offer={selected}
+                  variant="preview"
+                  headingLevel={2}
+                  distanceKm={distanceOf(selected)}
+                  onClose={() => setSelectedId(null)}
+                />
+              </div>
+            ) : null}
+            {clusterIds ? (
+              <div className="absolute left-space-16 top-space-16 z-30 flex max-h-[calc(100%-var(--cdx-space-32))] w-[min(420px,calc(100%-88px))] flex-col gap-space-12 overflow-y-auto rounded-24 bg-bg-surface p-space-16 shadow-elevation-modal">
+                <div className="flex items-center justify-between gap-space-8">
+                  <h2 className="cdx-type-heading-h3 text-text-primary">Angebote an diesem Ort</h2>
+                  <IconButton
+                    variant="tertiary"
+                    size="md"
+                    label="Liste schließen"
+                    icon={<Icon name="close" size="lg" />}
+                    onClick={() => setClusterIds(null)}
+                    className="text-icon-primary"
+                  />
                 </div>
-              ) : null}
-            </div>
+                {clusterList}
+              </div>
+            ) : null}
           </div>
         </div>
-      </PageContainer>
+      </main>
     );
   }
 
@@ -234,15 +370,15 @@ export function Karte() {
             Angebote in Ihrer Nähe
           </h1>
           <p className="cdx-type-body-medium text-text-secondary">
-            {countLabel(offers.length, 'Standort', 'Standorte')} mit Vorteilen rund um 10117 Berlin.
+            {countLabel(offers.length, 'Standort', 'Standorte')} mit Vorteilen in Ihrer Umgebung.
           </p>
         </header>
-        <SearchField size="md" placeholder="Stadt oder PLZ eingeben" aria-label="Stadt oder PLZ" onSearch={onSearch} />
+        <StandortFeld location={userLocation} onChange={changeLocation} />
         <div className="relative h-[70vh] max-h-[640px] min-h-[420px] overflow-hidden rounded-24 border border-border-subtle">
           {map}
           {selected ? (
             <div className="absolute inset-x-space-12 bottom-space-12 z-30">
-              <OfferLocationCard offer={selected} variant="preview" headingLevel={2} onClose={() => setSelectedId(null)} />
+              <OfferLocationCard offer={selected} variant="preview" headingLevel={2} distanceKm={distanceOf(selected)} onClose={() => setSelectedId(null)} />
             </div>
           ) : null}
         </div>
@@ -255,6 +391,7 @@ export function Karte() {
               <li key={offer.id}>
                 <OfferLocationCard
                   offer={offer}
+                  distanceKm={distanceOf(offer)}
                   selected={offer.id === selectedId}
                   onSelect={() => {
                     select(offer, true);
