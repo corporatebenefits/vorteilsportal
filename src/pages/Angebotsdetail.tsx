@@ -31,22 +31,15 @@ import { useIsDesktop } from '../lib/useMediaQuery';
 import mapImage from '../assets/maps/berlin-mitte.jpg';
 import { NotFound } from './NotFound';
 
+/** Zeile unter dem Titel: Restlaufzeit einer befristeten Aktion. Entfernungen stehen hier nicht. */
 function MetaRow({ offer }: { offer: Offer }) {
-  if (offer.daysLeft === undefined && offer.distanceKm === undefined) return null;
+  if (offer.daysLeft === undefined) return null;
   return (
-    <ul className="flex flex-wrap items-center gap-x-space-16 gap-y-space-8 cdx-type-meta-strong text-text-primary">
-      {offer.daysLeft !== undefined ? (
-        <li className="flex items-center gap-space-4">
-          <Icon name="alarm" size="sm" />
-          {formatDaysLeft(offer.daysLeft)}
-        </li>
-      ) : null}
-      {offer.distanceKm !== undefined ? (
-        <li className="flex items-center gap-space-4">
-          <Icon name="location-pin/outline" size="sm" />
-          {formatDistance(offer.distanceKm)}
-        </li>
-      ) : null}
+    <ul className="m-0 flex list-none flex-wrap items-center gap-x-space-16 gap-y-space-8 p-0 cdx-type-meta-strong text-text-primary">
+      <li className="flex items-center gap-space-4">
+        <Icon name="alarm" size="sm" />
+        {formatDaysLeft(offer.daysLeft)}
+      </li>
     </ul>
   );
 }
@@ -137,7 +130,9 @@ function Sprungmarken({ items }: { items: { id: string; label: string }[] }) {
       // Unterkante der angedockten Navigation: Unter 1000 px dockt die erste Kopfzeile nicht an (`--cdx-group-nav-head-row`).
       const header = document.querySelector<HTMLElement>('header.cdx-group-nav');
       const headRow = header ? parseFloat(getComputedStyle(header).getPropertyValue('--cdx-group-nav-head-row')) || 0 : 0;
-      const offset = header ? header.offsetHeight - headRow : 0;
+      // Exakte (nicht gerundete) Höhe, abgerundet und um 1 px unter die Navigation geschoben: Bei Zoomstufen mit
+      // halben Pixeln bliebe sonst ein Haarspalt zwischen Navigation und Leiste. Die Navigation liegt darüber.
+      const offset = header ? Math.max(0, Math.floor(header.getBoundingClientRect().height - headRow) - 1) : 0;
       setTop(offset);
       const bar = barRef.current?.offsetHeight ?? 48;
       document.documentElement.style.setProperty('--cb-anchor-offset', `${offset + bar}px`);
@@ -165,7 +160,12 @@ function Sprungmarken({ items }: { items: { id: string; label: string }[] }) {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
+    // Ändert die Navigation ihre Höhe (Logo oder Schrift geladen, Zeile umgebrochen), rückt die Leiste nach.
+    const header = document.querySelector<HTMLElement>('header.cdx-group-nav');
+    const observer = header && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    if (header) observer?.observe(header);
     return () => {
+      observer?.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
     };

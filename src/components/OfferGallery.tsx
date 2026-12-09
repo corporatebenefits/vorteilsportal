@@ -153,14 +153,16 @@ export function OfferGallery({
           aria-label="Alle Bilder"
           onScroll={updateFade}
           style={{ '--fade-start': fade.start ? 'transparent' : '#000', '--fade-end': fade.end ? 'transparent' : '#000' } as React.CSSProperties}
-          className="m-0 flex list-none gap-space-8 overflow-x-auto p-0 [mask-image:linear-gradient(to_right,var(--fade-start),#000_40px,#000_calc(100%-40px),var(--fade-end))] sm:absolute sm:inset-0 sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden sm:[mask-image:linear-gradient(to_bottom,var(--fade-start),#000_56px,#000_calc(100%-56px),var(--fade-end))] cb-thin-scroll"
+          // 4 px Innenabstand rundum (außen wieder abgezogen): Der Fokusrahmen liegt außen um die Vorschau und würde
+          // sonst an der Kante der Liste abgeschnitten. Der Auslauf ist lang und flach (bis 96 px), keine harte Kante.
+          className="-m-space-4 flex list-none gap-space-8 overflow-x-auto p-space-4 [scrollbar-width:none] [mask-image:linear-gradient(to_right,var(--fade-start),#000_72px,#000_calc(100%-72px),var(--fade-end))] sm:absolute sm:-inset-space-4 sm:m-space-0 sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden sm:[mask-image:linear-gradient(to_bottom,var(--fade-start),#000_96px,#000_calc(100%-96px),var(--fade-end))] [&::-webkit-scrollbar]:hidden"
         >
           {images.map((src, position) => {
             const active = position === current;
             return (
               <li
                 key={src}
-                className={`w-[96px] shrink-0 sm:w-auto ${images.length > 3 ? 'sm:h-[calc((100%-24px)/3.4)]' : 'sm:min-h-0 sm:flex-1'}`}
+                className={`w-[96px] shrink-0 sm:w-auto ${images.length > 3 ? 'sm:h-[calc((100%-32px)/3.4)]' : 'sm:min-h-0 sm:flex-1'}`}
               >
                 <button
                   type="button"
@@ -169,11 +171,12 @@ export function OfferGallery({
                   onClick={() => setIndex(position)}
                   // Ohne Rahmen; der gewählte Zustand ist ein kräftiger Rahmen, der nach innen auf dem Bild liegt –
                   // Bild und Fläche behalten ihre Größe, nichts springt.
-                  className={`block aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-12 border-0 bg-bg-surface p-space-0 outline outline-4 -outline-offset-4 transition-[outline-color] duration-200 sm:aspect-auto sm:h-full ${
-                    active ? 'outline-text-primary' : 'outline-transparent hover:outline-border-strong'
+                  // Der Rahmen ist eine eigene Ebene über dem Bild – der Fokusrahmen des Systems bleibt davon unberührt.
+                  className={`relative block aspect-[16/9] w-full cursor-pointer rounded-12 border-0 bg-bg-surface p-space-0 after:pointer-events-none after:absolute after:inset-0 after:rounded-12 after:border-4 after:border-solid after:transition-colors after:duration-200 after:content-[''] sm:aspect-auto sm:h-full ${
+                    active ? 'after:border-text-primary' : 'after:border-transparent hover:after:border-border-strong'
                   }`}
                 >
-                  <img src={src} alt="" loading="lazy" className="block h-full w-full object-cover" />
+                  <img src={src} alt="" loading="lazy" className="block h-full w-full rounded-12 object-cover" />
                 </button>
               </li>
             );
