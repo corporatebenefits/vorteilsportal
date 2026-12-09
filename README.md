@@ -121,7 +121,7 @@ CDX_LIBRARY_TOKEN=… npm run update:cb-ui
 Das Skript baut die Bibliothek, packt sie nach `vendor/`, stellt `package.json` um und installiert neu.
 Danach die Workarounds oben prüfen.
 
-Eingebundener Stand: `@cb/ui` 0.4.0 aus `ursschary/cdx-library@0f9d72c` (17.09.2026).
+Eingebundener Stand: `@cb/ui` 0.7.0 aus `ursschary/cdx-library@00970d3` (09.12.2026).
 
 ### Live-Preview
 
