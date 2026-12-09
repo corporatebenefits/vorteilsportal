@@ -61,7 +61,8 @@ export function Portalsuche() {
     <div className="relative flex min-h-screen flex-col bg-gradient-brand px-space-16 pb-space-48 pt-[calc(env(safe-area-inset-top,0px)+var(--cdx-space-56))]">
       <header className="absolute right-space-0 top-space-0 flex h-[56px] items-center gap-space-8 rounded-bl-32 bg-neutral-900 px-space-16">
         <IconButton
-          variant="glassDark"
+          variant="glass"
+          theme="dark"
           size="sm"
           label="Hilfe & FAQ"
           icon={<Icon name="questionmark" size="md" />}

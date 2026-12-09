@@ -249,7 +249,7 @@ export function Angebotsdetail() {
               <DiscountBadge
                 discount={offer.discount}
                 size="lg"
-                surface={isDesktop ? 'card' : 'page'}
+                border={isDesktop ? 'white' : 'canvas'}
                 className="absolute bottom-space-0 right-space-0 translate-y-space-20"
               />
             </figure>
@@ -279,7 +279,7 @@ export function Angebotsdetail() {
                 </li>
               ))}
             </ul>
-            <Button variant="secondary-ghost" onClick={() => setRateOpen(true)} className="w-full">
+            <Button variant="secondary" onClick={() => setRateOpen(true)} className="w-full">
               Wie gefällt Ihnen das Angebot?
             </Button>
           </section>

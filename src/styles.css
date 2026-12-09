@@ -24,25 +24,3 @@ body {
 [id] {
   scroll-margin-top: var(--cdx-space-24);
 }
-
-/* cdx-vorschlag: fullsize-banner-innenabstand (cdx-library#19)
-   Titel: FullsizeBanner – Textblock mit 16 px Innenabstand
-   Komponente: FullsizeBanner
-   Figma: fullsize-banner 415:5281
-   Grund: @cb/ui 0.4.0 rendert den Textblock ohne Innenabstand, der Text stößt an den
-   Kartenrand. In Figma liegt er 16 px vom Rand und vom Kartenende entfernt (Regel G-1). */
-.cb-fullsize-fix .rounded-32 > .pt-space-20 {
-  padding-inline: var(--cdx-space-16);
-  padding-bottom: var(--cdx-space-16);
-}
-/* /cdx-vorschlag */
-
-/* cdx-vorschlag: navigation-desktop-eck-tab-stapel (cdx-library#20)
-   Titel: NavigationDesktop – Eck-Tab über dem Content-Container stapeln
-   Komponente: NavigationDesktop
-   Grund: In @cb/ui 0.4.0 liegt der 1100er-Content-Container (Logo-Zeile) im Stapel über dem
-   Eck-Tab. Wo sich beide überlappen, sind Merkliste, Hilfe & FAQ und Feedback nicht klickbar. */
-[data-navigation-corner] {
-  z-index: 10;
-}
-/* /cdx-vorschlag */

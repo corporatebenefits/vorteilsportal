@@ -16,8 +16,9 @@ const durationOf = (offer: Offer) => (offer.duration === 'dauerhaft' ? undefined
 export function OfferFullsize({ offer, className }: { offer: Offer; className?: string }) {
   const { isBookmarked, toggleBookmark } = usePortalState();
   return (
-    <div className={className ? `cb-fullsize-fix ${className}` : 'cb-fullsize-fix'}>
+    <div className={className}>
       <FullsizeBanner
+        fluid
         title={offer.brand}
         description={offer.teaser}
         imageSrc={offer.image}
@@ -42,6 +43,7 @@ export function OfferBigsize({ offer, layout }: { offer: Offer; layout?: 'deskto
   const isTablet = useIsTablet();
   return (
     <BigsizeBanner
+      fluid
       layout={layout ?? (isTablet ? 'desktop' : 'mobile')}
       title={offer.brand}
       description={offer.teaser}

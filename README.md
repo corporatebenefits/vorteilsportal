@@ -3,8 +3,8 @@
 Neubau des corporate benefits Vorteilsportals auf Basis des CDX-Designsystems
 [`@cb/ui`](https://github.com/ursschary/cdx-library). Vorlage sind die Frames auf der Figma-Seite
 **CDX-Token · ↳ 📂 Pages** (Sections „cb-Vorteilsportal" und „cb-App"). Das Portal ist eine responsive
-Website: Ab 1024 px gilt `navigation/desktop`, darunter die mobile Website mit `navigation/mobile`
-(Suchpille und Kategorie-Zeile). Eine App-Ansicht mit Tab-Bar gibt es nicht. Die App-Frames liefern nur
+Website mit einer Navigation für alle Breiten (`GroupNavigation`, wechselt bei 1000 px) und ab 1100 px
+zweispaltigem Inhalt mit Sidenav. Eine App-Ansicht mit Tab-Bar gibt es nicht. Die App-Frames liefern nur
 Inhalte und Zustände, etwa für Karte, Login und Plattformsuche.
 
 > Prototyp mit Demo-Inhalten. Die Anmeldung akzeptiert jede E-Mail-Adresse und jedes Passwort, und es
@@ -29,13 +29,12 @@ Hilfe & FAQ und Feedback öffnen sich als Dialog aus dem Header oder dem Footer:
 
 ### Navigation
 
-- **Desktop (ab 1024 px):** `navigation/desktop` mit Unternehmens-Pill, Suche, Kategorien und den
-  Meta-Buttons Merkliste, Hilfe & FAQ, Feedback und Profil.
-- **Mobil (unter 1024 px):** `navigation/mobile` (Produkt Vorteilsportal, Logo-Fokus CB, Suche Pill):
-  cb-Signet, Unternehmens-Pill, Merkliste und Profil, darunter die Suchpille und eine horizontal
-  scrollende Kategorie-Zeile („Alle Angebote" und 13 Kategorien) nach dem Figma-Live-Stand vom 29.09.2026.
-  Level-1-Seiten sind die Startseite und die Ziele der Kategorie-Zeile. Alle anderen Seiten (Detail,
-  Karte, Merkliste, Profil, Info) zeigen den Zurück-Button.
+- **`GroupNavigation` (dunkel, `layout/PortalHeader.tsx`):** cb-Signet und Unternehmens-Logo (Link zur
+  Startseite), Suche, die 13 Kategorien (unter 1000 px als Wischreihe mit Menü und „Alle Angebote") und
+  die Meta-Buttons Merkliste, Hilfe & FAQ, Feedback und Profil; unter 1000 px nur Merkliste und Profil.
+- Level-1-Seiten sind die Startseite und die Kategorie-Ziele. Alle anderen Seiten (Detail, Karte,
+  Merkliste, Profil, Info) zeigen unter 1100 px über dem Inhalt einen `BackLink`; die Detailseite hat
+  ab 1100 px ihren eigenen „Zurück"-Button.
 - Die Karte erreicht man über die Kartenvorschau der Sidebar, die mobil am Ende der Startseite steht,
   und über den Footer („Angebote in der Nähe"). Der Footer steht auf allen Größen.
 
@@ -47,8 +46,8 @@ Vite 6 · React 18 · TypeScript (strict) · Tailwind CSS 3 mit dem Preset von `
 ```
 src/
   pages/        eine Datei pro Seite
-  layout/       Portalrahmen: NavigationDesktop, NavigationMobile mit Kategorie-Zeile, Footer, Seitenraster
-  components/   Zusammensetzungen aus @cb/ui (Angebotskarten, Sidebar-Konfigurationen, Karte, Dialoge)
+  layout/       Portalrahmen: GroupNavigation, Footer, Seitenraster
+  components/   Zusammensetzungen aus @cb/ui (Angebotskarten, Sidenav-Konfigurationen, Karte, Dialoge)
   data/         Angebote, Kategorien, Portal-Texte (Demo-Inhalte)
   state/        Anmeldung, Merkliste/Codes/Bewertungen, Toasts, Dialoge
   lib/          Routen, Filter und Sortierung, Karten-Cluster, Formatierung
@@ -69,30 +68,26 @@ src/
   sichtbare Höhe (29 px), wenn eine andere Karte derselben Reihe einen Reiter trägt. Die Banner
   beschneiden Bilder nie. Deshalb liegen die Motive im Seitenverhältnis des Slots vor: Fullsize
   318 : 151, Bigsize 196 : 151.
-- Für drei Stellen gibt es in `@cb/ui` noch keine Komponente, obwohl Figma sie zeigt. Sie sind aus
-  Tokens und `@cb/ui`-Bausteinen gebaut und Kandidaten für die Bibliothek: die **Kategorie-Zeile unter
-  `navigation/mobile`** (`layout/MobileHeader.tsx`), die **Kartenpins und die Kartenfläche**
-  (`components/map/`) und der **Leerzustand** (`components/EmptyState.tsx`).
+- Für zwei Stellen gibt es in `@cb/ui` noch keine Komponente, obwohl Figma sie zeigt. Sie sind aus
+  Tokens und `@cb/ui`-Bausteinen gebaut und Kandidaten für die Bibliothek: die **Kartenpins und die
+  Kartenfläche** (`components/map/`) und der **Leerzustand** (`components/EmptyState.tsx`). Die
+  Kategorie-Zeile kommt seit @cb/ui 0.6 aus der `GroupNavigation`.
 - Der Dark Mode von `@cb/ui` ist laut Regelwerk ein Platzhalter. Beim Build wird der Selektor von
   `[data-theme="dark"]` auf `[data-cdx-theme="dark"]` umbenannt (`vite.config.ts`). Sonst würde das
   Portal in Umgebungen, die `data-theme` selbst setzen, ungefragt dunkel.
 - Die Schriften sind selbst gehostet (`src/fonts.ts`, @fontsource). Damit gibt es beim Seitenaufruf
   keinen Aufruf des Google-CDN, und der Google-Fonts-Import der Bibliothek wird beim Build entfernt.
 
-## Abweichungen in @cb/ui 0.4.0
+## Abweichungen in @cb/ui (festgestellt mit 0.4.0, mit 0.7.0 nicht neu geprüft)
 
 Beim Nachbau aufgefallen, im Portal überbrückt und für die Bibliothek zu korrigieren. Überbrückungen, die als
 `cdx-vorschlag` markiert sind, gehen automatisch als PR nach `cdx-library` (siehe unten):
 
 | Befund | Wirkung | Überbrückung |
 |---|---|---|
-| `FullsizeBanner`: Textblock ohne Innenabstand, in Figma (415:5281) sind es 16 px seitlich und unten | Text stößt an den Kartenrand | CSS in `src/styles.css`, als `cdx-vorschlag` markiert |
-| `NavigationDesktop`: Content-Container liegt im Stapel über dem Eck-Tab | Merkliste, Hilfe und Feedback im Header teils nicht klickbar | `z-index` in `src/styles.css`, als `cdx-vorschlag` markiert |
 | `LoginForm`: E-Mail-Feld `type="email"` mit `autocomplete="username"` | axe: `autocomplete-valid` | offen |
 | `Select`: Trigger als `button` mit `role="combobox"` (Radix) | axe: `aria-allowed-role`, `aria-required-children` | offen |
 | `ToastVariant` wird nicht über den Index exportiert | Typ muss aus `ToastProps` abgeleitet werden | `src/state/toast.tsx` |
-| `NavigationMobile`: Kategorie-Zeile aus dem Figma-Live-Stand (29.09.2026) fehlt | keine Kategorien in der mobilen Navigation | aus `Chip` gebaut (`layout/MobileHeader.tsx`) |
-| `HeaderIconButton` zeigt noch den älteren hellgrauen Stand. Figma (Live-Stand 29.09.2026) nutzt `icon-button-glass` mit Theme=Dark | Meta-Buttons weichen von Figma ab | `IconButton variant="glassDark" size="sm"` (`layout/HeaderActions.tsx`) |
 
 ## Entwicklung
 
@@ -121,7 +116,7 @@ CDX_LIBRARY_TOKEN=… npm run update:cb-ui
 Das Skript baut die Bibliothek, packt sie nach `vendor/`, stellt `package.json` um und installiert neu.
 Danach die Workarounds oben prüfen.
 
-Eingebundener Stand: `@cb/ui` 0.4.0 aus `ursschary/cdx-library@0f9d72c` (17.09.2026).
+Eingebundener Stand: `@cb/ui` 0.7.0 aus `ursschary/cdx-library@00970d3` (09.12.2026).
 
 ### Live-Preview
 

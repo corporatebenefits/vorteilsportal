@@ -6,13 +6,11 @@ import { useDialogs } from '../state/dialogs';
 import { usePortalState } from '../state/portal';
 
 /**
- * Meta-Button im Header. Figma (Live-Stand 29.09.2026, `navigation/desktop` und `navigation/mobile`):
- * `icon-button-glass` Theme=Dark — 32 pill, `surface/glass-dark` + `glass/blur`, 1px Kontur,
- * Glyphe 20 in `icon/inverse`. In @cb/ui 0.4.0 heißt das `IconButton variant="glassDark"`; der
- * dort eingebaute `HeaderIconButton` ist noch der ältere hellgraue Stand.
+ * Meta-Button im Kopf: `IconButton` Glass im Theme Dark, 40 hoch wie die übrigen Elemente der
+ * `GroupNavigation` (dort für die eingebauten Meta-Buttons genauso gesetzt).
  */
-function MetaButton(props: Omit<ComponentPropsWithoutRef<typeof IconButton>, 'variant' | 'size'>) {
-  return <IconButton variant="glassDark" size="sm" {...props} />;
+function MetaButton(props: Omit<ComponentPropsWithoutRef<typeof IconButton>, 'variant' | 'theme' | 'size'>) {
+  return <IconButton variant="glass" theme="dark" size="md" {...props} />;
 }
 
 /** Roter 8px-Punkt am Merkliste-Button (`status/error/300`). */
@@ -42,33 +40,28 @@ function BookmarkButton() {
 }
 
 /**
- * Meta-Buttons im Eck-Tab der Desktop-Navigation wie in Figma: Merkliste · Hilfe & FAQ · Feedback.
- * Profil kommt ab 1280 dazu — darunter würde der breitere Eck-Tab das mittige Suchfeld berühren.
+ * Meta-Buttons der `GroupNavigation` (Slot `metaActions`, steht in der Desktop- und in der mobilen
+ * Kopfzeile): Merkliste · Hilfe & FAQ · Feedback · Profil. Mobil (unter 1000 px) wie bisher nur
+ * Merkliste und Profil — Hilfe & FAQ und Feedback stehen dort im Footer.
  */
-export function DesktopHeaderActions() {
+export function HeaderMetaActions() {
   const navigate = useNavigate();
   const { openDialog } = useDialogs();
   return (
     <>
       <BookmarkButton />
-      <MetaButton label="Hilfe & FAQ" icon={<Icon name="questionmark" size="md" />} onClick={() => openDialog('faq')} />
-      <MetaButton label="Feedback geben" icon={<Icon name="feedback" size="md" />} onClick={() => openDialog('feedback')} />
       <MetaButton
-        label="Mein Profil"
-        icon={<Icon name="user" size="md" />}
-        onClick={() => navigate(paths.profile)}
-        className="hidden xl:inline-grid"
+        label="Hilfe & FAQ"
+        icon={<Icon name="questionmark" size="md" />}
+        onClick={() => openDialog('faq')}
+        className="hidden md:inline-grid"
       />
-    </>
-  );
-}
-
-/** Mobile Navigation (Figma `navigation/mobile`, Vorteilsportal): Merkliste + Profil. */
-export function MobileHeaderActions() {
-  const navigate = useNavigate();
-  return (
-    <>
-      <BookmarkButton />
+      <MetaButton
+        label="Feedback geben"
+        icon={<Icon name="feedback" size="md" />}
+        onClick={() => openDialog('feedback')}
+        className="hidden md:inline-grid"
+      />
       <MetaButton label="Mein Profil" icon={<Icon name="user" size="md" />} onClick={() => navigate(paths.profile)} />
     </>
   );

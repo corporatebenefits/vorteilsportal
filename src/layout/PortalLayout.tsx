@@ -1,24 +1,27 @@
 import { Outlet, useLocation, matchPath } from 'react-router-dom';
+import { BackLink } from '@cb/ui';
 import { useIsDesktop } from '../lib/useMediaQuery';
-import { paths } from '../lib/paths';
-import { DesktopHeader } from './DesktopHeader';
-import { MobileHeader } from './MobileHeader';
+import { hashHref, paths } from '../lib/paths';
+import { useBack } from '../lib/useBack';
+import { PortalHeader } from './PortalHeader';
 import { PortalFooter } from './PortalFooter';
 import { GlobalDialogs } from '../components/GlobalDialogs';
 
 /**
- * Level-1-Seiten der Website: Startseite (Logo) und die Ziele der Kategorie-Zeile. Sie zeigen mobil
- * keinen Zurück-Button; alle anderen (Detail, Karte, Merkliste, Profil, Info) sind Level-2-Seiten.
+ * Level-1-Seiten der Website: Startseite (Logo) und die Ziele der Kategorie-Zeile. Sie zeigen
+ * keinen Zurück-Link; alle anderen (Detail, Karte, Merkliste, Profil, Info) sind Level-2-Seiten.
  */
 const ROOT_PAGES = [paths.home, paths.offers, '/angebote/:kategorie'];
 
 /**
  * Rahmen aller Portalseiten nach dem Login — eine responsive Website, keine App-Ansicht:
- * Desktop (ab 1024) `navigation/desktop`, darunter `navigation/mobile` mit Suchpille und
- * Kategorie-Zeile; darunter der Content und auf allen Größen der `footer`.
+ * `GroupNavigation` (Desktop und Mobil), darunter der Content und auf allen Größen der `footer`.
+ * Level-2-Seiten zeigen unter 1100 px über dem Content einen `BackLink` (früher der Zurück-Button
+ * der mobilen Navigation); ab 1100 hat die Angebotsdetailseite ihren eigenen „Zurück"-Button.
  */
 export function PortalLayout() {
   const isDesktop = useIsDesktop();
+  const back = useBack();
   const { pathname } = useLocation();
   const isRootPage = ROOT_PAGES.some((pattern) => matchPath(pattern, pathname));
 
@@ -34,7 +37,14 @@ export function PortalLayout() {
       >
         Zum Inhalt springen
       </a>
-      {isDesktop ? <DesktopHeader /> : <MobileHeader showBack={!isRootPage} />}
+      <PortalHeader />
+      {!isDesktop && !isRootPage ? (
+        <div className="px-space-16 pt-space-16 md:px-space-32">
+          <div className="mx-auto w-full max-w-container">
+            <BackLink href={hashHref(paths.home)} onBack={back} />
+          </div>
+        </div>
+      ) : null}
       <div className="flex-1">
         <Outlet />
       </div>

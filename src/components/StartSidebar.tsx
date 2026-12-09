@@ -1,18 +1,18 @@
 import { useNavigate } from 'react-router-dom';
-import { Sidebar, SidebarAngebotsliste, SidebarKartenVorschau, SidebarSpecial } from '@cb/ui';
+import { Sidenav, SidebarAngebotsliste, SidebarKartenVorschau, SidebarSpecial } from '@cb/ui';
 import { localOffers, newestOffers, offerLabel, topOffers } from '../data/offers';
 import { special } from '../data/portal';
 import { hashHref, paths } from '../lib/paths';
 import mapImage from '../assets/maps/duesseldorf.jpg';
 
 /**
- * Sidebar der Startseite (Figma `sidebar`, Konfiguration „Startseite Vorteilsportal"):
+ * Sidenav der Startseite (Figma `sidenav`, Konfiguration „Startseite Vorteilsportal"):
  * Kartenvorschau · Neue Angebote · Specials · Top 5 Angebote Ihrer Kolleg:innen.
  */
 export function StartSidebar({ className }: { className?: string }) {
   const navigate = useNavigate();
   return (
-    <Sidebar aria-label="Entdecken" className={className}>
+    <Sidenav aria-label="Entdecken" desktopFrom="lg" className={className}>
       <SidebarKartenVorschau
         count={localOffers().length}
         imageSrc={mapImage}
@@ -31,6 +31,6 @@ export function StartSidebar({ className }: { className?: string }) {
         href={hashHref(`${paths.offers}?special=geschenke`)}
       />
       <SidebarAngebotsliste title="Top 5 Angebote Ihrer Kolleg:innen" items={topOffers().map((offer) => offer.brand)} />
-    </Sidebar>
+    </Sidenav>
   );
 }
