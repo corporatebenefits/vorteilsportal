@@ -12,24 +12,25 @@ import { OfferNote } from './OfferNote';
  * kurzer erklärender Satz, vor und nach dem Generieren.
  */
 export function OfferCodes({ offer, className }: { offer: Offer; className?: string }) {
-  const { codes, markCodeGenerated } = usePortalState();
+  const { codes, markCodeGenerated, codeFor } = usePortalState();
   const toast = useToast();
 
   const options: KaufoptionProps[] = offer.options.map((option, index) => {
     const key = `${offer.id}:${index}`;
+    const code = codeFor(key, option.code);
     return {
       name: option.name,
       description: option.description,
-      code: option.code,
+      code,
       status: codes[key] ? 'generated' : 'default',
       onStatusChange: () => markCodeGenerated(key),
       // „Code generieren" erzeugt den Code und kopiert ihn sofort in die Zwischenablage.
       onGenerate: () => {
-        void copyText(option.code).then((copied) =>
+        void copyText(code).then((copied) =>
           toast({
             variant: 'success',
             title: copied ? 'Code generiert und kopiert' : 'Vorteilscode generiert',
-            description: copied ? `${option.code} liegt in Ihrer Zwischenablage – gültig für ${offer.brand}.` : `${option.code} – gültig für ${offer.brand}.`,
+            description: copied ? `${code} liegt in Ihrer Zwischenablage – gültig für ${offer.brand}.` : `${code} – gültig für ${offer.brand}.`,
           }),
         );
       },
@@ -60,7 +61,7 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
             <Kaufoption layout="compact" headingTag="h4" className="[&>div:first-child]:hidden" {...option} />
           </div>
         ))}
-        <OfferNote subject={offer.brand} />
+        <OfferNote subject={offer.brand} contact={offer.contact} />
       </div>
     </SidenavSection>
   );

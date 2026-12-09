@@ -63,16 +63,16 @@ export function filterOffers(list: Offer[], { query = '', category, sort = 'empf
 }
 
 /**
- * Ähnliche Angebote mit Banner im selben Format (Fullsize und Bigsize werden nicht gemischt): gleiche
- * Kategorie zuerst, aufgefüllt mit beliebten Angeboten. Fullsize 2 (eine Reihe), Bigsize 3. Angebote
- * ohne Banner (nur Liste) bekommen Bigsize-Vorschläge.
+ * Ähnliche Angebote für „Das könnte Ihnen auch gefallen“: immer drei (als Fullsize-Banner in einer Reihe), unabhängig
+ * vom Format des gezeigten Angebots – gleiche Kategorie zuerst, aufgefüllt mit beliebten Angeboten. Nur Angebote mit Bild.
  */
 export function similarOffers(list: Offer[], offer: Offer): Offer[] {
-  const format = offer.format ?? 'bigsize';
-  const count = format === 'fullsize' ? 2 : 3;
-  const others = list.filter((candidate) => candidate.id !== offer.id && candidate.format === format);
+  // Bevorzugt Angebote mit Fullsize-Motiv: Ihre Bilder haben das Format des Banners (gleich hohe Karten).
+  const withImage = list.filter((candidate) => candidate.id !== offer.id && Boolean(candidate.image));
+  const fullsize = withImage.filter((candidate) => candidate.format === 'fullsize');
+  const others = fullsize.length >= 3 ? fullsize : withImage;
   const byPopularity = (a: Offer, b: Offer) => b.popularity - a.popularity;
   const sameCategory = others.filter((candidate) => candidate.category === offer.category).sort(byPopularity);
   const rest = others.filter((candidate) => candidate.category !== offer.category).sort(byPopularity);
-  return [...sameCategory, ...rest].slice(0, count);
+  return [...sameCategory, ...rest].slice(0, 3);
 }

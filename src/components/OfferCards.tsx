@@ -66,9 +66,9 @@ export function OfferBigsize({ offer, layout, className }: { offer: Offer; layou
 }
 
 /** Fullsize-Raster (`BannerGrid`, 2 Spalten ab 760, Abstand 24): Karten einer Reihe gleich hoch, CTAs auf einer Linie. */
-export function OfferFullsizeGrid({ offers, label }: { offers: Offer[]; label: string }) {
+export function OfferFullsizeGrid({ offers, label, cols = 2 }: { offers: Offer[]; label: string; cols?: 2 | 3 }) {
   return (
-    <BannerGrid cols={2} role="region" aria-label={label}>
+    <BannerGrid cols={cols} role="region" aria-label={label}>
       {offers.map((offer) => (
         <OfferFullsize key={offer.id} offer={offer} />
       ))}

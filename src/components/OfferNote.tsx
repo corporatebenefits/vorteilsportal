@@ -1,19 +1,35 @@
 import { Icon } from '@cb/ui';
+import type { OfferContact } from '../data/offers';
+
+const linkClass = 'cdx-type-label-strong text-text-primary underline underline-offset-2 hover:no-underline';
 
 /**
  * Hinweis zum Angebot, direkt unter den Kaufoptionen (im selben Abschnitt, ohne Trennlinie): graue Fläche mit
- * Headset-Icon (ohne Kreis) und einer Überschrift, die sagt, worauf sich der Hinweis bezieht.
+ * Headset-Icon (ohne Kreis), einem Satz zum Ansprechpartner und – wenn hinterlegt – der E-Mail-Adresse und/oder
+ * Telefonnummer des Anbieters. Die E-Mail-Adresse öffnet das E-Mail-Programm (`mailto:`), die Nummer die Telefon-App.
  */
-export function OfferNote({ subject }: { subject: string }) {
+export function OfferNote({ subject, contact }: { subject: string; contact?: OfferContact | undefined }) {
   return (
     // Die Fläche läuft von Rand zu Rand der Seitenleiste (negativer Außenabstand = deren Innenabstand), ohne Radius.
     <div role="note" className="-mx-space-16 flex items-start gap-space-12 bg-neutral-100 px-space-16 py-space-16">
       <Icon name="headset" size="lg" className="mt-[2px] shrink-0 text-text-primary" />
-      <span className="flex min-w-0 flex-col gap-space-4">
-        <span className="cdx-type-label-strong text-text-primary">Fragen zum Angebot von {subject}?</span>
+      <span className="flex min-w-0 flex-col gap-space-8">
         <span className="cdx-type-body-small text-text-primary">
-          Zu Bestellung, Lieferung oder Einlösung des Codes hilft Ihnen das Team von {subject} direkt weiter.
+          Bei Fragen zu diesem Angebot hilft Ihnen das Team von {subject} gerne weiter.
         </span>
+        {contact?.email ? (
+          <a
+            href={`mailto:${contact.email}?subject=${encodeURIComponent(`Frage zum Angebot von ${subject}`)}`}
+            className={`${linkClass} break-all`}
+          >
+            {contact.email}
+          </a>
+        ) : null}
+        {contact?.phone ? (
+          <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className={linkClass}>
+            {contact.phone}
+          </a>
+        ) : null}
       </span>
     </div>
   );

@@ -10,6 +10,8 @@ export interface PortalUser {
 
 interface AuthValue {
   user: PortalUser | null;
+  /** Zähler der Anmeldungen in diesem Browser: Mit jedem Login beginnt eine neue Sitzung (neue Rabattcodes). */
+  session: number;
   login: (user: PortalUser) => void;
   logout: () => void;
 }
@@ -32,9 +34,14 @@ export function nameFromEmail(email: string): { firstName: string; lastName: str
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PortalUser | null>(() => readJson<PortalUser | null>(STORAGE_KEY, null));
 
+  const [session, setSession] = useState<number>(() => readJson<number>('login-session', 0));
   const login = useCallback((next: PortalUser) => {
     setUser(next);
     writeJson(STORAGE_KEY, next);
+    setSession((current) => {
+      writeJson('login-session', current + 1);
+      return current + 1;
+    });
   }, []);
 
   const logout = useCallback(() => {
@@ -42,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     removeKey(STORAGE_KEY);
   }, []);
 
-  const value = useMemo(() => ({ user, login, logout }), [user, login, logout]);
+  const value = useMemo(() => ({ user, session, login, logout }), [user, session, login, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

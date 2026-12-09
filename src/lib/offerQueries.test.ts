@@ -68,16 +68,16 @@ describe('similarOffers', () => {
   it('bevorzugt dieselbe Kategorie und enthält das Angebot selbst nicht', () => {
     const jysk = findOffer('jysk')!;
     const similar = similarOffers(offers, jysk);
-    expect(similar).toHaveLength(2);
+    expect(similar).toHaveLength(3);
     expect(similar.every((offer) => offer.id !== 'jysk')).toBe(true);
-    expect(similar.every((offer) => offer.category === 'wohnen')).toBe(true);
+    expect(similar[0]!.category).toBe('wohnen');
   });
 
-  it('mischt Fullsize und Bigsize nicht und schlägt nur Angebote mit Banner vor', () => {
-    expect(similarOffers(offers, findOffer('melitta')!).every((offer) => offer.format === 'bigsize')).toBe(true);
-    expect(similarOffers(offers, findOffer('jysk')!).every((offer) => offer.format === 'fullsize')).toBe(true);
-    const forListOnly = similarOffers(offers, findOffer('about-you')!);
-    expect(forListOnly).toHaveLength(3);
-    expect(forListOnly.every((offer) => Boolean(offer.image))).toBe(true);
+  it('schlägt immer drei Angebote mit Bild vor – unabhängig vom Format', () => {
+    for (const id of ['melitta', 'jysk', 'about-you']) {
+      const similar = similarOffers(offers, findOffer(id)!);
+      expect(similar).toHaveLength(3);
+      expect(similar.every((offer) => Boolean(offer.image))).toBe(true);
+    }
   });
 });

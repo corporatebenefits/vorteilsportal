@@ -12,7 +12,10 @@ export type OfferSpecialType = 'extra-vorteil' | 'neu' | 'premium-deal' | 'black
 
 export interface OfferFaq {
   question: string;
-  answer: string;
+  /** Antwort als Fließtext: ein Absatz oder mehrere (lange Bedingungen, z. B. je Nachlass ein Absatz). */
+  answer?: string | string[];
+  /** Antwort als Aufzählung (z. B. die Nachlässe je Sortiment); steht unter dem Fließtext, wenn es beides gibt. */
+  list?: string[];
 }
 
 /** Eine Einlöseoption (Figma `.sidebar/kaufoption`): Name, Beschreibung und der persönliche Code. */
@@ -26,6 +29,11 @@ export interface OfferCode {
 export interface OfferStore {
   map: { x: number; y: number };
   distanceKm: number;
+}
+
+export interface OfferContact {
+  email?: string;
+  phone?: string;
 }
 
 export interface Offer {
@@ -48,6 +56,8 @@ export interface Offer {
   highlights?: string[];
   options: OfferCode[];
   faqs: OfferFaq[];
+  /** Kontakt des Anbieters für Fragen zum Angebot (Hinweis in der Seitenleiste): E-Mail-Adresse und/oder Telefonnummer. */
+  contact?: OfferContact;
   /** Banner der Startseite: fullsize (318:151) oder bigsize (196:151). Nur-Listen-Angebote haben keins. */
   image?: string;
   format?: 'fullsize' | 'bigsize';
@@ -383,7 +393,38 @@ function buildOffers(): Offer[] {
   return [...byId.values()];
 }
 
-export const offers: Offer[] = buildOffers();
+/** FAQ-Inhalte aus dem Portal – ersetzen je Angebot die Standardantworten (dieselben drei Fragen). */
+const OFFER_FAQS: Record<string, OfferFaq[]> = {
+  fossil: [
+    {
+      question: 'Was ist Ihr Mitarbeitervorteil?',
+      list: ['46% auf Schmuck', '40% auf Uhren', '29% auf Taschen & Geldbörsen', '5% Rabatt auf Sale-Artikel (im Outlet-Bereich der Marke)'],
+    },
+    {
+      question: 'Welche Bedingungen sollten Sie beachten?',
+      list: [
+        'Nicht kombinierbar mit anderen Aktionen/Rabatten.',
+        'Gilt nicht für limitierte Auflagen, die Signature-Kollektion, Sonnenbrillen, Sondereditionen oder Kooperationen.',
+        'Keine Barauszahlung oder rückwirkende Anrechnung.',
+      ],
+    },
+    {
+      question: 'Wie lösen Sie das Angebot ein?',
+      list: ['Geben Sie den Gutscheincode im Onlineshop ein.'],
+    },
+  ],
+};
+
+/** Kontakte der Anbieter – nur dort, wo eine echte Adresse oder Nummer vorliegt. */
+const OFFER_CONTACTS: Record<string, OfferContact> = {
+  fossil: { email: 'ecommerce@fossil.de' },
+};
+
+export const offers: Offer[] = buildOffers().map((offer) => {
+  const contact = OFFER_CONTACTS[offer.id];
+  const faqs = OFFER_FAQS[offer.id];
+  return { ...offer, ...(contact ? { contact } : {}), ...(faqs ? { faqs } : {}) };
+});
 
 export function findOffer(id: string | undefined): Offer | undefined {
   return offers.find((offer) => offer.id === id);

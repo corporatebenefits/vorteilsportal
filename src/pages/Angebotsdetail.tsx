@@ -15,8 +15,9 @@ import {
 import { PageContainer } from '../layout/PageContainer';
 import { DetailSidebar } from '../components/DetailSidebar';
 import { OfferGallery } from '../components/OfferGallery';
+import { FaqAnswer } from '../components/FaqAnswer';
 import { OfferThumb } from '../components/OfferList';
-import { OfferFullsizeGrid, OfferGrid } from '../components/OfferCards';
+import { OfferFullsizeGrid } from '../components/OfferCards';
 import { MapCanvas } from '../components/map/MapCanvas';
 import { MapMarker, PlacePin } from '../components/map/MapPins';
 import { findCategory } from '../data/categories';
@@ -282,7 +283,7 @@ export function Angebotsdetail() {
 
         <section id="bedingungen" aria-labelledby="bedingungen-titel" className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12">
           <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="!mb-space-0" />
-          {conditions ? <p className="cdx-type-body-medium text-text-secondary">{conditions.answer}</p> : null}
+          {conditions ? <FaqAnswer faq={conditions} className="cdx-type-body-medium text-text-secondary" /> : null}
           <Alert
             variant="warning"
             title="Vertrauliche Firmenkonditionen"
@@ -322,7 +323,9 @@ export function Angebotsdetail() {
             {offer.faqs.map((faq, index) => (
               <AccordionItem key={faq.question} value={`faq-${index}`}>
                 <AccordionTrigger>{faq.question}</AccordionTrigger>
-                <AccordionContent>{faq.answer}</AccordionContent>
+                <AccordionContent>
+                  <FaqAnswer faq={faq} />
+                </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
@@ -343,11 +346,7 @@ export function Angebotsdetail() {
               title="Das könnte Ihnen auch gefallen"
               action={{ label: category ? `Alle Angebote in ${category.label}` : 'Alle Angebote', href: hashHref(paths.category(offer.category)) }}
             />
-            {similar[0]!.format === 'fullsize' ? (
-              <OfferFullsizeGrid offers={similar} label="Das könnte Ihnen auch gefallen" />
-            ) : (
-              <OfferGrid offers={similar} label="Das könnte Ihnen auch gefallen" />
-            )}
+            <OfferFullsizeGrid offers={similar} cols={3} label="Das könnte Ihnen auch gefallen" />
           </section>
         ) : null}
     </div>
