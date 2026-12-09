@@ -18,6 +18,7 @@ export function OfferFullsize({ offer, className }: { offer: Offer; className?: 
   return (
     <div className={className}>
       <FullsizeBanner
+        fluid
         title={offer.brand}
         description={offer.teaser}
         imageSrc={offer.image}
@@ -42,6 +43,7 @@ export function OfferBigsize({ offer, layout }: { offer: Offer; layout?: 'deskto
   const isTablet = useIsTablet();
   return (
     <BigsizeBanner
+      fluid
       layout={layout ?? (isTablet ? 'desktop' : 'mobile')}
       title={offer.brand}
       description={offer.teaser}
