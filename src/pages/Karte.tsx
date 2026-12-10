@@ -11,6 +11,7 @@ import { anchorFor, clusterPins } from '../lib/mapClusters';
 import { countLabel } from '../lib/format';
 import { useIsDesktop } from '../lib/useMediaQuery';
 import { cn } from '../lib/cn';
+import { useToast } from '../state/toast';
 import mapImage from '../assets/maps/berlin-mitte.jpg';
 
 const MAP = { width: 1200, height: 1200 };
@@ -43,7 +44,9 @@ function StandortFeld({
   // Das Feld zeigt den aktuellen Standort; zum Ändern wird es überschrieben.
   const [query, setQuery] = useState(location.label);
   useEffect(() => setQuery(location.label), [location]);
-  const [message, setMessage] = useState<string | null>(null);
+  // Fehler (Ort außerhalb des Ausschnitts, Ortung nicht möglich) erscheinen als Fehler-Toast, nicht unter dem Feld.
+  const toast = useToast();
+  const fail = (description: string) => toast({ variant: 'error', description });
   const [locating, setLocating] = useState(false);
 
   const search = (value: string) => {
@@ -51,28 +54,26 @@ function StandortFeld({
     if (!term || term === location.label) return;
     const place = findPlace(term);
     if (!place) {
-      setMessage(
+      fail(
         `„${term}“ liegt außerhalb des Kartenausschnitts Berlin-Mitte. Möglich sind zum Beispiel 10115, 10178, Alexanderplatz oder Potsdamer Platz.`
       );
       return;
     }
-    setMessage(null);
     onChange(place);
   };
 
   const locate = () => {
     if (!('geolocation' in navigator)) {
-      setMessage('Ihr Browser unterstützt keine Standortermittlung. Bitte geben Sie Stadt oder PLZ ein.');
+      fail('Ihr Browser unterstützt keine Standortermittlung. Bitte geben Sie Stadt oder PLZ ein.');
       return;
     }
     setLocating(true);
-    setMessage(null);
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setLocating(false);
         const point = geoToMap(position.coords.latitude, position.coords.longitude);
         if (!point) {
-          setMessage(
+          fail(
             `Ihr ermittelter Standort liegt außerhalb des Kartenausschnitts Berlin-Mitte – es bleibt bei ${location.label}.`
           );
           return;
@@ -81,7 +82,7 @@ function StandortFeld({
       },
       () => {
         setLocating(false);
-        setMessage(
+        fail(
           'Der Standort konnte nicht ermittelt werden. Bitte erlauben Sie den Zugriff im Browser oder geben Sie Stadt oder PLZ ein.'
         );
       },
@@ -103,7 +104,6 @@ function StandortFeld({
           value={query}
           onValueChange={(value) => {
             setQuery(value);
-            setMessage(null);
           }}
           onSearch={search}
         />
@@ -118,9 +118,6 @@ function StandortFeld({
           <LocateIcon className={locating ? 'animate-pulse' : undefined} />
         </button>
       </div>
-      <p role="status" className={cn('m-0 cdx-type-body-small text-text-secondary', !message && 'sr-only')}>
-        {message}
-      </p>
     </div>
   );
 }
