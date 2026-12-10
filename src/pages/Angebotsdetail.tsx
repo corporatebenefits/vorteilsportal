@@ -285,7 +285,7 @@ export function Angebotsdetail() {
       <article
         aria-labelledby="angebot-titel"
         // Abstand zur Sidebar: 48 (Raster-Gap 24 + 24), solange sie rechts neben dem Inhalt steht.
-        className={`flex flex-col gap-space-32 ${isDesktop ? 'pr-space-24' : ''} ${offer.special && isDesktop ? 'pt-[26px]' : ''}`}
+        className={`flex flex-col gap-space-32 ${isDesktop ? 'pr-space-24' : ''}`}
       >
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
