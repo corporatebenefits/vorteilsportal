@@ -18,9 +18,12 @@ export function OfferThumb({
   rider = true,
   badgeBorder = 'canvas',
   fill = false,
+  large = false,
 }: {
   offer: Offer;
   rider?: boolean;
+  /** Angebotsdetailseite: ab 760 breiter (200 statt 140) und entsprechend höher, mit größerem Discount-Badge. */
+  large?: boolean;
   /** Ring des Discount-Badges in der Farbe der Fläche darunter: Seitenfläche oder weiße Karte. */
   badgeBorder?: 'canvas' | 'white';
   /** In der Listen-Karte: feste quadratische Bildfläche (132 mobil, 140 ab 760), so hoch wie der Karteninhalt; das Discount-Badge sitzt dort oben rechts in der Karte. */
@@ -29,7 +32,7 @@ export function OfferThumb({
   const src = offer.logo ?? offer.image;
   return (
     <div
-      className={`shrink-0 sm:w-[140px] ${fill ? 'w-[132px] self-start' : `w-[116px] self-start ${offer.discount ? 'pb-space-16' : ''}`}`}
+      className={`shrink-0 ${large ? 'sm:w-[200px]' : 'sm:w-[140px]'} ${fill ? 'w-[132px] self-start' : `w-[116px] self-start ${offer.discount ? 'pb-space-16' : ''}`}`}
     >
       {rider && offer.special ? (
         <div className="-mb-[27px] [&>*]:w-full [&>*]:max-w-none">
@@ -39,7 +42,7 @@ export function OfferThumb({
       <div className={`relative ${fill ? 'aspect-square' : ''}`}>
         <div
           className={`flex items-center justify-center overflow-hidden rounded-16 bg-bg-surface ${
-            fill ? 'absolute inset-0' : 'h-[96px] px-space-12 pb-space-16 pt-space-12 sm:h-[104px]'
+            fill ? 'absolute inset-0' : `h-[96px] px-space-12 pb-space-16 pt-space-12 ${large ? 'sm:h-[148px] sm:px-space-16' : 'sm:h-[104px]'}`
           }`}
         >
           {src ? (
@@ -57,7 +60,7 @@ export function OfferThumb({
         </div>
         {offer.discount && !fill ? (
           <span className="absolute bottom-space-0 right-space-0 translate-y-1/2">
-            <DiscountBadge discount={offer.discount} size="sm" border={badgeBorder} />
+            <DiscountBadge discount={offer.discount} size={large ? "lg" : "sm"} border={badgeBorder} />
           </span>
         ) : null}
       </div>

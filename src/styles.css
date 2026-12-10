@@ -482,14 +482,14 @@ div:has(> .cdx-category-content) {
 }
 
 /* Seitenspalte (Startseite, Kategorie, Angebotsdetail, Experiences): eine Breite für alle Seiten. Ab 1280 ist sie
-   400 breit, zwischen 1100 und 1279 bleibt es bei 340, damit dem Inhalt genug Platz bleibt; darunter steht sie unter dem
+   380 breit, zwischen 1100 und 1279 bleibt es bei 340, damit dem Inhalt genug Platz bleibt; darunter steht sie unter dem
    Inhalt. `PageLayout` und `Sidenav` aus @cb/ui kennen nur 340 – deshalb hier überschrieben. */
 :root {
   --cb-sidebar: 340px;
 }
 @media (min-width: 1280px) {
   :root {
-    --cb-sidebar: 400px;
+    --cb-sidebar: 380px;
   }
 }
 @media (min-width: 1100px) {

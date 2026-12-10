@@ -311,9 +311,9 @@ export function Angebotsdetail() {
 
         {/* Ab 760: Das Markenlogo steht links in eigener Spalte, bleibt beim Scrollen unter den Sprungmarken stehen und
             läuft so neben allen Textabschnitten mit. */}
-        <div className="sm:grid sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-x-space-24">
+        <div className="sm:grid sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-x-space-24">
           <div className="hidden self-start sm:sticky sm:top-[calc(var(--cb-anchor-offset,180px)+16px)] sm:block">
-            <OfferThumb offer={offer} rider={false} />
+            <OfferThumb offer={offer} rider={false} large />
           </div>
           <div className="flex min-w-0 flex-col gap-space-32">
         <Intro offer={offer} />
