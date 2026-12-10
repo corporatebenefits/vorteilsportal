@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Button,
@@ -239,23 +239,6 @@ export function Login() {
   const portal = findPortal(state.portalId) ?? portals[0]!;
 
   const [language, setLanguage] = useLanguage();
-  // Ab 760 px beginnen die Vorteile links auf der Höhe des Unternehmenslogos rechts: dessen Oberkante wird gemessen und
-  // der linken Spalte als oberer Abstand gegeben.
-  const headlineRef = useRef<HTMLDivElement>(null);
-  const [headlineTop, setHeadlineTop] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const node = headlineRef.current;
-    if (!node) return;
-    const measure = () => setHeadlineTop(Math.round(node.getBoundingClientRect().top + window.scrollY));
-    measure();
-    window.addEventListener('resize', measure);
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
-    observer?.observe(document.body);
-    return () => {
-      window.removeEventListener('resize', measure);
-      observer?.disconnect();
-    };
-  }, [language]);
   const t = TEXTS[language];
   // Hilfe & FAQ: Secondary-Button mit Icon und Text, oben rechts links neben der Sprachwahl.
   const helpButton = (theme: 'light' | 'dark') => (
@@ -326,7 +309,7 @@ export function Login() {
             {helpButton('dark')}
             {languageSwitch('dark')}
           </div>
-          <div ref={headlineRef} className="flex items-center justify-between gap-space-16">
+          <div className="flex items-center justify-between gap-space-16">
             {/* Unternehmens-Logo (`company-logo`) des Portals. */}
             <CompanyLogo
               height={40}
@@ -411,8 +394,7 @@ export function Login() {
           <Logo design="dark" height={40} />
         </div>
         <div
-          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 sm:justify-start sm:gap-space-24 sm:pb-space-16 lg:px-space-48"
-          style={headlineTop === null ? undefined : { ['--cb-headline-top' as string]: `${headlineTop}px` }}
+          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 sm:justify-center sm:gap-space-24 sm:py-[88px] lg:px-space-48"
         >
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
             {/* Überschrift in heading/h3, ohne Einleitungstext: höchstens drei Punkte darunter. */}

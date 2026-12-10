@@ -369,12 +369,6 @@ span.rounded-t-16.truncate::after {
   .cb-side-panel, .cb-side-scrim { animation: none !important; }
 }
 
-/* Login ab 760 px: Die Vorteile links beginnen auf der Höhe der Headline rechts (gemessene Oberkante). */
-@media (min-width: 760px) {
-  .cb-login-benefits {
-    padding-top: var(--cb-headline-top, 96px);
-  }
-}
 :root[data-nav-dark] .cb-mega :is(h2, h3, p, span, button, a, li) {
   color: #fff !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
