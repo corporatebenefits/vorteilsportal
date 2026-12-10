@@ -321,7 +321,7 @@ controls
               </p>
             </header>
             {visibleOffers.length ? (
-              <ul ref={listRef} className="m-0 flex min-h-0 flex-1 list-none flex-col gap-space-12 overflow-y-auto py-space-16 pl-[var(--cb-karte-gutter)] pr-space-24">
+              <ul ref={listRef} className="m-0 flex min-h-0 flex-1 list-none flex-col gap-space-8 overflow-y-auto py-space-16 pl-[calc(var(--cb-karte-gutter)-12px)] pr-space-12">
                 {visibleOffers.map((offer) => (
                   <li key={offer.id} data-offer={offer.id}>
                     <OfferLocationCard

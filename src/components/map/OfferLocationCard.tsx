@@ -1,19 +1,16 @@
 import { useNavigate } from 'react-router-dom';
-import { Button, Icon, IconButton, Logo, OfferSpecial } from '@cb/ui';
-import { usePortalState } from '../../state/portal';
+import { Button, Icon, IconButton } from '@cb/ui';
 import type { Offer } from '../../data/offers';
 import { formatDistance } from '../../lib/format';
 import { paths } from '../../lib/paths';
+import { OfferBigsize } from '../OfferCards';
 import { cn } from '../../lib/cn';
 
 /**
  * Angebot mit Filiale (Figma APP_Karte_Angebote, Vorschaukarte und Listenzeile):
  * Motiv, Marke `heading/h4`, Adresse, Entfernung, Rabatt und „zum Angebot".
  *
- * Die Listenzeile (`row`) folgt der Ergebnisliste neben der Karte aus Figma (CDX-Token 2568:22651): Reiter über der
- * Karte, Karte mit Rahmen und Radius 24, links das Motiv über die ganze Höhe (100 px) mit dem Merken-Knopf darauf,
- * rechts Name, Entfernung, Rabatt-Pill mit cb-Signet, Trennlinie und Kurztext. Die hotel-spezifischen Teile der
- * Vorlage (Sterne, Preisblock, Hotelmerkmale) gibt es bei Angeboten nicht.
+ * Die Listenzeile (`row`) ist die Banner-Karte der Angebotslisten (`bigsize-banner`, horizontal).
  */
 export function OfferLocationCard({
   offer,
@@ -40,7 +37,6 @@ export function OfferLocationCard({
   showTeaser?: boolean;
 }) {
   const navigate = useNavigate();
-  const { isBookmarked, toggleBookmark } = usePortalState();
   const store = offer.store;
   if (!store) return null;
 
@@ -49,80 +45,33 @@ export function OfferLocationCard({
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
   if (!isPreview) {
-    const bookmarked = isBookmarked(offer.id);
+    // Listenzeile = Banner-Karte der Angebotslisten (`bigsize-banner`, horizontal mit Bildspalte 140). Der CTA führt zum
+    // Angebot; ein Klick auf die übrige Karte wählt das Angebot auf der Karte aus.
     return (
-      <article aria-label={`${offer.brand}, ${formatDistance(distance)}`} className={cn('relative flex flex-col', className)}>
-        {offer.special ? (
-          <div className="relative z-0 -mb-[27px] w-[116px] self-start">
-            <OfferSpecial fullWidth type={offer.special.type} {...(offer.special.type === 'neu' ? { level: 'low' as const } : {})}>
-              {offer.special.label}
-            </OfferSpecial>
-          </div>
-        ) : null}
-        <div
-          className={cn(
-            'relative z-[1] flex items-stretch overflow-hidden rounded-24 border border-solid bg-bg-surface transition-colors duration-standard',
-            selected ? 'border-action-primary-bg ring-1 ring-inset ring-action-primary-bg' : 'border-[var(--cdx-color-neutral-400)]'
-          )}
-        >
-          <div className="relative w-[100px] shrink-0 self-stretch bg-bg-surface">
-            {offer.image ? (
-              <img src={offer.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-            ) : offer.logo ? (
-              <img src={offer.logo} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain p-space-8" />
-            ) : null}
-            <IconButton
-              variant="secondary"
-              size="sm"
-              label={bookmarked ? `${offer.brand} von der Merkliste entfernen` : `${offer.brand} merken`}
-              aria-pressed={bookmarked}
-              icon={<Icon name={bookmarked ? 'bookmark/filled' : 'bookmark/outline'} size="sm" />}
-              onClick={() => toggleBookmark(offer.id)}
-              className="absolute right-[7px] top-[5px] z-10 !bg-bg-surface"
-            />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-space-8 py-space-16">
-            <div className="flex flex-col gap-space-4 px-space-12">
-              <Heading className="m-0 font-headline text-[16px] font-extrabold leading-[18px] tracking-[-0.14px] text-text-primary">
-                {onSelect ? (
-                  <button
-                    type="button"
-                    onClick={onSelect}
-                    aria-pressed={selected}
-                    className="cursor-pointer border-0 bg-transparent p-space-0 text-left [font:inherit] [letter-spacing:inherit] text-inherit before:absolute before:inset-0 before:content-['']"
-                  >
-                    {offer.brand}
-                  </button>
-                ) : (
-                  offer.brand
-                )}
-              </Heading>
-              <p className="m-0 flex items-center gap-space-4 cdx-type-body-small text-text-primary">
-                <Icon name="location-pin/outline" size="sm" className="shrink-0" />
-                <span>{formatDistance(distance)} entfernt</span>
-              </p>
-            </div>
-            <span className="mr-space-12 flex h-[38px] items-center gap-space-8 self-end rounded-pill bg-[var(--cdx-color-discount-surface)] px-space-12">
-              <Logo signetOnly design="dark" height={20} />
-              <span className="whitespace-nowrap font-headline text-[14px] font-extrabold leading-[18px] tracking-[-0.14px] text-text-primary">
-                {offer.discountText}
-              </span>
-            </span>
-            <span aria-hidden="true" className="block h-px w-full bg-divider-default" />
-            <div className="flex flex-col gap-space-8 px-space-12">
-              <p className="m-0 line-clamp-2 cdx-type-body-small text-text-primary">{offer.teaser}</p>
-              <Button
-                size="sm"
-                iconRight={<Icon name="arrow-right" size="sm" />}
-                onClick={() => navigate(paths.offer(offer.id))}
-                className="relative z-10 self-end"
-              >
-                Zum Angebot
-              </Button>
-            </div>
-          </div>
-        </div>
-      </article>
+      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Mauskomfort; per Tastatur sind CTA und Pins erreichbar
+      <div
+        data-selected={selected || undefined}
+        onClick={
+          onSelect
+            ? (event) => {
+                if (!(event.target as HTMLElement).closest('a, button')) onSelect();
+              }
+            : undefined
+        }
+        className={cn(
+          'relative rounded-24 p-space-12 transition-colors duration-standard',
+          onSelect ? 'cursor-pointer' : '',
+          // Auswahlrahmen als Überlagerung: Die Hover-Fläche der Banner-Karte reicht bis an den Rand dieser Hülle.
+          selected
+            ? "bg-bg-surface after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-24 after:border-2 after:border-solid after:border-action-primary-bg after:content-['']"
+            : '',
+          // Ohne Motiv steht das Markenlogo im Bildfeld: vollständig sichtbar auf weißer Fläche statt beschnitten.
+          offer.image ? '' : '[&_img]:aspect-[196/151] [&_img]:bg-bg-surface [&_img]:object-contain [&_img]:p-space-8',
+          className
+        )}
+      >
+        <OfferBigsize offer={{ ...offer, distanceKm: distance, image: offer.image ?? offer.logo ?? '' }} layout="mobile" cardClickable={false} fluid />
+      </div>
     );
   }
 

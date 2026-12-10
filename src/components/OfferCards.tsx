@@ -87,14 +87,29 @@ export function OfferFullsize({ offer, className }: { offer: Offer; className?: 
  * `bigsize-banner` — ab 760 im vertikalen Desktop-Aufbau (Device=Desktop), darunter horizontal
  * mit Bildspalte 140 (Device=Mobile).
  */
-export function OfferBigsize({ offer, layout, className }: { offer: Offer; layout?: 'desktop' | 'mobile'; className?: string }) {
+export function OfferBigsize({
+  offer,
+  layout,
+  className,
+  cardClickable = true,
+  fluid = false,
+}: {
+  offer: Offer;
+  layout?: 'desktop' | 'mobile';
+  className?: string;
+  /** Aus: Nur der CTA führt zum Angebot – die Kartenfläche bleibt frei (Kartenseite: Klick wählt den Pin). */
+  cardClickable?: boolean;
+  /** Karte füllt die Breite ihres Containers. */
+  fluid?: boolean;
+}) {
   const { isBookmarked, toggleBookmark } = usePortalState();
   return (
     <BigsizeBanner
       {...(className ? { className } : {})}
       // `auto`: 360–759 px horizontal (Bildspalte 140), sonst vertikal.
       layout={layout ?? 'auto'}
-      cardClickable
+      cardClickable={cardClickable}
+      fluid={fluid}
       bookmarkLabel={(bookmarked) => (bookmarked ? `${offer.brand} von der Merkliste entfernen` : `${offer.brand} merken`)}
       badgeBorder="canvas"
       title={offer.brand}
