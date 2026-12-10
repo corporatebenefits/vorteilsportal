@@ -434,12 +434,12 @@ export function Login() {
             <h2 id="marken-titel" className="m-0 mb-space-12 cdx-type-heading-h4 text-text-secondary">
               {t.brandsTitle}
             </h2>
-            {/* Marken im Vordergrund: große Logos, höchstens drei je Zeile. */}
-            <ul className="m-0 grid list-none grid-cols-2 gap-x-space-24 gap-y-space-16 p-space-0 sm:grid-cols-3 sm:[&>li:last-child:nth-child(3n+1)]:col-start-2">
+            {/* Marken in höchstens zwei Reihen (fünf je Zeile). */}
+            <ul className="m-0 grid list-none grid-cols-5 gap-x-space-12 gap-y-space-12 p-space-0 lg:gap-x-space-24">
               {partnerBrands.map((brand) => (
                 <li
                   key={brand.name}
-                  className="flex h-[88px] items-center justify-center p-space-4"
+                  className="flex h-[56px] items-center justify-center lg:h-[72px]"
                 >
                   <img src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain" />
                 </li>
