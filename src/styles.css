@@ -543,3 +543,9 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     gap: 0;
   }
 }
+
+/* Kategorie-Menü der Bibliothek (Mega-Menü, Flyout, Vollbild-Menü): Hover in einem Ton des Light Sky wie im Konto-Menü
+   (`bg/hover`) statt in Grau (`neutral/200`). */
+:is(.cdx-category-nav, .cdx-category-content, .cdx-category-sheet) .hover\:bg-neutral-200:hover {
+  background-color: var(--cdx-color-bg-hover) !important;
+}
