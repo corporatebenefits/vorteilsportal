@@ -575,3 +575,14 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 .cdx-group-nav [data-part='meta'] :is(.cdx-button, .cdx-icon-button):not(.text-brand-light-sky-300):active {
   background-color: var(--cdx-color-action-tertiary-pressed) !important;
 }
+
+/* „Alle Kategorien" (1000–1439, zweistufiges Menü der Bibliothek): Die graue Fläche der zweiten Stufe reicht bis zum
+   rechten Rand des Fensters statt am Inhaltsraster zu enden. Der Inhalt bleibt am Raster ausgerichtet. */
+@media (min-width: 1000px) {
+  .cdx-category-mega:has(> [role='region'] > .cdx-category-content) {
+    padding-right: 0 !important;
+  }
+  .cdx-category-mega > [role='region'] > .col-span-2 {
+    margin-right: max(32px, calc((100vw - var(--cdx-layout-container-max)) / 2));
+  }
+}

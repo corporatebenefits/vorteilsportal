@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Icon, IconButton } from '@cb/ui';
+import { CategoryNavigationContent, Icon, IconButton } from '@cb/ui';
 import { useIsTablet } from '../lib/useMediaQuery';
 import { cn } from '../lib/cn';
 
@@ -23,80 +23,14 @@ interface KategorieMenueProps {
   products: { id: string; label: string; color?: string | undefined; onSelect: () => void }[];
 }
 
-/** Inhalt einer Hauptkategorie: Einstieg in die ganze Kategorie, Unterkategorien, beliebte Marken, Angebote des Monats. */
-function Panel({ item, onSelectCategory, headingId }: { item: KategorieMenueItem; onSelectCategory: (id: string) => void; headingId?: string }) {
-  const listClass = 'm-0 grid list-none grid-cols-1 gap-x-space-24 p-space-0 sm:grid-cols-2';
-  const entryClass =
-    'flex min-h-[44px] w-full cursor-pointer items-center rounded-8 border-0 bg-transparent px-space-8 text-left cdx-type-body-medium text-text-primary hover:bg-bg-hover';
-  return (
-    <div className="flex flex-col gap-space-24">
-      <div className="flex flex-wrap items-center justify-between gap-space-12">
-        {headingId ? (
-          <h3 id={headingId} className="m-0 cdx-type-heading-h2 text-text-primary">
-            {item.label}
-          </h3>
-        ) : null}
-        <Button variant="primary" size="md" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onSelectCategory(item.id)}>
-          Alle Angebote in {item.label}
-        </Button>
-      </div>
-      {item.subcategories.length > 0 ? (
-        <section className="flex flex-col gap-space-8">
-          <h4 className="m-0 cdx-type-label-strong text-text-secondary">Unterkategorien</h4>
-          <ul className={cn(listClass, '-mx-space-8')}>
-            {item.subcategories.map((sub) => (
-              <li key={sub.label}>
-                <button type="button" className={entryClass} onClick={sub.onSelect}>
-                  {sub.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {item.brands.length > 0 ? (
-        <section className="flex flex-col gap-space-8">
-          <h4 className="m-0 cdx-type-label-strong text-text-secondary">Beliebte Marken</h4>
-          <ul className={cn(listClass, '-mx-space-8')}>
-            {item.brands.map((brand) => (
-              <li key={brand.id}>
-                <button type="button" className={entryClass} onClick={brand.onSelect}>
-                  {brand.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {item.teasers.length > 0 ? (
-        <section className="flex flex-col gap-space-12">
-          <h4 className="m-0 cdx-type-label-strong text-text-secondary">Angebote des Monats in {item.label}</h4>
-          <ul className="m-0 grid list-none grid-cols-2 gap-space-12 p-space-0 sm:grid-cols-4">
-            {item.teasers.map((teaser) => (
-              <li key={teaser.id}>
-                <button
-                  type="button"
-                  className="block w-full cursor-pointer overflow-hidden rounded-12 border-0 bg-transparent p-space-0"
-                  onClick={teaser.onSelect}
-                >
-                  <img src={teaser.imageSrc} alt={teaser.imageAlt} loading="lazy" className="block aspect-[3/2] w-full object-cover" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-    </div>
-  );
-}
-
 /**
  * Kategorie-Menü für Tablet und kleiner (hinter „Alle Kategorien" neben der Suche) – Vorschlag des Portals statt des
  * Vollbild-Menüs der Bibliothek. Die Hauptkategorien sind die Einstiege (ohne Anzahl der Angebote):
- * – Tablet (ab 760): zwei Spalten. Links alle Hauptkategorien, rechts zur gewählten Kategorie der Einstieg
- *   „Alle Angebote in …", die Unterkategorien, die beliebten Marken und die Angebote des Monats.
- * – Smartphone: zwei Ebenen. Erst nur die Hauptkategorien; ein Tipp auf eine Kategorie öffnet ihr Untermenü mit
- *   denselben Inhalten, „Zurück" führt wieder zur Liste.
+ * – Tablet (ab 760): zwei Spalten. Links alle Hauptkategorien, rechts die zweite Stufe zur gewählten Kategorie.
+ * – Smartphone: zwei Ebenen. Erst nur die Hauptkategorien; ein Tipp auf eine Kategorie öffnet die zweite Stufe,
+ *   „Zurück" führt wieder zur Liste.
+ * Die zweite Stufe ist der Aufbau des Desktop-Menüs (`CategoryNavigationContent` der Bibliothek): Name der Kategorie mit
+ * „Alle Angebote in …", Unterkategorien, beliebte Marken, Angebote des Monats – auf grauer Fläche über die ganze Breite.
  * Unter der Liste „Alle Angebote" und die weiteren Produkte.
  */
 export function KategorieMenue({ open, onClose, items, activeId, onSelectCategory, allLabel, onSelectAll, products }: KategorieMenueProps) {
@@ -185,7 +119,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
             />
           ) : null}
           <h2 id="kategorie-menue-titel" className="m-0 truncate cdx-type-heading-h2 text-text-primary">
-            {!isTablet && current ? current.label : 'Alle Kategorien'}
+            Alle Kategorien
           </h2>
         </div>
         <IconButton ref={closeRef} variant="tertiary" size="md" label="Menü schließen" icon={<Icon name="close" size="md" />} onClick={onClose} />
@@ -210,13 +144,13 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
             </ul>
             {footer}
           </nav>
-          <div className="min-h-0 overflow-y-auto px-space-32 py-space-24" aria-live="polite">
-            {current ? <Panel item={current} onSelectCategory={onSelectCategory} headingId="kategorie-menue-auswahl" /> : null}
+          <div className="min-h-0 overflow-y-auto bg-neutral-50" aria-live="polite">
+            {current ? <CategoryNavigationContent item={current} onSelect={onSelectCategory} roomy /> : null}
           </div>
         </div>
       ) : current ? (
-        <div className="min-h-0 flex-1 overflow-y-auto px-space-16 py-space-16">
-          <Panel item={current} onSelectCategory={onSelectCategory} />
+        <div className="min-h-0 flex-1 overflow-y-auto bg-neutral-50">
+          <CategoryNavigationContent item={current} onSelect={onSelectCategory} roomy />
         </div>
       ) : (
         <nav aria-label="Hauptkategorien" className="flex min-h-0 flex-1 flex-col gap-space-16 overflow-y-auto px-space-8 py-space-12">
