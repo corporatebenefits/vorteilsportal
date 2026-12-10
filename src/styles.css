@@ -638,3 +638,24 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     margin-left: -16px;
   }
 }
+
+/* „Alle Kategorien" geöffnet (zweistufig, 1000–1439): Das Menü legt sich über die Kategorie-Zeile, damit die
+   Hauptkategorien nur einmal zu sehen sind (links in der Liste, nicht zusätzlich als Chips darüber). Der Knopf
+   „Alle Kategorien" (zum Schließen) bleibt links oben stehen; die Liste beginnt darunter, die graue Fläche der
+   zweiten Stufe reicht rechts bis an die Kopfzeile. */
+@media (min-width: 1000px) {
+  .cdx-category-nav > .cdx-category-mega:has(> [role='region'] > .cdx-category-content) {
+    top: 0 !important;
+    border-top-width: 0 !important;
+  }
+  .cdx-category-nav:has(> .cdx-category-mega > [role='region'] > .cdx-category-content) > nav > .cdx-button:first-child {
+    position: relative;
+    z-index: calc(var(--cdx-z-overlay, 1000) + 1);
+  }
+  .cdx-category-nav:has(> .cdx-category-mega > [role='region'] > .cdx-category-content) > nav > :not(.cdx-button:first-child) {
+    visibility: hidden;
+  }
+  .cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child {
+    padding-top: 72px !important;
+  }
+}
