@@ -31,9 +31,12 @@ import { useIsDesktop } from '../lib/useMediaQuery';
 import mapImage from '../assets/maps/berlin-mitte.jpg';
 import { NotFound } from './NotFound';
 
-/** Zeile unter dem Titel: Restlaufzeit einer befristeten Aktion. Entfernungen stehen hier nicht. */
+/**
+ * Zeile unter dem Titel: Restlaufzeit einer befristeten Aktion. Entfernungen stehen hier nicht. Hat das Angebot ein
+ * Offer Special, steht die Restlaufzeit stattdessen rechts neben dessen Reiter an der Seitennavigation.
+ */
 function MetaRow({ offer }: { offer: Offer }) {
-  if (offer.daysLeft === undefined) return null;
+  if (offer.daysLeft === undefined || offer.special) return null;
   return (
     <ul className="m-0 flex list-none flex-wrap items-center gap-x-space-16 gap-y-space-8 p-0 cdx-type-meta-strong text-text-primary">
       <li className="flex items-center gap-space-4">

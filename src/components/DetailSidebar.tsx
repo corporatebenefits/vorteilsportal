@@ -1,6 +1,7 @@
-import { OfferSpecial, Rating, Sidenav, SidebarBookmark } from '@cb/ui';
-import { useEffect, useRef, useState } from 'react';
+import { Icon, OfferSpecial, Rating, Sidenav, SidebarBookmark } from '@cb/ui';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Offer } from '../data/offers';
+import { formatDaysLeft } from '../lib/format';
 import { usePortalState } from '../state/portal';
 import { OfferCodes } from './OfferCodes';
 
@@ -58,8 +59,36 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
       window.removeEventListener('resize', measure);
     };
   }, [offer.id]);
+  // Restlaufzeit rechts neben dem Reiter (Offer Special) – wie in den Banner-Karten. Die Position richtet sich nach
+  // dem Reiter der Seitennavigation (erste Zeile der Karte), der je nach Text unterschiedlich breit ist.
+  const [riderEnd, setRiderEnd] = useState<{ left: number; top: number } | null>(null);
+  const showDuration = Boolean(offer.special) && offer.daysLeft !== undefined;
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || !showDuration) return;
+    const measure = () => {
+      const slot = frame.querySelector<HTMLElement>('div.overflow-hidden');
+      if (!slot) return setRiderEnd(null);
+      const a = slot.getBoundingClientRect();
+      const b = frame.getBoundingClientRect();
+      setRiderEnd({ left: Math.round(a.right - b.left) + 12, top: Math.round(a.top - b.top) + 6 });
+    };
+    measure();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    observer?.observe(frame);
+    return () => observer?.disconnect();
+  }, [showDuration, offer.id]);
   return (
-    <div ref={frameRef} className="lg:min-h-full" style={frameHeight ? { height: frameHeight, minHeight: 0 } : undefined}>
+    <div ref={frameRef} className="relative lg:min-h-full" style={frameHeight ? { height: frameHeight, minHeight: 0 } : undefined}>
+      {showDuration && riderEnd ? (
+        <span
+          className="pointer-events-none absolute z-10 flex items-center gap-space-4 whitespace-nowrap cdx-type-label-badge text-text-primary"
+          style={{ left: riderEnd.left, top: riderEnd.top }}
+        >
+          <Icon name="alarm" size="sm" />
+          {formatDaysLeft(offer.daysLeft ?? 0)}
+        </span>
+      ) : null}
       <Sidenav
         // `PageLayout` liefert bereits das `aside`-Landmark; ein zweites darin wäre verschachtelt (axe).
         role="region"
