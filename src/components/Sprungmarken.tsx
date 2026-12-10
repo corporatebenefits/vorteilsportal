@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon, IconButton } from '@cb/ui';
 
 /**
  * Sprungmarken (Detailseite, gegliederte Angebotsliste): sehen aus wie Tabs (Unterstrich am gewählten Punkt), blenden aber nichts aus –
@@ -66,6 +67,49 @@ export function Sprungmarken({ items, label = 'Abschnitte' }: { items: { id: str
       list.scrollTo({ left: Math.max(0, left - 24), behavior: 'smooth' });
     }
   }, [active]);
+  // Passen nicht alle Punkte in die Leiste, zeigen Pfeile am Rand, dass es weitergeht (wie in der Kategorie-Zeile der
+  // Kopfzeile); ein Klick blättert um etwa eine Leistenbreite.
+  const [more, setMore] = useState({ left: false, right: false });
+  useEffect(() => {
+    const list = barRef.current?.querySelector('ul');
+    if (!list) return;
+    const update = () => {
+      const left = list.scrollLeft > 4;
+      const right = list.scrollLeft + list.clientWidth < list.scrollWidth - 4;
+      setMore((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+    };
+    update();
+    list.addEventListener('scroll', update, { passive: true });
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    observer?.observe(list);
+    return () => {
+      list.removeEventListener('scroll', update);
+      observer?.disconnect();
+    };
+  }, [ids]);
+  const page = (direction: 1 | -1) => {
+    const list = barRef.current?.querySelector('ul');
+    if (!list) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    list.scrollBy({ left: direction * Math.max(160, list.clientWidth - 120), behavior: reduce ? 'auto' : 'smooth' });
+  };
+  const arrow = (direction: 1 | -1) => (
+    <span
+      className={`absolute inset-y-0 flex items-center bg-bg-canvas ${
+        direction === 1
+          ? 'right-0 pl-space-4 shadow-[-16px_0_12px_-4px_var(--cdx-color-bg-canvas)]'
+          : 'left-0 pr-space-4 shadow-[16px_0_12px_-4px_var(--cdx-color-bg-canvas)]'
+      }`}
+    >
+      <IconButton
+        variant="tertiary"
+        size="sm"
+        label={direction === 1 ? 'Weitere Abschnitte anzeigen' : 'Vorherige Abschnitte anzeigen'}
+        icon={<Icon name={direction === 1 ? 'chevron-right' : 'chevron-left'} size="sm" />}
+        onClick={() => page(direction)}
+      />
+    </span>
+  );
   return (
     <nav
       ref={barRef}
@@ -105,6 +149,8 @@ export function Sprungmarken({ items, label = 'Abschnitte' }: { items: { id: str
           </li>
         ))}
       </ul>
+      {more.left ? arrow(-1) : null}
+      {more.right ? arrow(1) : null}
     </nav>
   );
 }
