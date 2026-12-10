@@ -78,16 +78,6 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
         {...(offer.special ? { offerSpecial: <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>{offer.special.label}</OfferSpecial> } : {})}
         footer={<OfferBewertung offer={offer} />}
       >
-        {/* Marke über „Angebot nutzen": Logo und Name – die Karte bleibt beim Scrollen stehen, so ist immer klar,
-            um wessen Angebot es geht. Kein eigener Abschnitt: rückt dicht an die Überschrift darunter. */}
-        <div className="-mb-space-8 flex items-center gap-space-12">
-          {offer.logo ? (
-            <span className="flex h-[48px] w-[72px] shrink-0 items-center justify-center rounded-12 border border-solid border-border-subtle bg-bg-surface p-space-4">
-              <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
-            </span>
-          ) : null}
-          <span className="min-w-0 cdx-type-heading-h3 text-text-primary">{offer.title}</span>
-        </div>
         <OfferCodes offer={offer} />
         <SidebarBookmark bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
       </Sidenav>
