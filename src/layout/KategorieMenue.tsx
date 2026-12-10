@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CategoryNavigationContent, Icon, IconButton } from '@cb/ui';
+import { CategoryNavigationContent, Icon, IconButton, ProductMark } from '@cb/ui';
 import { useIsTablet } from '../lib/useMediaQuery';
 import { cn } from '../lib/cn';
 
@@ -92,9 +92,8 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
           <p className="m-0 px-space-16 cdx-type-body-small text-text-secondary">Weitere Produkte</p>
           {products.map((product) => (
             <button key={product.id} type="button" className={rowClass(false)} onClick={product.onSelect}>
-              <span className="cdx-type-heading-h4 uppercase" style={product.color ? { color: product.color } : undefined}>
-                {product.label}
-              </span>
+              {/* Produkt-Kennzeichnung der Bibliothek: cb-Signet mit dem Appendix in Produktfarbe (wie in der Kategorie-Zeile). */}
+              <ProductMark name={product.label} color={product.color} height={20} tone="light" />
               <Icon name="arrow-right" size="md" className="shrink-0" />
             </button>
           ))}
