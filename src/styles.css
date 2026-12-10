@@ -480,3 +480,15 @@ div:has(> .cdx-category-content) {
 #konto-navigation-dunkel[data-state='checked'] {
   background-color: var(--cdx-color-brand-light-sky-200) !important;
 }
+
+/* Angebotsdetail: Sidebar 420 statt 340 breit, solange sie rechts neben dem Inhalt steht (ab 1100). */
+@media (min-width: 1100px) {
+  .cb-wide-aside > .grid {
+    grid-template-columns: minmax(0, 1fr) 420px !important;
+  }
+  /* Die Sidenav-Karte bringt aus @cb/ui eine feste Breite von 340 mit. */
+  .cb-wide-aside > .grid > aside [class*='w-[340px]'] {
+    width: 420px !important;
+    max-width: none !important;
+  }
+}

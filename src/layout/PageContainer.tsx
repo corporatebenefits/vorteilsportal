@@ -10,14 +10,17 @@ export function PageContainer({
   children,
   aside,
   skyscraper,
+  wideAside = false,
 }: {
   children: ReactNode;
   aside?: ReactNode;
   skyscraper?: ReactNode;
+  /** Detailseite: Sidebar 420 statt 340 breit (Anpassung per Stylesheet, `PageLayout` kennt nur 340). */
+  wideAside?: boolean;
 }) {
   return (
     // Oben 24: etwas Luft zwischen Navigation bzw. Kategorie-Zeile und Inhalt.
-    <PageLayout className="!pt-space-24" aside={aside} skyscraper={aside ? skyscraper : undefined}>
+    <PageLayout className={wideAside ? '!pt-space-24 cb-wide-aside' : '!pt-space-24'} aside={aside} skyscraper={aside ? skyscraper : undefined}>
       {children}
     </PageLayout>
   );
