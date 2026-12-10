@@ -348,6 +348,7 @@ export function PortalNavigation() {
           products={PRODUCTS.filter((product) => product.id !== (world?.id ?? "vorteilsportal")).map((product) => ({
             id: product.id,
             label: product.label ?? product.id,
+            company: product.company,
             color: product.color,
             onSelect: () => navigate(product.path),
           }))}

@@ -624,3 +624,17 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     box-shadow: var(--cdx-group-nav-shadow, 0 10px 24px -14px rgba(41, 40, 45, 0.18));
   }
 }
+
+/* „Alle Kategorien" (zweistufig, 1000–1439): Die Hauptkategorien stehen links bündig unter Logo und Burger-Icon
+   (Text auf der Rasterkante; die Markierung ragt dafür nach links über). Die Spalte ist fest 232 px breit statt ein
+   Viertel der Breite – der Platz kommt der zweiten Stufe rechts zugute. */
+@media (min-width: 1000px) {
+  .cdx-category-mega > [role='region']:has(> .cdx-category-content) {
+    grid-template-columns: 232px minmax(0, 1fr) !important;
+  }
+  .cdx-category-mega > [role='region'] > div:first-child {
+    padding-left: 0 !important;
+    padding-right: 16px !important;
+    margin-left: -16px;
+  }
+}
