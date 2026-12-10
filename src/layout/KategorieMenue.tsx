@@ -163,7 +163,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
             {footer}
           </nav>
           <div
-            className="!my-space-16 !ml-space-0 !mr-space-16 min-h-0 min-w-0 overflow-y-auto rounded-24 border border-solid border-neutral-200 bg-neutral-50 [&_.cdx-category-content]:!border-0 [&_.cdx-category-content]:!bg-transparent"
+            className="!m-space-0 min-h-0 min-w-0 overflow-y-auto border-0 border-l border-solid border-divider-default bg-neutral-50 [&_.cdx-category-content]:!border-0 [&_.cdx-category-content]:!bg-transparent"
             aria-live="polite"
           >
             {current ? <CategoryNavigationContent item={current} onSelect={onSelectCategory} roomy /> : null}
