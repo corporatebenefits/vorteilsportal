@@ -611,3 +611,16 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 .cdx-category-nav > nav > .cdx-button:first-child {
   margin-left: -23px;
 }
+
+/* Kopfzeile unter 1000: Die Kategorie-Zeile entfällt, also auch ihre graue Fläche hinter der Rundung der Suchzeile –
+   sonst liegt beim Scrollen eine harte graue Kante über dem Inhalt. Die runde weiße Fläche wirft einen leichten
+   Schatten wie die Kopfzeile in den größeren Viewports. */
+@media (max-width: 999.98px) {
+  .cdx-group-nav > div:has(> .cdx-category-nav) {
+    background-color: transparent !important;
+    pointer-events: none;
+  }
+  .cdx-group-nav > div.rounded-b-\[40px\] {
+    box-shadow: var(--cdx-group-nav-shadow, 0 10px 24px -14px rgba(41, 40, 45, 0.18));
+  }
+}
