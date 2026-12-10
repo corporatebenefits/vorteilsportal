@@ -8,13 +8,10 @@ import { Icon, IconButton } from '@cb/ui';
 export function Sprungmarken({
   items,
   label = 'Abschnitte',
-  tall = false,
   className = '',
 }: {
   items: { id: string; label: string }[];
   label?: string;
-  /** Höhere Leiste (Punkte mit 16 statt 12 px Innenabstand oben/unten). */
-  tall?: boolean;
   className?: string;
 }) {
   const [active, setActive] = useState(items[0]?.id);
@@ -149,7 +146,7 @@ export function Sprungmarken({
                 if (compact && target > window.scrollY) target = sectionTop - docked(true);
                 window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
               }}
-              className={`block border-0 border-b-[3px] border-solid ${tall ? 'py-space-16' : 'py-space-12'} cdx-type-label-button-m no-underline ${
+              className={`block border-0 border-b-[3px] border-solid py-space-16 cdx-type-label-button-m no-underline ${
                 active === item.id
                   ? 'border-text-primary !font-extrabold text-text-primary'
                   : 'border-transparent text-text-secondary hover:text-text-primary'

@@ -193,31 +193,6 @@ export function Angebotsdetail() {
       >
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
-          {/* Über der Titelzeile: Brotkrumen (Startseite › Kategorie › Marke). */}
-          <nav aria-label="Brotkrumen">
-            <ol className="m-0 flex list-none flex-wrap items-center gap-x-space-8 gap-y-space-4 p-space-0 cdx-type-body-small text-text-secondary">
-              <li>
-                <a href={hashHref(paths.home)} className="text-text-secondary underline-offset-2 hover:text-text-primary hover:underline">
-                  Startseite
-                </a>
-              </li>
-              {category ? (
-                <li className="flex items-center gap-space-8">
-                  <Icon name="chevron-right" size="sm" className="shrink-0" />
-                  <a
-                    href={hashHref(paths.category(category.id))}
-                    className="text-text-secondary underline-offset-2 hover:text-text-primary hover:underline"
-                  >
-                    {category.label}
-                  </a>
-                </li>
-              ) : null}
-              <li className="flex items-center gap-space-8 text-text-primary" aria-current="page">
-                <Icon name="chevron-right" size="sm" className="shrink-0 text-text-secondary" />
-                {offer.title}
-              </li>
-            </ol>
-          </nav>
           {/* Titelzeile: Markenlogo, Markenname und Headline des Angebots – so ist im ersten Viewport sofort klar, um
               welche Marke und welches Angebot es geht. Das Logo ist Schmuck (der Name steht daneben). */}
           <div className="flex items-center gap-space-16">
