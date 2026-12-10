@@ -8,6 +8,7 @@ import { katNavTeasers, offers } from '../data/offers';
 import { modeSections } from '../data/mode';
 import { ExperienceCityPicker } from "./ExperienceCityPicker";
 import { UserMenu } from "./UserMenu";
+import { KategorieMenue } from "./KategorieMenue";
 import { productWorlds, searchPlaceholder, unternehmen } from "../data/portal";
 import { hashHref, paths } from "../lib/paths";
 import { suggestOffers } from "../lib/suggestOffers";
@@ -178,8 +179,8 @@ export function PortalNavigation() {
   useEffect(() => () => setHidden(false), []);
 
   // Tablet und kleiner (unter 1000): Die Kategorie-Zeile entfällt (per Stylesheet ausgeblendet); dafür steht links neben
-  // der Suche der Knopf „Alle Kategorien" (Secondary, Burger-Icon). Er öffnet das Kategorie-Menü der Bibliothek über
-  // deren – dann unsichtbaren – Knopf in der Kategorie-Zeile. Der Knopf hängt in der Suchzeile der Kopfzeile.
+  // der Suche der Knopf „Alle Kategorien" (Secondary, Burger-Icon). Er öffnet das Kategorie-Menü des Portals (`KategorieMenue`).
+  // Der Knopf hängt in der Suchzeile der Kopfzeile.
   const [searchRow, setSearchRow] = useState<HTMLElement | null>(null);
   useEffect(() => {
     if (stagePage) {
@@ -199,8 +200,8 @@ export function PortalNavigation() {
     searchRow.classList.add('cb-search-row');
     return () => searchRow.classList.remove('cb-search-row');
   }, [searchRow]);
-  const openCategories = () =>
-    headerRef.current?.querySelector<HTMLButtonElement>('.cdx-category-nav nav > button[aria-expanded]')?.click();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [location.pathname, location.search, location.key]);
 
   const experienceProducts = stagePage
     ? PRODUCTS.filter((product) => product.id !== "experience").map(({ id, path }) => ({ id, path }))
@@ -287,16 +288,40 @@ export function PortalNavigation() {
               size="md"
               className="cb-all-categories shrink-0"
               aria-haspopup="dialog"
-              aria-expanded={categoryMenuOpen}
+              aria-expanded={menuOpen}
               aria-label="Alle Kategorien"
               iconLeft={<Icon name="menu" size="md" />}
-              onClick={openCategories}
+              onClick={() => setMenuOpen(true)}
             >
               <span className="max-sm:hidden">Alle Kategorien</span>
             </Button>,
             searchRow,
           )
         : null}
+      {stagePage ? null : (
+        <KategorieMenue
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          items={categoryItems.map((item) => ({
+            id: item.id,
+            label: item.label,
+            count: scopeOffers.filter((offer) => offer.category === item.id).length,
+            subcategories: item.subcategories,
+            brands: item.brands,
+          }))}
+          activeId={activeItemId}
+          onSelectCategory={select}
+          allLabel={world ? `Alle Angebote in ${world.label}` : "Alle Angebote"}
+          allCount={scopeOffers.length}
+          onSelectAll={() => navigate(world ? paths.world(world.id) : paths.offers)}
+          products={PRODUCTS.filter((product) => product.id !== (world?.id ?? "vorteilsportal")).map((product) => ({
+            id: product.id,
+            label: product.label ?? product.id,
+            color: product.color,
+            onSelect: () => navigate(product.path),
+          }))}
+        />
+      )}
       {/* Die Stadt-Anzeige steht nur, solange die Seite ganz oben ist; beim Scrollen (angedockte Kopfzeile) entfällt sie. */}
       {experienceCity && cityTarget && !scrolled
         ? createPortal(
