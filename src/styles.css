@@ -481,14 +481,28 @@ div:has(> .cdx-category-content) {
   background-color: var(--cdx-color-brand-light-sky-200) !important;
 }
 
-/* Angebotsdetail: Sidebar 420 statt 340 breit, solange sie rechts neben dem Inhalt steht (ab 1100). */
-@media (min-width: 1100px) {
-  .cb-wide-aside > .grid {
-    grid-template-columns: minmax(0, 1fr) 420px !important;
+/* Seitenspalte (Startseite, Kategorie, Angebotsdetail, Experiences): eine Breite für alle Seiten. Ab 1280 ist sie
+   400 breit, zwischen 1100 und 1279 bleibt es bei 340, damit dem Inhalt genug Platz bleibt; darunter steht sie unter dem
+   Inhalt. `PageLayout` und `Sidenav` aus @cb/ui kennen nur 340 – deshalb hier überschrieben. */
+:root {
+  --cb-sidebar: 340px;
+}
+@media (min-width: 1280px) {
+  :root {
+    --cb-sidebar: 400px;
   }
-  /* Die Sidenav-Karte bringt aus @cb/ui eine feste Breite von 340 mit. */
-  .cb-wide-aside > .grid > aside [class*='w-[340px]'] {
-    width: 420px !important;
+}
+@media (min-width: 1100px) {
+  .cb-aside > .grid {
+    grid-template-columns: minmax(0, 1fr) var(--cb-sidebar) !important;
+  }
+  .cb-aside > .grid > aside [class*='w-[340px]'] {
+    width: var(--cb-sidebar) !important;
     max-width: none !important;
+  }
+}
+@media (min-width: 1440px) {
+  .cb-aside-sky > .grid {
+    grid-template-columns: minmax(0, 1fr) var(--cb-sidebar) 250px !important;
   }
 }

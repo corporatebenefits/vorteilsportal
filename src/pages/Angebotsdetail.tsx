@@ -283,7 +283,7 @@ export function Angebotsdetail() {
 
   return (
     <>
-    <PageContainer wideAside aside={isDesktop ? <DetailSidebar offer={offer} /> : undefined}>
+    <PageContainer aside={isDesktop ? <DetailSidebar offer={offer} /> : undefined}>
       {/* Mit Offer-Special-Reiter über der Seitenleiste beginnt der Inhalt auf Höhe der Karte (26 px tiefer), nicht des Reiters. */}
       <article
         aria-labelledby="angebot-titel"
