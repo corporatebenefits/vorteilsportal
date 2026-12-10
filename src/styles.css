@@ -582,14 +582,6 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   padding-right: 12px !important;
 }
 
-/* Kategorie-Zeile mit „Alle Kategorien" (1000–1439): ohne Trennstrich nach dem Knopf; das Burger-Icon steht bündig
-   unter der linken Kante des cb-Logos (die Fläche des Knopfs ragt dafür nach links über das Raster). */
-.cdx-category-nav > nav > span.w-px {
-  display: none;
-}
-.cdx-category-nav > nav > .cdx-button:first-child {
-  margin-left: -23px;
-}
 
 /* Kopfzeile unter 1000: Die Kategorie-Zeile entfällt, also auch ihre graue Fläche hinter der Rundung der Suchzeile –
    sonst liegt beim Scrollen eine harte graue Kante über dem Inhalt. Die runde weiße Fläche wirft einen leichten
@@ -743,4 +735,38 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 }
 .cdx-category-nav [data-product-chip] .cdx-product-mark:has([style*='cb-produkt-mystay']) {
   background-image: url('./assets/brand/cb-mystay-short.svg');
+}
+
+/* „Alle Kategorien" (zweistufig, ab 1000): komplett zweigeteilt – die Produkt-Zeile unter dem Menü entfällt; die
+   Produkte stehen in der linken Spalte unter den Hauptkategorien. */
+@media (min-width: 1000px) {
+  .cdx-category-mega > [role='region']:has(> .cdx-category-content) > .col-span-2 {
+    display: none !important;
+  }
+  .cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child {
+    padding-bottom: 24px !important;
+  }
+}
+
+/* Kategorie-Zeile mit „Alle Kategorien" (1000–1439): Der Knopf zeigt nur das Icon, im Tertiary-Design (ohne Fläche,
+   Fläche erst bei Hover); der Name bleibt als zugänglicher Text erhalten. Danach folgt der Trennstrich der Bibliothek
+   vor der ersten Kategorie. Das Icon steht bündig unter der linken Kante des cb-Logos (die Hover-Fläche ragt dafür
+   nach links über das Raster). */
+.cdx-category-nav > nav > .cdx-button:first-child {
+  width: 40px;
+  height: 40px;
+  padding: 0 !important;
+  gap: 0 !important;
+  margin-left: -10px;
+  font-size: 0 !important;
+  background-color: transparent !important;
+  color: var(--cdx-color-text-primary) !important;
+  box-shadow: none !important;
+}
+.cdx-category-nav > nav > .cdx-button:first-child:hover {
+  background-color: var(--cdx-color-bg-hover) !important;
+}
+.cdx-category-nav > nav > .cdx-button:first-child > svg {
+  width: 20px;
+  height: 20px;
 }

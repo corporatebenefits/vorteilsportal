@@ -8,7 +8,7 @@ import { katNavTeasers, offers } from '../data/offers';
 import { modeSections } from '../data/mode';
 import { ExperienceCityPicker } from "./ExperienceCityPicker";
 import { UserMenu } from "./UserMenu";
-import { KategorieMenue } from "./KategorieMenue";
+import { KategorieMenue, PRODUCT_LOGOS } from "./KategorieMenue";
 import { productWorlds, searchPlaceholder, unternehmen } from "../data/portal";
 import { hashHref, paths } from "../lib/paths";
 import { suggestOffers } from "../lib/suggestOffers";
@@ -246,6 +246,19 @@ export function PortalNavigation() {
     header.addEventListener('click', onClick, true);
     return () => header.removeEventListener('click', onClick, true);
   }, []);
+  // „Alle Kategorien" am Desktop (zweistufiges Menü der Bibliothek): Die Produkte stehen nicht als eigene Zeile unter
+  // dem Menü, sondern in der linken Spalte unter den Hauptkategorien (Kurzlogos) und scrollen mit der Liste.
+  const [megaList, setMegaList] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const find = () =>
+      setMegaList(header.querySelector<HTMLElement>(".cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child"));
+    find();
+    const observer = new MutationObserver(find);
+    observer.observe(header, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [stagePage]);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [location.pathname, location.search, location.key]);
 
@@ -342,6 +355,29 @@ export function PortalNavigation() {
               <span className="max-sm:hidden">Alle Kategorien</span>
             </Button>,
             searchRow,
+          )
+        : null}
+      {megaList
+        ? createPortal(
+            <div className="mt-space-8 flex flex-col gap-space-4 border-0 border-t border-solid border-divider-default pt-space-16">
+              <p className="m-0 px-space-12 cdx-type-body-small text-text-secondary">Weitere Produkte</p>
+              {PRODUCTS.filter((product) => product.id !== (world?.id ?? "vorteilsportal") && PRODUCT_LOGOS[product.company ?? ""]).map((product) => (
+                <a
+                  key={product.id}
+                  href={hashHref(product.path)}
+                  className="flex min-h-[44px] items-center justify-between gap-space-12 rounded-12 px-space-12 text-text-primary no-underline hover:bg-neutral-50"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    headerRef.current?.querySelector<HTMLElement>(".cdx-category-nav > nav > .cdx-button")?.click();
+                    navigate(product.path);
+                  }}
+                >
+                  <img src={PRODUCT_LOGOS[product.company ?? ""]!.src} alt={PRODUCT_LOGOS[product.company ?? ""]!.name} className="block h-[28px] w-auto" />
+                  <Icon name="arrow-right" size="sm" className="shrink-0 text-text-secondary" />
+                </a>
+              ))}
+            </div>,
+            megaList,
           )
         : null}
       {stagePage ? null : (

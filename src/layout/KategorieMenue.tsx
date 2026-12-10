@@ -8,7 +8,7 @@ import mystayLogo from '../assets/brand/cb-mystay-short.svg';
  * Kurzlogos der Produkte als Artwork aus Figma (CDX-Token, Set `logo/cb` 410:1797, `short-logo=yes`, `Design=dark`):
  * cb-Signet mit der Wortmarke des Produkts. Die Vorgabe dort: „Artwork aus Figma, nie als Text nachgebaut".
  */
-const PRODUCT_LOGOS: Record<string, { src: string; name: string }> = {
+export const PRODUCT_LOGOS: Record<string, { src: string; name: string }> = {
   tickets: { src: ticketsLogo, name: 'corporate benefits tickets' },
   'mystay+': { src: mystayLogo, name: 'corporate benefits mystay+' },
 };
