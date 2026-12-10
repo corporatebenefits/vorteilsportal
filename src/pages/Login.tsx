@@ -261,7 +261,8 @@ export function Login() {
   const helpButton = (theme: 'light' | 'dark') => (
     <Button
       variant="secondary"
-      size="sm"
+      // Größe M (40 hoch) – so hoch wie der Sprachwechsel daneben.
+      size="md"
       theme={theme}
       iconLeft={<Icon name="questionmark" size="sm" />}
       onClick={() => openDialog('faq')}
