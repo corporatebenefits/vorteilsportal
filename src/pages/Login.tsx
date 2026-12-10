@@ -415,8 +415,8 @@ export function Login() {
           style={headlineTop === null ? undefined : { ['--cb-headline-top' as string]: `${headlineTop}px` }}
         >
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
-            {/* Zurückhaltende Überschrift (heading/h4), ohne Einleitungstext: höchstens drei Punkte darunter. */}
-            <h2 id="vorteile-titel" className="m-0 mb-space-12 cdx-type-heading-h4 text-text-secondary">
+            {/* Überschrift in heading/h3, ohne Einleitungstext: höchstens drei Punkte darunter. */}
+            <h2 id="vorteile-titel" className="m-0 mb-space-16 cdx-type-heading-h3 text-text-primary">
               {t.benefitsTitle}
             </h2>
             <TrustBar
@@ -431,7 +431,7 @@ export function Login() {
           </section>
 
           <section aria-labelledby="marken-titel" className="flex flex-col">
-            <h2 id="marken-titel" className="m-0 mb-space-12 cdx-type-heading-h4 text-text-secondary">
+            <h2 id="marken-titel" className="m-0 mb-space-16 cdx-type-heading-h3 text-text-primary">
               {t.brandsTitle}
             </h2>
             {/* Marken in höchstens zwei Reihen (fünf je Zeile). */}
