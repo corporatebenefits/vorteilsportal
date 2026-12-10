@@ -506,3 +506,12 @@ div:has(> .cdx-category-content) {
     grid-template-columns: minmax(0, 1fr) var(--cb-sidebar) 250px !important;
   }
 }
+
+/* Angebotsbanner (Fullsize/Bigsize aus @cb/ui): Headline, Text und Buttons stehen dort im gleichen Abstand (8).
+   Die Headline gehört zum Text – 4 darunter –, die Buttons setzen sich mit 16 ab. */
+div:is(.pt-space-20, .pt-space-16).gap-space-8 > :is(h2, h3, h4) + :not(:last-child) {
+  margin-top: -4px;
+}
+div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-button) {
+  padding-top: 8px;
+}
