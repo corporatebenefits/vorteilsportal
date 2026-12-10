@@ -75,7 +75,7 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
         // Reiter-Zeile nur so breit wie der Reiter: Sonst zeigt sich der Schatten, den die Karte auf den Reiter wirft
         // (Bibliothek 0.7.1), als grauer Streifen über die ganze Kartenbreite bis oben rechts.
         className="[&>div.overflow-hidden]:w-fit w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&_hr]:hidden [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] max-sm:[&>div:nth-last-of-type(2)]:shadow-[0_0_20px_-2px_rgba(0,0,0,0.22)] max-sm:-mx-space-16 max-sm:!w-[calc(100%+32px)] max-sm:!max-w-none max-sm:[&>div:nth-last-of-type(2)]:!rounded-24 max-sm:[&>div:nth-last-of-type(2)]:!rounded-tr-none max-sm:[&>div:last-of-type]:!rounded-b-24 [&>div:last-of-type]:!bg-bg-surface"
-        {...(offer.special ? { offerSpecial: <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>{offer.special.label}</OfferSpecial> } : {})}
+        {...(offer.special ? { offerSpecial: <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.special.label}</OfferSpecial> } : {})}
         footer={<OfferBewertung offer={offer} />}
       >
         <OfferCodes offer={offer} />

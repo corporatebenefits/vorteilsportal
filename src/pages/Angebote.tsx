@@ -107,6 +107,34 @@ export function Angebote({ scope = 'kategorie' }: { scope?: 'kategorie' | 'welt'
           </div>
         )}
 
+        {/* Sprungmarken-Navigation: alle Abschnitte (Unterkategorien) der gegliederten Liste über die Inhaltsbreite. */}
+        {grouped && results.length > 0 ? (
+          <nav aria-label="Unterkategorien" className="cb-anchor-nav">
+            <ul className="-mx-space-4 flex gap-space-8 overflow-x-auto px-space-4 py-space-4 sm:flex-wrap sm:overflow-visible">
+              {sections.map((section, index) =>
+                section.title ? (
+                  <li key={section.title} className="shrink-0">
+                    <a
+                      href={`#abschnitt-${index}`}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        const heading = document.getElementById(`abschnitt-${index}`);
+                        if (!heading) return;
+                        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                        heading.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+                        heading.focus({ preventScroll: true });
+                      }}
+                      className="inline-flex h-space-36 items-center whitespace-nowrap rounded-full border border-neutral-300 bg-bg-surface px-space-12 text-text-primary no-underline cdx-type-body-medium hover:bg-bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+                    >
+                      {section.title}
+                    </a>
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          </nav>
+        ) : null}
+
         {special ? (
           <img src={special.heroImage} alt={special.imageAlt} className="block aspect-[318/151] w-full max-w-[480px] rounded-16 object-cover" />
         ) : null}

@@ -47,7 +47,7 @@ function RiderDuration({ days }: { days: number }) {
 const rider = (offer: Offer) =>
   offer.special ? (
     <>
-      <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>
+      <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>
         {offer.special.label}
       </OfferSpecial>
       {offer.daysLeft !== undefined ? <RiderDuration days={offer.daysLeft} /> : null}

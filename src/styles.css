@@ -659,3 +659,20 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     padding-top: 72px !important;
   }
 }
+
+/* Kategorie-Chips: Der Fokusrahmen liegt außen um die ganze Pille (weißer Halo 2 px + Ring 2 px) statt um den
+   kleineren Knopf darin, wo er wie zwei Klammern in der Pille aussah. */
+.cdx-category-nav > nav > ul .cdx-chip > button:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.cdx-category-nav > nav > ul .cdx-chip:has(> button:focus-visible) {
+  box-shadow:
+    0 0 0 2px var(--cdx-color-bg-surface),
+    0 0 0 4px var(--cdx-color-text-primary) !important;
+}
+/* Die Chip-Zeile scrollt horizontal und schneidet deshalb oben/unten ab – Platz für den Fokusrahmen schaffen. */
+.cdx-category-nav > nav > ul {
+  padding-block: 6px !important;
+  margin-block: -6px !important;
+}

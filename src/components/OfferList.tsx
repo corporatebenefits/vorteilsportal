@@ -37,7 +37,7 @@ export function OfferThumb({
     >
       {rider && offer.special ? (
         <div className="-mb-[27px] [&>*]:w-full [&>*]:max-w-none">
-          <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>{offer.special.label}</OfferSpecial>
+          <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
       <div className={`relative ${fill ? 'aspect-square' : ''}`}>
@@ -92,7 +92,7 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
     <article className="cb-list-card relative flex flex-col">
       {offer.special ? (
         <div className="relative z-0 -mb-[27px] w-[116px] self-start sm:w-[140px]">
-          <OfferSpecial fullWidth type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>{offer.special.label}</OfferSpecial>
+          <OfferSpecial fullWidth type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
       <div
@@ -174,7 +174,7 @@ export function OfferList({ sections }: { sections: OfferSection[] }) {
         return (
           <section key={section.title ?? index} aria-labelledby={section.title ? headingId : undefined} aria-label={section.title ? undefined : 'Angebote'}>
             {section.title ? (
-              <h2 id={headingId} className="cdx-type-heading-h2 w-fit border-0 border-b-[5px] border-solid border-text-primary pb-space-4 text-text-primary">
+              <h2 id={headingId} tabIndex={-1} className="outline-none cdx-type-heading-h2 w-fit border-0 border-b-[5px] border-solid border-text-primary pb-space-4 text-text-primary">
                 {section.title}
               </h2>
             ) : null}

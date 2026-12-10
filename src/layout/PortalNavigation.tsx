@@ -232,6 +232,26 @@ export function PortalNavigation() {
       searchRow.style.removeProperty('--cb-search-pt');
     };
   }, [searchRow]);
+  // Desktop (Kategorie-Zeile mit Chips): Ein Klick auf eine Hauptkategorie führt immer zu ihrer Listenansicht. Die
+  // Bibliothek öffnet unter 1440 beim ersten Klick stattdessen nur das Menü; der Klick wird deshalb vorher abgefangen.
+  const chipTargets = useRef<{ label: string; go: () => void }[]>([]);
+  chipTargets.current = categoryItems.map((item) => ({ label: item.label, go: () => select(item.id) }));
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const onClick = (event: MouseEvent) => {
+      const button = (event.target as HTMLElement | null)?.closest<HTMLElement>('.cdx-category-nav > nav > ul button');
+      if (!button) return;
+      const target = chipTargets.current.find((entry) => entry.label === button.textContent?.trim());
+      if (!target) return;
+      event.preventDefault();
+      event.stopPropagation();
+      button.blur();
+      target.go();
+    };
+    header.addEventListener('click', onClick, true);
+    return () => header.removeEventListener('click', onClick, true);
+  }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [location.pathname, location.search, location.key]);
 
