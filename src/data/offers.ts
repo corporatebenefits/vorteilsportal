@@ -308,7 +308,8 @@ function fromStart(row: StartRow, format: 'fullsize' | 'bigsize', index: number)
     image: banner(row.id),
     format,
     logo: logo(row.id),
-    special: row.isNew ? { type: 'neu' } : undefined,
+    // Steht neben dem Reiter eine Laufzeit, heißt er „Extra Vorteil" statt „Neu" (befristeter Vorteil).
+    special: row.isNew ? { type: row.daysLeft !== undefined ? 'extra-vorteil' : 'neu' } : undefined,
     daysLeft: row.daysLeft,
     distanceKm: row.distanceKm,
     store: storeFor(row.id, row.distanceKm),
@@ -339,7 +340,7 @@ function fromMode(row: ModeRow, index: number): Offer {
     options: defaultOptions(row.id, brand, parsed.discountText, isLocal(row.distanceKm)),
     faqs: defaultFaqs(parsed.discountText, isLocal(row.distanceKm)),
     logo: logo(row.id === 'luamaya-adventskalender' ? 'luamaya' : row.id),
-    special: row.special ? { type: row.special } : undefined,
+    special: row.special ? { type: row.special === 'neu' && row.daysLeft !== undefined ? 'extra-vorteil' : row.special } : undefined,
     daysLeft: row.daysLeft,
     distanceKm: row.distanceKm,
     store: storeFor(row.id, row.distanceKm),

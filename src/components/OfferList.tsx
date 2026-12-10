@@ -5,6 +5,7 @@ import type { Offer, OfferSection } from '../data/offers';
 import { adSlots } from '../data/portal';
 import { formatDaysLeft, formatDistance } from '../lib/format';
 import { hashHref, paths } from '../lib/paths';
+import { useIsTablet } from '../lib/useMediaQuery';
 import { usePortalState } from '../state/portal';
 
 /**
@@ -69,39 +70,45 @@ export function OfferThumb({
 }
 
 /**
- * Listenzeile eines Angebots (Kategorie- und Suchseiten, Merkliste): Bild mit Discount-Badge · Titel
- * `heading/h3` in 18/22 (Abweichung: zwischen h3 = 16 und h2 = 24 gibt es keine Stufe), Meta `label/strong`
- * mit Icon 20, Text `body/medium` · Merken (Secondary-Icon-Button) links neben
- * dem Primary-CTA. Die Oberkante des Bilds liegt auf Höhe der Überschrift; ein Reiter sitzt auf der Karte. Merken
- * und CTA stehen rechts unter dem Text, der so die ganze Zeilenbreite nutzt. Für die Zeile gibt es in @cb/ui noch keine Komponente — sie ist aus
- * Tokens und Bibliotheks-Bausteinen gebaut.
+ * Listenzeile eines Angebots (Kategorie- und Suchseiten, Merkliste) nach der Figma-Vorgabe „List-Banner"
+ * (CDX-Token 2564:18607): weiße Karte, Innenabstand 12, `radius/24` (oben rechts eckig, dort sitzt das
+ * Discount-Badge) · Bildkachel 140×108 mit Rahmen `neutral/100` und `radius/16`, Logo eingepasst · Markenname
+ * `heading/h4`, darunter (Abstand 8) optional die Meta-Zeile und der Text in `body/small`, zwei Zeilen · unten rechts
+ * Merken (Secondary-Icon-Button 40) und „Zum Angebot" (Primary 40), Abstand 8 · Discount-Badge S mit Ring in der
+ * Seitenfarbe, 4 px über die obere rechte Ecke hinaus · Reiter (Offer-Special) so breit wie die Bildkachel, hinter
+ * der Karte. Unter 760 px ist die Bildkachel schmaler und die Buttons sind 32 hoch (dafür gibt es keine Vorgabe).
+ * Für die Zeile gibt es in @cb/ui noch keine Komponente – sie ist aus Tokens und Bibliotheks-Bausteinen gebaut.
  */
 export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headingLevel?: 2 | 3 }) {
   const { isBookmarked, toggleBookmark } = usePortalState();
+  const isTablet = useIsTablet();
   const bookmarked = isBookmarked(offer.id);
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const hasMeta = offer.daysLeft !== undefined || offer.distanceKm !== undefined;
+  const src = offer.logo ?? offer.image;
+  const size = isTablet ? 'md' : 'sm';
 
-  // Karte: weiße Fläche mit Radius, ohne Rahmen – nur um Bild, Text, Meta, Discount und Buttons. Ein Offer-Special
-  // sitzt als Reiter auf der Karte: Er ragt 29 px über ihre Oberkante und liegt dahinter (Überlappung 27), wie bei
-  // den Bannern.
   return (
     <article className="cb-list-card relative flex flex-col">
       {offer.special ? (
-        <div className="relative z-0 -mb-[27px] self-start">
-          <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>{offer.special.label}</OfferSpecial>
+        <div className="relative z-0 -mb-[27px] w-[116px] self-start sm:w-[140px]">
+          <OfferSpecial fullWidth type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
-      <div className="cb-list-card__surface relative z-[1] flex items-stretch gap-space-12 h-[164px] rounded-24 bg-bg-surface p-space-16 sm:h-[172px] sm:gap-space-16">
-      <OfferThumb offer={offer} rider={false} badgeBorder="white" fill />
-      {/* Die Zeile endet unten immer bündig: Das Bild samt überstehendem Badge (16 px) und die Buttons schließen auf
-          einer Linie ab (Buttons am Fuß der Textspalte), so ist der Abstand zur Trennlinie in jeder Zeile gleich. */}
-      <div className="flex min-w-0 flex-1 flex-col gap-space-8">
-        <div className="flex min-w-0 flex-col gap-space-4">
-          {/* Discount oben rechts in der Ecke der Karte: Abstand oben und rechts = Innenabstand der Karte (16), wie
-              „Zum Angebot" nach rechts und unten. */}
-          <div className="flex items-start gap-space-8">
-            <Heading className="line-clamp-2 min-w-0 flex-1 cdx-type-heading-h3 !text-[18px] !leading-[22px] text-text-primary sm:line-clamp-1">
+      <div
+        className={`cb-list-card__surface relative z-[1] flex items-stretch gap-space-12 rounded-24 bg-bg-surface p-space-12 ${offer.discount ? 'rounded-tr-none' : ''}`}
+      >
+        <div className="relative h-[108px] w-[92px] shrink-0 overflow-hidden rounded-16 border border-solid border-neutral-100 sm:w-[140px]">
+          {src ? (
+            <img src={src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain" />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center p-space-8 text-center cdx-type-heading-h4 text-text-primary">{offer.brand}</span>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-space-12">
+          <div className="flex min-w-0 flex-col gap-space-8">
+            {/* Rechts bleibt Platz für das Discount-Badge, das über der Ecke der Karte liegt. */}
+            <Heading className={`line-clamp-1 cdx-type-heading-h4 text-text-primary ${offer.discount ? 'pr-[52px]' : ''}`}>
               <Link
                 to={paths.offer(offer.id)}
                 className="text-inherit no-underline before:absolute before:inset-0 before:content-[''] hover:underline"
@@ -109,48 +116,46 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
                 {offer.title}
               </Link>
             </Heading>
-            {offer.discount ? (
-              <span className="shrink-0">
-                <DiscountBadge discount={offer.discount} size="sm" border="white" />
-              </span>
+            {hasMeta ? (
+              <p className="flex flex-wrap items-center gap-x-space-12 gap-y-space-4 cdx-type-meta-strong text-text-primary">
+                {offer.distanceKm !== undefined ? (
+                  <span className="flex items-center gap-space-4">
+                    <Icon name="location-pin/outline" size="sm" />
+                    {formatDistance(offer.distanceKm)}
+                  </span>
+                ) : null}
+                {offer.daysLeft !== undefined ? (
+                  <span className="flex items-center gap-space-4">
+                    <Icon name="alarm" size="sm" />
+                    {formatDaysLeft(offer.daysLeft)}
+                  </span>
+                ) : null}
+              </p>
             ) : null}
+            <p className={`cdx-type-body-small text-text-primary ${hasMeta ? 'line-clamp-1' : 'line-clamp-2'}`}>{offer.teaser}</p>
           </div>
-          {hasMeta ? (
-            <p className="flex flex-wrap items-center gap-x-space-12 gap-y-space-4 cdx-type-label-strong text-text-primary">
-              {offer.daysLeft !== undefined ? (
-                <span className="flex items-center gap-space-4">
-                  <Icon name="alarm" size="md" />
-                  {formatDaysLeft(offer.daysLeft)}
-                </span>
-              ) : null}
-              {offer.distanceKm !== undefined ? (
-                <span className="flex items-center gap-space-4">
-                  <Icon name="location-pin/outline" size="md" />
-                  {formatDistance(offer.distanceKm)}
-                </span>
-              ) : null}
-            </p>
-          ) : null}
-          <p className="line-clamp-1 cdx-type-body-medium text-text-primary sm:line-clamp-2">{offer.teaser}</p>
-        </div>
 
-        {/* Merken als Secondary-Icon-Button (Outline) links neben dem CTA, gleiche Höhe – wie bei den Bannern. */}
-        <div className="relative z-10 mt-auto flex shrink-0 items-center gap-space-8 self-end">
-          <IconButton
-            variant="secondary"
-            size="sm"
-            label={bookmarked ? `${offer.brand} von der Merkliste entfernen` : `${offer.brand} merken`}
-            aria-pressed={bookmarked}
-            icon={<Icon name={bookmarked ? 'bookmark/filled' : 'bookmark/outline'} size="sm" />}
-            onClick={() => toggleBookmark(offer.id)}
-          />
-          <Button asChild size="sm" iconRight={<Icon name="arrow-right" size="sm" />}>
-            <a href={hashHref(paths.offer(offer.id))} aria-label={`Zum Angebot von ${offer.brand}`}>
-              Zum Angebot
-            </a>
-          </Button>
+          <div className="relative z-10 flex shrink-0 items-center justify-end gap-space-8">
+            <IconButton
+              variant="secondary"
+              size={size}
+              label={bookmarked ? `${offer.brand} von der Merkliste entfernen` : `${offer.brand} merken`}
+              aria-pressed={bookmarked}
+              icon={<Icon name={bookmarked ? 'bookmark/filled' : 'bookmark/outline'} size={size} />}
+              onClick={() => toggleBookmark(offer.id)}
+            />
+            <Button asChild size={size} iconRight={<Icon name="arrow-right" size={size} />}>
+              <a href={hashHref(paths.offer(offer.id))} aria-label={`Zum Angebot von ${offer.brand}`}>
+                Zum Angebot
+              </a>
+            </Button>
+          </div>
         </div>
-      </div>
+        {offer.discount ? (
+          <span className="absolute -right-[4px] -top-[4px] z-[2]">
+            <DiscountBadge discount={offer.discount} size="sm" border="canvas" />
+          </span>
+        ) : null}
       </div>
     </article>
   );
