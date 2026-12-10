@@ -515,3 +515,31 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > :is(h2, h3, h4) + :not(:last-ch
 div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-button) {
   padding-top: 8px;
 }
+
+/* Tablet und kleiner (unter 1000): keine Kategorie-Zeile; „Alle Kategorien" steht als Secondary-Button links neben der
+   Suche (Portal in die Suchzeile der Kopfzeile, siehe PortalNavigation). Unter 760 nur das Burger-Icon. */
+@media (max-width: 999.98px) {
+  .cdx-group-nav .cdx-category-nav {
+    display: none;
+  }
+  .cb-search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cb-search-row > .cb-all-categories {
+    order: -1;
+    height: 48px;
+  }
+  .cb-search-row > :not(.cb-all-categories) {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+}
+@media (max-width: 759.98px) {
+  .cb-search-row > .cb-all-categories {
+    width: 48px;
+    padding-inline: 0;
+    gap: 0;
+  }
+}

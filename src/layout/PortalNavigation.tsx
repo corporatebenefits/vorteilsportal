@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useMatch, useNavigate, useSearchParams } from "react-router-dom";
 import { usePortalState } from '../state/portal';
-import { CompanyLogo, GroupNavigation, Icon, type GroupProduct } from '@cb/ui';
+import { Button, CompanyLogo, GroupNavigation, Icon, type GroupProduct } from '@cb/ui';
 import { categories, findCategory, subcategoryProposals, type CategoryId } from '../data/categories';
 import { katNavTeasers, offers } from '../data/offers';
 import { modeSections } from '../data/mode';
@@ -177,6 +177,31 @@ export function PortalNavigation() {
   };
   useEffect(() => () => setHidden(false), []);
 
+  // Tablet und kleiner (unter 1000): Die Kategorie-Zeile entfällt (per Stylesheet ausgeblendet); dafür steht links neben
+  // der Suche der Knopf „Alle Kategorien" (Secondary, Burger-Icon). Er öffnet das Kategorie-Menü der Bibliothek über
+  // deren – dann unsichtbaren – Knopf in der Kategorie-Zeile. Der Knopf hängt in der Suchzeile der Kopfzeile.
+  const [searchRow, setSearchRow] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (stagePage) {
+      setSearchRow(null);
+      return;
+    }
+    const find = () =>
+      setSearchRow(headerRef.current?.querySelector<HTMLElement>(':scope > div.md\\:hidden.rounded-b-\\[40px\\] > div') ?? null);
+    find();
+    // Die Bibliothek baut die Kopfzeile beim Themenwechsel ggf. neu auf.
+    const observer = new MutationObserver(find);
+    if (headerRef.current) observer.observe(headerRef.current, { childList: true });
+    return () => observer.disconnect();
+  }, [stagePage]);
+  useEffect(() => {
+    if (!searchRow) return;
+    searchRow.classList.add('cb-search-row');
+    return () => searchRow.classList.remove('cb-search-row');
+  }, [searchRow]);
+  const openCategories = () =>
+    headerRef.current?.querySelector<HTMLButtonElement>('.cdx-category-nav nav > button[aria-expanded]')?.click();
+
   const experienceProducts = stagePage
     ? PRODUCTS.filter((product) => product.id !== "experience").map(({ id, path }) => ({ id, path }))
     : undefined;
@@ -255,6 +280,23 @@ export function PortalNavigation() {
           />
         )}
       />
+      {searchRow
+        ? createPortal(
+            <Button
+              variant="secondary"
+              size="md"
+              className="cb-all-categories shrink-0"
+              aria-haspopup="dialog"
+              aria-expanded={categoryMenuOpen}
+              aria-label="Alle Kategorien"
+              iconLeft={<Icon name="menu" size="md" />}
+              onClick={openCategories}
+            >
+              <span className="max-sm:hidden">Alle Kategorien</span>
+            </Button>,
+            searchRow,
+          )
+        : null}
       {/* Die Stadt-Anzeige steht nur, solange die Seite ganz oben ist; beim Scrollen (angedockte Kopfzeile) entfällt sie. */}
       {experienceCity && cityTarget && !scrolled
         ? createPortal(

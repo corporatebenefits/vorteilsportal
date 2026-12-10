@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Button, DragSheet, Icon, IconButton, SearchField } from '@cb/ui';
+import { DragSheet, Icon, IconButton, SearchField } from '@cb/ui';
 import { PageContainer } from '../layout/PageContainer';
 import { MapCanvas, type MapFocus, type MapView } from '../components/map/MapCanvas';
 import { ClusterPin, MapMarker, OfferPin, UserDot } from '../components/map/MapPins';
@@ -24,6 +24,15 @@ const ZOOM_STEPS = [1, 1.5, 2, 2.5];
  * unter der Navigation, links die Angebote, die im sichtbaren Kartenausschnitt liegen. Mobil als normale
  * Webseite: Karte im Seitenfluss, Filialliste darunter, Cluster-Liste im Drag-Sheet.
  */
+/** „Standort ermitteln" – Zielscheibe (Material Icons „my_location"); in @cb/ui gibt es dafür kein Icon. */
+function LocateIcon({ className }: { className?: string | undefined }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" />
+    </svg>
+  );
+}
+
 function StandortFeld({
   location,
   onChange,
@@ -31,13 +40,15 @@ function StandortFeld({
   location: MapLocation;
   onChange: (location: MapLocation) => void;
 }) {
-  const [query, setQuery] = useState('');
+  // Das Feld zeigt den aktuellen Standort; zum Ändern wird es überschrieben.
+  const [query, setQuery] = useState(location.label);
+  useEffect(() => setQuery(location.label), [location]);
   const [message, setMessage] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
 
   const search = (value: string) => {
     const term = value.trim();
-    if (!term) return;
+    if (!term || term === location.label) return;
     const place = findPlace(term);
     if (!place) {
       setMessage(
@@ -46,7 +57,6 @@ function StandortFeld({
       return;
     }
     setMessage(null);
-    setQuery('');
     onChange(place);
   };
 
@@ -81,29 +91,32 @@ function StandortFeld({
 
   return (
     <div className="flex flex-col gap-space-12">
-      <p className="m-0 flex items-center gap-space-4 cdx-type-body-medium text-text-secondary">
-        <Icon name="location-pin/filled" size="md" className="shrink-0 text-icon-primary" />
-        <span>
-          Ihr Standort: <strong className="font-semibold text-text-primary">{location.label}</strong>
-        </span>
-      </p>
-      <div className="flex flex-wrap items-center gap-space-8">
-        <div className="min-w-[220px] flex-1">
-          <SearchField
-            size="md"
-            placeholder="Stadt oder PLZ eingeben"
-            aria-label="Standort ändern: Stadt oder PLZ"
-            value={query}
-            onValueChange={(value) => {
-              setQuery(value);
-              setMessage(null);
-            }}
-            onSearch={search}
-          />
-        </div>
-        <Button variant="secondary" size="md" onClick={locate} disabled={locating}>
-          {locating ? 'Standort wird ermittelt …' : 'Standort ermitteln'}
-        </Button>
+      {/* „Standort ermitteln" sitzt als Icon rechts im Suchfeld – gespiegelt zur Lupe links (24er-Icon, 12 vom Rand,
+          8 zum Text). Das Feld hält rechts dafür Platz frei; das Löschen-X der Bibliothek steht links daneben. */}
+      <div className="relative">
+        <SearchField
+          size="md"
+          className="!pr-[44px]"
+          placeholder="Stadt oder PLZ eingeben"
+          aria-label="Ihr Standort: Stadt oder PLZ"
+          onFocus={(event) => event.currentTarget.select()}
+          value={query}
+          onValueChange={(value) => {
+            setQuery(value);
+            setMessage(null);
+          }}
+          onSearch={search}
+        />
+        <button
+          type="button"
+          onClick={locate}
+          disabled={locating}
+          aria-label={locating ? 'Standort wird ermittelt' : 'Standort ermitteln'}
+          title="Standort ermitteln"
+          className="absolute right-space-4 top-1/2 grid h-space-40 w-space-40 -translate-y-1/2 cursor-pointer place-items-center rounded-pill border-0 bg-transparent p-space-0 text-icon-primary hover:bg-bg-hover focus-visible:shadow-[var(--cdx-focus-ring)] focus-visible:outline-none disabled:cursor-default"
+        >
+          <LocateIcon className={locating ? 'animate-pulse' : undefined} />
+        </button>
       </div>
       <p role="status" className={cn('m-0 cdx-type-body-small text-text-secondary', !message && 'sr-only')}>
         {message}
@@ -186,8 +199,8 @@ export function Karte() {
   const controls = (
     <div
       className={cn(
-        'absolute right-space-16 z-20 flex flex-col gap-space-8',
-        'top-1/2 -translate-y-1/2'
+        // Unten rechts in der Ecke, mit dem Seitenabstand der Navigation (16, ab 1000: 32) nach rechts und unten.
+        'absolute bottom-space-16 right-space-16 z-20 flex flex-col gap-space-8 md:bottom-space-32 md:right-space-32'
       )}
       data-map-interactive
     >
@@ -195,7 +208,7 @@ export function Karte() {
         variant="tertiary"
         size="md"
         label="Auf meinen Standort zentrieren"
-        icon={<Icon name="location-pin/filled" size="lg" />}
+        icon={<LocateIcon />}
         onClick={() => setFocus({ x: userLocation.x, y: userLocation.y, key: Date.now() })}
         className="rounded-8 bg-bg-surface text-icon-primary shadow-elevation-control hover:bg-neutral-100"
       />
