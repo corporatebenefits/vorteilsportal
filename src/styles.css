@@ -823,10 +823,12 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   background: transparent;
   transition: background-color 160ms ease;
 }
-.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:hover {
+/* Hover – und ebenso, solange das Mega-Menü dieses Punkts offen ist (`aria-expanded`): Der Punkt bleibt markiert,
+   auch wenn der Zeiger ins Menü wechselt. */
+.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:is(:hover, :has(> button[aria-expanded='true'])) {
   color: var(--cdx-color-text-primary) !important;
 }
-.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:hover::after {
+.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:is(:hover, :has(> button[aria-expanded='true']))::after {
   background: var(--cdx-color-neutral-300);
 }
 .cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:has(> button[aria-current]) {
@@ -841,4 +843,31 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 /* Mit dem Menü-Knopf (unter 1440) ist die Zeile 4 px höher – der Unterstrich rückt entsprechend auf die Kante. */
 .cdx-category-nav > nav:has(> .cdx-button:first-child) > ul > li:not([data-product-chip]) > .cdx-chip::after {
   bottom: -15px;
+}
+
+/* Kategorie-Zeile ab 1000: Mindestens 14 Punkte (12 Hauptkategorien + 2 Produkte) stehen in einer Reihe – ohne
+   Menü-Knopf und ohne horizontales Scrollen. Schrift, Innenabstand und Produktlogos skalieren dafür fließend mit der
+   Fensterbreite (12–14 px Schrift, 4–10 px Innenabstand). Die Bibliothek misst die tatsächliche Breite der Punkte
+   und zeigt den Menü-Knopf nur, wenn sie nicht passen. */
+@media (min-width: 1000px) {
+  .cdx-category-nav > nav > ul {
+    --cb-chip-pad: clamp(4px, calc(1.2vw - 8px), 10px);
+  }
+  .cdx-category-nav > nav > ul .cdx-chip {
+    padding-inline: var(--cb-chip-pad) !important;
+    font-size: clamp(12px, 1.2vw, 14px) !important;
+  }
+  .cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip::after {
+    left: var(--cb-chip-pad);
+    right: var(--cb-chip-pad);
+  }
+  .cdx-category-nav [data-product-chip] .cdx-product-mark {
+    height: 1.43em;
+  }
+}
+
+/* Kopfzeile: Das Icon im Konto-Knopf ist so groß wie die Icons der Icon-Knöpfe daneben (24 px statt 20 px). */
+.cdx-group-nav [data-part='meta'] .cdx-button[data-profile-trigger] > svg {
+  width: 24px;
+  height: 24px;
 }
