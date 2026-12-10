@@ -526,6 +526,7 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     display: flex;
     align-items: center;
     gap: 8px;
+    padding-top: var(--cb-search-pt, 4px) !important;
   }
   .cb-search-row > .cb-all-categories {
     order: -1;
@@ -548,4 +549,29 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
    (`bg/hover`) statt in Grau (`neutral/200`). */
 :is(.cdx-category-nav, .cdx-category-content, .cdx-category-sheet) .hover\:bg-neutral-200:hover {
   background-color: var(--cdx-color-bg-hover) !important;
+}
+
+/* Mega-Menü: immer in Spalten – links Unterkategorien, daneben beliebte Marken, rechts die Angebote des Monats.
+   Die Bibliothek stapelt ab 9 Unterkategorien Unterkategorien (zweispaltig) und Marken übereinander; hier bleiben beide
+   je eine einspaltige Liste nebeneinander (höchstens 12 Unterkategorien, höchstens 8 Marken – siehe PortalNavigation). */
+@media (min-width: 760px) {
+  .cdx-category-content > .grid > div.flex-col.gap-space-24 {
+    display: contents;
+  }
+  .cdx-category-content > .grid > div.flex-col.gap-space-24 > div > ul {
+    grid-auto-flow: row !important;
+    grid-template-rows: none !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Kopfzeile: Merkliste, Hilfe & Kontakt und Konto im Tertiary-Design (ohne Rahmen) statt Secondary. */
+.cdx-group-nav [data-part='meta'] :is(.cdx-button, .cdx-icon-button) {
+  box-shadow: none !important;
+}
+.cdx-group-nav [data-part='meta'] :is(.cdx-button, .cdx-icon-button):not(.text-brand-light-sky-300):hover {
+  background-color: var(--cdx-color-action-tertiary-hover) !important;
+}
+.cdx-group-nav [data-part='meta'] :is(.cdx-button, .cdx-icon-button):not(.text-brand-light-sky-300):active {
+  background-color: var(--cdx-color-action-tertiary-pressed) !important;
 }

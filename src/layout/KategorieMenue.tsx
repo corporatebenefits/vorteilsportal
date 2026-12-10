@@ -7,9 +7,9 @@ import { cn } from '../lib/cn';
 export interface KategorieMenueItem {
   id: string;
   label: string;
-  count: number;
   subcategories: { label: string; onSelect: () => void }[];
   brands: { id: string; label: string; onSelect: () => void }[];
+  teasers: { id: string; imageSrc: string; imageAlt: string; onSelect: () => void }[];
 }
 
 interface KategorieMenueProps {
@@ -19,12 +19,11 @@ interface KategorieMenueProps {
   activeId?: string | undefined;
   onSelectCategory: (id: string) => void;
   allLabel: string;
-  allCount: number;
   onSelectAll: () => void;
   products: { id: string; label: string; color?: string | undefined; onSelect: () => void }[];
 }
 
-/** Inhalt einer Hauptkategorie: Einstieg in die ganze Kategorie, Unterkategorien, beliebte Marken. */
+/** Inhalt einer Hauptkategorie: Einstieg in die ganze Kategorie, Unterkategorien, beliebte Marken, Angebote des Monats. */
 function Panel({ item, onSelectCategory, headingId }: { item: KategorieMenueItem; onSelectCategory: (id: string) => void; headingId?: string }) {
   const listClass = 'm-0 grid list-none grid-cols-1 gap-x-space-24 p-space-0 sm:grid-cols-2';
   const entryClass =
@@ -38,7 +37,7 @@ function Panel({ item, onSelectCategory, headingId }: { item: KategorieMenueItem
           </h3>
         ) : null}
         <Button variant="primary" size="md" iconRight={<Icon name="arrow-right" size="md" />} onClick={() => onSelectCategory(item.id)}>
-          Alle {item.count} Angebote in {item.label}
+          Alle Angebote in {item.label}
         </Button>
       </div>
       {item.subcategories.length > 0 ? (
@@ -69,27 +68,48 @@ function Panel({ item, onSelectCategory, headingId }: { item: KategorieMenueItem
           </ul>
         </section>
       ) : null}
+      {item.teasers.length > 0 ? (
+        <section className="flex flex-col gap-space-12">
+          <h4 className="m-0 cdx-type-label-strong text-text-secondary">Angebote des Monats in {item.label}</h4>
+          <ul className="m-0 grid list-none grid-cols-2 gap-space-12 p-space-0 sm:grid-cols-4">
+            {item.teasers.map((teaser) => (
+              <li key={teaser.id}>
+                <button
+                  type="button"
+                  className="block w-full cursor-pointer overflow-hidden rounded-12 border-0 bg-transparent p-space-0"
+                  onClick={teaser.onSelect}
+                >
+                  <img src={teaser.imageSrc} alt={teaser.imageAlt} loading="lazy" className="block aspect-[3/2] w-full object-cover" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }
 
 /**
  * Kategorie-Menü für Tablet und kleiner (hinter „Alle Kategorien" neben der Suche) – Vorschlag des Portals statt des
- * Vollbild-Menüs der Bibliothek. Die Hauptkategorien sind die Einstiege:
- * – Tablet (ab 760): zwei Spalten. Links alle Hauptkategorien mit Anzahl der Angebote, rechts zur gewählten Kategorie
- *   der Einstieg „Alle Angebote", die Unterkategorien und die beliebten Marken.
- * – Smartphone: dieselbe Liste als Akkordeon; die gewählte Kategorie klappt an Ort und Stelle auf.
- * Darunter „Alle Angebote" und die weiteren Produkte.
+ * Vollbild-Menüs der Bibliothek. Die Hauptkategorien sind die Einstiege (ohne Anzahl der Angebote):
+ * – Tablet (ab 760): zwei Spalten. Links alle Hauptkategorien, rechts zur gewählten Kategorie der Einstieg
+ *   „Alle Angebote in …", die Unterkategorien, die beliebten Marken und die Angebote des Monats.
+ * – Smartphone: zwei Ebenen. Erst nur die Hauptkategorien; ein Tipp auf eine Kategorie öffnet ihr Untermenü mit
+ *   denselben Inhalten, „Zurück" führt wieder zur Liste.
+ * Unter der Liste „Alle Angebote" und die weiteren Produkte.
  */
-export function KategorieMenue({ open, onClose, items, activeId, onSelectCategory, allLabel, allCount, onSelectAll, products }: KategorieMenueProps) {
+export function KategorieMenue({ open, onClose, items, activeId, onSelectCategory, allLabel, onSelectAll, products }: KategorieMenueProps) {
   const isTablet = useIsTablet();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const lastRef = useRef<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    // Tablet: Es ist immer eine Kategorie gewählt (die aktive, sonst die erste). Smartphone: zunächst alles zu.
-    setSelected(activeId ?? null);
+    // Tablet: Es ist immer eine Kategorie gewählt (die aktive, sonst die erste). Smartphone: Einstieg ist die Liste.
+    setSelected(isTablet ? (activeId ?? null) : null);
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -106,6 +126,18 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nur beim Öffnen/Schließen
   }, [open]);
 
+  // Smartphone: Beim Wechsel ins Untermenü liegt der Fokus auf „Zurück", beim Zurückgehen wieder auf der Kategorie.
+  useEffect(() => {
+    if (!open || isTablet) return;
+    if (selected) {
+      lastRef.current = selected;
+      backRef.current?.focus();
+    } else if (lastRef.current) {
+      document.getElementById(`kategorie-menue-eintrag-${lastRef.current}`)?.focus();
+      lastRef.current = null;
+    }
+  }, [selected, open, isTablet]);
+
   if (!open) return null;
 
   const current = items.find((item) => item.id === selected) ?? (isTablet ? items[0] : undefined);
@@ -118,9 +150,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
   const footer = (
     <div className="flex flex-col gap-space-16 border-0 border-t border-solid border-border-subtle pt-space-16">
       <button type="button" className={rowClass(false)} onClick={onSelectAll}>
-        <span className="cdx-type-label-strong">
-          {allLabel} ({allCount})
-        </span>
+        <span className="cdx-type-label-strong">{allLabel}</span>
         <Icon name="arrow-right" size="md" className="shrink-0" />
       </button>
       {products.length > 0 ? (
@@ -142,10 +172,23 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="kategorie-menue-titel" className="fixed inset-0 z-overlay flex flex-col bg-bg-surface">
       <header className="flex shrink-0 items-center justify-between gap-space-16 border-0 border-b border-solid border-border-subtle px-space-16 py-space-12 sm:px-space-32">
-        <h2 id="kategorie-menue-titel" className="m-0 cdx-type-heading-h2 text-text-primary">
-          Alle Kategorien
-        </h2>
-        <IconButton ref={closeRef} variant="secondary" size="md" label="Menü schließen" icon={<Icon name="close" size="md" />} onClick={onClose} />
+        <div className="flex min-w-0 items-center gap-space-8">
+          {!isTablet && current ? (
+            <IconButton
+              ref={backRef}
+              variant="tertiary"
+              size="md"
+              label="Zurück zu allen Kategorien"
+              icon={<Icon name="arrow-left" size="md" />}
+              className="-ml-space-8"
+              onClick={() => setSelected(null)}
+            />
+          ) : null}
+          <h2 id="kategorie-menue-titel" className="m-0 truncate cdx-type-heading-h2 text-text-primary">
+            {!isTablet && current ? current.label : 'Alle Kategorien'}
+          </h2>
+        </div>
+        <IconButton ref={closeRef} variant="tertiary" size="md" label="Menü schließen" icon={<Icon name="close" size="md" />} onClick={onClose} />
       </header>
       {isTablet ? (
         <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)]">
@@ -160,10 +203,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
                     onClick={() => setSelected(item.id)}
                   >
                     <span className="cdx-type-heading-h4">{item.label}</span>
-                    <span className="flex items-center gap-space-8 cdx-type-body-small text-text-secondary">
-                      {item.count}
-                      <Icon name="chevron-right" size="sm" className="shrink-0" />
-                    </span>
+                    <Icon name="chevron-right" size="sm" className="shrink-0 text-text-secondary" />
                   </button>
                 </li>
               ))}
@@ -174,34 +214,21 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
             {current ? <Panel item={current} onSelectCategory={onSelectCategory} headingId="kategorie-menue-auswahl" /> : null}
           </div>
         </div>
+      ) : current ? (
+        <div className="min-h-0 flex-1 overflow-y-auto px-space-16 py-space-16">
+          <Panel item={current} onSelectCategory={onSelectCategory} />
+        </div>
       ) : (
         <nav aria-label="Hauptkategorien" className="flex min-h-0 flex-1 flex-col gap-space-16 overflow-y-auto px-space-8 py-space-12">
           <ul className="m-0 flex list-none flex-col gap-space-4 p-space-0">
-            {items.map((item) => {
-              const expanded = item.id === selected;
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className={rowClass(expanded)}
-                    aria-expanded={expanded}
-                    aria-controls={`kategorie-menue-${item.id}`}
-                    onClick={() => setSelected(expanded ? null : item.id)}
-                  >
-                    <span className="cdx-type-heading-h4">{item.label}</span>
-                    <span className="flex items-center gap-space-8 cdx-type-body-small text-text-secondary">
-                      {item.count}
-                      <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size="sm" className="shrink-0" />
-                    </span>
-                  </button>
-                  {expanded ? (
-                    <div id={`kategorie-menue-${item.id}`} className="px-space-16 pb-space-16 pt-space-12">
-                      <Panel item={item} onSelectCategory={onSelectCategory} />
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
+            {items.map((item) => (
+              <li key={item.id}>
+                <button id={`kategorie-menue-eintrag-${item.id}`} type="button" className={rowClass(false)} onClick={() => setSelected(item.id)}>
+                  <span className="cdx-type-heading-h4">{item.label}</span>
+                  <Icon name="chevron-right" size="sm" className="shrink-0 text-text-secondary" />
+                </button>
+              </li>
+            ))}
           </ul>
           {footer}
         </nav>

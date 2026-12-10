@@ -22,6 +22,14 @@ const PRODUCT_COLORS: Record<string, string | undefined> = {
   cars: "var(--cb-produkt-autohaus)",
 };
 
+/**
+ * Anordnungsregel des Mega-Menüs: höchstens 12 Unterkategorien und höchstens 8 beliebte Marken je Kategorie – so bleibt
+ * es bei drei Spalten nebeneinander (Unterkategorien · Beliebte Marken · Angebote des Monats). Mindestens 5 Marken
+ * sollen es sein; Kategorien mit weniger Angeboten zeigen die vorhandenen.
+ */
+const MAX_SUBCATEGORIES = 12;
+const MAX_BRANDS = 8;
+
 /** Produkte der Gruppe: das Vorteilsportal zuerst, dann die Produktwelten. */
 const PRODUCTS: (GroupProduct & { path: string })[] = [
   {
@@ -140,16 +148,22 @@ export function PortalNavigation() {
     // Mode ist wie im Portal gegliedert: Die Abschnitte der Listenansicht sind die Unterkategorien.
     subcategories:
       id === "mode" && !world
-        ? modeSections.map((section, index) => ({
-            label: section.title,
-            onSelect: () => navigate(paths.category("mode"), { state: { section: index } }),
-          }))
-        : (subcategoryProposals[id as CategoryId] ?? []).map((label) => ({ label, onSelect: () => select(id) })),
+        ? modeSections
+            .map((section, index) => ({
+              label: section.title,
+              onSelect: () => navigate(paths.category("mode"), { state: { section: index } }),
+            }))
+            // „Angebot des Monats" und „Aktionen der Woche" sind Aktionsflächen der Listenansicht, keine Unterkategorien.
+            .filter((entry) => !["Angebot des Monats", "Aktionen der Woche"].includes(entry.label))
+            .slice(0, MAX_SUBCATEGORIES)
+        : (subcategoryProposals[id as CategoryId] ?? [])
+            .slice(0, MAX_SUBCATEGORIES)
+            .map((label) => ({ label, onSelect: () => select(id) })),
     // Beliebte Marken: die beliebtesten Angebote der Kategorie, als Namensliste.
     brands: scopeOffers
       .filter((offer) => offer.category === id)
       .sort((a, b) => b.popularity - a.popularity)
-      .slice(0, 8)
+      .slice(0, MAX_BRANDS)
       .map((offer) => ({ id: offer.id, label: offer.brand, onSelect: () => navigate(paths.offer(offer.id)) })),
     teasers: katNavTeasers(id).map((offer) => ({
       id: offer.id,
@@ -199,6 +213,24 @@ export function PortalNavigation() {
     if (!searchRow) return;
     searchRow.classList.add('cb-search-row');
     return () => searchRow.classList.remove('cb-search-row');
+  }, [searchRow]);
+  // Ist beim Scrollen nur noch die Suchzeile zu sehen (die Logo-Zeile ist herausgeschoben), bekommt sie oben so viel
+  // Abstand wie unten (16 statt 4). Der Abstand wächst über die letzten 12 px der Logo-Zeile mit, ohne Sprung.
+  useEffect(() => {
+    if (!searchRow) return;
+    const update = () => {
+      const headRow = (searchRow.parentElement?.previousElementSibling as HTMLElement | null)?.offsetHeight ?? 60;
+      const extra = Math.min(12, Math.max(0, window.scrollY - (headRow - 12)));
+      searchRow.style.setProperty('--cb-search-pt', `${4 + extra}px`);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      searchRow.style.removeProperty('--cb-search-pt');
+    };
   }, [searchRow]);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [location.pathname, location.search, location.key]);
@@ -305,14 +337,13 @@ export function PortalNavigation() {
           items={categoryItems.map((item) => ({
             id: item.id,
             label: item.label,
-            count: scopeOffers.filter((offer) => offer.category === item.id).length,
             subcategories: item.subcategories,
             brands: item.brands,
+            teasers: item.teasers,
           }))}
           activeId={activeItemId}
           onSelectCategory={select}
           allLabel={world ? `Alle Angebote in ${world.label}` : "Alle Angebote"}
-          allCount={scopeOffers.length}
           onSelectAll={() => navigate(world ? paths.world(world.id) : paths.offers)}
           products={PRODUCTS.filter((product) => product.id !== (world?.id ?? "vorteilsportal")).map((product) => ({
             id: product.id,
