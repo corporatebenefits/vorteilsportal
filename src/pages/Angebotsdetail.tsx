@@ -292,7 +292,16 @@ export function Angebotsdetail() {
       >
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
-          <SectionHeader as="h1" id="angebot-titel" kicker={category?.label ?? 'Angebot'} title={offer.title} className="!mb-space-0" />
+          {/* Erste Zeile: Markenlogo neben Kategorie und Markenname – so ist im ersten Viewport sofort klar, um welche
+              Marke es geht. Das Logo ist Schmuck (der Name steht daneben). */}
+          <div className="flex items-center gap-space-16">
+            {offer.logo ? (
+              <span className="flex h-[64px] w-[96px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8">
+                <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
+              </span>
+            ) : null}
+            <SectionHeader as="h1" id="angebot-titel" kicker={category?.label ?? 'Angebot'} title={offer.title} className="!mb-space-0 min-w-0" />
+          </div>
           <MetaRow offer={offer} />
           <Hero offer={offer} />
         </div>
