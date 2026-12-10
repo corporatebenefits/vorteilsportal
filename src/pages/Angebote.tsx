@@ -113,6 +113,8 @@ export function Angebote({ scope = 'kategorie' }: { scope?: 'kategorie' | 'welt'
         {grouped && results.length > 0 ? (
           <Sprungmarken
             label="Unterkategorien"
+            tall
+            className="mb-space-16"
             items={sections.flatMap((section, index) => (section.title ? [{ id: `abschnitt-${index}`, label: section.title }] : []))}
           />
         ) : null}

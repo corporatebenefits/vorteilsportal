@@ -5,7 +5,18 @@ import { Icon, IconButton } from '@cb/ui';
  * Sprungmarken (Detailseite, gegliederte Angebotsliste): sehen aus wie Tabs (Unterstrich am gewählten Punkt), blenden aber nichts aus –
  * alle Abschnitte stehen untereinander, ein Klick springt zum Abschnitt. Ohne eigene Fläche.
  */
-export function Sprungmarken({ items, label = 'Abschnitte' }: { items: { id: string; label: string }[]; label?: string }) {
+export function Sprungmarken({
+  items,
+  label = 'Abschnitte',
+  tall = false,
+  className = '',
+}: {
+  items: { id: string; label: string }[];
+  label?: string;
+  /** Höhere Leiste (Punkte mit 16 statt 12 px Innenabstand oben/unten). */
+  tall?: boolean;
+  className?: string;
+}) {
   const [active, setActive] = useState(items[0]?.id);
   const barRef = useRef<HTMLElement>(null);
   // Die Leiste dockt beim Scrollen direkt unter Kopf- und Kategorie-Zeile an; der gewählte Punkt folgt dem
@@ -114,7 +125,7 @@ export function Sprungmarken({ items, label = 'Abschnitte' }: { items: { id: str
     <nav
       ref={barRef}
       aria-label={label}
-      className="cb-anchor-bar sticky z-[calc(var(--cdx-z-sticky)-2)] border-0 border-b border-solid border-divider-default bg-bg-canvas data-[docked]:shadow-[0_10px_14px_-10px_rgba(15,15,20,0.22)]"
+      className={`cb-anchor-bar sticky z-[calc(var(--cdx-z-sticky)-2)] border-0 border-b border-solid border-divider-default bg-bg-canvas data-[docked]:shadow-[0_10px_14px_-10px_rgba(15,15,20,0.22)] ${className}`}
       style={{ top }}
     >
       <ul className="m-0 flex list-none gap-space-24 overflow-x-auto overflow-y-hidden p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -138,7 +149,7 @@ export function Sprungmarken({ items, label = 'Abschnitte' }: { items: { id: str
                 if (compact && target > window.scrollY) target = sectionTop - docked(true);
                 window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
               }}
-              className={`block border-0 border-b-[3px] border-solid py-space-12 cdx-type-label-button-m no-underline ${
+              className={`block border-0 border-b-[3px] border-solid ${tall ? 'py-space-16' : 'py-space-12'} cdx-type-label-button-m no-underline ${
                 active === item.id
                   ? 'border-text-primary !font-extrabold text-text-primary'
                   : 'border-transparent text-text-secondary hover:text-text-primary'
