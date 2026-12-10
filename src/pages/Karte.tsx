@@ -295,17 +295,22 @@ controls
     </ul>
   );
 
-  /* ── Desktop: Karte randlos über zwei Drittel, links die Angebote im sichtbaren Ausschnitt ── */
+  /* ── Desktop (Figma CDX-Token 2568:22651): links die Angebote im sichtbaren Ausschnitt, rechts die Karte. Die linke
+     Spalte beginnt an der linken Kante des Inhaltsrasters (nicht am Fensterrand) und ist fest 376 px breit; die Karte
+     läuft rechts über das Raster hinaus bis zum Fensterrand. ── */
   if (isDesktop) {
     return (
       <main id="main" tabIndex={-1} className="outline-none">
         <div
           ref={frameRef}
-          className="grid min-h-[560px] grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
-          style={{ height: `calc(100vh - ${frameTop}px)` }}
+          className="grid min-h-[560px] grid-cols-[calc(var(--cb-karte-gutter)+400px)_minmax(0,1fr)]"
+          style={{
+            height: `calc(100vh - ${frameTop}px)`,
+            ['--cb-karte-gutter' as string]: 'max(32px, calc((100vw - var(--cdx-layout-container-max)) / 2))',
+          }}
         >
           <section aria-labelledby="karte-titel" className="flex min-h-0 min-w-0 flex-col">
-            <header className="flex flex-col gap-space-16 border-b border-border-subtle px-space-24 pb-space-16 pt-space-24">
+            <header className="flex flex-col gap-space-16 border-b border-border-subtle pb-space-16 pl-[var(--cb-karte-gutter)] pr-space-24 pt-space-24">
               <h1 id="karte-titel" className="cdx-type-heading-h2 text-text-primary">
                 Angebote in Ihrer Nähe
               </h1>
@@ -316,7 +321,7 @@ controls
               </p>
             </header>
             {visibleOffers.length ? (
-              <ul ref={listRef} className="m-0 flex min-h-0 flex-1 list-none flex-col gap-space-12 overflow-y-auto px-space-24 py-space-16">
+              <ul ref={listRef} className="m-0 flex min-h-0 flex-1 list-none flex-col gap-space-12 overflow-y-auto py-space-16 pl-[var(--cb-karte-gutter)] pr-space-24">
                 {visibleOffers.map((offer) => (
                   <li key={offer.id} data-offer={offer.id}>
                     <OfferLocationCard
@@ -331,12 +336,12 @@ controls
                 ))}
               </ul>
             ) : (
-              <p className="m-0 px-space-24 py-space-16 cdx-type-body-medium text-text-secondary">
+              <p className="m-0 py-space-16 pl-[var(--cb-karte-gutter)] pr-space-24 cdx-type-body-medium text-text-secondary">
                 In diesem Kartenausschnitt liegt kein Angebot. Verschieben oder verkleinern Sie die Karte.
               </p>
             )}
           </section>
-          <div className="relative min-h-0 overflow-hidden">
+          <div className="relative min-h-0 overflow-hidden border-0 border-l border-solid border-[var(--cdx-color-neutral-400)]">
             {map}
             {selected ? (
               <div className="absolute left-space-16 top-space-16 z-30 w-[min(420px,calc(100%-88px))]">
