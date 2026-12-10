@@ -172,8 +172,8 @@ export function OfferGallery({
                   // Ohne Rahmen; der gewählte Zustand ist ein kräftiger Rahmen, der nach innen auf dem Bild liegt –
                   // Bild und Fläche behalten ihre Größe, nichts springt.
                   // Der Rahmen ist eine eigene Ebene über dem Bild – der Fokusrahmen des Systems bleibt davon unberührt.
-                  className={`relative block aspect-[16/9] w-full cursor-pointer rounded-12 border-0 bg-bg-surface p-space-0 after:pointer-events-none after:absolute after:inset-0 after:rounded-12 after:border-4 after:border-solid after:transition-colors after:duration-200 after:content-[''] sm:aspect-auto sm:h-full ${
-                    active ? 'after:border-text-primary' : 'after:border-transparent hover:after:border-border-strong'
+                  className={`relative block aspect-[16/9] w-full cursor-pointer rounded-12 border-0 bg-bg-surface p-space-0 after:pointer-events-none after:absolute after:inset-0 after:rounded-12 after:border-2 after:border-solid after:transition-[border-color,box-shadow] after:duration-200 after:content-[''] sm:aspect-auto sm:h-full ${
+                    active ? 'after:border-text-primary after:shadow-[inset_0_0_0_2px_var(--cdx-color-bg-surface)]' : 'after:border-transparent hover:after:border-border-strong'
                   }`}
                 >
                   <img src={src} alt="" loading="lazy" className="block h-full w-full rounded-12 object-cover" />
