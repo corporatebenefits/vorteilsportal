@@ -1,14 +1,62 @@
-import { BannerGrid, BigsizeBanner, FullsizeBanner, OfferSpecial } from '@cb/ui';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { BannerGrid, BigsizeBanner, FullsizeBanner, Icon, OfferSpecial } from '@cb/ui';
 import type { Offer } from '../data/offers';
 import { formatDaysLeft, formatDistance } from '../lib/format';
 import { hashHref, paths } from '../lib/paths';
 import { usePortalState } from '../state/portal';
 
+/**
+ * Laufzeit rechts neben dem Reiter (Offer-Special), auf der Höhe seines Textes – Wecker-Icon und „nur noch … Tage" wie
+ * beim Premium-Deal. Der Reiter-Bereich der Karte schneidet alles neben dem Reiter ab (und trägt dessen Schatten);
+ * die Laufzeit hängt deshalb per Portal an der Karte selbst und steht 12 px rechts vom Reiter-Bereich.
+ */
+function RiderDuration({ days }: { days: number }) {
+  const markerRef = useRef<HTMLSpanElement>(null);
+  const [place, setPlace] = useState<{ root: HTMLElement; left: number } | null>(null);
+  useLayoutEffect(() => {
+    const slot = markerRef.current?.closest<HTMLElement>('[data-part="offer-special"]');
+    const root = slot?.parentElement;
+    if (!slot || !root) return;
+    const update = () => setPlace({ root, left: slot.offsetLeft + slot.offsetWidth + 12 });
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(slot);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <>
+      <span ref={markerRef} hidden />
+      {place
+        ? createPortal(
+            <span
+              className="pointer-events-none absolute top-[6px] z-10 flex items-center gap-space-4 whitespace-nowrap cdx-type-label-badge text-text-primary"
+              style={{ left: place.left }}
+            >
+              <Icon name="alarm" size="sm" />
+              {formatDaysLeft(days)}
+            </span>,
+            place.root,
+          )
+        : null}
+    </>
+  );
+}
+
+/** Reiter der Karte; hat das Angebot dazu eine Laufzeit, steht sie rechts daneben (nicht in der Meta-Zeile). */
 const rider = (offer: Offer) =>
-  offer.special ? <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>{offer.special.label}</OfferSpecial> : undefined;
+  offer.special ? (
+    <>
+      <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "medium" as const } : {})}>
+        {offer.special.label}
+      </OfferSpecial>
+      {offer.daysLeft !== undefined ? <RiderDuration days={offer.daysLeft} /> : null}
+    </>
+  ) : undefined;
 
 const distanceOf = (offer: Offer) => (offer.distanceKm === undefined ? undefined : formatDistance(offer.distanceKm));
-const durationOf = (offer: Offer) => (offer.daysLeft === undefined ? undefined : formatDaysLeft(offer.daysLeft));
+// Mit Reiter steht die Laufzeit neben dem Reiter (siehe `rider`), sonst in der Meta-Zeile der Karte.
+const durationOf = (offer: Offer) => (offer.daysLeft === undefined || offer.special ? undefined : formatDaysLeft(offer.daysLeft));
 
 /** `fullsize-banner` mit Merkliste, CTA „Zum Angebot" und Link zur Detailseite. */
 export function OfferFullsize({ offer, className }: { offer: Offer; className?: string }) {

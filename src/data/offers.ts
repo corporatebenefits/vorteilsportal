@@ -208,6 +208,8 @@ interface StartRow {
   teaser: string;
   distanceKm?: number;
   isNew?: boolean;
+  /** Restlaufzeit in Tagen (Beispielwert der Vorschau) – nur bei einzelnen Angeboten. */
+  daysLeft?: number;
 }
 
 const start = (
@@ -216,7 +218,7 @@ const start = (
   category: CategoryId,
   discount: string,
   teaser: string,
-  extra: Pick<StartRow, 'distanceKm' | 'isNew'> = {}
+  extra: Pick<StartRow, 'distanceKm' | 'isNew' | 'daysLeft'> = {}
 ): StartRow => ({ id, brand, category, discount, teaser, ...extra });
 
 const NEU = { isNew: true };
@@ -224,8 +226,8 @@ const NEU = { isNew: true };
 /** 16 `fullsize-banner` in der Reihenfolge der Startseite. */
 const fullsizeRows: StartRow[] = [
   start('fossil', 'Fossil', 'mode', '<46', 'Sparen Sie auf den regulären Preis: 46% auf Schmuck, 40% auf Uhren, 29% auf Taschen & Geldbörsen – plus zusätzlich extra 5% Rabatt auf Outlet-Artikel!', NEU),
-  start('subway', 'Subway', 'food', '30', 'Großer Hunger, großer Deal! Sichern Sie sich jetzt satte 30% Rabatt bei Subway® und genießen Sie Ihren nächsten Lieblingsmoment. Jetzt zugreifen!', NEU),
-  start('sodastream', 'sodastream', 'wohnen', '15', 'Entdecken Sie Wassersprudler, drink mixes, Flaschen & Zubehör. 15% auch auf bereits reduzierte Artikel. Jetzt Lieblingsprodukte sichern und sparen!', NEU),
+  start('subway', 'Subway', 'food', '30', 'Großer Hunger, großer Deal! Sichern Sie sich jetzt satte 30% Rabatt bei Subway® und genießen Sie Ihren nächsten Lieblingsmoment. Jetzt zugreifen!', { ...NEU, daysLeft: 5 }),
+  start('sodastream', 'sodastream', 'wohnen', '15', 'Entdecken Sie Wassersprudler, drink mixes, Flaschen & Zubehör. 15% auch auf bereits reduzierte Artikel. Jetzt Lieblingsprodukte sichern und sparen!', { ...NEU, daysLeft: 12 }),
   start('russell-hobbs', 'Russell Hobbs', 'wohnen', '<30', 'Moderne und praktische Helfer für mehr Komfort im Alltag: Entdecken Sie vielseitige Produkte für Ihr Zuhause und erhalten Sie jetzt bis zu 30% Rabatt.', NEU),
   start('nordsee', 'NORDSEE', 'food', '21', 'Jetzt 21% Rabatt bei NORDSEE sichern! Entdecken Sie feine Fischspezialitäten und genießen Sie Ihren Vorteil bei Ihrem nächsten Besuch bei NORDSEE.', { isNew: true, distanceKm: 1.9 }),
   start('sportstech', 'SPORTSTECH', 'sport', '<20', 'Ihr Fitnessstudio zu Hause: Laufbänder, Rudergeräte, Crosstrainer, Kraftstationen & mehr von SPORTSTECH – jetzt zu Ihrem persönlichen Vorteilspreis.'),
@@ -244,7 +246,7 @@ const fullsizeRows: StartRow[] = [
 /** 27 `bigsize-banner` in der Reihenfolge der Startseite. */
 const bigsizeRows: StartRow[] = [
   start('floris-van-bommel', 'Floris van Bommel', 'mode', '15', 'Erhalten Sie 15% Rabatt auf die Schuhkollektion im offiziellen Floris van Bommel Onlineshop und in den Markengeschäften in Köln und Düsseldorf.', NEU),
-  start('buah', 'buah', 'food', '15', 'Entdecken Sie bei buah die natürliche Süßigkeiten-Alternative: 0% Zusatzstoffe, 100% Frucht, höchste Qualität. Sichern Sie sich jetzt 15% Rabatt.', NEU),
+  start('buah', 'buah', 'food', '15', 'Entdecken Sie bei buah die natürliche Süßigkeiten-Alternative: 0% Zusatzstoffe, 100% Frucht, höchste Qualität. Sichern Sie sich jetzt 15% Rabatt.', { ...NEU, daysLeft: 9 }),
   start('moebel-martin', 'Möbel Martin', 'wohnen', '15', 'Entdecken Sie Möbel, Küchen und Wohnaccessoires bei MÖBEL MARTIN und sichern Sie sich dabei jetzt 15% Rabatt für Ihr persönliches Wohnfühl-Zuhause.', NEU),
   start('g-data', 'G DATA CyberDefense', 'technik', '35', 'IT-Sicherheit „Made in Germany" – jetzt 35 % Rabatt bei G DATA sichern und PC, Mac & Mobilgeräte vor Viren, Phishing und Datenverlust schützen.', NEU),
   start('le-boat', 'Le Boat', 'reisen', '10', 'Buchen Sie Ihren führerscheinfreien Hausbooturlaub mit Le Boat und erleben Sie Europas und Kanadas schönste Wasserwege mit 10% Zusatzrabatt.', NEU),
@@ -307,6 +309,7 @@ function fromStart(row: StartRow, format: 'fullsize' | 'bigsize', index: number)
     format,
     logo: logo(row.id),
     special: row.isNew ? { type: 'neu' } : undefined,
+    daysLeft: row.daysLeft,
     distanceKm: row.distanceKm,
     store: storeFor(row.id, row.distanceKm),
     // Reihenfolge der Startseite = Aktualität: „Neu" zuerst.
