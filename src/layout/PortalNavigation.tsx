@@ -372,7 +372,7 @@ export function PortalNavigation() {
                     navigate(product.path);
                   }}
                 >
-                  <img src={PRODUCT_LOGOS[product.company ?? ""]!.src} alt={PRODUCT_LOGOS[product.company ?? ""]!.name} className="block h-[28px] w-auto" />
+                  <img src={PRODUCT_LOGOS[product.company ?? ""]!.src} alt={PRODUCT_LOGOS[product.company ?? ""]!.name} className="block h-[22px] w-auto" />
                   <Icon name="arrow-right" size="sm" className="shrink-0 text-text-secondary" />
                 </a>
               ))}

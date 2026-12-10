@@ -718,8 +718,8 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 .cdx-category-nav [data-product-chip] .cdx-product-mark {
   position: relative;
   display: inline-block;
-  height: 28px;
-  aspect-ratio: 620 / 204;
+  height: 20px;
+  aspect-ratio: 675 / 204;
   background: center / contain no-repeat;
 }
 .cdx-category-nav [data-product-chip] .cdx-product-mark > * {
@@ -731,10 +731,11 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   white-space: nowrap;
 }
 .cdx-category-nav [data-product-chip] .cdx-product-mark:has([style*='cb-produkt-tickets']) {
-  background-image: url('./assets/brand/cb-tickets-short.svg');
+  background-image: url('./assets/brand/cb-tickets-nav.svg');
 }
 .cdx-category-nav [data-product-chip] .cdx-product-mark:has([style*='cb-produkt-mystay']) {
-  background-image: url('./assets/brand/cb-mystay-short.svg');
+  background-image: url('./assets/brand/cb-mystay-nav.svg');
+  aspect-ratio: 766 / 204;
 }
 
 /* „Alle Kategorien" (zweistufig, ab 1000): komplett zweigeteilt – die Produkt-Zeile unter dem Menü entfällt; die
@@ -750,14 +751,14 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 
 /* Kategorie-Zeile mit „Alle Kategorien" (1000–1439): Der Knopf zeigt nur das Icon, im Tertiary-Design (ohne Fläche,
    Fläche erst bei Hover); der Name bleibt als zugänglicher Text erhalten. Danach folgt der Trennstrich der Bibliothek
-   vor der ersten Kategorie. Das Icon steht bündig unter der linken Kante des cb-Logos (die Hover-Fläche ragt dafür
-   nach links über das Raster). */
+   vor der ersten Kategorie. Die Hover-Fläche des Knopfs beginnt bündig an der linken Kante des Inhaltsrasters
+   (unter der linken Kante des cb-Logos). */
 .cdx-category-nav > nav > .cdx-button:first-child {
   width: 40px;
   height: 40px;
   padding: 0 !important;
   gap: 0 !important;
-  margin-left: -10px;
+  margin-left: 0;
   font-size: 0 !important;
   background-color: transparent !important;
   color: var(--cdx-color-text-primary) !important;

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CategoryNavigationContent, Icon, IconButton, ProductMark } from '@cb/ui';
-import ticketsLogo from '../assets/brand/cb-tickets-short.svg';
-import mystayLogo from '../assets/brand/cb-mystay-short.svg';
+import ticketsLogo from '../assets/brand/cb-tickets-nav.svg';
+import mystayLogo from '../assets/brand/cb-mystay-nav.svg';
 
 /**
+ * Für die Navigation ausbalanciert (`*-nav.svg`): dieselben Pfade, die Wortmarke aber um den Faktor 1,6 größer im
+ * Verhältnis zum Signet – in kleinen Größen war das Signet zu dominant und die Wortmarke zu klein.
  * Kurzlogos der Produkte als Artwork aus Figma (CDX-Token, Set `logo/cb` 410:1797, `short-logo=yes`, `Design=dark`):
  * cb-Signet mit der Wortmarke des Produkts. Die Vorgabe dort: „Artwork aus Figma, nie als Text nachgebaut".
  */
@@ -107,7 +109,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
           {products.map((product) => (
             <button key={product.id} type="button" className={rowClass(false)} onClick={product.onSelect}>
               {product.company && PRODUCT_LOGOS[product.company] ? (
-                <img src={PRODUCT_LOGOS[product.company]!.src} alt={PRODUCT_LOGOS[product.company]!.name} className="block h-[28px] w-auto" />
+                <img src={PRODUCT_LOGOS[product.company]!.src} alt={PRODUCT_LOGOS[product.company]!.name} className="block h-[22px] w-auto" />
               ) : (
                 <ProductMark name={product.label} color={product.color} height={20} tone="light" />
               )}
