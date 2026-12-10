@@ -359,13 +359,13 @@ export function PortalNavigation() {
         : null}
       {megaList
         ? createPortal(
-            <div className="mt-space-8 flex flex-col gap-space-4 border-0 border-t border-solid border-divider-default pt-space-16">
+            <div className="mt-space-4 flex flex-col gap-space-0 border-0 border-t border-solid border-divider-default pt-space-12">
               <p className="m-0 px-space-12 cdx-type-body-small text-text-secondary">Weitere Produkte</p>
               {PRODUCTS.filter((product) => product.id !== (world?.id ?? "vorteilsportal") && PRODUCT_LOGOS[product.company ?? ""]).map((product) => (
                 <a
                   key={product.id}
                   href={hashHref(product.path)}
-                  className="flex min-h-[44px] items-center justify-between gap-space-12 rounded-12 px-space-12 text-text-primary no-underline hover:bg-neutral-50"
+                  className="flex min-h-[38px] items-center justify-between gap-space-12 rounded-12 px-space-12 text-text-primary no-underline hover:bg-neutral-50"
                   onClick={(event) => {
                     event.preventDefault();
                     headerRef.current?.querySelector<HTMLElement>(".cdx-category-nav > nav > .cdx-button")?.click();

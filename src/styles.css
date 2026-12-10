@@ -647,7 +647,7 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 
 /* „Alle Kategorien" (zweistufig, ab 1000): Das Menü ist eine weiße Fläche über die ganze Fensterhöhe; von der Seite
    darunter ist nichts mehr zu sehen. Die zweite Stufe liegt darauf als abgerundete, umrandete Fläche in Hellgrau.
-   Die aktive Hauptkategorie ist hellgrau markiert (eigene Zeile, nicht mit der Fläche verbunden). Die Liste der
+   Die aktive Hauptkategorie ist im Ton des Light Sky markiert (eigene Zeile, nicht mit der Fläche verbunden). Die Liste der
    Hauptkategorien und die zweite Stufe scrollen getrennt; die Produkte stehen fest am unteren Rand. */
 @media (min-width: 1000px) {
   .cdx-category-nav > .cdx-category-mega:has(> [role='region'] > .cdx-category-content) {
@@ -670,13 +670,13 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   /* Die Liste beginnt unter dem Knopf „Alle Kategorien" (Außenabstand statt Innenabstand, damit beim Scrollen
      nichts unter den Knopf läuft). */
   .cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child {
-    margin-top: 72px;
+    margin-top: 56px;
     padding-top: 0 !important;
     min-height: 0;
     overflow-y: auto;
   }
   .cdx-category-mega > [role='region'] > div:first-child > ul button.bg-neutral-100 {
-    background-color: var(--cdx-color-neutral-100) !important;
+    background-color: var(--cdx-color-bg-hover) !important;
   }
   .cdx-category-mega > [role='region'] > div:first-child > ul button:hover:not(.bg-neutral-100) {
     background-color: var(--cdx-color-neutral-50, #f7f7f8) !important;
@@ -770,4 +770,31 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 .cdx-category-nav > nav > .cdx-button:first-child > svg {
   width: 20px;
   height: 20px;
+}
+
+/* „Alle Kategorien" geöffnet: Der Knopf zeigt neben dem Schließen-Icon den Text „Menü schließen". */
+@media (min-width: 1000px) {
+  .cdx-category-nav > nav > .cdx-button:first-child[aria-expanded='true'] {
+    width: auto;
+    padding: 0 12px 0 10px !important;
+    gap: 8px !important;
+  }
+  .cdx-category-nav > nav > .cdx-button:first-child[aria-expanded='true']::after {
+    content: 'Menü schließen';
+    font: var(--cdx-type-label-button-m, 600 14px/20px var(--cdx-font-family-headline));
+    font-size: 14px;
+    line-height: 20px;
+  }
+  /* Kompaktere Liste der Hauptkategorien, damit möglichst alle Punkte ohne Scrollen sichtbar sind. */
+  .cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child > ul {
+    gap: 0 !important;
+  }
+  .cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child > ul button {
+    min-height: 38px !important;
+    height: 38px !important;
+  }
+  .cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child {
+    gap: 4px !important;
+    padding-bottom: 16px !important;
+  }
 }

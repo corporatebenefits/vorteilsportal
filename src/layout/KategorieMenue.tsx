@@ -88,11 +88,11 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
   if (!open) return null;
 
   const current = items.find((item) => item.id === selected) ?? (isTablet ? items[0] : undefined);
-  // `joined`: Zeile der zweispaltigen Ansicht – aktive Zeile in Hellgrau, passend zur umrandeten Fläche der zweiten Stufe.
+  // `joined`: Zeile der zweispaltigen Ansicht – aktive Zeile im Ton des Light Sky neben der umrandeten Fläche der zweiten Stufe.
   const rowClass = (active: boolean, joined = false) =>
     cn(
       'flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-space-12 rounded-12 border-0 px-space-16 text-left text-text-primary',
-      joined && active && 'bg-neutral-100',
+      joined && active && 'bg-bg-hover',
       joined && !active && 'bg-transparent hover:bg-neutral-50',
       !joined && (active ? 'bg-brand-light-sky-200' : 'bg-transparent hover:bg-bg-hover')
     );
