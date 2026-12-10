@@ -235,7 +235,8 @@ export function PortalNavigation() {
     if (!header) return;
     const onClick = (event: MouseEvent) => {
       const button = (event.target as HTMLElement | null)?.closest<HTMLElement>('.cdx-category-nav > nav > ul button');
-      if (!button) return;
+      // Produkt-Chips (z. B. „Tickets“) heißen teils wie eine Kategorie – sie führen zur Produktseite, nicht zur Liste.
+      if (!button || button.closest('[data-product-chip]')) return;
       const target = chipTargets.current.find((entry) => entry.label === button.textContent?.trim());
       if (!target) return;
       event.preventDefault();

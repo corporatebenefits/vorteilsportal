@@ -801,8 +801,8 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 
 /* Kategorie-Zeile: Die Hauptkategorien stehen als Textpunkte mit Unterstrich statt als Pills. Der Unterstrich des
    aktiven Punkts liegt auf der unteren Kante der Navigation, also auf der Grenze zum Inhalt. Hover zeigt einen
-   grauen Unterstrich an derselben Stelle. Die Produkt-Chips (Logos) bleiben ohne Unterstrich. */
-.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip {
+   grauen Unterstrich an derselben Stelle. Die Produkt-Chips (Logos) verhalten sich genauso. */
+.cdx-category-nav > nav > ul > li > .cdx-chip {
   position: relative;
   border-color: transparent !important;
   border-radius: 8px !important;
@@ -810,10 +810,10 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   box-shadow: none;
   color: var(--cdx-color-text-secondary) !important;
 }
-.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:not(:has(> button:focus-visible)) {
+.cdx-category-nav > nav > ul > li > .cdx-chip:not(:has(> button:focus-visible)) {
   box-shadow: none !important;
 }
-.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip::after {
+.cdx-category-nav > nav > ul > li > .cdx-chip::after {
   content: '';
   position: absolute;
   left: 10px;
@@ -825,23 +825,23 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 }
 /* Hover – und ebenso, solange das Mega-Menü dieses Punkts offen ist (`aria-expanded`): Der Punkt bleibt markiert,
    auch wenn der Zeiger ins Menü wechselt. */
-.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:is(:hover, :has(> button[aria-expanded='true'])) {
+.cdx-category-nav > nav > ul > li > .cdx-chip:is(:hover, :has(> button[aria-expanded='true'])) {
   color: var(--cdx-color-text-primary) !important;
 }
-.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:is(:hover, :has(> button[aria-expanded='true']))::after {
+.cdx-category-nav > nav > ul > li > .cdx-chip:is(:hover, :has(> button[aria-expanded='true']))::after {
   background: var(--cdx-color-neutral-300);
 }
-.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:has(> button[aria-current]) {
+.cdx-category-nav > nav > ul > li > .cdx-chip:has(> button[aria-current]) {
   color: var(--cdx-color-text-primary) !important;
 }
-.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:has(> button[aria-current]) > button {
+.cdx-category-nav > nav > ul > li > .cdx-chip:has(> button[aria-current]) > button {
   font-weight: 700;
 }
-.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:has(> button[aria-current])::after {
+.cdx-category-nav > nav > ul > li > .cdx-chip:has(> button[aria-current])::after {
   background: var(--cdx-color-text-primary);
 }
 /* Mit dem Menü-Knopf (unter 1440) ist die Zeile 4 px höher – der Unterstrich rückt entsprechend auf die Kante. */
-.cdx-category-nav > nav:has(> .cdx-button:first-child) > ul > li:not([data-product-chip]) > .cdx-chip::after {
+.cdx-category-nav > nav:has(> .cdx-button:first-child) > ul > li > .cdx-chip::after {
   bottom: -15px;
 }
 
@@ -857,13 +857,18 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     padding-inline: var(--cb-chip-pad) !important;
     font-size: clamp(12px, 1.2vw, 14px) !important;
   }
-  .cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip::after {
+  .cdx-category-nav > nav > ul > li > .cdx-chip::after {
     left: var(--cb-chip-pad);
     right: var(--cb-chip-pad);
   }
   .cdx-category-nav [data-product-chip] .cdx-product-mark {
     height: 1.43em;
   }
+}
+
+/* Produkt-Chips: kein Flyout beim Überfahren – die Produktauswahl hat kein Menü, ein Klick führt direkt zur Produktseite. */
+.cdx-category-nav [data-product-flyout] {
+  display: none !important;
 }
 
 /* Kopfzeile: Das Icon im Konto-Knopf ist so groß wie die Icons der Icon-Knöpfe daneben (24 px statt 20 px). */

@@ -169,7 +169,7 @@ export function UserMenu({
             <div className="flex min-w-0 flex-col gap-space-4">
               <p className="cdx-type-heading-h4 text-text-primary">Ihr Portal in der App</p>
               <p className="cdx-type-body-small text-text-secondary">
-                Scannen Sie den Code mit der App „corporate benefits“ – sie öffnet direkt Ihr Vorteilsportal.
+                Scannen Sie den Code mit Ihrer corporate benefits App und gelangen Sie direkt zu Ihrem Vorteilsportal.
               </p>
             </div>
           </div>
