@@ -592,3 +592,13 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   padding-left: 8px !important;
   padding-right: 12px !important;
 }
+
+/* „Alle Kategorien" (zweistufig): In der Liste der Hauptkategorien gibt es nur eine Markierung – die der gerade
+   gezeigten Kategorie, im Ton des Light Sky (`bg/hover`). Ein eigener Hover-Ton entfällt, sonst stehen beim Wechsel
+   kurz zwei verschiedene Markierungen nebeneinander und die aktive „zieht nach". */
+.cdx-category-mega > [role='region'] > div:first-child > ul button:hover:not(.bg-neutral-100) {
+  background-color: transparent !important;
+}
+.cdx-category-mega > [role='region'] > div:first-child > ul button.bg-neutral-100 {
+  background-color: var(--cdx-color-bg-hover) !important;
+}
