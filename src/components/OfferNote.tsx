@@ -16,7 +16,8 @@ export function OfferNote({ subject, contact }: { subject: string; contact?: Off
       <span className="flex min-w-0 flex-col gap-space-8">
         {/* Headline wie „Merkliste" darunter; ihre Zeile ist so hoch wie das Icon (24) und steht oben bündig mit ihm. */}
         <strong className="flex min-h-[24px] items-center cdx-type-heading-h4 text-text-primary">Hinweis</strong>
-        <span className="cdx-type-body-small text-text-primary">
+        {/* Text dicht an der Headline (2 statt 8), wie bei „Merkliste" darunter. */}
+        <span className="-mt-[6px] cdx-type-body-small text-text-primary">
           Bei Fragen zu diesem Angebot hilft Ihnen das Team von {subject} gerne weiter.
         </span>
         {contact?.email ? (

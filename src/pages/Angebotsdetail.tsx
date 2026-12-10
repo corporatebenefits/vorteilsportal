@@ -287,7 +287,8 @@ export function Angebotsdetail() {
       {/* Mit Offer-Special-Reiter über der Seitenleiste beginnt der Inhalt auf Höhe der Karte (26 px tiefer), nicht des Reiters. */}
       <article
         aria-labelledby="angebot-titel"
-        className={`flex flex-col gap-space-32 ${offer.special && isDesktop ? 'pt-[26px]' : ''}`}
+        // Abstand zur Sidebar: 48 (Raster-Gap 24 + 24), solange sie rechts neben dem Inhalt steht.
+        className={`flex flex-col gap-space-32 ${isDesktop ? 'pr-space-24' : ''} ${offer.special && isDesktop ? 'pt-[26px]' : ''}`}
       >
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
