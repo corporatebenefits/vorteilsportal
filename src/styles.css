@@ -586,3 +586,9 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     margin-right: max(32px, calc((100vw - var(--cdx-layout-container-max)) / 2));
   }
 }
+/* Konto-Knopf mit Icon und Name: Das Icon sitzt wie in den Icon-Knöpfen 8 px vom Rand, damit der sichtbare Abstand
+   von Icon zu Icon in der Reihe überall gleich ist (ohne Rahmen zählt der Abstand der Glyphen, nicht der Flächen). */
+.cdx-group-nav [data-part='meta'] .cdx-button[data-profile-trigger] {
+  padding-left: 8px !important;
+  padding-right: 12px !important;
+}
