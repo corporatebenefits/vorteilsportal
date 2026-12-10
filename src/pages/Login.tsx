@@ -8,7 +8,6 @@ import {
   Logo,
   CompanyLogo,
   LoginForm,
-  SectionHeader,
   SegmentedControl,
   TrustBar,
   PasswordField,
@@ -192,14 +191,10 @@ const TEXTS = {
     registerHint: 'Beim ersten Besuch ist eine einmalige Registrierung erforderlich – sie dauert nur eine Minute.',
     register: 'Hier registrieren',
     benefitsTitle: 'Ihre Vorteile mit corporate benefits',
-    // Linke Seite: corporate benefits allgemein – was die Plattform ist, was Mitarbeitende bekommen und was sie erwartet.
-    benefitsLead:
-      'Die Plattform für Mitarbeiterangebote: Über Ihr Unternehmen erhalten Sie dauerhaft Sonderkonditionen bei starken Marken.',
     benefits: [
       { title: 'Exklusive Rabatte bei über 1.500 Marken', text: 'Mode, Technik, Reisen, Tickets – zu Konditionen, die es im Handel nicht gibt.' },
       { title: 'Für Sie kostenlos', text: 'Keine Gebühren, keine Verpflichtungen – eine Zusatzleistung Ihres Arbeitgebers.' },
       { title: 'Laufend neue Angebote', text: 'Jede Woche neue Angebote, Specials und Aktionen.' },
-      { title: 'Sicher und datensparsam', text: 'Ihre Daten dienen nur dem Zugang und gehen nicht an die Marken.' },
     ],
     brandsTitle: 'Diese und viele weitere Marken',
     legal: ['Kontakt', 'Impressum', 'Datenschutz', 'Barrierefreiheit'],
@@ -218,13 +213,10 @@ const TEXTS = {
     registerHint: 'Your first visit requires a one-time registration – it only takes a minute.',
     register: 'Register here',
     benefitsTitle: 'Your benefits with corporate benefits',
-    benefitsLead:
-      'The platform for employee offers: through your company you get lasting special conditions from strong brands.',
     benefits: [
       { title: 'Exclusive discounts from 1,500+ brands', text: 'Fashion, tech, travel, tickets – at conditions not available in retail.' },
       { title: 'Free for you', text: 'No fees, no obligations – an additional benefit from your employer.' },
       { title: 'New offers all the time', text: 'New offers, specials and campaigns every week.' },
-      { title: 'Secure and privacy-friendly', text: 'Your data is only used for access and is not passed on to the brands.' },
     ],
     brandsTitle: 'These and many more brands',
     legal: ['Contact', 'Legal notice', 'Privacy', 'Accessibility'],
@@ -247,9 +239,9 @@ export function Login() {
   const portal = findPortal(state.portalId) ?? portals[0]!;
 
   const [language, setLanguage] = useLanguage();
-  // Ab 760 px beginnen die Vorteile links auf der Höhe der Headline rechts: deren Oberkante wird gemessen und der linken
-  // Spalte als oberer Abstand gegeben.
-  const headlineRef = useRef<HTMLHeadingElement>(null);
+  // Ab 760 px beginnen die Vorteile links auf der Höhe des Unternehmenslogos rechts: dessen Oberkante wird gemessen und
+  // der linken Spalte als oberer Abstand gegeben.
+  const headlineRef = useRef<HTMLDivElement>(null);
   const [headlineTop, setHeadlineTop] = useState<number | null>(null);
   useLayoutEffect(() => {
     const node = headlineRef.current;
@@ -333,7 +325,7 @@ export function Login() {
             {helpButton('dark')}
             {languageSwitch('dark')}
           </div>
-          <div className="flex items-center justify-between gap-space-16">
+          <div ref={headlineRef} className="flex items-center justify-between gap-space-16">
             {/* Unternehmens-Logo (`company-logo`) des Portals. */}
             <CompanyLogo
               height={40}
@@ -347,7 +339,7 @@ export function Login() {
 
           <div className="flex flex-col gap-space-4">
             {/* Headline mit unterstrichenem Unternehmensnamen, darunter die Initiative als Subline. */}
-            <h1 ref={headlineRef} className="cdx-type-heading-h2 text-text-inverse">
+            <h1 className="cdx-type-heading-h2 text-text-inverse">
               {t.portalPrefix} <span className="underline decoration-2 underline-offset-4">{unternehmen.name}</span>
             </h1>
             <p className="cdx-type-body-medium text-text-inverse">{t.initiative}</p>
@@ -422,7 +414,10 @@ export function Login() {
           style={headlineTop === null ? undefined : { ['--cb-headline-top' as string]: `${headlineTop}px` }}
         >
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
-            <SectionHeader as="h2" id="vorteile-titel" title={t.benefitsTitle} lead={t.benefitsLead} />
+            {/* Zurückhaltende Überschrift (heading/h4), ohne Einleitungstext: höchstens drei Punkte darunter. */}
+            <h2 id="vorteile-titel" className="m-0 mb-space-12 cdx-type-heading-h4 text-text-secondary">
+              {t.benefitsTitle}
+            </h2>
             <TrustBar
               light
               className="mx-0 sm:grid-cols-1"
@@ -435,12 +430,15 @@ export function Login() {
           </section>
 
           <section aria-labelledby="marken-titel" className="flex flex-col">
-            <SectionHeader as="h2" id="marken-titel" title={t.brandsTitle} />
-            <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-3 xl:grid-cols-5">
+            <h2 id="marken-titel" className="m-0 mb-space-12 cdx-type-heading-h4 text-text-secondary">
+              {t.brandsTitle}
+            </h2>
+            {/* Marken im Vordergrund: große Logos, höchstens drei je Zeile. */}
+            <ul className="m-0 grid list-none grid-cols-2 gap-x-space-24 gap-y-space-16 p-space-0 sm:grid-cols-3 sm:[&>li:last-child:nth-child(3n+1)]:col-start-2">
               {partnerBrands.map((brand) => (
                 <li
                   key={brand.name}
-                  className="flex h-space-64 items-center justify-center p-space-8"
+                  className="flex h-[88px] items-center justify-center p-space-4"
                 >
                   <img src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain" />
                 </li>
