@@ -583,16 +583,6 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   padding-right: 12px !important;
 }
 
-/* „Alle Kategorien" (zweistufig): In der Liste der Hauptkategorien gibt es nur eine Markierung – die der gerade
-   gezeigten Kategorie, im Ton des Light Sky (`bg/hover`). Ein eigener Hover-Ton entfällt, sonst stehen beim Wechsel
-   kurz zwei verschiedene Markierungen nebeneinander und die aktive „zieht nach". */
-.cdx-category-mega > [role='region'] > div:first-child > ul button:hover:not(.bg-neutral-100) {
-  background-color: transparent !important;
-}
-.cdx-category-mega > [role='region'] > div:first-child > ul button.bg-neutral-100 {
-  background-color: var(--cdx-color-bg-hover) !important;
-}
-
 /* Kategorie-Zeile mit „Alle Kategorien" (1000–1439): ohne Trennstrich nach dem Knopf; das Burger-Icon steht bündig
    unter der linken Kante des cb-Logos (die Fläche des Knopfs ragt dafür nach links über das Raster). */
 .cdx-category-nav > nav > span.w-px {
@@ -645,9 +635,6 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   .cdx-category-nav:has(> .cdx-category-mega > [role='region'] > .cdx-category-content) > nav > :not(.cdx-button:first-child) {
     visibility: hidden;
   }
-  .cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child {
-    padding-top: 72px !important;
-  }
 }
 
 /* Kategorie-Chips: Der Fokusrahmen liegt außen um die ganze Pille (weißer Halo 2 px + Ring 2 px) statt um den
@@ -667,26 +654,56 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   margin-block: -6px !important;
 }
 
-/* „Alle Kategorien" (zweistufig, ab 1000): Das Menü ist eine weiße Fläche; die zweite Stufe liegt darauf als
-   abgerundete Fläche im Ton der aktiven Hauptkategorie. Die aktive Zeile links läuft ohne rechte Rundung direkt in
-   diese Fläche über – so geht der rechte Bereich sichtbar aus der gewählten Hauptkategorie hervor. */
+/* „Alle Kategorien" (zweistufig, ab 1000): Das Menü ist eine weiße Fläche über die ganze Fensterhöhe; von der Seite
+   darunter ist nichts mehr zu sehen. Die zweite Stufe liegt darauf als abgerundete, umrandete Fläche in Hellgrau.
+   Die aktive Hauptkategorie ist hellgrau markiert (eigene Zeile, nicht mit der Fläche verbunden). Die Liste der
+   Hauptkategorien und die zweite Stufe scrollen getrennt; die Produkte stehen fest am unteren Rand. */
 @media (min-width: 1000px) {
+  .cdx-category-nav > .cdx-category-mega:has(> [role='region'] > .cdx-category-content) {
+    height: calc(100dvh - var(--cb-mega-top, 72px));
+  }
+  .cdx-category-mega > [role='region']:has(> .cdx-category-content) {
+    height: 100%;
+    max-height: none !important;
+    overflow: hidden !important;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
   .cdx-category-mega > [role='region'] > .cdx-category-content {
     margin-block: 16px;
-    border: 0 !important;
+    min-height: 0;
+    overflow-y: auto;
+    border: 1px solid var(--cdx-color-neutral-200, #dcdce1) !important;
     border-radius: 24px;
-    background-color: var(--cdx-color-bg-hover) !important;
+    background-color: var(--cdx-color-neutral-50, #f7f7f8) !important;
   }
+  /* Die Liste beginnt unter dem Knopf „Alle Kategorien" (Außenabstand statt Innenabstand, damit beim Scrollen
+     nichts unter den Knopf läuft). */
   .cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child {
-    padding-right: 0 !important;
+    margin-top: 72px;
+    padding-top: 0 !important;
+    min-height: 0;
+    overflow-y: auto;
   }
-  .cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child > ul button.bg-neutral-100 {
-    border-top-right-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
+  .cdx-category-mega > [role='region'] > div:first-child > ul button.bg-neutral-100 {
+    background-color: var(--cdx-color-neutral-100) !important;
   }
   .cdx-category-mega > [role='region'] > div:first-child > ul button:hover:not(.bg-neutral-100) {
     background-color: var(--cdx-color-neutral-50, #f7f7f8) !important;
   }
+}
+
+/* Scroll-Hinweis für Listen, die länger sind als ihr Bereich: Am oberen/unteren Rand liegt ein weicher Schatten,
+   solange dort noch Einträge folgen; am Anfang bzw. Ende der Liste deckt ihn eine weiße Blende ab. Dazu eine
+   schmale, sichtbare Scrollbar. */
+.cb-scroll-hint,
+.cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child {
+  background:
+    linear-gradient(var(--cdx-color-bg-surface) 30%, transparent) top / 100% 40px no-repeat local,
+    linear-gradient(transparent, var(--cdx-color-bg-surface) 70%) bottom / 100% 40px no-repeat local,
+    linear-gradient(rgba(15, 15, 20, 0.14), transparent) top / 100% 14px no-repeat scroll,
+    linear-gradient(transparent, rgba(15, 15, 20, 0.14)) bottom / 100% 14px no-repeat scroll;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cdx-color-neutral-300) transparent;
 }
 
 /* „Alle Kategorien" geöffnet: Die Trennlinie zwischen Kopfzeile (Logos, Suche) und Menü bleibt bestehen – in der

@@ -88,12 +88,11 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
   if (!open) return null;
 
   const current = items.find((item) => item.id === selected) ?? (isTablet ? items[0] : undefined);
-  // `joined`: Zeile der zweispaltigen Ansicht – die aktive Zeile läuft ohne rechte Rundung in die Fläche der zweiten
-  // Stufe über und trägt deren Farbe, damit die Fläche sichtbar aus der Hauptkategorie hervorgeht.
+  // `joined`: Zeile der zweispaltigen Ansicht – aktive Zeile in Hellgrau, passend zur umrandeten Fläche der zweiten Stufe.
   const rowClass = (active: boolean, joined = false) =>
     cn(
       'flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-space-12 rounded-12 border-0 px-space-16 text-left text-text-primary',
-      joined && active && 'rounded-r-none bg-bg-hover',
+      joined && active && 'bg-neutral-100',
       joined && !active && 'bg-transparent hover:bg-neutral-50',
       !joined && (active ? 'bg-brand-light-sky-200' : 'bg-transparent hover:bg-bg-hover')
     );
@@ -145,7 +144,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
       </header>
       {isTablet ? (
         <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)]">
-          <nav aria-label="Hauptkategorien" className="flex min-h-0 flex-col gap-space-16 overflow-y-auto pb-space-16 pl-space-16 pt-[40px]">
+          <nav aria-label="Hauptkategorien" className="flex min-h-0 flex-col gap-space-16 cb-scroll-hint overflow-y-auto px-space-16 py-space-16">
             <ul className="m-0 flex list-none flex-col gap-space-4 p-space-0">
               {items.map((item) => (
                 <li key={item.id}>
@@ -164,7 +163,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
             {footer}
           </nav>
           <div
-            className="!my-space-16 !ml-space-0 !mr-space-16 min-h-0 min-w-0 overflow-y-auto rounded-24 bg-bg-hover [&_.cdx-category-content]:!border-0 [&_.cdx-category-content]:!bg-transparent"
+            className="!my-space-16 !ml-space-0 !mr-space-16 min-h-0 min-w-0 overflow-y-auto rounded-24 border border-solid border-neutral-200 bg-neutral-50 [&_.cdx-category-content]:!border-0 [&_.cdx-category-content]:!bg-transparent"
             aria-live="polite"
           >
             {current ? <CategoryNavigationContent item={current} onSelect={onSelectCategory} roomy /> : null}
