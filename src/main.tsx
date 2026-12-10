@@ -1,3 +1,4 @@
+import './lib/megaAb1000';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './fonts';

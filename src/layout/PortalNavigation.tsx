@@ -360,7 +360,7 @@ export function PortalNavigation() {
       {megaList
         ? createPortal(
             <div className="mt-space-4 flex flex-col gap-space-0 border-0 border-t border-solid border-divider-default pt-space-12">
-              <p className="m-0 px-space-12 cdx-type-body-small text-text-secondary">Weitere Produkte</p>
+              <h3 className="m-0 px-space-12 pb-space-4 cdx-type-heading-h4 text-text-primary">Weitere Produkte</h3>
               {PRODUCTS.filter((product) => product.id !== (world?.id ?? "vorteilsportal") && PRODUCT_LOGOS[product.company ?? ""]).map((product) => (
                 <a
                   key={product.id}

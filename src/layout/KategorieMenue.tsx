@@ -105,7 +105,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
       </button>
       {products.length > 0 ? (
         <div className="flex flex-col gap-space-4">
-          <p className="m-0 px-space-16 cdx-type-body-small text-text-secondary">Weitere Produkte</p>
+          <h3 className="m-0 px-space-16 pb-space-4 pt-space-8 cdx-type-heading-h4 text-text-primary">Weitere Produkte</h3>
           {products.map((product) => (
             <button key={product.id} type="button" className={rowClass(false)} onClick={product.onSelect}>
               {product.company && PRODUCT_LOGOS[product.company] ? (
