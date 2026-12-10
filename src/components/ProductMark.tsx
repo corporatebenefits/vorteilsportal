@@ -1,7 +1,7 @@
 import { Logo, type LogoCompany } from '@cb/ui';
 
 /**
- * Appendix der Produkte wie im Logo-Set von @cb/ui (Experiences, mystay+, Cars; Farben von Tickets, mystay+ und Mitarbeiterautohaus) mit der
+ * Appendix der Produkte wie im Logo-Set von @cb/ui (Experiences, mystay+; Farben von Tickets und mystay+) mit der
  * Markenfarbe des jeweiligen Produkt-Logos. Logo-Farben sind Artwork-Werte und von der Token-Regel
  * ausgenommen (Regelwerk §3.4) – sie stehen in `styles.css` als `--cb-produkt-*`.
  */
@@ -10,7 +10,6 @@ const MARKS: Record<string, { name: string; color: string }> = {
   vorteilsportal: { name: 'Vorteilsportal', color: 'var(--cdx-color-brand-jet-black-300)' },
   experience: { name: 'Experiences', color: 'var(--cb-produkt-tickets)' },
   mystay: { name: 'mystay+', color: 'var(--cb-produkt-mystay)' },
-  cars: { name: 'Cars', color: 'var(--cb-produkt-autohaus)' },
 };
 
 export const hasProductMark = (id: string) => id in MARKS;
@@ -41,8 +40,8 @@ export function ProductMark({ id, height = 16 }: { id: string; height?: number }
 
 /**
  * Großes Logo-Lock-up eines Produkts: Signet und Schriftzug „corporate benefits", darunter rechtsbündig das
- * Appendix in der Produktfarbe. Für Experiences und Cars gibt es im Logo-Set von @cb/ui noch kein Artwork (dort
- * heißen die Produkte Tickets und Mitarbeiterautohaus) – das Lock-up setzt deshalb das neue Appendix in der
+ * Appendix in der Produktfarbe. Für Experiences gibt es im Logo-Set von @cb/ui noch kein Artwork (dort
+ * heißt das Produkt Tickets) – das Lock-up setzt deshalb das neue Appendix in der
  * Schrift und Farbe des Originals unter das cb-Logo. Alle übrigen Produkte zeigen ihr Original-Logo.
  */
 export function ProductLockup({ id, company, height = 40 }: { id: string; company: LogoCompany; height?: number }) {

@@ -55,7 +55,6 @@ body {
 :root {
   --cb-produkt-tickets: #9d69e6;
   --cb-produkt-mystay: #b28a5b;
-  --cb-produkt-autohaus: #11a629;
 }
 
 /* Inhaltsbreite des Portals: bis 1400 px (Bibliothek: 1280). Gilt für Kopfzeile, Kategorie-Zeile, Seitenraster und Footer. */
@@ -719,4 +718,29 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     background: var(--cdx-color-neutral-100, #e6e6ea);
     pointer-events: none;
   }
+}
+
+/* Produkt-Chips der Kategorie-Zeile: Kurzlogos als Artwork aus Figma (CDX-Token, Set `logo/cb`, `short-logo=yes`) –
+   dieselben wie im mobilen Menü unter „Weitere Produkte", statt Signet + gesetztem Text. Der Name bleibt für
+   Screenreader als Text erhalten. */
+.cdx-category-nav [data-product-chip] .cdx-product-mark {
+  position: relative;
+  display: inline-block;
+  height: 28px;
+  aspect-ratio: 620 / 204;
+  background: center / contain no-repeat;
+}
+.cdx-category-nav [data-product-chip] .cdx-product-mark > * {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cdx-category-nav [data-product-chip] .cdx-product-mark:has([style*='cb-produkt-tickets']) {
+  background-image: url('./assets/brand/cb-tickets-short.svg');
+}
+.cdx-category-nav [data-product-chip] .cdx-product-mark:has([style*='cb-produkt-mystay']) {
+  background-image: url('./assets/brand/cb-mystay-short.svg');
 }

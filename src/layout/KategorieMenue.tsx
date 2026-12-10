@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { CategoryNavigationContent, Icon, IconButton, ProductMark } from '@cb/ui';
 import ticketsLogo from '../assets/brand/cb-tickets-short.svg';
 import mystayLogo from '../assets/brand/cb-mystay-short.svg';
-import autohausLogo from '../assets/brand/cb-mitarbeiterautohaus-short.svg';
 
 /**
  * Kurzlogos der Produkte als Artwork aus Figma (CDX-Token, Set `logo/cb` 410:1797, `short-logo=yes`, `Design=dark`):
@@ -12,7 +11,6 @@ import autohausLogo from '../assets/brand/cb-mitarbeiterautohaus-short.svg';
 const PRODUCT_LOGOS: Record<string, { src: string; name: string }> = {
   tickets: { src: ticketsLogo, name: 'corporate benefits tickets' },
   'mystay+': { src: mystayLogo, name: 'corporate benefits mystay+' },
-  mitarbeiterautohaus: { src: autohausLogo, name: 'corporate benefits Mitarbeiterautohaus' },
 };
 import { useIsTablet } from '../lib/useMediaQuery';
 import { cn } from '../lib/cn';

@@ -19,7 +19,6 @@ import { useDialogs } from "../state/dialogs";
 const PRODUCT_COLORS: Record<string, string | undefined> = {
   experience: "var(--cb-produkt-tickets)",
   mystay: "var(--cb-produkt-mystay)",
-  cars: "var(--cb-produkt-autohaus)",
 };
 
 /**
@@ -79,14 +78,9 @@ export function PortalNavigation() {
   }, [location.pathname, location.search]);
 
   const world = productWorlds.find((entry) => entry.id === worldMatch?.params.id);
-  // Experiences und Cars haben im Logo-Set der Bibliothek kein eigenes Artwork: Die Kopfzeile zeigt das cb-Logo
-  // mit dem Produkt-Zusatz in Produktfarbe (`logoAppendix`).
-  const customMark =
-    world?.id === "experience"
-      ? { label: "Experiences", color: "var(--cb-produkt-tickets)" }
-      : world?.id === "cars"
-        ? { label: "Cars", color: "var(--cb-produkt-autohaus)" }
-        : null;
+  // Experiences hat im Logo-Set der Bibliothek kein eigenes Artwork: Die Kopfzeile zeigt das cb-Logo mit dem
+  // Produkt-Zusatz in Produktfarbe (`logoAppendix`).
+  const customMark = world?.id === "experience" ? { label: "Experiences", color: "var(--cb-produkt-tickets)" } : null;
   const logoTarget = world
     ? { path: paths.world(world.id), label: `corporate benefits ${world.label} – zur Startseite von ${world.label}` }
     : { path: paths.home, label: "corporate benefits – zur Startseite" };

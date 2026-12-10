@@ -174,11 +174,11 @@ export function OfferList({ sections }: { sections: OfferSection[] }) {
         return (
           <section key={section.title ?? index} aria-labelledby={section.title ? headingId : undefined} aria-label={section.title ? undefined : 'Angebote'}>
             {section.title ? (
-              <h2 id={headingId} tabIndex={-1} className="outline-none cdx-type-heading-h2 w-fit border-0 border-b-[5px] border-solid border-text-primary pb-space-4 text-text-primary">
+              <h2 id={headingId} tabIndex={-1} className="outline-none cdx-type-heading-h3 text-text-primary">
                 {section.title}
               </h2>
             ) : null}
-            <ul className={`flex flex-col gap-space-12 ${section.title ? 'mt-space-16' : ''}`}>
+            <ul className={`flex flex-col gap-space-12 ${section.title ? 'mt-space-12' : ''}`}>
               {section.offers.map((offer) => {
                 const teaser = adSlots.listTeasers[offer.id];
                 return (

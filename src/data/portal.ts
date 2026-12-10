@@ -67,15 +67,6 @@ export const productWorlds = [
     claim: 'Rabattierte Hotels finden und die passende Reise direkt buchen.',
     categories: ['reisen'],
   },
-  {
-    id: 'cars',
-    company: 'mitarbeiterautohaus',
-    label: 'Cars',
-    appendix: 'Cars',
-    title: 'Cars',
-    claim: 'Neuwagen zu Mitarbeiterkonditionen konfigurieren und kaufen.',
-    categories: ['auto'],
-  },
 ] as const;
 
 export type ProductWorldId = (typeof productWorlds)[number]['id'];
