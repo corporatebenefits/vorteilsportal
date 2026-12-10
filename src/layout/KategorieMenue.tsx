@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CategoryNavigationContent, Icon, IconButton, ProductMark } from '@cb/ui';
+import { Button, CategoryNavigationContent, Icon, IconButton, ProductMark } from '@cb/ui';
 import ticketsLogo from '../assets/brand/cb-tickets-nav.svg';
 import mystayLogo from '../assets/brand/cb-mystay-nav.svg';
 
@@ -125,18 +125,24 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
     <div role="dialog" aria-modal="true" aria-labelledby="kategorie-menue-titel" className="fixed inset-0 z-overlay flex flex-col bg-bg-surface">
       <header className="flex shrink-0 items-center justify-between gap-space-16 border-0 border-b border-solid border-border-subtle px-space-16 py-space-12 sm:px-space-32">
         <div className="flex min-w-0 items-center gap-space-8">
+          {/* Smartphone, zweite Ebene: oben steht nur „Zurück" – der Titel „Alle Kategorien" bleibt für Screenreader. */}
           {!isTablet && current ? (
-            <IconButton
+            <Button
               ref={backRef}
               variant="tertiary"
               size="md"
-              label="Zurück zu allen Kategorien"
-              icon={<Icon name="arrow-left" size="md" />}
-              className="-ml-space-8"
+              aria-label="Zurück zu allen Kategorien"
+              className="-ml-space-12"
               onClick={() => setSelected(null)}
-            />
+            >
+              <Icon name="arrow-left" size="md" />
+              Zurück
+            </Button>
           ) : null}
-          <h2 id="kategorie-menue-titel" className="m-0 truncate cdx-type-heading-h2 text-text-primary">
+          <h2
+            id="kategorie-menue-titel"
+            className={cn('m-0 truncate cdx-type-heading-h2 text-text-primary', !isTablet && current && 'sr-only')}
+          >
             Alle Kategorien
           </h2>
         </div>
@@ -170,7 +176,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
           </div>
         </div>
       ) : current ? (
-        <div className="min-h-0 flex-1 overflow-y-auto bg-neutral-50">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-bg-surface [&_.cdx-category-content]:!border-0 [&_.cdx-category-content]:!bg-transparent">
           <CategoryNavigationContent item={current} onSelect={onSelectCategory} roomy />
         </div>
       ) : (
