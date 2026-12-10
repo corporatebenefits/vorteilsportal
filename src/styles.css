@@ -602,3 +602,12 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 .cdx-category-mega > [role='region'] > div:first-child > ul button.bg-neutral-100 {
   background-color: var(--cdx-color-bg-hover) !important;
 }
+
+/* Kategorie-Zeile mit „Alle Kategorien" (1000–1439): ohne Trennstrich nach dem Knopf; das Burger-Icon steht bündig
+   unter der linken Kante des cb-Logos (die Fläche des Knopfs ragt dafür nach links über das Raster). */
+.cdx-category-nav > nav > span.w-px {
+  display: none;
+}
+.cdx-category-nav > nav > .cdx-button:first-child {
+  margin-left: -23px;
+}
