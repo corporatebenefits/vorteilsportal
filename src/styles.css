@@ -641,8 +641,8 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 }
 /* Die Chip-Zeile scrollt horizontal und schneidet deshalb oben/unten ab – Platz für den Fokusrahmen schaffen. */
 .cdx-category-nav > nav > ul {
-  padding-block: 6px !important;
-  margin-block: -6px !important;
+  padding-block: 14px !important;
+  margin-block: -14px !important;
 }
 
 /* „Alle Kategorien" (zweistufig, ab 1000): Das Menü ist eine weiße Fläche über die ganze Fensterhöhe; von der Seite
@@ -797,4 +797,48 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     gap: 4px !important;
     padding-bottom: 16px !important;
   }
+}
+
+/* Kategorie-Zeile: Die Hauptkategorien stehen als Textpunkte mit Unterstrich statt als Pills. Der Unterstrich des
+   aktiven Punkts liegt auf der unteren Kante der Navigation, also auf der Grenze zum Inhalt. Hover zeigt einen
+   grauen Unterstrich an derselben Stelle. Die Produkt-Chips (Logos) bleiben ohne Unterstrich. */
+.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip {
+  position: relative;
+  border-color: transparent !important;
+  border-radius: 8px !important;
+  background-color: transparent !important;
+  box-shadow: none;
+  color: var(--cdx-color-text-secondary) !important;
+}
+.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:not(:has(> button:focus-visible)) {
+  box-shadow: none !important;
+}
+.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -13px;
+  height: 3px;
+  background: transparent;
+  transition: background-color 160ms ease;
+}
+.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:hover {
+  color: var(--cdx-color-text-primary) !important;
+}
+.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:hover::after {
+  background: var(--cdx-color-neutral-300);
+}
+.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:has(> button[aria-current]) {
+  color: var(--cdx-color-text-primary) !important;
+}
+.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:has(> button[aria-current]) > button {
+  font-weight: 700;
+}
+.cdx-category-nav > nav > ul > li:not([data-product-chip]) > .cdx-chip:has(> button[aria-current])::after {
+  background: var(--cdx-color-text-primary);
+}
+/* Mit dem Menü-Knopf (unter 1440) ist die Zeile 4 px höher – der Unterstrich rückt entsprechend auf die Kante. */
+.cdx-category-nav > nav:has(> .cdx-button:first-child) > ul > li:not([data-product-chip]) > .cdx-chip::after {
+  bottom: -15px;
 }
