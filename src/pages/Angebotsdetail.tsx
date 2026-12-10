@@ -364,6 +364,8 @@ export function Angebotsdetail() {
             title="Vertrauliche Firmenkonditionen"
             description={confidentialityNotice}
             role="note"
+            // Neutral, aber aufmerksamkeitsstark: keine Warnfläche, dafür ein kräftiger 2-px-Rahmen in Textfarbe.
+            className="!border-2 !border-solid !border-text-primary !bg-transparent"
             // Weiches, rundes Hinweis-Icon (Kreis mit Ausrufezeichen) statt des kantigen Warndreiecks.
             icon={
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-icon-primary">
