@@ -576,16 +576,6 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   background-color: var(--cdx-color-action-tertiary-pressed) !important;
 }
 
-/* „Alle Kategorien" (1000–1439, zweistufiges Menü der Bibliothek): Die graue Fläche der zweiten Stufe reicht bis zum
-   rechten Rand des Fensters statt am Inhaltsraster zu enden. Der Inhalt bleibt am Raster ausgerichtet. */
-@media (min-width: 1000px) {
-  .cdx-category-mega:has(> [role='region'] > .cdx-category-content) {
-    padding-right: 0 !important;
-  }
-  .cdx-category-mega > [role='region'] > .col-span-2 {
-    margin-right: max(32px, calc((100vw - var(--cdx-layout-container-max)) / 2));
-  }
-}
 /* Konto-Knopf mit Icon und Name: Das Icon sitzt wie in den Icon-Knöpfen 8 px vom Rand, damit der sichtbare Abstand
    von Icon zu Icon in der Reihe überall gleich ist (ohne Rahmen zählt der Abstand der Glyphen, nicht der Flächen). */
 .cdx-group-nav [data-part='meta'] .cdx-button[data-profile-trigger] {
@@ -675,4 +665,41 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 .cdx-category-nav > nav > ul {
   padding-block: 6px !important;
   margin-block: -6px !important;
+}
+
+/* „Alle Kategorien" (zweistufig, ab 1000): Das Menü ist eine weiße Fläche; die zweite Stufe liegt darauf als
+   abgerundete Fläche im Ton der aktiven Hauptkategorie. Die aktive Zeile links läuft ohne rechte Rundung direkt in
+   diese Fläche über – so geht der rechte Bereich sichtbar aus der gewählten Hauptkategorie hervor. */
+@media (min-width: 1000px) {
+  .cdx-category-mega > [role='region'] > .cdx-category-content {
+    margin-block: 16px;
+    border: 0 !important;
+    border-radius: 24px;
+    background-color: var(--cdx-color-bg-hover) !important;
+  }
+  .cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child {
+    padding-right: 0 !important;
+  }
+  .cdx-category-mega > [role='region']:has(> .cdx-category-content) > div:first-child > ul button.bg-neutral-100 {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+  .cdx-category-mega > [role='region'] > div:first-child > ul button:hover:not(.bg-neutral-100) {
+    background-color: var(--cdx-color-neutral-50, #f7f7f8) !important;
+  }
+}
+
+/* „Alle Kategorien" geöffnet: Die Trennlinie zwischen Kopfzeile (Logos, Suche) und Menü bleibt bestehen – in der
+   Breite des Inhaltsrasters, wie die Linie über der Kategorie-Zeile im geschlossenen Zustand. */
+@media (min-width: 1000px) {
+  .cdx-category-nav > .cdx-category-mega:has(> [role='region'] > .cdx-category-content)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: max(32px, calc((100% - var(--cdx-layout-container-max)) / 2));
+    right: max(32px, calc((100% - var(--cdx-layout-container-max)) / 2));
+    height: 1px;
+    background: var(--cdx-color-neutral-100, #e6e6ea);
+    pointer-events: none;
+  }
 }

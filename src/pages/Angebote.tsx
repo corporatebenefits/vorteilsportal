@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, FilterBar, SectionHeader } from '@cb/ui';
 import { PageContainer } from '../layout/PageContainer';
+import { Sprungmarken } from '../components/Sprungmarken';
 import { OfferList } from '../components/OfferList';
 import { StartSidebar } from '../components/StartSidebar';
 import { PortalSkyscraper } from '../components/PortalSkyscraper';
@@ -107,32 +108,13 @@ export function Angebote({ scope = 'kategorie' }: { scope?: 'kategorie' | 'welt'
           </div>
         )}
 
-        {/* Sprungmarken-Navigation: alle Abschnitte (Unterkategorien) der gegliederten Liste über die Inhaltsbreite. */}
+        {/* Sprungmarken wie auf der Angebotsdetailseite: alle Abschnitte (Unterkategorien) der gegliederten Liste in
+            einer horizontal scrollbaren Leiste über die Inhaltsbreite; sie dockt beim Scrollen unter der Navigation an. */}
         {grouped && results.length > 0 ? (
-          <nav aria-label="Unterkategorien" className="cb-anchor-nav">
-            <ul className="-mx-space-4 flex gap-space-8 overflow-x-auto px-space-4 py-space-4 sm:flex-wrap sm:overflow-visible">
-              {sections.map((section, index) =>
-                section.title ? (
-                  <li key={section.title} className="shrink-0">
-                    <a
-                      href={`#abschnitt-${index}`}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        const heading = document.getElementById(`abschnitt-${index}`);
-                        if (!heading) return;
-                        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                        heading.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
-                        heading.focus({ preventScroll: true });
-                      }}
-                      className="inline-flex h-space-36 items-center whitespace-nowrap rounded-full border border-neutral-300 bg-bg-surface px-space-12 text-text-primary no-underline cdx-type-body-medium hover:bg-bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
-                    >
-                      {section.title}
-                    </a>
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          </nav>
+          <Sprungmarken
+            label="Unterkategorien"
+            items={sections.flatMap((section, index) => (section.title ? [{ id: `abschnitt-${index}`, label: section.title }] : []))}
+          />
         ) : null}
 
         {special ? (

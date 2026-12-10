@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState } from 'react';
+
+/**
+ * Sprungmarken (Detailseite, gegliederte Angebotsliste): sehen aus wie Tabs (Unterstrich am gewählten Punkt), blenden aber nichts aus –
+ * alle Abschnitte stehen untereinander, ein Klick springt zum Abschnitt. Ohne eigene Fläche.
+ */
+export function Sprungmarken({ items, label = 'Abschnitte' }: { items: { id: string; label: string }[]; label?: string }) {
+  const [active, setActive] = useState(items[0]?.id);
+  const barRef = useRef<HTMLElement>(null);
+  // Die Leiste dockt beim Scrollen direkt unter Kopf- und Kategorie-Zeile an; der gewählte Punkt folgt dem
+  // Abschnitt, der gerade oben im Fenster steht.
+  const [top, setTop] = useState(132);
+  const ids = items.map((item) => item.id).join(',');
+  useEffect(() => {
+    const measure = () => {
+      // Unterkante der angedockten Navigation: Unter 1000 px dockt die erste Kopfzeile nicht an (`--cdx-group-nav-head-row`).
+      const header = document.querySelector<HTMLElement>('header.cdx-group-nav');
+      const headRow = header ? parseFloat(getComputedStyle(header).getPropertyValue('--cdx-group-nav-head-row')) || 0 : 0;
+      // Exakte (nicht gerundete) Höhe, abgerundet und um 1 px unter die Navigation geschoben: Bei Zoomstufen mit
+      // halben Pixeln bliebe sonst ein Haarspalt zwischen Navigation und Leiste. Die Navigation liegt darüber.
+      const offset = header ? Math.max(0, Math.floor(header.getBoundingClientRect().height - headRow) - 1) : 0;
+      setTop(offset);
+      const bar = barRef.current?.offsetHeight ?? 48;
+      document.documentElement.style.setProperty('--cb-anchor-offset', `${offset + bar}px`);
+      return offset + bar;
+    };
+    let line = measure();
+    const onScroll = () => {
+      // Am Seitenende gilt der letzte Abschnitt, auch wenn er die Linie nicht mehr erreicht.
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let current = ids.split(',')[0];
+      for (const id of ids.split(',')) {
+        const section = document.getElementById(id);
+        if (section && section.getBoundingClientRect().top <= line + 32) current = id;
+      }
+      void atEnd;
+      setActive(current);
+      // Angedockt, sobald die Leiste ihre Haftposition erreicht hat – dann wirft sie einen leichten Schatten nach unten.
+      const barEl = barRef.current;
+      if (barEl) barEl.toggleAttribute('data-docked', window.scrollY > 0 && barEl.getBoundingClientRect().top <= (parseFloat(getComputedStyle(barEl).top) || 0) + 1);
+    };
+    const onResize = () => {
+      line = measure();
+      onScroll();
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    // Ändert die Navigation ihre Höhe (Logo oder Schrift geladen, Zeile umgebrochen), rückt die Leiste nach.
+    const header = document.querySelector<HTMLElement>('header.cdx-group-nav');
+    const observer = header && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    if (header) observer?.observe(header);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [ids]);
+  // Bei vielen Punkten scrollt die Leiste horizontal: Der gewählte Punkt wird in den sichtbaren Bereich geholt.
+  useEffect(() => {
+    const list = barRef.current?.querySelector('ul');
+    const link = list?.querySelector<HTMLElement>('[aria-current]');
+    if (!list || !link) return;
+    const left = link.offsetLeft - list.offsetLeft;
+    if (left < list.scrollLeft || left + link.offsetWidth > list.scrollLeft + list.clientWidth) {
+      list.scrollTo({ left: Math.max(0, left - 24), behavior: 'smooth' });
+    }
+  }, [active]);
+  return (
+    <nav
+      ref={barRef}
+      aria-label={label}
+      className="cb-anchor-bar sticky z-[calc(var(--cdx-z-sticky)-2)] border-0 border-b border-solid border-divider-default bg-bg-canvas data-[docked]:shadow-[0_10px_14px_-10px_rgba(15,15,20,0.22)]"
+      style={{ top }}
+    >
+      <ul className="m-0 flex list-none gap-space-24 overflow-x-auto overflow-y-hidden p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {items.map((item) => (
+          <li key={item.id} className="shrink-0">
+            <a
+              href={`#${item.id}`}
+              aria-current={active === item.id ? 'location' : undefined}
+              onClick={(event) => {
+                // HashRouter: die Sprungmarke darf die Route nicht ändern.
+                event.preventDefault();
+                const section = document.getElementById(item.id);
+                if (!section) return;
+                // Der Abschnitt beginnt 16 px unter der angedockten Leiste – nie darunter verdeckt. Mobil blenden
+                // Suche und Kategorien beim Herunterscrollen aus; die Leiste steht dann ganz oben.
+                const bar = barRef.current?.offsetHeight ?? 48;
+                const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+                const compact = window.matchMedia('(max-width: 999px)').matches;
+                const docked = (hidden: boolean) => (hidden ? bar : top + bar) + 16;
+                let target = sectionTop - docked(false);
+                if (compact && target > window.scrollY) target = sectionTop - docked(true);
+                window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+              }}
+              className={`block border-0 border-b-[3px] border-solid py-space-12 cdx-type-label-button-m no-underline ${
+                active === item.id
+                  ? 'border-text-primary !font-extrabold text-text-primary'
+                  : 'border-transparent text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
