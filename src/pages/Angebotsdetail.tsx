@@ -92,9 +92,6 @@ function Intro({ offer }: { offer: Offer }) {
         <OfferThumb offer={offer} rider={false} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-space-12">
-        <h2 id="beschreibung" className="cdx-type-heading-h2 text-text-primary">
-          {offer.headline}
-        </h2>
         {first ? (
           <div className={typeof first === 'string' ? 'cdx-type-body-large text-text-primary' : 'cdx-type-body-medium text-text-primary'}>
             <TextBlock block={first} />
@@ -292,15 +289,47 @@ export function Angebotsdetail() {
       >
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
-          {/* Erste Zeile: Markenlogo neben Kategorie und Markenname – so ist im ersten Viewport sofort klar, um welche
-              Marke es geht. Das Logo ist Schmuck (der Name steht daneben). */}
+          {/* Über der Titelzeile: Brotkrumen (Startseite › Kategorie › Marke). */}
+          <nav aria-label="Brotkrumen">
+            <ol className="m-0 flex list-none flex-wrap items-center gap-x-space-8 gap-y-space-4 p-space-0 cdx-type-body-small text-text-secondary">
+              <li>
+                <a href={hashHref(paths.home)} className="text-text-secondary underline-offset-2 hover:text-text-primary hover:underline">
+                  Startseite
+                </a>
+              </li>
+              {category ? (
+                <li className="flex items-center gap-space-8">
+                  <Icon name="chevron-right" size="sm" className="shrink-0" />
+                  <a
+                    href={hashHref(paths.category(category.id))}
+                    className="text-text-secondary underline-offset-2 hover:text-text-primary hover:underline"
+                  >
+                    {category.label}
+                  </a>
+                </li>
+              ) : null}
+              <li className="flex items-center gap-space-8 text-text-primary" aria-current="page">
+                <Icon name="chevron-right" size="sm" className="shrink-0 text-text-secondary" />
+                {offer.title}
+              </li>
+            </ol>
+          </nav>
+          {/* Titelzeile: Markenlogo, Markenname und Headline des Angebots – so ist im ersten Viewport sofort klar, um
+              welche Marke und welches Angebot es geht. Das Logo ist Schmuck (der Name steht daneben). */}
           <div className="flex items-center gap-space-16">
             {offer.logo ? (
               <span className="flex h-[64px] w-[96px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8">
                 <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
               </span>
             ) : null}
-            <SectionHeader as="h1" id="angebot-titel" kicker={category?.label ?? 'Angebot'} title={offer.title} className="!mb-space-0 min-w-0" />
+            <div className="flex min-w-0 flex-col gap-space-4">
+              <h1 id="angebot-titel" className="m-0 cdx-type-heading-h4 text-text-secondary">
+                {offer.title}
+              </h1>
+              <h2 id="beschreibung" className="m-0 font-headline text-type-heading-h3 text-text-primary sm:text-type-heading-h2">
+                {offer.headline}
+              </h2>
+            </div>
           </div>
           <MetaRow offer={offer} />
           <Hero offer={offer} />
