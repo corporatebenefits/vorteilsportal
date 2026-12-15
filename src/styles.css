@@ -1060,3 +1060,12 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
     max-height: 40px;
   }
 }
+
+/* Desktop (ab 1100): Die Kopfzeile mit Logo und Hauptkategorien haftet nicht mehr oben, sie scrollt mit dem Inhalt
+   aus dem Bild. `relative` statt `static`, damit sie mit ihren Menüs weiter über dem Inhalt liegt. */
+@media screen(lg) {
+  header.cdx-group-nav {
+    position: relative !important;
+    top: auto !important;
+  }
+}

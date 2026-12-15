@@ -27,7 +27,9 @@ export function Sprungmarken({
       const headRow = header ? parseFloat(getComputedStyle(header).getPropertyValue('--cdx-group-nav-head-row')) || 0 : 0;
       // Exakte (nicht gerundete) Höhe, abgerundet und um 1 px unter die Navigation geschoben: Bei Zoomstufen mit
       // halben Pixeln bliebe sonst ein Haarspalt zwischen Navigation und Leiste. Die Navigation liegt darüber.
-      const offset = header ? Math.max(0, Math.floor(header.getBoundingClientRect().height - headRow) - 1) : 0;
+      // Haftet die Navigation nicht (Desktop: sie scrollt mit dem Inhalt weg), dockt die Leiste ganz oben im Fenster an.
+      const docks = header ? getComputedStyle(header).position === 'sticky' : false;
+      const offset = header && docks ? Math.max(0, Math.floor(header.getBoundingClientRect().height - headRow) - 1) : 0;
       setTop(offset);
       const bar = barRef.current?.offsetHeight ?? 48;
       document.documentElement.style.setProperty('--cb-anchor-offset', `${offset + bar}px`);
