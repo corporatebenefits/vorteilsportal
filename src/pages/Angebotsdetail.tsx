@@ -190,7 +190,9 @@ export function Angebotsdetail() {
         {/* Der Inhalt läuft über die ganze Breite neben der Seitennavigation: Titelzeile mit Logo und Rabatt, darunter
             Galerie, Sprungmarken und alle Abschnitte. */}
         <div>
-          <div className="flex min-w-0 flex-col gap-space-32">
+          {/* Ab Tablet beginnt alles unter der Titelzeile links erst an der Headline – eingerückt um Logokachel (90) und
+              Abstand (20). */}
+          <div className={`flex min-w-0 flex-col gap-space-32${offer.logo ? ' md:[&>*:not(:first-child)]:ml-[110px]' : ''}`}>
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
           {/* Titelzeile: weiße Logokachel im Format der gelieferten Logos (176 × 125, das Logo wird eingepasst und nicht
@@ -213,8 +215,10 @@ export function Angebotsdetail() {
               </h2>
             </div>
           </div>
-          <MetaRow offer={offer} />
-          <Hero offer={offer} />
+          <div className={`flex flex-col gap-space-12${offer.logo ? ' md:pl-[110px]' : ''}`}>
+            <MetaRow offer={offer} />
+            <Hero offer={offer} />
+          </div>
         </div>
 
         {/* Unter 1100 steht „Angebot nutzen" direkt unter dem Motiv statt am Seitenende. */}
