@@ -885,19 +885,20 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 /* Dark Design: eigene Werte für Tokens, die der dunkle Modus der Bibliothek nicht umstellt, und für Linien/Flächen,
    die in der Bibliothek auf festen Neutraltönen stehen. */
 :root[data-cdx-mode='dark'] {
-  --cb-panel-bg: var(--cdx-color-neutral-900);
-  --cb-panel-border: #45444a;
-  /* Eine Stufe heller als der dunkle Modus der Bibliothek (dort Grund 1000, Fläche 950, erhöht 800). */
+  --cb-panel-bg: #323136;
+  --cb-panel-border: #4d4c52;
+  /* Eine Stufe heller als der dunkle Modus der Bibliothek (dort Grund 1000, Fläche 950, erhöht 800); Karten und Seitenleiste
+     heben sich dabei deutlicher vom Grund ab als dort. */
   --cdx-color-bg-canvas: var(--cdx-color-neutral-950);
-  --cdx-color-bg-surface: var(--cdx-color-neutral-900);
-  --cdx-color-bg-surface-raised: #3c3b40;
-  --cdx-color-bg-surface-muted: #3c3b40;
-  --cdx-color-bg-header: #3c3b40;
-  --cdx-color-bg-hover: #3c3b40;
-  --cdx-color-bg-disabled: #3c3b40;
-  --cdx-color-bg-selected: #56555a;
-  --cdx-color-border-subtle: #45444a;
-  --cdx-color-divider-default: #45444a;
+  --cdx-color-bg-surface: #323136;
+  --cdx-color-bg-surface-raised: #444348;
+  --cdx-color-bg-surface-muted: #444348;
+  --cdx-color-bg-header: #444348;
+  --cdx-color-bg-hover: #444348;
+  --cdx-color-bg-disabled: #444348;
+  --cdx-color-bg-selected: #5c5b60;
+  --cdx-color-border-subtle: #4d4c52;
+  --cdx-color-divider-default: #4d4c52;
 }
 :root[data-cdx-mode='dark'] .cdx-category-nav::after {
   background: var(--cdx-color-divider-default) !important;
