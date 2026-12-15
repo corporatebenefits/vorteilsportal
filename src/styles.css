@@ -1017,3 +1017,9 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 :root[data-cdx-mode='dark'] .cdx-group-nav .rounded-pill.bg-bg-surface:has(input):hover:not(:focus-within) {
   border-color: var(--cdx-color-border-default) !important;
 }
+
+/* Dark Design: Die Bewertungsfläche unter der Karte der Detail-Seitenleiste liegt im Hintergrund – dunkler als die
+   Karte (Fläche), knapp über dem Seitengrund; die Karte wirft ihren Schatten darauf. */
+:root[data-cdx-mode='dark'] .cb-detail-sidenav > div:last-of-type {
+  background-color: #29282d !important;
+}
