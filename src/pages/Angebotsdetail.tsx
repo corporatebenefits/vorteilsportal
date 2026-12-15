@@ -1,9 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
   Alert,
   Button,
   ExpandCollapse,
@@ -271,16 +267,15 @@ export function Angebotsdetail() {
 
         <section id="fragen" aria-labelledby="faq" className={`${TEXT_COLUMN} flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col`}>
           <SectionHeader as="h2" id="faq" title="Häufige Fragen, schnell beantwortet" />
-          <Accordion type="single" collapsible defaultValue="faq-0">
-            {offer.faqs.map((faq, index) => (
-              <AccordionItem key={faq.question} value={`faq-${index}`}>
-                <AccordionTrigger>{faq.question}</AccordionTrigger>
-                <AccordionContent>
-                  <FaqAnswer faq={faq} />
-                </AccordionContent>
-              </AccordionItem>
+          {/* Gleichwertige Kacheln nebeneinander (Desktop drei Spalten), alle Antworten stehen offen da – kein Aufklappen. */}
+          <ul className="m-0 grid list-none gap-space-16 p-space-0 lg:grid-cols-3">
+            {offer.faqs.map((faq) => (
+              <li key={faq.question} className="flex min-w-0 flex-col gap-space-12 rounded-24 bg-bg-surface p-space-24">
+                <h3 className="m-0 cdx-type-heading-h4 text-text-primary">{faq.question}</h3>
+                <FaqAnswer faq={faq} className="cdx-type-body-medium text-text-secondary" />
+              </li>
             ))}
-          </Accordion>
+          </ul>
         </section>
 
         <Standort offer={offer} />
