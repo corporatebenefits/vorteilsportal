@@ -8,6 +8,7 @@ import {
   Button,
   ExpandCollapse,
   DetailKampagnenBanner,
+  DiscountBadge,
   Icon,
   SectionHeader,
 } from '@cb/ui';
@@ -16,7 +17,6 @@ import { PageContainer } from '../layout/PageContainer';
 import { DetailSidebar } from '../components/DetailSidebar';
 import { OfferGallery } from '../components/OfferGallery';
 import { FaqAnswer } from '../components/FaqAnswer';
-import { OfferThumb } from '../components/OfferList';
 import { OfferFullsizeGrid } from '../components/OfferCards';
 import { MapCanvas } from '../components/map/MapCanvas';
 import { MapMarker, PlacePin } from '../components/map/MapPins';
@@ -90,10 +90,6 @@ function Intro({ offer }: { offer: Offer }) {
       aria-labelledby="beschreibung"
       className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-16 sm:flex-row sm:items-start sm:gap-space-24"
     >
-      {/* Ab 760 steht das Logo in der eigenen, mitlaufenden Spalte links (siehe Seite). */}
-      <div className="sm:hidden">
-        <OfferThumb offer={offer} rider={false} />
-      </div>
       <div className="flex min-w-0 flex-1 flex-col gap-space-12">
         {first ? (
           <div className={typeof first === 'string' ? 'cdx-type-body-large text-text-primary' : 'cdx-type-body-medium text-text-primary'}>
@@ -165,7 +161,7 @@ function Standort({ offer }: { offer: Offer }) {
 }
 
 /**
- * Angebotsdetail in drei Spalten: Logo mit Rabatt · Inhalt · Sidenav. Inhalt: Titel → Galerie → Sprungmarken → alle Abschnitte untereinander:
+ * Angebotsdetail: Titelzeile (Logo mit Rabatt, Markenname, Headline) → Galerie → Sprungmarken → alle Abschnitte untereinander:
  * „Angebot" (Logo mit Rabatt, Headline, Subline, ausklappbarer Text), „Bedingungen", Kampagnen-Banner,
  * „Über die Marke" (Markenwand, wenn vorhanden), „Häufige Fragen" → Standort → weitere Angebote. Rechts die Sidenav
  * (Kaufoptionen, Hinweis, Merkliste, Bewertung); unter 1100 steht sie direkt unter dem Motiv.
@@ -191,23 +187,39 @@ export function Angebotsdetail() {
         // Abstand zur Sidebar: 48 (Raster-Gap 24 + 24), solange sie rechts neben dem Inhalt steht.
         className={`flex flex-col gap-space-32 ${isDesktop ? 'pr-space-24' : ''}`}
       >
-        {/* Drei Spalten (ab 760): links das Markenlogo mit Rabatt – es bleibt beim Scrollen unter der Kopfzeile stehen
-            und läuft neben dem ganzen Inhalt mit –, in der Mitte Titel, Galerie, Sprungmarken und alle Abschnitte,
-            rechts die Seitennavigation (siehe `PageContainer`). */}
-        <div className="sm:grid sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-x-space-24">
-          <div className="hidden self-start sm:sticky sm:top-[148px] sm:block">
-            <OfferThumb offer={offer} rider={false} large />
-          </div>
+        {/* Der Inhalt läuft über die ganze Breite neben der Seitennavigation: Titelzeile mit Logo und Rabatt, darunter
+            Galerie, Sprungmarken und alle Abschnitte. */}
+        <div>
           <div className="flex min-w-0 flex-col gap-space-32">
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
-          {/* Titelzeile: Markenname und Headline des Angebots; das kleine Logo davor nur unter 760 – darüber steht das
-              große Logo mit Rabatt in der eigenen Spalte links. Das Logo ist Schmuck (der Name steht daneben). */}
-          <div className="flex items-center gap-space-16">
-            {offer.logo ? (
-              <span className="cb-light flex h-[64px] w-[96px] shrink-0 sm:hidden items-center justify-center rounded-16 bg-bg-surface p-space-8">
-                <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
-              </span>
+          {/* Titelzeile: Logo und Rabatt als ein Element – die weiße Logokachel, an deren rechter Kante das
+              Discount-Badge zur Hälfte aufsitzt –, daneben Markenname und Headline. So ist im ersten Viewport sofort
+              klar, um welche Marke, welchen Vorteil und welches Angebot es geht. Das Logo ist Schmuck (der Name steht
+              daneben). */}
+          <div className="flex items-center gap-space-16 sm:gap-space-20">
+            {offer.logo || offer.discount ? (
+              <div className={`relative shrink-0 ${offer.logo && offer.discount ? 'mr-[32px] sm:mr-[48px]' : ''}`}>
+                {offer.logo ? (
+                  <span
+                    className={`cb-light flex h-[64px] w-[96px] items-center justify-center rounded-16 bg-bg-surface py-space-8 pl-space-8 sm:h-[80px] sm:w-[168px] sm:py-space-12 sm:pl-space-12 ${
+                      offer.discount ? 'pr-[36px] sm:pr-[60px]' : 'pr-space-8 sm:pr-space-12'
+                    }`}
+                  >
+                    <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
+                  </span>
+                ) : null}
+                {offer.discount ? (
+                  <span className={offer.logo ? 'absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2' : 'block'}>
+                    <span className="sm:hidden">
+                      <DiscountBadge discount={offer.discount} size="sm" border="canvas" />
+                    </span>
+                    <span className="hidden sm:block">
+                      <DiscountBadge discount={offer.discount} size="lg" border="canvas" />
+                    </span>
+                  </span>
+                ) : null}
+              </div>
             ) : null}
             <div className="flex min-w-0 flex-col gap-space-4">
               <h1 id="angebot-titel" className="m-0 cdx-type-heading-h4 text-text-secondary">
