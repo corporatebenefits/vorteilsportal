@@ -13,7 +13,7 @@ export function OfferNote({ subject, contact, wide = false }: { subject: string;
   const toast = useToast();
   return (
     // Die Fläche läuft von Rand zu Rand der Seitenleiste (negativer Außenabstand = deren Innenabstand), ohne Radius. `wide`: für die Seitenleiste der Angebotsdetailseite mit 24 Innenabstand.
-    <div role="note" className={`flex items-start gap-space-12 bg-neutral-100 ${wide ? '-mx-space-24 px-space-24 py-space-20' : '-mx-space-16 px-space-16 py-space-16'}`}>
+    <div role="note" className={`cb-offer-note flex items-start gap-space-12 bg-neutral-100 ${wide ? '-mx-space-24 px-space-24 py-space-20' : '-mx-space-16 px-space-16 py-space-16'}`}>
       <Icon name="headset" size="lg" className="shrink-0 text-text-primary" />
       <span className="flex min-w-0 flex-col gap-space-8">
         {/* Headline wie „Merkliste" darunter; ihre Zeile ist so hoch wie das Icon (24) und steht oben bündig mit ihm. */}

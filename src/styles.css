@@ -1084,3 +1084,8 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
     margin-bottom: -4px;
   }
 }
+
+/* Dark Design: Die Fläche „Serviceinformationen" ist – wie im Light Design – dunkler als die Karte, nicht heller. */
+:root:root[data-cdx-mode='dark'] .cb-offer-note.cb-offer-note.cb-offer-note {
+  background-color: rgba(0, 0, 0, 0.24) !important;
+}
