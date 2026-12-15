@@ -1074,3 +1074,13 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
 .cb-detail-sidenav [data-variant][data-status='generated'] {
   border-color: transparent !important;
 }
+
+/* Angebotsdetail, Desktop: Angedockt rückt die Sprungmarken-Leiste 4 px nach unten, damit die Oberkante ihrer Schrift
+   bündig mit der Oberkante der haftenden Logokachel (24 px unter dem Fensterrand) steht. Der negative Außenabstand
+   gleicht die zusätzliche Höhe aus – der Inhalt darunter springt beim Andocken nicht. */
+@media screen(lg) {
+  #main article .cb-anchor-bar[data-docked] {
+    padding-top: 4px;
+    margin-bottom: -4px;
+  }
+}
