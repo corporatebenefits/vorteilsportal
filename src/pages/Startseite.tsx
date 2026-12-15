@@ -84,10 +84,19 @@ export function Startseite() {
           <PremiumBanner
             // CI-Hintergrundbild über die ganze Karte (mit Abdunklung für die Lesbarkeit); Panel und Bildbereich sind
             // dafür durchsichtig, rechts steht nur die Illustration.
-            // Helle Insel: Der Premium-Deal ist als weiße Inhaltsseite mit dunklem Logo gestaltet – auch im Dark Design.
-            className={`cb-light cb-premium-deal ${reminder ? "cb-premium-deal--an" : ""}`}
+            // Im Dark Design dunkel wie die übrigen Banner-Karten; das Logo wechselt dazu auf die helle Fassung.
+            className={`cb-premium-deal ${reminder ? "cb-premium-deal--an" : ""}`}
             brandName="corporate benefits"
-            brandLogo={<Logo design="dark" height={56} />}
+            brandLogo={
+              <>
+                <span className="cb-only-light">
+                  <Logo design="dark" height={56} />
+                </span>
+                <span className="cb-only-dark">
+                  <Logo design="light" height={56} />
+                </span>
+              </>
+            }
             period={premiumDeal.period}
             category={premiumDeal.category}
             exclusivity={premiumDeal.exclusivity}

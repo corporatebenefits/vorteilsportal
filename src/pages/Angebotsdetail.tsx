@@ -165,7 +165,7 @@ function Standort({ offer }: { offer: Offer }) {
 }
 
 /**
- * Angebotsdetail: `SectionHeader` (h1 mit Kicker) → Galerie → Sprungmarken → alle Abschnitte untereinander:
+ * Angebotsdetail in drei Spalten: Logo mit Rabatt · Inhalt · Sidenav. Inhalt: Titel → Galerie → Sprungmarken → alle Abschnitte untereinander:
  * „Angebot" (Logo mit Rabatt, Headline, Subline, ausklappbarer Text), „Bedingungen", Kampagnen-Banner,
  * „Über die Marke" (Markenwand, wenn vorhanden), „Häufige Fragen" → Standort → weitere Angebote. Rechts die Sidenav
  * (Kaufoptionen, Hinweis, Merkliste, Bewertung); unter 1100 steht sie direkt unter dem Motiv.
@@ -191,13 +191,21 @@ export function Angebotsdetail() {
         // Abstand zur Sidebar: 48 (Raster-Gap 24 + 24), solange sie rechts neben dem Inhalt steht.
         className={`flex flex-col gap-space-32 ${isDesktop ? 'pr-space-24' : ''}`}
       >
+        {/* Drei Spalten (ab 760): links das Markenlogo mit Rabatt – es bleibt beim Scrollen unter der Kopfzeile stehen
+            und läuft neben dem ganzen Inhalt mit –, in der Mitte Titel, Galerie, Sprungmarken und alle Abschnitte,
+            rechts die Seitennavigation (siehe `PageContainer`). */}
+        <div className="sm:grid sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-x-space-24">
+          <div className="hidden self-start sm:sticky sm:top-[148px] sm:block">
+            <OfferThumb offer={offer} rider={false} large />
+          </div>
+          <div className="flex min-w-0 flex-col gap-space-32">
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
-          {/* Titelzeile: Markenlogo, Markenname und Headline des Angebots – so ist im ersten Viewport sofort klar, um
-              welche Marke und welches Angebot es geht. Das Logo ist Schmuck (der Name steht daneben). */}
+          {/* Titelzeile: Markenname und Headline des Angebots; das kleine Logo davor nur unter 760 – darüber steht das
+              große Logo mit Rabatt in der eigenen Spalte links. Das Logo ist Schmuck (der Name steht daneben). */}
           <div className="flex items-center gap-space-16">
             {offer.logo ? (
-              <span className="cb-light flex h-[64px] w-[96px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8">
+              <span className="cb-light flex h-[64px] w-[96px] shrink-0 sm:hidden items-center justify-center rounded-16 bg-bg-surface p-space-8">
                 <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
               </span>
             ) : null}
@@ -226,13 +234,6 @@ export function Angebotsdetail() {
           ]}
         />
 
-        {/* Ab 760: Das Markenlogo steht links in eigener Spalte, bleibt beim Scrollen unter den Sprungmarken stehen und
-            läuft so neben allen Textabschnitten mit. */}
-        <div className="sm:grid sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-x-space-24">
-          <div className="hidden self-start sm:sticky sm:top-[calc(var(--cb-anchor-offset,180px)+16px)] sm:block">
-            <OfferThumb offer={offer} rider={false} large />
-          </div>
-          <div className="flex min-w-0 flex-col gap-space-32">
         <Intro offer={offer} />
 
         <section id="bedingungen" aria-labelledby="bedingungen-titel" className={`${TEXT_COLUMN} flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12`}>
