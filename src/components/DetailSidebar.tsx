@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Offer } from '../data/offers';
 import { usePortalState } from '../state/portal';
 import { OfferCodes } from './OfferCodes';
+import { RiderWithDuration, SPECIAL_LABELS } from './OfferCards';
+import { formatDaysLeftShort } from '../lib/format';
 
 /**
  * Bewertung im Footer-Slot der Sidenav, aufgebaut wie `sidebar/bewertung` (Frage zentriert, darunter die
@@ -109,7 +111,7 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
         // Reiter-Zeile nur so breit wie der Reiter: Sonst zeigt sich der Schatten, den die Karte auf den Reiter wirft
         // (Bibliothek 0.7.1), als grauer Streifen über die ganze Kartenbreite bis oben rechts.
         className="cb-detail-sidenav relative [&>div:nth-last-of-type(2)]:!p-space-24 [&>div:last-of-type]:!px-space-24 [&>div:last-of-type]:!pb-space-32 [&>div.overflow-hidden>span:first-child]:!px-space-24 [&>div.overflow-hidden>span:first-child]:!pb-[38px] [&>div.overflow-hidden]:w-fit w-full md:w-full lg:sticky lg:top-[24px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&_hr]:hidden [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] max-lg:[&>div:nth-last-of-type(2)]:shadow-[0_0_20px_-2px_rgba(0,0,0,0.22)] max-lg:-mx-space-16 max-lg:!w-[calc(100%+32px)] md:max-lg:-mx-space-32 md:max-lg:!w-[calc(100%+64px)] max-lg:!max-w-none max-lg:[&>div:nth-last-of-type(2)]:!rounded-24 max-lg:[&>div:nth-last-of-type(2)]:!rounded-tr-none max-lg:[&>div:last-of-type]:!rounded-b-24 [&>div:last-of-type]:!bg-bg-surface"
-        {...(offer.special ? { offerSpecial: <OfferSpecial className="cb-light" type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.special.label}</OfferSpecial> } : {})}
+        {...(offer.special ? { offerSpecial: <OfferSpecial className="cb-light" type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.daysLeft !== undefined ? <RiderWithDuration label={offer.special.label ?? SPECIAL_LABELS[offer.special.type] ?? ''} duration={formatDaysLeftShort(offer.daysLeft)} /> : offer.special.label}</OfferSpecial> } : {})}
         footer={<OfferBewertung offer={offer} />}
       >
         <OfferCodes offer={offer} />
