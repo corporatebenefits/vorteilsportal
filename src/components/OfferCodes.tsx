@@ -46,8 +46,8 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
   return (
     <SidenavSection
       title="Angebot nutzen"
-      // Die Abschnittsüberschrift ist deutlich größer (20) als die Namen der Kaufoptionen darunter (14).
-      className={`[&_h3]:!text-[20px] [&_h3]:!leading-[24px] ${className ?? ''}`}
+      // Die Abschnittsüberschrift ist nicht sichtbar (nur für Screenreader): Die Karte beginnt mit der ersten Kaufoption.
+      className={`[&>h3]:sr-only ${className ?? ''}`}
     >
       <div className="flex flex-col gap-space-24">
         {options.map((option) => (

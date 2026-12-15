@@ -87,7 +87,7 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
     <div ref={frameRef} className="relative lg:min-h-full" style={frameHeight ? { height: frameHeight, minHeight: 0 } : undefined}>
       {showBadge && cardTop
         ? createPortal(
-            <span className="pointer-events-none absolute right-space-0 z-20 -translate-y-1/2 max-sm:right-space-16" style={{ top: cardTop.top }}>
+            <span className="pointer-events-none absolute right-space-0 z-20 origin-right -translate-y-1/2 scale-150 max-sm:right-space-16" style={{ top: cardTop.top }}>
               <DiscountBadge discount={offer.discount ?? ''} size="lg" border="canvas" />
             </span>,
             cardTop.root,
