@@ -87,7 +87,7 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
     <div ref={frameRef} className="relative lg:min-h-full" style={frameHeight ? { height: frameHeight, minHeight: 0 } : undefined}>
       {showBadge && cardTop
         ? createPortal(
-            <span className="pointer-events-none absolute right-space-0 z-20 origin-right -translate-y-1/2 scale-[1.125] max-sm:right-space-16" style={{ top: cardTop.top }}>
+            <span className="pointer-events-none absolute right-space-0 z-20 origin-right -translate-y-1/2 scale-[1.125] max-lg:right-space-16 md:max-lg:right-space-32" style={{ top: cardTop.top }}>
               <DiscountBadge discount={offer.discount ?? ''} size="lg" border="canvas" />
             </span>,
             cardTop.root,
@@ -103,12 +103,12 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
         // Ohne den 1-px-Rahmen der Bibliothek.
         // Die Karte wirft einen Schatten nach unten auf die Bewertungsfläche – sie liegt sichtbar darüber.
         // Desktop: Die Seitenleiste bleibt beim Scrollen unter Kopf- und Kategorie-Zeile im Fenster stehen.
-        // Smartphone: Die Seitennavigation läuft von Rand zu Rand des Viewports; Reiter und Rundungen der Karte bleiben –
+        // Smartphone und Tablet (unter 1100): Die Seitennavigation läuft von Rand zu Rand des Viewports; Reiter und Rundungen der Karte bleiben –
         // nur oben rechts schließt die Karte eckig am Viewport-Rand ab.
         // Mehr Luft: Karte und Bewertungsfläche mit 24 Innenabstand (Bibliothek 16), der Reiter-Text steht bündig darüber.
         // Reiter-Zeile nur so breit wie der Reiter: Sonst zeigt sich der Schatten, den die Karte auf den Reiter wirft
         // (Bibliothek 0.7.1), als grauer Streifen über die ganze Kartenbreite bis oben rechts.
-        className="cb-detail-sidenav relative [&>div:nth-last-of-type(2)]:!p-space-24 [&>div:last-of-type]:!px-space-24 [&>div:last-of-type]:!pb-space-32 [&>div.overflow-hidden>span:first-child]:!px-space-24 [&>div.overflow-hidden]:w-fit w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&_hr]:hidden [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] max-sm:[&>div:nth-last-of-type(2)]:shadow-[0_0_20px_-2px_rgba(0,0,0,0.22)] max-sm:-mx-space-16 max-sm:!w-[calc(100%+32px)] max-sm:!max-w-none max-sm:[&>div:nth-last-of-type(2)]:!rounded-24 max-sm:[&>div:nth-last-of-type(2)]:!rounded-tr-none max-sm:[&>div:last-of-type]:!rounded-b-24 [&>div:last-of-type]:!bg-bg-surface"
+        className="cb-detail-sidenav relative [&>div:nth-last-of-type(2)]:!p-space-24 [&>div:last-of-type]:!px-space-24 [&>div:last-of-type]:!pb-space-32 [&>div.overflow-hidden>span:first-child]:!px-space-24 [&>div.overflow-hidden]:w-fit w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&_hr]:hidden [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] max-lg:[&>div:nth-last-of-type(2)]:shadow-[0_0_20px_-2px_rgba(0,0,0,0.22)] max-lg:-mx-space-16 max-lg:!w-[calc(100%+32px)] md:max-lg:-mx-space-32 md:max-lg:!w-[calc(100%+64px)] max-lg:!max-w-none max-lg:[&>div:nth-last-of-type(2)]:!rounded-24 max-lg:[&>div:nth-last-of-type(2)]:!rounded-tr-none max-lg:[&>div:last-of-type]:!rounded-b-24 [&>div:last-of-type]:!bg-bg-surface"
         {...(offer.special ? { offerSpecial: <OfferSpecial className="cb-light" type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.special.label}</OfferSpecial> } : {})}
         footer={<OfferBewertung offer={offer} />}
       >

@@ -1042,3 +1042,21 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
 :root[data-cdx-mode='dark'] .cb-light > [data-variant][data-status].bg-discount-surface {
   background-color: #e0d0bd !important;
 }
+
+/* Unternehmenslogo in der Kopfzeile: Wird es eng, schrumpfen Kachel und Logo gemeinsam und im Seitenverhältnis – die
+   Kachel ist immer genau so groß wie das Logo, es wird nie beschnitten (die Bibliothek hält die Höhe fest und
+   verkleinert nur die Breite). */
+.cdx-group-nav a > span.overflow-hidden.rounded-36:has(> img) {
+  height: auto !important;
+}
+.cdx-group-nav a > span.overflow-hidden.rounded-36 > img {
+  width: auto !important;
+  height: auto !important;
+  max-width: 100%;
+  max-height: 32px;
+}
+@media screen(sm) {
+  .cdx-group-nav a > span.overflow-hidden.rounded-36 > img {
+    max-height: 40px;
+  }
+}
