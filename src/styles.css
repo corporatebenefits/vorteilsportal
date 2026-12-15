@@ -1031,3 +1031,11 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
   /* Die Bibliothek setzt `top` hier als Inline-Stil (26 px). */
   top: 29px !important;
 }
+
+/* Dark Design: Die Code-Box (helle Insel) gedeckter – ein abgetöntes Light Sky statt der fast weißen Fläche. */
+:root[data-cdx-mode='dark'] .cb-light > [data-variant][data-status].bg-brand-light-sky-100 {
+  background-color: #c5d3df !important;
+}
+:root[data-cdx-mode='dark'] .cb-light > [data-variant][data-status].bg-discount-surface {
+  background-color: #e0d0bd !important;
+}
