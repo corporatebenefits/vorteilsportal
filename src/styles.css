@@ -1023,3 +1023,11 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 :root[data-cdx-mode='dark'] .cb-detail-sidenav > div:last-of-type {
   background-color: #29282d !important;
 }
+
+/* Premium-Deal: Das Schattenelement der Bibliothek am Reiter sitzt dort 3 px über der Kartenkante und zeichnet
+   zusammen mit dem Portal-Schatten (`::after` oben) eine Kante. Es beginnt jetzt wie bei den übrigen Karten genau an
+   der Oberkante der Karte (29 px unter dem Reiter-Anfang). */
+span.rounded-t-16.truncate + span.pointer-events-none.absolute {
+  /* Die Bibliothek setzt `top` hier als Inline-Stil (26 px). */
+  top: 29px !important;
+}

@@ -23,7 +23,7 @@ export function OfferThumb({
 }: {
   offer: Offer;
   rider?: boolean;
-  /** Angebotsdetailseite: ab 760 breiter (200 statt 140) und entsprechend höher, mit größerem Discount-Badge. */
+  /** Angebotsdetailseite: ab 760 breiter (200 statt 140) und entsprechend höher; das Logo steht mit mehr Rand kleiner darin, das Discount-Badge ist größer (L, um 20 % vergrößert). */
   large?: boolean;
   /** Ring des Discount-Badges in der Farbe der Fläche darunter: Seitenfläche oder weiße Karte. */
   badgeBorder?: 'canvas' | 'white';
@@ -43,7 +43,7 @@ export function OfferThumb({
       <div className={`relative ${fill ? 'aspect-square' : ''}`}>
         <div
           className={`cb-light flex items-center justify-center overflow-hidden rounded-16 bg-bg-surface ${
-            fill ? 'absolute inset-0' : `h-[96px] px-space-12 pb-space-16 pt-space-12 ${large ? 'sm:h-[148px] sm:px-space-16' : 'sm:h-[104px]'}`
+            fill ? 'absolute inset-0' : `h-[96px] px-space-12 pb-space-16 pt-space-12 ${large ? 'sm:h-[148px] sm:px-space-32 sm:pt-space-24 sm:pb-space-32' : 'sm:h-[104px]'}`
           }`}
         >
           {src ? (
@@ -60,7 +60,7 @@ export function OfferThumb({
           )}
         </div>
         {offer.discount && !fill ? (
-          <span className="absolute bottom-space-0 right-space-0 translate-y-1/2">
+          <span className={`absolute bottom-space-0 right-space-0 translate-y-1/2 ${large ? 'origin-right sm:scale-[1.2]' : ''}`}>
             <DiscountBadge discount={offer.discount} size={large ? "lg" : "sm"} border={badgeBorder} />
           </span>
         ) : null}

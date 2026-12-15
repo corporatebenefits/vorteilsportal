@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { Icon, OfferSpecial, Rating, Sidenav, SidebarBookmark } from '@cb/ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Offer } from '../data/offers';
@@ -66,17 +67,20 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
   }, [offer.id]);
   // Restlaufzeit rechts neben dem Reiter (Offer Special) – wie in den Banner-Karten. Die Position richtet sich nach
   // dem Reiter der Seitennavigation (erste Zeile der Karte), der je nach Text unterschiedlich breit ist.
-  const [riderEnd, setRiderEnd] = useState<{ left: number; top: number } | null>(null);
+  const [riderEnd, setRiderEnd] = useState<{ root: HTMLElement; left: number; top: number } | null>(null);
   const showDuration = Boolean(offer.special) && offer.daysLeft !== undefined;
   useLayoutEffect(() => {
     const frame = frameRef.current;
     if (!frame || !showDuration) return;
+    // Die Laufzeit hängt an der Seitennavigation selbst (nicht am Rahmen): So bleibt sie am Reiter, auch wenn die
+    // Seitenleiste beim Scrollen im Fenster stehen bleibt.
     const measure = () => {
-      const slot = frame.querySelector<HTMLElement>('div.overflow-hidden');
-      if (!slot) return setRiderEnd(null);
+      const root = frame.querySelector<HTMLElement>('.cb-detail-sidenav');
+      const slot = root?.querySelector<HTMLElement>(':scope > div.overflow-hidden');
+      if (!root || !slot) return setRiderEnd(null);
       const a = slot.getBoundingClientRect();
-      const b = frame.getBoundingClientRect();
-      setRiderEnd({ left: Math.round(a.right - b.left) + 12, top: Math.round(a.top - b.top) + 6 });
+      const b = root.getBoundingClientRect();
+      setRiderEnd({ root, left: Math.round(a.right - b.left) + 12, top: Math.round(a.top - b.top) + 6 });
     };
     measure();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
@@ -85,15 +89,18 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
   }, [showDuration, offer.id]);
   return (
     <div ref={frameRef} className="relative lg:min-h-full" style={frameHeight ? { height: frameHeight, minHeight: 0 } : undefined}>
-      {showDuration && riderEnd ? (
-        <span
-          className="pointer-events-none absolute z-10 flex items-center gap-space-4 whitespace-nowrap cdx-type-label-badge text-text-primary"
-          style={{ left: riderEnd.left, top: riderEnd.top }}
-        >
-          <Icon name="alarm" size="sm" />
-          {formatDaysLeft(offer.daysLeft ?? 0)}
-        </span>
-      ) : null}
+      {showDuration && riderEnd
+        ? createPortal(
+            <span
+              className="pointer-events-none absolute z-10 flex items-center gap-space-4 whitespace-nowrap cdx-type-label-badge text-text-primary"
+              style={{ left: riderEnd.left, top: riderEnd.top }}
+            >
+              <Icon name="alarm" size="sm" />
+              {formatDaysLeft(offer.daysLeft ?? 0)}
+            </span>,
+            riderEnd.root,
+          )
+        : null}
       <Sidenav
         // `PageLayout` liefert bereits das `aside`-Landmark; ein zweites darin wäre verschachtelt (axe).
         role="region"
@@ -108,7 +115,7 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
         // nur oben rechts schließt die Karte eckig am Viewport-Rand ab.
         // Reiter-Zeile nur so breit wie der Reiter: Sonst zeigt sich der Schatten, den die Karte auf den Reiter wirft
         // (Bibliothek 0.7.1), als grauer Streifen über die ganze Kartenbreite bis oben rechts.
-        className="cb-detail-sidenav [&>div.overflow-hidden]:w-fit w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&_hr]:hidden [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] max-sm:[&>div:nth-last-of-type(2)]:shadow-[0_0_20px_-2px_rgba(0,0,0,0.22)] max-sm:-mx-space-16 max-sm:!w-[calc(100%+32px)] max-sm:!max-w-none max-sm:[&>div:nth-last-of-type(2)]:!rounded-24 max-sm:[&>div:nth-last-of-type(2)]:!rounded-tr-none max-sm:[&>div:last-of-type]:!rounded-b-24 [&>div:last-of-type]:!bg-bg-surface"
+        className="cb-detail-sidenav relative [&>div.overflow-hidden]:w-fit w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&_hr]:hidden [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] max-sm:[&>div:nth-last-of-type(2)]:shadow-[0_0_20px_-2px_rgba(0,0,0,0.22)] max-sm:-mx-space-16 max-sm:!w-[calc(100%+32px)] max-sm:!max-w-none max-sm:[&>div:nth-last-of-type(2)]:!rounded-24 max-sm:[&>div:nth-last-of-type(2)]:!rounded-tr-none max-sm:[&>div:last-of-type]:!rounded-b-24 [&>div:last-of-type]:!bg-bg-surface"
         {...(offer.special ? { offerSpecial: <OfferSpecial className="cb-light" type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.special.label}</OfferSpecial> } : {})}
         footer={<OfferBewertung offer={offer} />}
       >
