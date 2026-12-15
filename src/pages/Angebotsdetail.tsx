@@ -240,7 +240,7 @@ export function Angebotsdetail() {
 
         <Intro offer={offer} />
 
-        <section id="bedingungen" aria-labelledby="bedingungen-titel" className={`${TEXT_COLUMN} flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12`}>
+        <section id="bedingungen" aria-labelledby="bedingungen-titel" className={`${TEXT_COLUMN} flex mt-space-24 scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12`}>
           <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="!mb-space-0" />
           <Alert
             variant="warning"
@@ -263,7 +263,7 @@ export function Angebotsdetail() {
         </section>
 
         {brands ? (
-          <section id="marken" aria-labelledby="marken-titel" className={`${TEXT_COLUMN} flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col`}>
+          <section id="marken" aria-labelledby="marken-titel" className={`${TEXT_COLUMN} flex mt-space-24 scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col`}>
             <SectionHeader as="h2" id="marken-titel" title="Unsere Marken" />
             <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-3 md:grid-cols-5">
               {brands.map((brand) => (
@@ -275,7 +275,7 @@ export function Angebotsdetail() {
           </section>
         ) : null}
 
-        <section id="fragen" aria-labelledby="faq" className={`${TEXT_COLUMN} flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col`}>
+        <section id="fragen" aria-labelledby="faq" className={`${TEXT_COLUMN} flex mt-space-24 scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col`}>
           <SectionHeader as="h2" id="faq" title="Häufige Fragen, schnell beantwortet" />
           {isDesktop ? (
             // Desktop: gleichwertige Kacheln nebeneinander (drei Spalten), alle Antworten stehen offen da – kein Aufklappen.
