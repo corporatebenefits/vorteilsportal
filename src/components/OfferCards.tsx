@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BannerGrid, BigsizeBanner, FullsizeBanner, Icon, OfferSpecial } from '@cb/ui';
 import type { Offer } from '../data/offers';
-import { formatDaysLeft, formatDistance } from '../lib/format';
+import { formatDaysLeft, formatDaysLeftShort, formatDistance } from '../lib/format';
 import { hashHref, paths } from '../lib/paths';
 import { usePortalState } from '../state/portal';
 
@@ -10,10 +10,13 @@ import { usePortalState } from '../state/portal';
  * Laufzeit rechts neben dem Reiter (Offer-Special), auf der Höhe seines Textes – Wecker-Icon und „nur noch … Tage" wie
  * beim Premium-Deal. Der Reiter-Bereich der Karte schneidet alles neben dem Reiter ab (und trägt dessen Schatten);
  * die Laufzeit hängt deshalb per Portal an der Karte selbst und steht 12 px rechts vom Reiter-Bereich.
+ * Ragt der volle Text über den rechten Kartenrand (das Bild) hinaus, steht die Kurzform „noch … Tage".
  */
 function RiderDuration({ days }: { days: number }) {
   const markerRef = useRef<HTMLSpanElement>(null);
+  const fullRef = useRef<HTMLSpanElement>(null);
   const [place, setPlace] = useState<{ root: HTMLElement; left: number } | null>(null);
+  const [short, setShort] = useState(false);
   useLayoutEffect(() => {
     const slot = markerRef.current?.closest<HTMLElement>('[data-part="offer-special"]');
     const root = slot?.parentElement;
@@ -22,8 +25,20 @@ function RiderDuration({ days }: { days: number }) {
     update();
     const observer = new ResizeObserver(update);
     observer.observe(slot);
+    observer.observe(root);
     return () => observer.disconnect();
   }, []);
+  // Passt der volle Text (unsichtbar mitgemessen) rechts neben den Reiter? Sonst die Kurzform.
+  useLayoutEffect(() => {
+    const full = fullRef.current;
+    if (!place || !full) return;
+    const check = () => setShort(place.left + full.offsetWidth > place.root.clientWidth);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(place.root);
+    observer.observe(full);
+    return () => observer.disconnect();
+  }, [place]);
   return (
     <>
       <span ref={markerRef} hidden />
@@ -34,7 +49,11 @@ function RiderDuration({ days }: { days: number }) {
               style={{ left: place.left }}
             >
               <Icon name="alarm" size="sm" />
-              {formatDaysLeft(days)}
+              {short ? formatDaysLeftShort(days) : formatDaysLeft(days)}
+              <span ref={fullRef} aria-hidden="true" className="invisible absolute left-0 top-0 flex items-center gap-space-4 whitespace-nowrap">
+                <Icon name="alarm" size="sm" />
+                {formatDaysLeft(days)}
+              </span>
             </span>,
             place.root,
           )
