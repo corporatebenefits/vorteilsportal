@@ -1,3 +1,4 @@
+import { linkify } from '../lib/linkify';
 import type { OfferFaq } from '../data/offers';
 
 /**
@@ -10,13 +11,13 @@ export function FaqAnswer({ faq, className }: { faq: OfferFaq; className?: strin
     <div className={`flex flex-col gap-space-12 ${className ?? ''}`}>
       {paragraphs.map((paragraph) => (
         <p key={paragraph} className="m-0">
-          {paragraph}
+          {linkify(paragraph)}
         </p>
       ))}
       {faq.list && faq.list.length > 0 ? (
         <ul className="m-0 flex list-disc flex-col gap-space-4 pl-space-20">
           {faq.list.map((entry) => (
-            <li key={entry}>{entry}</li>
+            <li key={entry}>{linkify(entry)}</li>
           ))}
         </ul>
       ) : null}

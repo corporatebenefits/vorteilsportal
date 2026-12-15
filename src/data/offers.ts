@@ -161,7 +161,7 @@ function defaultOptions(id: string, brand: string, discountText: string, local: 
     return [
       {
         name: `${discountText.replace(' Rabatt', '')} in der Filiale`,
-        description: `Fordern Sie Ihren persönlichen Rabattcode an und zeigen Sie ihn in der Filiale von ${brand} an der Kasse vor.`,
+        description: `Sichern Sie sich Ihren Gutschein und zeigen Sie den QR-Code in einem teilnehmenden Restaurant von ${brand} an der Kasse vor.`,
         code: codeFor(id),
       },
     ];
@@ -182,6 +182,26 @@ function defaultOptions(id: string, brand: string, discountText: string, local: 
   }
   return options;
 }
+
+/** Eigene Fragen und Antworten einzelner Angebote (vom Anbieter geliefert). */
+const OWN_FAQS: Record<string, OfferFaq[]> = {
+  subway: [
+    {
+      question: 'Was ist Ihr Mitarbeitervorteil?',
+      answer:
+        'Gerne bieten wir Ihnen einen Nachlass von 30% auf regulär bepreiste Subway-Produkte außer Getränke in teilnehmenden Restaurants an: https://www.dein-subway.de/restaurantfinder/',
+    },
+    {
+      question: 'Welche Bedingungen sollten Sie beachten?',
+      answer:
+        'Der Gutschein ist nur einmal pro Tag und pro Person verwendbar. Pro Bestellung kann maximal ein Gutschein eingelöst werden. Der Couponcode ist nur einmal einlösbar. Getränke sind ausgenommen. Nicht mit anderen Angeboten oder Aktionen, z. B. Sparmenüs oder Sub des Tages, kombinierbar.',
+    },
+    {
+      question: 'Wie lösen Sie das Angebot ein?',
+      answer: 'Einlösung ausschließlich an der Kasse mit gültigem QR-Code in teilnehmenden Subway-Restaurants vor Ort.',
+    },
+  ],
+};
 
 function defaultFaqs(discountText: string, local: boolean): OfferFaq[] {
   return [
@@ -316,7 +336,7 @@ function fromStart(row: StartRow, format: 'fullsize' | 'bigsize', index: number)
     teaser: row.teaser,
     ...offerText({ id: row.id, brand: row.brand, category: row.category, teaser: row.teaser }),
     options: defaultOptions(row.id, row.brand, parsed.discountText, isLocal(row.distanceKm)),
-    faqs: defaultFaqs(parsed.discountText, isLocal(row.distanceKm)),
+    faqs: OWN_FAQS[row.id] ?? defaultFaqs(parsed.discountText, isLocal(row.distanceKm)),
     image: banner(row.id),
     format,
     logo: logo(row.id),
@@ -350,7 +370,7 @@ function fromMode(row: ModeRow, index: number): Offer {
     teaser: row.teaser,
     ...offerText({ id: row.id, brand, category: 'mode', teaser: row.teaser }),
     options: defaultOptions(row.id, brand, parsed.discountText, isLocal(row.distanceKm)),
-    faqs: defaultFaqs(parsed.discountText, isLocal(row.distanceKm)),
+    faqs: OWN_FAQS[row.id] ?? defaultFaqs(parsed.discountText, isLocal(row.distanceKm)),
     logo: logo(row.id === 'luamaya-adventskalender' ? 'luamaya' : row.id),
     special: row.special ? { type: row.special === 'neu' && row.daysLeft !== undefined ? 'extra-vorteil' : row.special } : undefined,
     daysLeft: row.daysLeft,

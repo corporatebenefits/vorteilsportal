@@ -16,6 +16,7 @@ import { PageContainer } from '../layout/PageContainer';
 import { DetailSidebar } from '../components/DetailSidebar';
 import { OfferGallery } from '../components/OfferGallery';
 import { FaqAnswer } from '../components/FaqAnswer';
+import { linkify } from '../lib/linkify';
 import { OfferFullsizeGrid } from '../components/OfferCards';
 import { MapCanvas } from '../components/map/MapCanvas';
 import { MapMarker, PlacePin } from '../components/map/MapPins';
@@ -60,14 +61,14 @@ const TEXT_COLUMN = '';
 
 /** Ein Textblock der Detailseite: Absatz, hervorgehobener Einstieg (fett) oder Liste mit optionaler Überschrift. */
 function TextBlock({ block }: { block: OfferBlock }) {
-  if (typeof block === 'string') return <p className="m-0 mt-space-12 first:mt-space-0">{block}</p>;
+  if (typeof block === 'string') return <p className="m-0 mt-space-12 first:mt-space-0">{linkify(block)}</p>;
   if ('lead' in block) return <p className="m-0 mt-space-12 font-bold text-text-primary first:mt-space-0">{block.lead}</p>;
   return (
     <div className="mt-space-12 first:mt-space-0">
       {block.title ? <p className="m-0 mb-space-8 font-bold text-text-primary">{block.title}</p> : null}
       <ul className="m-0 flex list-disc flex-col gap-space-4 pl-space-20">
         {block.list.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item}>{linkify(item)}</li>
         ))}
       </ul>
     </div>

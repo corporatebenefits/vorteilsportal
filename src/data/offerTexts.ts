@@ -16,6 +16,21 @@ export interface OfferText {
 }
 
 export const OFFER_TEXTS: Record<string, OfferText> = {
+  subway: {
+    headline: 'Jetzt 30% Rabatt bei Subway® sichern!',
+    body: [
+      'Frisch belegt, heiß geliebt. Goldbraun gebackenes Brot, knackiges Gemüse, würzige Saucen und zart schmelzender Käse – so schmeckt Subway®. Ob Sub, Wrap, Salat, Cookie oder Snack: Mit Ihrem Gutschein genießen Sie 30% Rabatt auf regulär bepreiste Produkte. Getränke sind ausgenommen.',
+      {
+        title: 'So einfach geht’s:',
+        list: [
+          'Sichern Sie sich Ihren Subway®-Gutschein.',
+          'Finden Sie ein teilnehmendes Restaurant: https://www.dein-subway.de/restaurantfinder/',
+          'Zeigen Sie Ihren gültigen QR-Code an der Kasse vor oder scannen Sie ihn am Ende der Bestellung am Bestellterminal.',
+        ],
+      },
+      'Bitte beachten Sie: Der Gutschein ist nur einmal pro Tag/Person erhältlich und einlösbar; pro Bestellung ist nur ein Gutschein zulässig. Der Code kann in teilnehmenden Subway® Restaurants in Deutschland eingelöst werden. Nicht über die Subway® App oder online einlösbar. Getränke sind ausgeschlossen. Nicht mit anderen Angeboten, Aktionen, Rabatten oder Gutscheinen kombinierbar (z. B. Sparmenü oder Sub des Tages). Keine Barauszahlung, kein Umtausch und keine Rückerstattung. Weitergabe oder Verkauf des Codes an Dritte ist nicht gestattet. Weitere Informationen zu den Produkten finden Sie unter subway.com oder im Restaurant. Subway® ist eine eingetragene Marke von Subway IP LLC. ©2026 Subway IP LLC.',
+    ],
+  },
   wmf: {
     headline: 'WMF-Technik – smarte Küchenhelfer für höchsten Genuss.',
     body: [
@@ -97,7 +112,6 @@ export const OFFER_TEXTS: Record<string, OfferText> = {
 
 /** Eigene Headlines der Angebote mit Banner auf der Startseite (aus dem jeweiligen Kurztext abgeleitet). */
 const HEADLINES: Record<string, string> = {
-  subway: 'Großer Hunger, großer Deal',
   sodastream: 'Sprudelwasser auf Knopfdruck',
   'russell-hobbs': 'Praktische Helfer für mehr Komfort im Alltag',
   nordsee: 'Feine Fischspezialitäten zum Vorteilspreis',
