@@ -193,24 +193,20 @@ export function Angebotsdetail() {
           <div className="flex min-w-0 flex-col gap-space-32">
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
-          {/* Titelzeile: Logo und Rabatt als ein Element – die weiße Logokachel, an deren rechter Kante das
-              Discount-Badge zur Hälfte aufsitzt –, daneben Markenname und Headline. So ist im ersten Viewport sofort
-              klar, um welche Marke, welchen Vorteil und welches Angebot es geht. Das Logo ist Schmuck (der Name steht
-              daneben). */}
+          {/* Titelzeile: Logo und Rabatt als ein Element – die weiße Logokachel im Format der gelieferten Logos
+              (176 × 125, das Logo wird eingepasst und nicht beschnitten), an deren rechter Kante das Discount-Badge
+              andockt (8 px Überlappung, so breit wie der Innenabstand – es verdeckt das Logo nie) –, daneben Markenname und Headline. Das Logo
+              ist Schmuck (der Name steht daneben). */}
           <div className="flex items-center gap-space-16 sm:gap-space-20">
             {offer.logo || offer.discount ? (
-              <div className={`relative shrink-0 ${offer.logo && offer.discount ? 'mr-[32px] sm:mr-[48px]' : ''}`}>
+              <div className="flex shrink-0 items-center">
                 {offer.logo ? (
-                  <span
-                    className={`cb-light flex h-[64px] w-[96px] items-center justify-center rounded-16 bg-bg-surface py-space-8 pl-space-8 sm:h-[80px] sm:w-[168px] sm:py-space-12 sm:pl-space-12 ${
-                      offer.discount ? 'pr-[36px] sm:pr-[60px]' : 'pr-space-8 sm:pr-space-12'
-                    }`}
-                  >
+                  <span className="cb-light flex aspect-[176/125] h-[64px] items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[88px]">
                     <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
                   </span>
                 ) : null}
                 {offer.discount ? (
-                  <span className={offer.logo ? 'absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2' : 'block'}>
+                  <span className={`relative ${offer.logo ? '-ml-space-8' : ''}`}>
                     <span className="sm:hidden">
                       <DiscountBadge discount={offer.discount} size="sm" border="canvas" />
                     </span>
