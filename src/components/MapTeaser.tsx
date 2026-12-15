@@ -18,12 +18,12 @@ const GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
 /**
  * Karten-Teaser ganz oben in der Sidenav, in den Farben des CI: helle Fläche in Light Sky, darauf eine gezeichnete
  * Karte (Straßen in Weiß, Fluss in einem dunkleren Blau) mit Standort-Pins in Jet Black – der Pin „in Ihrer Nähe" ist
- * in Gold-Beige hervorgehoben und trägt einen Ring. Darunter Zahl der Angebote, ein Satz zur Karte und der Button.
+ * in Gold-Beige hervorgehoben und trägt einen Ring. Darunter die Überschrift (ohne Zahl), ein Satz zur Karte und der Button.
  * Die Farben stehen als `--cb-teaser-*` in styles.css; im Dark Design ist die Fläche eine ruhige dunkle Fläche mit
  * zurückgenommener Zeichnung, damit der Teaser dort genauso leise bleibt wie im hellen Design.
  * Ersetzt das fotorealistische Kartenmotiv; es gibt kein Bild, nur die Illustration (skaliert verlustfrei).
  */
-export function MapTeaser({ count, onOpenMap }: { count: number; onOpenMap: () => void }) {
+export function MapTeaser({ onOpenMap }: { onOpenMap: () => void }) {
   const ink = 'var(--cb-teaser-ink)';
   const dot = 'var(--cb-teaser-dot)';
   const gold = 'var(--cdx-color-brand-gold-beige-400)';
@@ -57,9 +57,8 @@ export function MapTeaser({ count, onOpenMap }: { count: number; onOpenMap: () =
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40 mix-blend-multiply" style={{ backgroundImage: GRAIN }} />
       <div className="relative flex flex-col gap-space-12 p-space-16 pt-space-12">
         <div className="flex flex-col gap-space-4">
-          {/* Die Zahl steht groß vor dem Satz – sie ist das Argument, die Karte zu öffnen. */}
           <p id="karten-teaser-titel" className="m-0 cdx-type-heading-h3 !text-[20px] !leading-[24px] text-balance">
-            <span className="tabular-nums">{count}</span> Angebote in Ihrer Nähe
+            Angebote in Ihrer Nähe
           </p>
           <p className="m-0 cdx-type-body-medium">Restaurants, Läden und Freizeit gleich um die Ecke – auf der Karte sehen Sie, was am nächsten liegt.</p>
         </div>

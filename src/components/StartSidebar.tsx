@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom';
 import { Sidenav } from '@cb/ui';
-import { localOffers } from '../data/offers';
 import { sidebarLists, sidebarSpecials } from '../data/portal';
 import { hashHref, paths } from '../lib/paths';
 import { MapTeaser } from './MapTeaser';
@@ -20,7 +19,7 @@ export function StartSidebar({ variant = 'start', className }: { variant?: 'star
   const special = isMode ? sidebarSpecials.mode : sidebarSpecials.start;
   return (
     <Sidenav aria-label="Entdecken" role="region" className={`[&>div]:!border-0 [&>div]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] [&>div>div>hr]:hidden [&>div>div:nth-child(3)_:is(h2,h3,h4)]:hidden ${className ?? 'w-full md:w-full lg:w-[340px]'}`}>
-      <MapTeaser count={localOffers().length} onOpenMap={() => navigate(paths.map)} />
+      <MapTeaser onOpenMap={() => navigate(paths.map)} />
       <SidebarOfferList
         title="Neue Angebote"
         items={isMode ? sidebarLists.modeNew : sidebarLists.startNew}
