@@ -1009,3 +1009,11 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     transition: none;
   }
 }
+/* … ohne Rahmen in Ruhe (die dunkle Fläche trägt), beim Überfahren ein feiner Rahmen; mit Fokus bleibt der kräftige
+   Rahmen der Bibliothek (Rahmen + innerer Ring, zusammen 2 px). */
+:root[data-cdx-mode='dark'] .cdx-group-nav .rounded-pill.bg-bg-surface:has(input):not(:focus-within) {
+  border-color: transparent !important;
+}
+:root[data-cdx-mode='dark'] .cdx-group-nav .rounded-pill.bg-bg-surface:has(input):hover:not(:focus-within) {
+  border-color: var(--cdx-color-border-default) !important;
+}
