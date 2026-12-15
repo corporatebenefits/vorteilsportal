@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMediaQuery } from '../lib/useMediaQuery';
 
 const INTERVAL_MS = 5000;
@@ -14,7 +14,10 @@ const INTERVAL_MS = 5000;
 export function OfferGallery({
   images,
   brand,
+  badge,
 }: {
+  /** Discount-Badge: sitzt oben rechts im Anschnitt des Hauptbilds (zur Hälfte über der Oberkante), wie am Fullsize-Banner. */
+  badge?: ReactNode;
   images: string[];
   brand: string;
 }) {
@@ -75,6 +78,7 @@ export function OfferGallery({
         {/* Gibt es nur ein Bild, steht es links und nimmt mindestens die halbe Breite ein (mobil die ganze) – rechts
             bleibt Weißraum. */}
         <div className={`relative min-w-0 ${many ? '' : 'w-full sm:w-1/2 sm:min-w-[400px]'}`}>
+        {badge ? <div className="absolute right-space-16 top-space-0 z-10 -translate-y-1/2 sm:right-space-24">{badge}</div> : null}
         <figure className="relative m-0 aspect-[16/9] overflow-hidden rounded-24 bg-bg-surface">
           {images.map((src, position) => (
             <img

@@ -49,7 +49,26 @@ function MetaRow({ offer }: { offer: Offer }) {
 
 /** Bilder der Detailseite als Galerie: gewähltes Bild groß, alle Bilder daneben, Wechsel wie ein Karussell. */
 function Hero({ offer }: { offer: Offer }) {
-  return <OfferGallery images={offerImages(offer)} brand={offer.brand} />;
+  return (
+    <OfferGallery
+      images={offerImages(offer)}
+      brand={offer.brand}
+      {...(offer.discount
+        ? {
+            badge: (
+              <>
+                <span className="sm:hidden">
+                  <DiscountBadge discount={offer.discount} size="sm" border="canvas" />
+                </span>
+                <span className="hidden sm:block">
+                  <DiscountBadge discount={offer.discount} size="lg" border="canvas" />
+                </span>
+              </>
+            ),
+          }
+        : {})}
+    />
+  );
 }
 
 /**
@@ -193,29 +212,14 @@ export function Angebotsdetail() {
           <div className="flex min-w-0 flex-col gap-space-32">
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
-          {/* Titelzeile: Logo und Rabatt als ein Element – die weiße Logokachel im Format der gelieferten Logos
-              (176 × 125, das Logo wird eingepasst und nicht beschnitten), an deren rechter Kante das Discount-Badge
-              andockt (8 px Überlappung, so breit wie der Innenabstand – es verdeckt das Logo nie) –, daneben Markenname und Headline. Das Logo
-              ist Schmuck (der Name steht daneben). */}
+          {/* Titelzeile: weiße Logokachel im Format der gelieferten Logos (176 × 125, das Logo wird eingepasst und nicht
+              beschnitten), daneben Markenname und Headline. Der Rabatt sitzt oben rechts im Anschnitt der Galerie
+              (siehe `Hero`). Das Logo ist Schmuck (der Name steht daneben). */}
           <div className="flex items-center gap-space-16 sm:gap-space-20">
-            {offer.logo || offer.discount ? (
-              <div className="flex shrink-0 items-center">
-                {offer.logo ? (
-                  <span className="cb-light flex aspect-[176/125] h-[64px] items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[88px]">
-                    <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
-                  </span>
-                ) : null}
-                {offer.discount ? (
-                  <span className={`relative ${offer.logo ? '-ml-space-8' : ''}`}>
-                    <span className="sm:hidden">
-                      <DiscountBadge discount={offer.discount} size="sm" border="canvas" />
-                    </span>
-                    <span className="hidden sm:block">
-                      <DiscountBadge discount={offer.discount} size="lg" border="canvas" />
-                    </span>
-                  </span>
-                ) : null}
-              </div>
+            {offer.logo ? (
+              <span className="cb-light flex aspect-[176/125] h-[64px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[88px]">
+                <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
+              </span>
             ) : null}
             <div className="flex min-w-0 flex-col gap-space-4">
               <h1 id="angebot-titel" className="m-0 cdx-type-heading-h4 text-text-secondary">
