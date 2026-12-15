@@ -153,7 +153,19 @@ function codeFor(id: string): string {
   return `CB-${letters}-${(hash(id) * 7919).toString(36).toUpperCase().slice(0, 5)}`;
 }
 
+/** Angebote, die in der Filiale eingelöst werden: Die Kaufoption heißt „{Rabatt} in der Filiale". */
+const IN_STORE = new Set(['subway']);
+
 function defaultOptions(id: string, brand: string, discountText: string, local: boolean): OfferCode[] {
+  if (IN_STORE.has(id)) {
+    return [
+      {
+        name: `${discountText.replace(' Rabatt', '')} in der Filiale`,
+        description: `Fordern Sie Ihren persönlichen Rabattcode an und zeigen Sie ihn in der Filiale von ${brand} an der Kasse vor.`,
+        code: codeFor(id),
+      },
+    ];
+  }
   const options: OfferCode[] = [
     {
       name: `Online ${discountText.replace(' Rabatt', '')}`,
