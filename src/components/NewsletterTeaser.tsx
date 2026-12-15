@@ -77,7 +77,7 @@ export function NewsletterTeaser() {
             {...(state === subscribed ? { role: 'status' as const } : { 'aria-hidden': true })}
             className={`col-start-1 row-start-1 flex flex-col gap-space-4 ${state === subscribed ? '' : 'invisible'}`}
           >
-            <p {...(state === subscribed ? { id: 'newsletter-titel' } : {})} className="m-0 cdx-type-heading-h2 text-balance">
+            <p {...(state === subscribed ? { id: 'newsletter-titel' } : {})} className="m-0 cdx-type-heading-h3 !text-[20px] !leading-[24px] text-balance">
               {state ? 'Sie sind dabei!' : 'Die besten Deals zuerst für Sie'}
             </p>
             <p className="m-0 cdx-type-body-medium">

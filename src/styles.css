@@ -927,15 +927,15 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   --cb-teaser-dot: #fff;
 }
 :root[data-cdx-mode='dark'] .cb-map-teaser {
-  --cb-teaser-bg: #3a3d46;
-  --cb-teaser-river: #2c2f38;
-  --cb-teaser-road: #565a66;
+  --cb-teaser-bg: #484d5a;
+  --cb-teaser-river: #373b47;
+  --cb-teaser-road: #686e7d;
   --cb-teaser-ink: var(--cdx-color-neutral-200);
-  --cb-teaser-dot: #3a3d46;
+  --cb-teaser-dot: #484d5a;
 }
 
-/* Newsletter-Teaser der Sidenav: wie der Karten-Teaser, hell in Gold-Beige, im Dark Design gedeckt dunkel mit
-   einem Hauch der warmen Farbe. */
+/* Newsletter-Teaser der Sidenav: wie der Karten-Teaser, hell in Gold-Beige, im Dark Design eine neutrale dunkle
+   Fläche, der Umschlag in Gold-Beige gezeichnet. */
 .cb-newsletter-teaser {
   --cb-teaser-bg: var(--cdx-color-brand-gold-beige-300);
   --cb-teaser-band-top: #fff;
@@ -944,11 +944,12 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   --cb-teaser-spark: #fff;
 }
 :root[data-cdx-mode='dark'] .cb-newsletter-teaser {
-  --cb-teaser-bg: #45403b;
-  --cb-teaser-band-top: #6a635b;
-  --cb-teaser-band-bottom: #2f2b27;
-  --cb-teaser-ink: var(--cdx-color-neutral-200);
-  --cb-teaser-spark: #7a7269;
+  /* Neutrale dunkle Fläche (keine eingetrübte Goldfarbe); die Markenfarbe trägt allein die Zeichnung. */
+  --cb-teaser-bg: #48474e;
+  --cb-teaser-band-top: #68676e;
+  --cb-teaser-band-bottom: #323136;
+  --cb-teaser-ink: var(--cdx-color-brand-gold-beige-300);
+  --cb-teaser-spark: #7b7a82;
 }
 /* Dark Design: Kurzlogos der Produkt-Chips in der Fassung für dunkle Flächen (Signet hell, wie das cb-Logo oben). */
 :root[data-cdx-mode='dark'] .cdx-category-nav [data-product-chip] .cdx-product-mark:has([style*='cb-produkt-tickets']) {
@@ -967,4 +968,12 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 }
 :root[data-cdx-mode='dark'] .cb-only-light:not(.cb-light *) {
   display: none !important;
+}
+
+/* Dark Design: Offer Special in der Stufe „low" (z. B. „Neu", niedrigste Priorität) als dunkle Fassung – eine gedeckte
+   graue Lasche mit heller Schrift statt des hellen Grautons. Die Stufen „medium" und „high" behalten ihre Farbe.
+   (Die Bibliothek kennt für die Komponente noch keine dunkle Fassung.) */
+:root[data-cdx-mode='dark'] [data-level='low'].cb-light {
+  background-color: #4d4c52 !important;
+  color: var(--cdx-color-neutral-100) !important;
 }

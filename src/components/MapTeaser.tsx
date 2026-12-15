@@ -58,7 +58,7 @@ export function MapTeaser({ count, onOpenMap }: { count: number; onOpenMap: () =
       <div className="relative flex flex-col gap-space-12 p-space-16 pt-space-12">
         <div className="flex flex-col gap-space-4">
           {/* Die Zahl steht groß vor dem Satz – sie ist das Argument, die Karte zu öffnen. */}
-          <p id="karten-teaser-titel" className="m-0 cdx-type-heading-h2 text-balance">
+          <p id="karten-teaser-titel" className="m-0 cdx-type-heading-h3 !text-[20px] !leading-[24px] text-balance">
             <span className="tabular-nums">{count}</span> Angebote in Ihrer Nähe
           </p>
           <p className="m-0 cdx-type-body-medium">Restaurants, Läden und Freizeit gleich um die Ecke – auf der Karte sehen Sie, was am nächsten liegt.</p>
