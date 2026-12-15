@@ -978,23 +978,26 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   color: var(--cdx-color-neutral-100) !important;
 }
 
-/* Dark Design: Unter einem geöffneten Menü (Megamenü der Kategorien, Konto-Menü) wird die Seite abgedunkelt. Im hellen
-   Design trennt der Schatten das Menü vom Inhalt; auf dunklem Grund trägt der Schatten nicht, deshalb der Schleier.
-   Er liegt über dem Inhalt (auch über dessen haftenden Leisten) und unter der Kopfzeile und den Menüs. */
-:root[data-cdx-mode='dark'] body::after {
+/* Unter einem geöffneten Menü (Megamenü der Kategorien, Konto-Menü) wird die Seite abgedunkelt – im hellen Design
+   leichter (30 %), im Dark Design kräftiger (50 %), weil der Schatten auf dunklem Grund nicht trägt.
+   Der Schleier liegt über dem Inhalt (auch über dessen haftenden Leisten) und unter der Kopfzeile und den Menüs. */
+body::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: var(--cdx-z-sticky, 20);
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(0 0 0 / 0.3);
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease;
 }
-:root[data-cdx-mode='dark'] body:has(.cdx-category-mega, [data-user-menu])::after {
+:root[data-cdx-mode='dark'] body::after {
+  background: rgb(0 0 0 / 0.5);
+}
+body:has(.cdx-category-mega, [data-user-menu])::after {
   opacity: 1;
 }
-:root[data-cdx-mode='dark'] body:has(.cdx-category-mega, [data-user-menu]) .cdx-group-nav {
+body:has(.cdx-category-mega, [data-user-menu]) .cdx-group-nav {
   z-index: calc(var(--cdx-z-sticky, 20) + 1);
 }
 :root[data-cdx-mode='dark'] :is(.cdx-category-mega, [data-user-menu]) {
@@ -1005,7 +1008,7 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   background-color: var(--cdx-color-bg-canvas) !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root[data-cdx-mode='dark'] body::after {
+  body::after {
     transition: none;
   }
 }
