@@ -197,7 +197,7 @@ export function Angebotsdetail() {
               (siehe `DetailSidebar`). Das Logo ist Schmuck (der Name steht daneben). */}
           <div className="flex items-center gap-space-16 sm:gap-space-20">
             {offer.logo ? (
-              <span className="cb-light flex aspect-[176/125] h-[64px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[88px]">
+              <span className="cb-light flex aspect-[176/125] h-[56px] shrink-0 items-center justify-center rounded-12 bg-bg-surface p-space-8 sm:h-[64px]">
                 <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
               </span>
             ) : null}
