@@ -1089,3 +1089,11 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
 :root:root[data-cdx-mode='dark'] .cb-offer-note.cb-offer-note.cb-offer-note {
   background-color: rgba(0, 0, 0, 0.24) !important;
 }
+
+/* Angebotsdetail: Der Reiter des Offer Specials ist dort 6 px höher (8 px Luft unter dem Text). Beide Schatten der
+   Karte auf dem Reiter (Portal-`::after` und Schattenelement der Bibliothek) wandern mit, sonst blitzt zwischen
+   Schattenkante und Karte ein Streifen Reiterfarbe durch. */
+.cb-detail-sidenav > div.overflow-hidden > span.rounded-t-16.truncate::after,
+.cb-detail-sidenav > div.overflow-hidden > span.rounded-t-16.truncate + span.pointer-events-none.absolute {
+  top: 35px !important;
+}
