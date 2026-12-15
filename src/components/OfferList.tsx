@@ -23,7 +23,7 @@ export function OfferThumb({
 }: {
   offer: Offer;
   rider?: boolean;
-  /** Angebotsdetailseite: ab 760 breiter (200 statt 140) und entsprechend höher; das Logo steht mit mehr Rand kleiner darin, das Discount-Badge ist größer (L, um 20 % vergrößert). */
+  /** Angebotsdetailseite (Logospalte): ab 760 eine kleine Logokachel (112 × 88), dafür das Discount-Badge groß (L, um 20 % vergrößert). */
   large?: boolean;
   /** Ring des Discount-Badges in der Farbe der Fläche darunter: Seitenfläche oder weiße Karte. */
   badgeBorder?: 'canvas' | 'white';
@@ -33,7 +33,7 @@ export function OfferThumb({
   const src = offer.logo ?? offer.image;
   return (
     <div
-      className={`shrink-0 ${large ? 'sm:w-[200px]' : 'sm:w-[140px]'} ${fill ? 'w-[132px] self-start' : `w-[116px] self-start ${offer.discount ? 'pb-space-16' : ''}`}`}
+      className={`shrink-0 ${large ? 'sm:w-[112px]' : 'sm:w-[140px]'} ${fill ? 'w-[132px] self-start' : `w-[116px] self-start ${offer.discount ? 'pb-space-16' : ''}`}`}
     >
       {rider && offer.special ? (
         <div className="-mb-[27px] [&>*]:w-full [&>*]:max-w-none">
@@ -43,7 +43,7 @@ export function OfferThumb({
       <div className={`relative ${fill ? 'aspect-square' : ''}`}>
         <div
           className={`cb-light flex items-center justify-center overflow-hidden rounded-16 bg-bg-surface ${
-            fill ? 'absolute inset-0' : `h-[96px] px-space-12 pb-space-16 pt-space-12 ${large ? 'sm:h-[148px] sm:px-space-32 sm:pt-space-24 sm:pb-space-32' : 'sm:h-[104px]'}`
+            fill ? 'absolute inset-0' : `h-[96px] px-space-12 pb-space-16 pt-space-12 ${large ? 'sm:h-[88px] sm:px-space-12 sm:pt-space-12 sm:pb-space-16' : 'sm:h-[104px]'}`
           }`}
         >
           {src ? (

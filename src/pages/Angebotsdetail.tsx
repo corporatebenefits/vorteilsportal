@@ -194,7 +194,7 @@ export function Angebotsdetail() {
         {/* Drei Spalten (ab 760): links das Markenlogo mit Rabatt – es bleibt beim Scrollen unter der Kopfzeile stehen
             und läuft neben dem ganzen Inhalt mit –, in der Mitte Titel, Galerie, Sprungmarken und alle Abschnitte,
             rechts die Seitennavigation (siehe `PageContainer`). */}
-        <div className="sm:grid sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-x-space-24">
+        <div className="sm:grid sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-x-space-24">
           <div className="hidden self-start sm:sticky sm:top-[148px] sm:block">
             <OfferThumb offer={offer} rider={false} large />
           </div>
