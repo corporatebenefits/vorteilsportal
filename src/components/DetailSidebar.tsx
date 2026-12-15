@@ -1,8 +1,7 @@
 import { createPortal } from 'react-dom';
-import { Icon, OfferSpecial, Rating, Sidenav, SidebarBookmark } from '@cb/ui';
+import { DiscountBadge, OfferSpecial, Rating, Sidenav, SidebarBookmark } from '@cb/ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Offer } from '../data/offers';
-import { formatDaysLeft } from '../lib/format';
 import { usePortalState } from '../state/portal';
 import { OfferCodes } from './OfferCodes';
 
@@ -65,40 +64,33 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
       window.removeEventListener('resize', measure);
     };
   }, [offer.id]);
-  // Restlaufzeit rechts neben dem Reiter (Offer Special) – wie in den Banner-Karten. Die Position richtet sich nach
-  // dem Reiter der Seitennavigation (erste Zeile der Karte), der je nach Text unterschiedlich breit ist.
-  const [riderEnd, setRiderEnd] = useState<{ root: HTMLElement; left: number; top: number } | null>(null);
-  const showDuration = Boolean(offer.special) && offer.daysLeft !== undefined;
+  // Discount-Badge oben rechts an der Karte der Seitennavigation: bündig am rechten Rand, zur Hälfte über der Oberkante
+  // (im Anschnitt, wie am Fullsize-Banner). Es hängt an der Seitennavigation selbst und läuft so mit, wenn sie beim
+  // Scrollen im Fenster stehen bleibt. Die Oberkante der Karte liegt unter dem Reiter (Offer Special), wenn es einen gibt.
+  const [cardTop, setCardTop] = useState<{ root: HTMLElement; top: number } | null>(null);
+  const showBadge = Boolean(offer.discount);
   useLayoutEffect(() => {
     const frame = frameRef.current;
-    if (!frame || !showDuration) return;
-    // Die Laufzeit hängt an der Seitennavigation selbst (nicht am Rahmen): So bleibt sie am Reiter, auch wenn die
-    // Seitenleiste beim Scrollen im Fenster stehen bleibt.
+    if (!frame || !showBadge) return;
     const measure = () => {
       const root = frame.querySelector<HTMLElement>('.cb-detail-sidenav');
-      const slot = root?.querySelector<HTMLElement>(':scope > div.overflow-hidden');
-      if (!root || !slot) return setRiderEnd(null);
-      const a = slot.getBoundingClientRect();
-      const b = root.getBoundingClientRect();
-      setRiderEnd({ root, left: Math.round(a.right - b.left) + 12, top: Math.round(a.top - b.top) + 6 });
+      const card = root?.querySelector<HTMLElement>(':scope > div:nth-last-of-type(2)');
+      if (!root || !card) return setCardTop(null);
+      setCardTop({ root, top: Math.round(card.getBoundingClientRect().top - root.getBoundingClientRect().top) });
     };
     measure();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     observer?.observe(frame);
     return () => observer?.disconnect();
-  }, [showDuration, offer.id]);
+  }, [showBadge, offer.id]);
   return (
     <div ref={frameRef} className="relative lg:min-h-full" style={frameHeight ? { height: frameHeight, minHeight: 0 } : undefined}>
-      {showDuration && riderEnd
+      {showBadge && cardTop
         ? createPortal(
-            <span
-              className="pointer-events-none absolute z-10 flex items-center gap-space-4 whitespace-nowrap cdx-type-label-badge text-text-primary"
-              style={{ left: riderEnd.left, top: riderEnd.top }}
-            >
-              <Icon name="alarm" size="sm" />
-              {formatDaysLeft(offer.daysLeft ?? 0)}
+            <span className="pointer-events-none absolute right-space-0 z-20 -translate-y-1/2 max-sm:right-space-16" style={{ top: cardTop.top }}>
+              <DiscountBadge discount={offer.discount ?? ''} size="lg" border="canvas" />
             </span>,
-            riderEnd.root,
+            cardTop.root,
           )
         : null}
       <Sidenav
@@ -113,9 +105,10 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
         // Desktop: Die Seitenleiste bleibt beim Scrollen unter Kopf- und Kategorie-Zeile im Fenster stehen.
         // Smartphone: Die Seitennavigation läuft von Rand zu Rand des Viewports; Reiter und Rundungen der Karte bleiben –
         // nur oben rechts schließt die Karte eckig am Viewport-Rand ab.
+        // Mehr Luft: Karte und Bewertungsfläche mit 24 Innenabstand (Bibliothek 16), der Reiter-Text steht bündig darüber.
         // Reiter-Zeile nur so breit wie der Reiter: Sonst zeigt sich der Schatten, den die Karte auf den Reiter wirft
         // (Bibliothek 0.7.1), als grauer Streifen über die ganze Kartenbreite bis oben rechts.
-        className="cb-detail-sidenav relative [&>div.overflow-hidden]:w-fit w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&_hr]:hidden [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] max-sm:[&>div:nth-last-of-type(2)]:shadow-[0_0_20px_-2px_rgba(0,0,0,0.22)] max-sm:-mx-space-16 max-sm:!w-[calc(100%+32px)] max-sm:!max-w-none max-sm:[&>div:nth-last-of-type(2)]:!rounded-24 max-sm:[&>div:nth-last-of-type(2)]:!rounded-tr-none max-sm:[&>div:last-of-type]:!rounded-b-24 [&>div:last-of-type]:!bg-bg-surface"
+        className="cb-detail-sidenav relative [&>div:nth-last-of-type(2)]:!p-space-24 [&>div:last-of-type]:!px-space-24 [&>div:last-of-type]:!pb-space-32 [&>div.overflow-hidden>span:first-child]:!px-space-24 [&>div.overflow-hidden]:w-fit w-full md:w-full lg:sticky lg:top-[148px] lg:w-[340px] lg:self-start [&>div]:!border-0 [&_hr]:hidden [&>div:nth-last-of-type(2)]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] max-sm:[&>div:nth-last-of-type(2)]:shadow-[0_0_20px_-2px_rgba(0,0,0,0.22)] max-sm:-mx-space-16 max-sm:!w-[calc(100%+32px)] max-sm:!max-w-none max-sm:[&>div:nth-last-of-type(2)]:!rounded-24 max-sm:[&>div:nth-last-of-type(2)]:!rounded-tr-none max-sm:[&>div:last-of-type]:!rounded-b-24 [&>div:last-of-type]:!bg-bg-surface"
         {...(offer.special ? { offerSpecial: <OfferSpecial className="cb-light" type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.special.label}</OfferSpecial> } : {})}
         footer={<OfferBewertung offer={offer} />}
       >

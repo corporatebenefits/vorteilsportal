@@ -61,7 +61,7 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
             <Kaufoption layout="compact" headingTag="h4" className="cb-light [&>div:first-child]:hidden" {...option} />
           </div>
         ))}
-        <OfferNote subject={offer.brand} contact={offer.contact} />
+        <OfferNote wide subject={offer.brand} contact={offer.contact} />
       </div>
     </SidenavSection>
   );

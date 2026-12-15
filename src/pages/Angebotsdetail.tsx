@@ -8,7 +8,6 @@ import {
   Button,
   ExpandCollapse,
   DetailKampagnenBanner,
-  DiscountBadge,
   Icon,
   SectionHeader,
 } from '@cb/ui';
@@ -49,26 +48,7 @@ function MetaRow({ offer }: { offer: Offer }) {
 
 /** Bilder der Detailseite als Galerie: gewähltes Bild groß, alle Bilder daneben, Wechsel wie ein Karussell. */
 function Hero({ offer }: { offer: Offer }) {
-  return (
-    <OfferGallery
-      images={offerImages(offer)}
-      brand={offer.brand}
-      {...(offer.discount
-        ? {
-            badge: (
-              <>
-                <span className="sm:hidden">
-                  <DiscountBadge discount={offer.discount} size="sm" border="canvas" />
-                </span>
-                <span className="hidden sm:block">
-                  <DiscountBadge discount={offer.discount} size="lg" border="canvas" />
-                </span>
-              </>
-            ),
-          }
-        : {})}
-    />
-  );
+  return <OfferGallery images={offerImages(offer)} brand={offer.brand} />;
 }
 
 /**
@@ -213,15 +193,17 @@ export function Angebotsdetail() {
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
           {/* Titelzeile: weiße Logokachel im Format der gelieferten Logos (176 × 125, das Logo wird eingepasst und nicht
-              beschnitten), daneben Markenname und Headline. Der Rabatt sitzt oben rechts im Anschnitt der Galerie
-              (siehe `Hero`). Das Logo ist Schmuck (der Name steht daneben). */}
+              beschnitten), daneben Markenname und Headline. Der Rabatt sitzt oben rechts an der Seitennavigation
+              (siehe `DetailSidebar`). Das Logo ist Schmuck (der Name steht daneben). */}
           <div className="flex items-center gap-space-16 sm:gap-space-20">
             {offer.logo ? (
               <span className="cb-light flex aspect-[176/125] h-[64px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[88px]">
                 <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
               </span>
             ) : null}
-            <div className="flex min-w-0 flex-col gap-space-4">
+            {/* Mit Offer Special (Desktop): Der Markenname steht auf der Höhe des Reiter-Texts der Seitennavigation
+                (8 unter der Oberkante), die Headline direkt darunter. */}
+            <div className={`flex min-w-0 flex-col gap-space-4${offer.special ? ' lg:self-start lg:pt-space-8' : ''}`}>
               <h1 id="angebot-titel" className="m-0 cdx-type-heading-h4 text-text-secondary">
                 {offer.title}
               </h1>
