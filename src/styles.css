@@ -885,8 +885,19 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 /* Dark Design: eigene Werte für Tokens, die der dunkle Modus der Bibliothek nicht umstellt, und für Linien/Flächen,
    die in der Bibliothek auf festen Neutraltönen stehen. */
 :root[data-cdx-mode='dark'] {
-  --cb-panel-bg: var(--cdx-color-neutral-950);
-  --cb-panel-border: var(--cdx-color-neutral-800);
+  --cb-panel-bg: var(--cdx-color-neutral-900);
+  --cb-panel-border: #45444a;
+  /* Eine Stufe heller als der dunkle Modus der Bibliothek (dort Grund 1000, Fläche 950, erhöht 800). */
+  --cdx-color-bg-canvas: var(--cdx-color-neutral-950);
+  --cdx-color-bg-surface: var(--cdx-color-neutral-900);
+  --cdx-color-bg-surface-raised: #3c3b40;
+  --cdx-color-bg-surface-muted: #3c3b40;
+  --cdx-color-bg-header: #3c3b40;
+  --cdx-color-bg-hover: #3c3b40;
+  --cdx-color-bg-disabled: #3c3b40;
+  --cdx-color-bg-selected: #56555a;
+  --cdx-color-border-subtle: #45444a;
+  --cdx-color-divider-default: #45444a;
 }
 :root[data-cdx-mode='dark'] .cdx-category-nav::after {
   background: var(--cdx-color-divider-default) !important;
