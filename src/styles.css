@@ -916,3 +916,55 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 :root[data-cdx-mode='dark'] #konto-navigation-dunkel[data-state='checked'] > * {
   background-color: var(--cdx-color-neutral-950) !important;
 }
+
+/* Karten-Teaser der Sidenav: Farben der Illustration. Hell in Light Sky; im Dark Design eine ruhige dunkle Fläche,
+   die sich wie die übrigen Karten nur leicht vom Grund abhebt – auffällig bleibt sie durch Größe und Zeichnung. */
+.cb-map-teaser {
+  --cb-teaser-bg: var(--cdx-color-brand-light-sky-300);
+  --cb-teaser-river: var(--cdx-color-brand-light-sky-400, #9dc0dd);
+  --cb-teaser-road: #fff;
+  --cb-teaser-ink: var(--cdx-color-brand-jet-black-300);
+  --cb-teaser-dot: #fff;
+}
+:root[data-cdx-mode='dark'] .cb-map-teaser {
+  --cb-teaser-bg: #3a3d46;
+  --cb-teaser-river: #2c2f38;
+  --cb-teaser-road: #565a66;
+  --cb-teaser-ink: var(--cdx-color-neutral-200);
+  --cb-teaser-dot: #3a3d46;
+}
+
+/* Newsletter-Teaser der Sidenav: wie der Karten-Teaser, hell in Gold-Beige, im Dark Design gedeckt dunkel mit
+   einem Hauch der warmen Farbe. */
+.cb-newsletter-teaser {
+  --cb-teaser-bg: var(--cdx-color-brand-gold-beige-300);
+  --cb-teaser-band-top: #fff;
+  --cb-teaser-band-bottom: var(--cdx-color-brand-gold-beige-400);
+  --cb-teaser-ink: var(--cdx-color-brand-jet-black-300);
+  --cb-teaser-spark: #fff;
+}
+:root[data-cdx-mode='dark'] .cb-newsletter-teaser {
+  --cb-teaser-bg: #45403b;
+  --cb-teaser-band-top: #6a635b;
+  --cb-teaser-band-bottom: #2f2b27;
+  --cb-teaser-ink: var(--cdx-color-neutral-200);
+  --cb-teaser-spark: #7a7269;
+}
+/* Dark Design: Kurzlogos der Produkt-Chips in der Fassung für dunkle Flächen (Signet hell, wie das cb-Logo oben). */
+:root[data-cdx-mode='dark'] .cdx-category-nav [data-product-chip] .cdx-product-mark:has([style*='cb-produkt-tickets']) {
+  background-image: url('./assets/brand/cb-tickets-nav-light.svg');
+}
+:root[data-cdx-mode='dark'] .cdx-category-nav [data-product-chip] .cdx-product-mark:has([style*='cb-produkt-mystay']) {
+  background-image: url('./assets/brand/cb-mystay-nav-light.svg');
+}
+
+/* Bilder, die es in zwei Fassungen gibt: `.cb-only-dark` nur im Dark Design, `.cb-only-light` nur im hellen. */
+.cb-only-dark {
+  display: none !important;
+}
+:root[data-cdx-mode='dark'] .cb-only-dark:not(.cb-light *) {
+  display: block !important;
+}
+:root[data-cdx-mode='dark'] .cb-only-light:not(.cb-light *) {
+  display: none !important;
+}

@@ -8,7 +8,7 @@ import { katNavTeasers, offers } from '../data/offers';
 import { modeSections } from '../data/mode';
 import { ExperienceCityPicker } from "./ExperienceCityPicker";
 import { UserMenu } from "./UserMenu";
-import { KategorieMenue, PRODUCT_LOGOS } from "./KategorieMenue";
+import { KategorieMenue, PRODUCT_LOGOS, ProductLogo } from "./KategorieMenue";
 import { productWorlds, searchPlaceholder, unternehmen } from "../data/portal";
 import { hashHref, paths } from "../lib/paths";
 import { suggestOffers } from "../lib/suggestOffers";
@@ -432,7 +432,7 @@ export function PortalNavigation() {
                     navigate(product.path);
                   }}
                 >
-                  <img src={PRODUCT_LOGOS[product.company ?? ""]!.src} alt={PRODUCT_LOGOS[product.company ?? ""]!.name} className="block h-[22px] w-auto" />
+                  <ProductLogo company={product.company ?? ""} />
                   <Icon name="arrow-right" size="sm" className="shrink-0 text-text-secondary" />
                 </a>
               ))}

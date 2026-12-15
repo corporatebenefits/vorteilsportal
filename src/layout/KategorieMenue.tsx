@@ -3,19 +3,34 @@ import { createPortal } from 'react-dom';
 import { Button, CategoryNavigationContent, Icon, IconButton, ProductMark } from '@cb/ui';
 import ticketsLogo from '../assets/brand/cb-tickets-nav.svg';
 import mystayLogo from '../assets/brand/cb-mystay-nav.svg';
+import ticketsLogoLight from '../assets/brand/cb-tickets-nav-light.svg';
+import mystayLogoLight from '../assets/brand/cb-mystay-nav-light.svg';
 
 /**
  * Für die Navigation ausbalanciert (`*-nav.svg`): dieselben Pfade, die Wortmarke aber um den Faktor 1,6 größer im
  * Verhältnis zum Signet – in kleinen Größen war das Signet zu dominant und die Wortmarke zu klein.
  * Kurzlogos der Produkte als Artwork aus Figma (CDX-Token, Set `logo/cb` 410:1797, `short-logo=yes`, `Design=dark`):
- * cb-Signet mit der Wortmarke des Produkts. Die Vorgabe dort: „Artwork aus Figma, nie als Text nachgebaut".
+ * cb-Signet mit der Wortmarke des Produkts. `srcLight` ist dieselbe Datei mit hellem Signet für das Dark Design
+ * (`ProductLogo` zeigt je nach Design die passende). Die Vorgabe dort: „Artwork aus Figma, nie als Text nachgebaut".
  */
-export const PRODUCT_LOGOS: Record<string, { src: string; name: string }> = {
-  tickets: { src: ticketsLogo, name: 'corporate benefits tickets' },
-  'mystay+': { src: mystayLogo, name: 'corporate benefits mystay+' },
+export const PRODUCT_LOGOS: Record<string, { src: string; srcLight: string; name: string }> = {
+  tickets: { src: ticketsLogo, srcLight: ticketsLogoLight, name: 'corporate benefits tickets' },
+  'mystay+': { src: mystayLogo, srcLight: mystayLogoLight, name: 'corporate benefits mystay+' },
 };
 import { useIsTablet } from '../lib/useMediaQuery';
 import { cn } from '../lib/cn';
+
+/** Kurzlogo eines Produkts, 22 px hoch; im Dark Design die Fassung mit hellem Signet (Umschaltung per CSS). */
+export function ProductLogo({ company }: { company: string }) {
+  const logo = PRODUCT_LOGOS[company];
+  if (!logo) return null;
+  return (
+    <>
+      <img src={logo.src} alt={logo.name} className="cb-only-light block h-[22px] w-auto" />
+      <img src={logo.srcLight} alt={logo.name} className="cb-only-dark h-[22px] w-auto" />
+    </>
+  );
+}
 
 export interface KategorieMenueItem {
   id: string;
@@ -109,7 +124,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
           {products.map((product) => (
             <button key={product.id} type="button" className={rowClass(false)} onClick={product.onSelect}>
               {product.company && PRODUCT_LOGOS[product.company] ? (
-                <img src={PRODUCT_LOGOS[product.company]!.src} alt={PRODUCT_LOGOS[product.company]!.name} className="block h-[22px] w-auto" />
+                <ProductLogo company={product.company} />
               ) : (
                 <ProductMark name={product.label} color={product.color} height={20} tone="light" />
               )}

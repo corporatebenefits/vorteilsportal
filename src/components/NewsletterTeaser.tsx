@@ -28,19 +28,20 @@ export function NewsletterTeaser() {
         : { variant: 'info', description: 'Sie haben den Newsletter abbestellt.' },
     );
   };
-  const ink = 'var(--cdx-color-brand-jet-black-300)';
+  const ink = 'var(--cb-teaser-ink)';
   return (
     // Aufbau wie der Karten-Teaser darüber, in einer zweiten CI-Farbe: Fläche in Gold-Beige mit feiner Körnung, oben eine
     // gezeichnete, symmetrische Illustration als rundes Outline-Icon (geöffneter Umschlag mit Brief in Jet Black,
-    // Funken in Weiß), darunter Überschrift, Text und Button.
-    <section aria-labelledby="newsletter-titel" className="cb-light relative isolate flex flex-col overflow-hidden rounded-24 bg-brand-gold-beige-300 text-text-primary">
+    // Funken in Weiß), darunter Überschrift, Text und Button. Die Farben stehen als `--cb-teaser-*` in styles.css; im
+    // Dark Design ist es eine gedeckte dunkle Fläche mit zurückgenommener Zeichnung.
+    <section aria-labelledby="newsletter-titel" className="cb-newsletter-teaser relative isolate flex flex-col overflow-hidden rounded-24 bg-[var(--cb-teaser-bg)] text-text-primary">
       <svg aria-hidden="true" viewBox="0 0 308 132" preserveAspectRatio="xMidYMid slice" className="block h-[132px] w-full">
         {/* Hintergrund aus zwei großen, ruhigen Flächen mit Wellenkante: oben eine helle, unten eine dunklere in
             Gold-Beige; dazwischen bleibt die Kachelfarbe stehen. Auf den Flächen kommt die Körnung gut zur Geltung. */}
-        <path d="M-10-10h328v46c-58-20-98 30-164 12S60 6-10 40z" fill="#fff" opacity="0.38" />
-        <path d="M-10 142V98c60-26 106 20 164 4s96-40 164-14v54z" fill="var(--cdx-color-brand-gold-beige-400)" opacity="0.55" />
+        <path d="M-10-10h328v46c-58-20-98 30-164 12S60 6-10 40z" fill="var(--cb-teaser-band-top)" opacity="0.38" />
+        <path d="M-10 142V98c60-26 106 20 164 4s96-40 164-14v54z" fill="var(--cb-teaser-band-bottom)" opacity="0.55" />
         {/* Deckende Flächen in der Kachelfarbe hinter dem Icon, damit die Bänder nicht durch den Umschlag laufen. */}
-        <g fill="var(--cdx-color-brand-gold-beige-300)">
+        <g fill="var(--cb-teaser-bg)">
           <path d="M104 58l50-38 50 38z" />
           <rect x="118" y="36" width="72" height="50" rx="8" />
           <path d="M104 58v50a10 10 0 0010 10h80a10 10 0 0010-10V58l-50 30z" />
@@ -57,7 +58,7 @@ export function NewsletterTeaser() {
           <path d="M108 115l46-35 46 35" />
         </g>
         {/* Funken: Plus-Zeichen und Ringe als Outline in Weiß, in den freien Flächen zwischen den Bändern */}
-        <g fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round">
+        <g fill="none" stroke="var(--cb-teaser-spark)" strokeWidth="3.5" strokeLinecap="round">
           <path d="M58 56v20M48 66h20" />
           <path d="M250 50v20M240 60h20" />
           <circle cx="26" cy="66" r="4" />
