@@ -58,7 +58,7 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
               <h4 className="m-0 cdx-type-heading-h4 text-text-primary">{option.name}</h4>
               {option.description ? <p className="m-0 cdx-type-body-small text-text-secondary">{option.description}</p> : null}
             </div>
-            <Kaufoption layout="compact" headingTag="h4" className="[&>div:first-child]:hidden" {...option} />
+            <Kaufoption layout="compact" headingTag="h4" className="cb-light [&>div:first-child]:hidden" {...option} />
           </div>
         ))}
         <OfferNote subject={offer.brand} contact={offer.contact} />

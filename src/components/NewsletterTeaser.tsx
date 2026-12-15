@@ -33,7 +33,7 @@ export function NewsletterTeaser() {
     // Aufbau wie der Karten-Teaser darüber, in einer zweiten CI-Farbe: Fläche in Gold-Beige mit feiner Körnung, oben eine
     // gezeichnete, symmetrische Illustration als rundes Outline-Icon (geöffneter Umschlag mit Brief in Jet Black,
     // Funken in Weiß), darunter Überschrift, Text und Button.
-    <section aria-labelledby="newsletter-titel" className="relative isolate flex flex-col overflow-hidden rounded-24 bg-brand-gold-beige-300 text-text-primary">
+    <section aria-labelledby="newsletter-titel" className="cb-light relative isolate flex flex-col overflow-hidden rounded-24 bg-brand-gold-beige-300 text-text-primary">
       <svg aria-hidden="true" viewBox="0 0 308 132" preserveAspectRatio="xMidYMid slice" className="block h-[132px] w-full">
         {/* Hintergrund aus zwei großen, ruhigen Flächen mit Wellenkante: oben eine helle, unten eine dunklere in
             Gold-Beige; dazwischen bleibt die Kachelfarbe stehen. Auf den Flächen kommt die Körnung gut zur Geltung. */}

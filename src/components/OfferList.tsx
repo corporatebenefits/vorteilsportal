@@ -37,12 +37,12 @@ export function OfferThumb({
     >
       {rider && offer.special ? (
         <div className="-mb-[27px] [&>*]:w-full [&>*]:max-w-none">
-          <OfferSpecial type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.special.label}</OfferSpecial>
+          <OfferSpecial className="cb-light" type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
       <div className={`relative ${fill ? 'aspect-square' : ''}`}>
         <div
-          className={`flex items-center justify-center overflow-hidden rounded-16 bg-bg-surface ${
+          className={`cb-light flex items-center justify-center overflow-hidden rounded-16 bg-bg-surface ${
             fill ? 'absolute inset-0' : `h-[96px] px-space-12 pb-space-16 pt-space-12 ${large ? 'sm:h-[148px] sm:px-space-16' : 'sm:h-[104px]'}`
           }`}
         >
@@ -92,13 +92,13 @@ export function OfferListRow({ offer, headingLevel = 3 }: { offer: Offer; headin
     <article className="cb-list-card relative flex flex-col">
       {offer.special ? (
         <div className="relative z-0 -mb-[27px] w-[116px] self-start sm:w-[140px]">
-          <OfferSpecial fullWidth type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.special.label}</OfferSpecial>
+          <OfferSpecial className="cb-light" fullWidth type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>{offer.special.label}</OfferSpecial>
         </div>
       ) : null}
       <div
         className={`cb-list-card__surface relative z-[1] flex items-stretch gap-space-12 rounded-24 bg-bg-surface p-space-12 ${offer.discount ? 'rounded-tr-none' : ''}`}
       >
-        <div className="relative h-[108px] w-[92px] shrink-0 overflow-hidden rounded-16 border border-solid border-neutral-100 sm:w-[140px]">
+        <div className="cb-light relative h-[108px] w-[92px] shrink-0 overflow-hidden rounded-16 border border-solid border-neutral-100 bg-bg-surface sm:w-[140px]">
           {src ? (
             <img src={src} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain" />
           ) : (

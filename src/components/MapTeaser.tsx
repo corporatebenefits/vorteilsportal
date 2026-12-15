@@ -25,7 +25,7 @@ export function MapTeaser({ count, onOpenMap }: { count: number; onOpenMap: () =
   const ink = 'var(--cdx-color-brand-jet-black-300)';
   const gold = 'var(--cdx-color-brand-gold-beige-400)';
   return (
-    <section aria-labelledby="karten-teaser-titel" className="relative isolate flex flex-col overflow-hidden rounded-24 bg-brand-light-sky-300 text-text-primary">
+    <section aria-labelledby="karten-teaser-titel" className="cb-light relative isolate flex flex-col overflow-hidden rounded-24 bg-brand-light-sky-300 text-text-primary">
       <svg aria-hidden="true" viewBox="0 0 308 132" preserveAspectRatio="xMidYMid slice" className="block h-[132px] w-full">
         {/* Fluss */}
         <path d="M-10 104C40 84 70 118 118 100s70-58 120-52 60 30 90 22" fill="none" stroke="var(--cdx-color-brand-light-sky-400, #9dc0dd)" strokeWidth="18" strokeLinecap="round" opacity="0.7" />

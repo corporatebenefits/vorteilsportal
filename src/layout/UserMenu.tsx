@@ -119,18 +119,18 @@ export function UserMenu({
                 Benachrichtigungen
               </button>
             </li>
-            {/* Dritter Punkt in derselben Zeilenform (Icon, Text, gleiche Höhe und Hover): Die ganze Zeile schaltet die
-                dunkle Kopfnavigation; rechts zeigt der Schalter den Stand. Nur die Navigation wird dunkel. */}
+            {/* Dritter Punkt in derselben Zeilenform (Icon, Text, gleiche Höhe und Hover): Die ganze Zeile schaltet das
+                Dark Design für das ganze Portal; rechts zeigt der Schalter den Stand. */}
             <li>
               <label htmlFor="konto-navigation-dunkel" className={`${rowClass} justify-between`}>
                 <span className="flex items-center gap-space-12">
                   <Icon name="nights" size="md" />
-                  Dunkle Navigation
+                  Dark Design
                 </span>
                 {/* Eingeschaltet ist die Bahn in @cb/ui beige (`bg/surface-v2` = gold-beige/100); hier hellblau wie ihr Hover (`styles.css`). */}
                 <Switch
                   id="konto-navigation-dunkel"
-                  aria-label="Dunkle Navigation"
+                  aria-label="Dark Design"
                   checked={headerDark}
                   onCheckedChange={setHeaderDark}
                 />

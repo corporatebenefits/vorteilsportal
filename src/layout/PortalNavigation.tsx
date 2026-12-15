@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useMatch, useNavigate, useSearchParams } from "react-router-dom";
 import { usePortalState } from '../state/portal';
-import { Button, CompanyLogo, GroupNavigation, Icon, type GroupProduct } from '@cb/ui';
+import { Button, CompanyLogo, GroupNavigation, Icon, Logo, type GroupProduct } from '@cb/ui';
 import { categories, findCategory, subcategoryProposals, type CategoryId } from '../data/categories';
 import { katNavTeasers, offers } from '../data/offers';
 import { modeSections } from '../data/mode';
@@ -129,6 +129,17 @@ export function PortalNavigation() {
     return () => document.documentElement.removeAttribute("data-stage");
   }, [stage]);
   const dark = stage || headerDark;
+  // Dark Design: schaltet das ganze Portal um – der dunkle Modus der Bibliothek (`data-cdx-mode="dark"`) am
+  // Wurzelelement (nicht `data-theme`: Das setzt in der Live-Vorschau der Host selbst). Die Navigation steht auf jeder
+  // Seite nach der Anmeldung; der Login bleibt in seiner eigenen Gestaltung. cb Experiences hat ein eigenes Design mit
+  // dunkler Bühne und kein Konto-Menü mit Schalter – dort bleibt es beim Stand der Produktwelt.
+  const darkDesign = headerDark && world?.id !== "experience";
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!darkDesign) return;
+    root.setAttribute("data-cdx-mode", "dark");
+    return () => root.removeAttribute("data-cdx-mode");
+  }, [darkDesign]);
 
   const select = (id: string) => navigate(world ? `${paths.world(world.id)}?kategorie=${id}` : paths.category(id));
   const activeItemId = world ? (params.get("kategorie") ?? undefined) : categoryMatch?.params.kategorie;
@@ -260,6 +271,38 @@ export function PortalNavigation() {
     observer.observe(header, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [stagePage]);
+  // Dark Design: Die Kopfzeile der Bibliothek zeigt in der hellen Variante das cb-Logo für helle Flächen. Auf der
+  // dunklen Fläche wird es gegen die Fassung für dunkle Flächen getauscht (dasselbe Artwork aus `Logo`, hier unsichtbar
+  // mitgerendert) – die Bibliothek hat dafür keine Eigenschaft.
+  const logoPairRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    const pair = logoPairRef.current;
+    if (!header || !pair || !darkDesign) return;
+    const map = new Map<string, string>();
+    pair.querySelectorAll<HTMLElement>('[data-pair]').forEach((slot) => {
+      const [from, to] = Array.from(slot.querySelectorAll('img')).map((img) => img.getAttribute('src'));
+      if (from && to) map.set(from, to);
+    });
+    const swapped: [HTMLImageElement, string][] = [];
+    const swap = () => {
+      header.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+        const src = img.getAttribute('src');
+        const to = src ? map.get(src) : undefined;
+        if (src && to) {
+          swapped.push([img, src]);
+          img.setAttribute('src', to);
+        }
+      });
+    };
+    swap();
+    const observer = new MutationObserver(swap);
+    observer.observe(header, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      swapped.forEach(([img, src]) => img.isConnected && img.setAttribute('src', src));
+    };
+  }, [darkDesign]);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [location.pathname, location.search, location.key]);
 
@@ -269,9 +312,25 @@ export function PortalNavigation() {
 
   return (
     <>
+      {darkDesign ? (
+        <span ref={logoPairRef} hidden>
+          <span data-pair>
+            <Logo design="dark" signetOnly height={40} />
+            <Logo design="light" signetOnly height={40} />
+          </span>
+          {(['benefits', 'tickets', 'mystay+'] as const).map((company) => (
+            <span data-pair key={company}>
+              <Logo company={company} design="dark" height={40} />
+              <Logo company={company} design="light" height={40} />
+            </span>
+          ))}
+        </span>
+      ) : null}
       <GroupNavigation
         ref={headerRef}
-        theme={stage ? "stage" : headerDark ? "dark" : "light"}
+        // Dark Design: Die Tokens sind am Wurzelelement dunkel – die „helle“ Navigation wird damit von selbst dunkel und
+        // bleibt mit Menüs, Suche und Chips im selben System (die Variante `dark` der Bibliothek rechnet mit hellen Tokens).
+        theme={stage ? "stage" : "light"}
         products={products}
         activeProductId={world?.id ?? "vorteilsportal"}
         // Basis-Zeile: cb-Signet und rechts daneben das Logo des Unternehmens (Fokus `company` der Bibliothek).

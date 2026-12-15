@@ -5,7 +5,8 @@ import { footerColumns, footerLegal } from '../data/portal';
 export function PortalFooter({ className }: { className?: string }) {
   return (
     <Footer
-      className={className}
+      // Der Footer ist in beiden Designs dunkel: Er behält die hellen Token-Werte (helle Schrift über `text/inverse`).
+      className={`cb-light ${className ?? ''}`}
       columns={footerColumns}
       claim={footerLegal.claim}
       legalNote={footerLegal.copyright}

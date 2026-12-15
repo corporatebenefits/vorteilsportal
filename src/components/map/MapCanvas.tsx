@@ -163,7 +163,8 @@ export function MapCanvas({
       role="region"
       aria-label={label}
       className={cn(
-        'relative overflow-hidden bg-neutral-100 select-none',
+        // Helle Insel: Die Kartenkacheln sind hell – Pins, Cluster und Bedienknöpfe bleiben auch im Dark Design hell.
+        'cb-light relative overflow-hidden bg-neutral-100 select-none',
         pannable && 'cursor-grab touch-none active:cursor-grabbing',
         className
       )}

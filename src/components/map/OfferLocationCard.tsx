@@ -66,7 +66,7 @@ export function OfferLocationCard({
             ? "bg-bg-surface after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-24 after:border-2 after:border-solid after:border-action-primary-bg after:content-['']"
             : '',
           // Ohne Motiv steht das Markenlogo im Bildfeld: vollständig sichtbar auf weißer Fläche statt beschnitten.
-          offer.image ? '' : '[&_img]:aspect-[196/151] [&_img]:bg-bg-surface [&_img]:object-contain [&_img]:p-space-8',
+          offer.image ? '' : '[&_img]:aspect-[196/151] [&_img]:!bg-[#fff] [&_img]:object-contain [&_img]:p-space-8',
           className
         )}
       >
@@ -93,7 +93,7 @@ export function OfferLocationCard({
         <img
           src={offer.logo ?? offer.image}
           alt=""
-          className={cn('shrink-0 rounded-8 border border-border-subtle bg-bg-surface object-contain p-space-4', isPreview ? 'h-space-64 w-space-96' : 'h-space-56 w-space-84')}
+          className={cn('cb-light shrink-0 rounded-8 border border-border-subtle bg-bg-surface object-contain p-space-4', isPreview ? 'h-space-64 w-space-96' : 'h-space-56 w-space-84')}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-space-4 pr-space-32">
           <Heading className="cdx-type-heading-h4 text-text-primary">

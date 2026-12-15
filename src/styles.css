@@ -65,8 +65,8 @@ body {
 /* Seitenfläche eine Stufe dunkler als in der Bibliothek (neutral/100 = #EFEFF1 statt neutral/50): Karten und Seitenleiste
    haben keinen Rahmen mehr und heben sich so von der Fläche ab. Das Portal ist nur hell gestaltet; die Regel gilt
    deshalb unabhängig davon, welches Theme der Host am Wurzelelement setzt. */
-:root:root,
-:root:root[data-theme] {
+:root:root:not([data-cdx-mode='dark']),
+:root:root[data-theme]:not([data-cdx-mode='dark']) {
   --cdx-color-bg-canvas: var(--cdx-color-neutral-100);
 }
 
@@ -459,7 +459,7 @@ div:has(> .cdx-category-content) {
    Theme-Variante der Bibliothek). */
 .cdx-category-nav nav > button[aria-expanded] {
   background-color: transparent !important;
-  color: var(--cdx-color-brand-jet-black-300, #343338) !important;
+  color: var(--cdx-color-text-primary) !important;
 }
 .cdx-category-nav nav > button[aria-expanded]:hover {
   background-color: var(--cdx-color-brand-light-sky-100) !important;
@@ -468,7 +468,7 @@ div:has(> .cdx-category-content) {
   background-color: var(--cdx-color-brand-light-sky-200) !important;
 }
 
-/* Schalter „Dunkle Navigation" im Kontomenü: Eingeschaltet ist die Bahn in @cb/ui beige (`bg/surface-v2` =
+/* Schalter „Dark Design" im Kontomenü: Eingeschaltet ist die Bahn in @cb/ui beige (`bg/surface-v2` =
    gold-beige/100). Hier hellblau, passend zur Zeile und zum Hover des Schalters. */
 #konto-navigation-dunkel[data-state='checked'] {
   background-color: var(--cdx-color-brand-light-sky-200) !important;
@@ -657,9 +657,9 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     margin-block: 16px;
     min-height: 0;
     overflow-y: auto;
-    border: 1px solid var(--cdx-color-neutral-200, #dcdce1) !important;
+    border: 1px solid var(--cb-panel-border, var(--cdx-color-neutral-200, #dcdce1)) !important;
     border-radius: 24px;
-    background-color: var(--cdx-color-neutral-50, #f7f7f8) !important;
+    background-color: var(--cb-panel-bg, var(--cdx-color-neutral-50, #f7f7f8)) !important;
   }
   /* Die Liste beginnt unter dem Knopf „Alle Kategorien" (Außenabstand statt Innenabstand, damit beim Scrollen
      nichts unter den Knopf läuft). */
@@ -673,7 +673,7 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     background-color: var(--cdx-color-bg-hover) !important;
   }
   .cdx-category-mega > [role='region'] > div:first-child > ul button:hover:not(.bg-neutral-100) {
-    background-color: var(--cdx-color-neutral-50, #f7f7f8) !important;
+    background-color: var(--cb-panel-bg, var(--cdx-color-neutral-50, #f7f7f8)) !important;
   }
 }
 
@@ -701,7 +701,7 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     left: max(32px, calc((100% - var(--cdx-layout-container-max)) / 2));
     right: max(32px, calc((100% - var(--cdx-layout-container-max)) / 2));
     height: 1px;
-    background: var(--cdx-color-neutral-100, #e6e6ea);
+    background: var(--cdx-color-divider-default);
     pointer-events: none;
   }
 }
@@ -869,4 +869,38 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 .cdx-group-nav [data-part='meta'] .cdx-button[data-profile-trigger] > svg {
   width: 24px;
   height: 24px;
+}
+
+/* ── Dark Design (`data-cdx-mode="dark"` am Wurzelelement, Schalter im Konto-Menü) ──────────────────────────────────
+   Die Tokens kommen aus dem dunklen Modus von @cb/ui. Hier stehen nur die Stellen, an denen das Portal feste
+   Neutraltöne als Fläche nutzt: Sie werden im Dark Design zur erhöhten dunklen Fläche. Flächen mit fester heller
+   Gestaltung tragen `.cb-light` (siehe light-island.css) und bleiben hell. */
+:root[data-cdx-mode='dark'] :is(.bg-neutral-50, .bg-neutral-100, .bg-neutral-200):not(.cb-light, .cb-light *) {
+  background-color: var(--cdx-color-bg-surface-raised) !important;
+}
+:root[data-cdx-mode='dark'] :is(.hover\:bg-neutral-50, .hover\:bg-neutral-100):hover:not(.cb-light, .cb-light *) {
+  background-color: var(--cdx-color-bg-surface-raised) !important;
+}
+
+/* Dark Design: eigene Werte für Tokens, die der dunkle Modus der Bibliothek nicht umstellt, und für Linien/Flächen,
+   die in der Bibliothek auf festen Neutraltönen stehen. */
+:root[data-cdx-mode='dark'] {
+  --cb-panel-bg: var(--cdx-color-neutral-950);
+  --cb-panel-border: var(--cdx-color-neutral-800);
+}
+:root[data-cdx-mode='dark'] .cdx-category-nav::after {
+  background: var(--cdx-color-divider-default) !important;
+}
+:root[data-cdx-mode='dark'] :is(.border-neutral-100, .border-neutral-200):not(.cb-light, .cb-light *) {
+  border-color: var(--cdx-color-border-subtle) !important;
+}
+:root[data-cdx-mode='dark'] :is(.bg-brand-light-sky-100, .bg-brand-light-sky-200):not(.cb-light, .cb-light *) {
+  background-color: var(--cdx-color-bg-selected) !important;
+}
+/* Schalter „Dark Design": eingeschaltet eine hellblaue Bahn mit dunklem Knopf, damit der Stand zu erkennen ist. */
+:root[data-cdx-mode='dark'] #konto-navigation-dunkel[data-state='checked'] {
+  background-color: var(--cdx-color-brand-light-sky-300) !important;
+}
+:root[data-cdx-mode='dark'] #konto-navigation-dunkel[data-state='checked'] > * {
+  background-color: var(--cdx-color-neutral-950) !important;
 }

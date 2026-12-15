@@ -84,7 +84,8 @@ export function Startseite() {
           <PremiumBanner
             // CI-Hintergrundbild über die ganze Karte (mit Abdunklung für die Lesbarkeit); Panel und Bildbereich sind
             // dafür durchsichtig, rechts steht nur die Illustration.
-            className={`cb-premium-deal ${reminder ? "cb-premium-deal--an" : ""}`}
+            // Helle Insel: Der Premium-Deal ist als weiße Inhaltsseite mit dunklem Logo gestaltet – auch im Dark Design.
+            className={`cb-light cb-premium-deal ${reminder ? "cb-premium-deal--an" : ""}`}
             brandName="corporate benefits"
             brandLogo={<Logo design="dark" height={56} />}
             period={premiumDeal.period}
@@ -94,7 +95,7 @@ export function Startseite() {
             description={premiumDeal.description}
             imageSrc={premiumDeal.image}
             // Die Laufzeit steht rechts neben dem Reiter (nicht darin), auf der Höhe seines Textes.
-            offerSpecial={<OfferSpecial level="high">Premium-Deal</OfferSpecial>}
+            offerSpecial={<OfferSpecial className="cb-light" level="high">Premium-Deal</OfferSpecial>}
             cta={reminder ? premiumDeal.ctaActive : premiumDeal.cta}
             onClick={toggleReminder}
             bookmark={false}

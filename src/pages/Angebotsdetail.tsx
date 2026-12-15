@@ -197,7 +197,7 @@ export function Angebotsdetail() {
               welche Marke und welches Angebot es geht. Das Logo ist Schmuck (der Name steht daneben). */}
           <div className="flex items-center gap-space-16">
             {offer.logo ? (
-              <span className="flex h-[64px] w-[96px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8">
+              <span className="cb-light flex h-[64px] w-[96px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8">
                 <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
               </span>
             ) : null}
@@ -261,7 +261,7 @@ export function Angebotsdetail() {
             <SectionHeader as="h2" id="marken-titel" title="Unsere Marken" />
             <ul className="grid grid-cols-2 gap-space-12 sm:grid-cols-3 md:grid-cols-5">
               {brands.map((brand) => (
-                <li key={brand.name} className="flex h-space-64 items-center justify-center rounded-16 bg-bg-surface p-space-12">
+                <li key={brand.name} className="cb-light flex h-space-64 items-center justify-center rounded-16 bg-bg-surface p-space-12">
                   <img src={brand.logo} alt={brand.name} loading="lazy" className="max-h-full max-w-full object-contain" />
                 </li>
               ))}

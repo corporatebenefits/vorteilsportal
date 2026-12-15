@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './fonts';
 import '@cb/ui/styles';
+import './light-island.css';
 import './styles.css';
 import { App } from './App';
 
