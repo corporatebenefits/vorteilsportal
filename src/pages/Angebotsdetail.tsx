@@ -190,9 +190,9 @@ export function Angebotsdetail() {
         {/* Der Inhalt läuft über die ganze Breite neben der Seitennavigation: Titelzeile mit Logo und Rabatt, darunter
             Galerie, Sprungmarken und alle Abschnitte. */}
         <div>
-          {/* Am Desktop (ab 1100) beginnt alles unter der Titelzeile links erst an der Headline – eingerückt um Logokachel (90) und
+          {/* Am Desktop (ab 1100) beginnt alles unter der Titelzeile links erst an der Headline – eingerückt um Logokachel (135) und
               Abstand (20). */}
-          <div className={`flex min-w-0 flex-col gap-space-32${offer.logo && isDesktop ? ' [&>*:not(:first-child)]:ml-[110px]' : ''}`}>
+          <div className={`flex min-w-0 flex-col gap-space-32${offer.logo && isDesktop ? ' [&>*:not(:first-child)]:ml-[155px]' : ''}`}>
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
           {/* Titelzeile: weiße Logokachel im Format der gelieferten Logos (176 × 125, das Logo wird eingepasst und nicht
@@ -200,7 +200,7 @@ export function Angebotsdetail() {
               (siehe `DetailSidebar`). Das Logo ist Schmuck (der Name steht daneben). */}
           <div className="flex items-center gap-space-16 sm:gap-space-20">
             {offer.logo ? (
-              <span className="cb-light flex aspect-[176/125] h-[56px] shrink-0 items-center justify-center rounded-12 bg-bg-surface p-space-8 sm:h-[64px]">
+              <span className="cb-light flex aspect-[176/125] h-[84px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[96px]">
                 <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
               </span>
             ) : null}
@@ -215,7 +215,7 @@ export function Angebotsdetail() {
               </h2>
             </div>
           </div>
-          <div className={`flex flex-col gap-space-12${offer.logo && isDesktop ? ' pl-[110px]' : ''}`}>
+          <div className={`flex flex-col gap-space-12${offer.logo && isDesktop ? ' pl-[155px]' : ''}`}>
             <MetaRow offer={offer} />
             <Hero offer={offer} />
           </div>
@@ -244,7 +244,8 @@ export function Angebotsdetail() {
             description={confidentialityNotice}
             role="note"
             // Neutral, aber aufmerksamkeitsstark: keine Warnfläche, dafür ein kräftiger 2-px-Rahmen in Textfarbe.
-            className="!border-2 !border-solid !border-text-primary !bg-transparent"
+            // Headline in Montserrat und so hoch wie das Icon (Zeile 24).
+            className="!border-2 !border-solid !border-text-primary !bg-transparent [&>div>p:first-child]:!font-headline [&>div>p:first-child]:!text-[20px] [&>div>p:first-child]:!font-bold [&>div>p:first-child]:!leading-[24px]"
             // Weiches, rundes Hinweis-Icon (Kreis mit Ausrufezeichen) statt des kantigen Warndreiecks.
             icon={
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-icon-primary">
