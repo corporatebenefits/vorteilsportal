@@ -1069,3 +1069,8 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
     top: auto !important;
   }
 }
+
+/* Angebotsdetail: Die Code-Box mit generiertem Code hat keinen Rahmen (die getönte Fläche trägt). */
+.cb-detail-sidenav [data-variant][data-status='generated'] {
+  border-color: transparent !important;
+}

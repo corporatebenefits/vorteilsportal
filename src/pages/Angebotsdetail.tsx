@@ -189,17 +189,22 @@ export function Angebotsdetail() {
       >
         {/* Der Inhalt läuft über die ganze Breite neben der Seitennavigation: Titelzeile mit Logo und Rabatt, darunter
             Galerie, Sprungmarken und alle Abschnitte. */}
-        <div>
-          {/* Am Desktop (ab 1100) beginnt alles unter der Titelzeile links erst an der Headline – eingerückt um Logokachel (135) und
-              Abstand (20). */}
-          <div className={`flex min-w-0 flex-col gap-space-32${offer.logo && isDesktop ? ' [&>*:not(:first-child)]:ml-[155px]' : ''}`}>
+        {/* Desktop (ab 1100): links eine eigene Spalte nur für die Logokachel – sie bleibt beim Scrollen oben im Fenster
+            stehen (auf Höhe der Seitennavigation); der gesamte Inhalt beginnt rechts daneben an der Headline. */}
+        <div className={offer.logo && isDesktop ? 'flex items-start gap-space-20' : undefined}>
+          {offer.logo && isDesktop ? (
+            <span className="cb-light sticky top-[24px] flex aspect-[176/125] h-[96px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8">
+              <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
+            </span>
+          ) : null}
+          <div className="flex min-w-0 flex-1 flex-col gap-space-32">
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
           {/* Titelzeile: weiße Logokachel im Format der gelieferten Logos (176 × 125, das Logo wird eingepasst und nicht
               beschnitten), daneben Markenname und Headline. Der Rabatt sitzt oben rechts an der Seitennavigation
               (siehe `DetailSidebar`). Das Logo ist Schmuck (der Name steht daneben). */}
           <div className="flex items-center gap-space-16 sm:gap-space-20">
-            {offer.logo ? (
+            {offer.logo && !isDesktop ? (
               <span className="cb-light flex aspect-[176/125] h-[84px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[96px]">
                 <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
               </span>
@@ -215,7 +220,7 @@ export function Angebotsdetail() {
               </h2>
             </div>
           </div>
-          <div className={`flex flex-col gap-space-12${offer.logo && isDesktop ? ' pl-[155px]' : ''}`}>
+          <div className="flex flex-col gap-space-12">
             <MetaRow offer={offer} />
             <Hero offer={offer} />
           </div>
@@ -237,15 +242,14 @@ export function Angebotsdetail() {
 
         <section id="bedingungen" aria-labelledby="bedingungen-titel" className={`${TEXT_COLUMN} flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12`}>
           <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="!mb-space-0" />
-          {conditions ? <FaqAnswer faq={conditions} className="cdx-type-body-medium text-text-secondary" /> : null}
           <Alert
             variant="warning"
             title="Vertrauliche Firmenkonditionen"
             description={confidentialityNotice}
             role="note"
             // Neutral, aber aufmerksamkeitsstark: keine Warnfläche, dafür ein kräftiger 2-px-Rahmen in Textfarbe.
-            // Headline in Montserrat und so hoch wie das Icon (Zeile 24).
-            className="!border-2 !border-solid !border-text-primary !bg-transparent [&>div>p:first-child]:!font-headline [&>div>p:first-child]:!text-[20px] [&>div>p:first-child]:!font-bold [&>div>p:first-child]:!leading-[24px]"
+            // Headline in Montserrat ExtraBold (16), ihre Zeile ist so hoch wie das Icon (24) – die Schrift steht mittig zum Icon.
+            className="!border-2 !border-solid !border-text-primary !bg-transparent [&_svg]:mt-[3px] [&>div>p:first-child]:!font-headline [&>div>p:first-child]:!text-[16px] [&>div>p:first-child]:!font-extrabold [&>div>p:first-child]:!leading-[24px]"
             // Weiches, rundes Hinweis-Icon (Kreis mit Ausrufezeichen) statt des kantigen Warndreiecks.
             icon={
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-icon-primary">
@@ -255,6 +259,7 @@ export function Angebotsdetail() {
               </svg>
             }
           />
+          {conditions ? <FaqAnswer faq={conditions} className="cdx-type-body-medium text-text-secondary" /> : null}
         </section>
 
         {brands ? (
