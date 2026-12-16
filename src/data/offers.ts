@@ -219,7 +219,7 @@ function defaultFaqs(discountText: string, local: boolean): OfferFaq[] {
       question: 'Was ist Ihr Mitarbeitervorteil?',
       answer:
         discountText === 'Sonderkonditionen'
-          ? 'Gerne bieten wir Ihnen exklusive Sonderkonditionen an.'
+          ? 'Gerne bieten wir Ihnen attraktive Rabatte an.'
           : `Gerne bieten wir Ihnen einen Nachlass von ${discountText.replace(' Rabatt', '')} an.`,
     },
     {

@@ -83,7 +83,7 @@ export function NewsletterTeaser() {
             <p className="m-0 cdx-type-body-medium">
               {state
                 ? `Ihre Vorteile kommen ab jetzt jede Woche${user?.email ? ` an ${user.email}` : ' in Ihr Postfach'}. Sie können den Newsletter jederzeit abbestellen.`
-                : 'Exklusive Mitarbeiterangebote, Premium-Deals und Specials – jede Woche frisch in Ihrem Postfach. Kostenlos und jederzeit kündbar.'}
+                : 'Attraktive Rabatte, Premium-Deals und Specials – jede Woche frisch in Ihrem Postfach. Kostenlos und jederzeit kündbar.'}
             </p>
           </div>
         ))}

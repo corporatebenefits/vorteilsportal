@@ -193,7 +193,7 @@ const TEXTS = {
     register: 'Hier registrieren',
     benefitsTitle: 'Ihre Vorteile mit corporate benefits',
     benefits: [
-      { title: 'Exklusive Rabatte bei über 1.500 Marken', text: 'Mode, Technik, Reisen, Tickets – zu Konditionen, die es im Handel nicht gibt.' },
+      { title: 'Attraktive Rabatte bei über 1.500 Marken', text: 'Mode, Technik, Reisen, Tickets – zu Konditionen, die es im Handel nicht gibt.' },
       { title: 'Für Sie kostenlos', text: 'Keine Gebühren, keine Verpflichtungen – eine Zusatzleistung Ihres Arbeitgebers.' },
       { title: 'Laufend neue Angebote', text: 'Jede Woche neue Angebote, Specials und Aktionen.' },
     ],
@@ -215,7 +215,7 @@ const TEXTS = {
     register: 'Register here',
     benefitsTitle: 'Your benefits with corporate benefits',
     benefits: [
-      { title: 'Exclusive discounts from 1,500+ brands', text: 'Fashion, tech, travel, tickets – at conditions not available in retail.' },
+      { title: 'Attractive discounts from 1,500+ brands', text: 'Fashion, tech, travel, tickets – at conditions not available in retail.' },
       { title: 'Free for you', text: 'No fees, no obligations – an additional benefit from your employer.' },
       { title: 'New offers all the time', text: 'New offers, specials and campaigns every week.' },
     ],

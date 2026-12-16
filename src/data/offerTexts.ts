@@ -183,7 +183,7 @@ interface CategoryText {
 
 const SHOP: [string, string] = [
   'Stöbern Sie in Ruhe im Sortiment von {brand} und stellen Sie Ihren Warenkorb zusammen. Ihren persönlichen Gutscheincode fordern Sie direkt hier im Vorteilsportal an und geben ihn am Ende des Bestellvorgangs ein – der Nachlass wird sofort von der Bestellsumme abgezogen.',
-  'Das Angebot gilt exklusiv für Mitarbeitende und steht Ihnen dauerhaft zur Verfügung. Welche Produkte ausgenommen sind und was Sie beim Einlösen beachten sollten, lesen Sie in den FAQs weiter unten.',
+  'Das Angebot mit attraktiven Rabatten gilt für Mitarbeitende und steht Ihnen dauerhaft zur Verfügung. Welche Produkte ausgenommen sind und was Sie beim Einlösen beachten sollten, lesen Sie in den FAQs weiter unten.',
 ];
 
 const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
@@ -283,7 +283,7 @@ const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
     bodies: [
       [
         'Ob für den täglichen Weg zur Arbeit oder die Fahrt in den Urlaub: Mit {brand} sind Sie gut unterwegs. Informieren Sie sich über die aktuellen Angebote und wählen Sie die Lösung, die zu Ihrem Bedarf passt.',
-        'Die Sonderkonditionen gelten exklusiv für Mitarbeitende. Wie Sie das Angebot in Anspruch nehmen und welche Nachweise gegebenenfalls erforderlich sind, lesen Sie in den FAQs weiter unten.',
+        'Die attraktiven Rabatte gelten für Mitarbeitende. Wie Sie das Angebot in Anspruch nehmen und welche Nachweise gegebenenfalls erforderlich sind, lesen Sie in den FAQs weiter unten.',
       ],
     ],
   },
@@ -301,7 +301,7 @@ const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
     bodies: [
       [
         'Telefonieren, Surfen, Streamen: Ein Tarif sollte zu Ihrem Alltag passen und nicht umgekehrt. Bei {brand} wählen Sie aus verschiedenen Tarifen denjenigen aus, der Ihrem Verbrauch entspricht – für sich selbst oder für die ganze Familie.',
-        'Die Vorteilskonditionen gelten exklusiv für Mitarbeitende. Wie Sie den Vorteil bei der Bestellung erhalten und welche Laufzeiten gelten, lesen Sie in den FAQs weiter unten.',
+        'Die attraktiven Rabatte gelten für Mitarbeitende. Wie Sie den Vorteil bei der Bestellung erhalten und welche Laufzeiten gelten, lesen Sie in den FAQs weiter unten.',
       ],
     ],
   },

@@ -13,7 +13,8 @@
     "lint": "eslint src scripts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "update:cb-ui": "node scripts/update-cb-ui.mjs"
+    "update:cb-ui": "node scripts/update-cb-ui.mjs",
+    "build:testumgebung": "VITE_UNTERNEHMEN=yourcompany npm run build:preview"
   },
   "dependencies": {
     "@cb/ui": "file:vendor/cb-ui-0.7.1.tgz",

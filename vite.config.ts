@@ -49,9 +49,22 @@ const artifactBuild = (): VitePlugin => ({
   }),
 });
 
+/**
+ * Sprachregel des Portals: „exklusiv“ steht nirgends. Die Bibliothek bringt einen Standardtext mit dem Wort mit
+ * (`SidebarNewsletter`, im Portal nicht verwendet); er wird beim Build durch die Portal-Formulierung ersetzt.
+ */
+const noExclusive = (): VitePlugin => ({
+  name: 'kein-exklusiv',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.includes('@cb/ui') || !code.includes('Exklusive Mitarbeiterangebote')) return null;
+    return { code: code.replaceAll('Exklusive Mitarbeiterangebote', 'Attraktive Rabatte'), map: null };
+  },
+});
+
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), ...(mode === 'artifact' ? [artifactBuild()] : [])],
+  plugins: [react(), noExclusive(), ...(mode === 'artifact' ? [artifactBuild()] : [])],
   css: {
     postcss: {
       plugins: [tailwindcss(tailwindConfig), autoprefixer(), renameDarkSelector()],

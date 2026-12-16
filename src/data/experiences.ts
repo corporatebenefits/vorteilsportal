@@ -207,7 +207,7 @@ export const experienceCityHotels: Record<string, [string, string, string, strin
  * (Titel, Ort). Shows und Tagesplan entstehen daraus nach einem gemeinsamen Muster.
  */
 const moreCapitals: [string, string, number, [string, string, string, string], string, [string, string][]][] = [
-  ['Stuttgart', 'Baden-Württemberg', 356, ['Mitte', 'West', 'Bad Cannstatt', 'Süd'], 'Kessel, Kultur und Automobilgeschichte', [['Mercedes-Benz Museum', 'Bad Cannstatt'], ['Fernsehturm Stuttgart', 'Degerloch'], ['Staatsgalerie', 'Mitte'], ['Wilhelma', 'Bad Cannstatt']]],
+  ['Stuttgart', 'Baden-Württemberg', 356, ['Mitte', 'West', 'Bad Cannstatt', 'Süd'], 'Kessel, Kultur und Automobilgeschichte', [import.meta.env.VITE_UNTERNEHMEN === 'yourcompany' ? ['Schlossplatz', 'Mitte'] : ['Mercedes-Benz Museum', 'Bad Cannstatt'], ['Fernsehturm Stuttgart', 'Degerloch'], ['Staatsgalerie', 'Mitte'], ['Wilhelma', 'Bad Cannstatt']]],
   ['Düsseldorf', 'Nordrhein-Westfalen', 342, ['Altstadt', 'Carlstadt', 'MedienHafen', 'Flingern'], 'Rhein, Kunst und Königsallee', [['Rheinturm', 'MedienHafen'], ['Kunstsammlung K20', 'Altstadt'], ['Schifffahrt auf dem Rhein', 'Ab Burgplatz'], ['Schloss Benrath', 'Benrath']]],
   ['Dresden', 'Sachsen', 318, ['Altstadt', 'Neustadt', 'Blasewitz', 'Striesen'], 'Barock, Elbe und große Oper', [['Frauenkirche mit Kuppelaufstieg', 'Altstadt'], ['Grünes Gewölbe', 'Residenzschloss'], ['Zwinger', 'Altstadt'], ['Dampferfahrt auf der Elbe', 'Ab Terrassenufer']]],
   ['Hannover', 'Niedersachsen', 264, ['Mitte', 'List', 'Linden', 'Südstadt'], 'Gärten, Maschsee und Messe', [['Herrenhäuser Gärten', 'Herrenhausen'], ['Erlebnis-Zoo Hannover', 'Zoo'], ['Kuppelaufzug im Neuen Rathaus', 'Mitte'], ['Sprengel Museum', 'Am Maschsee']]],

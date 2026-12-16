@@ -1,6 +1,7 @@
 import premiumDealImg from '../assets/kampagnen/premium-deal-technik.svg';
 import ciBackground from '../assets/hero/buehne-start.jpg';
 import mercedesBenzLogo from '../assets/unternehmen/mercedes-benz.png';
+import yourCompanyLogo from '../assets/unternehmen/yourcompany.png';
 import type { FooterColumn, FooterLink } from '@cb/ui';
 import { hashHref, paths } from '../lib/paths';
 import adventSpecialImg from '../assets/kampagnen/adventskalender-special.jpg';
@@ -35,12 +36,17 @@ export const company = {
  * hinterlegt ist, gilt das Standard-Artwork „your company" der `CompanyLogo`-Komponente; Name und
  * Logo werden hier gemeinsam getauscht (`logo` = Bilddatei).
  */
-export const unternehmen: { name: string; logo?: string; initiative: string } = {
-  name: 'Mercedes-Benz',
-  // Artwork der Komponente `company-logo` aus Figma (CDX-Token, 2216:21572), 600×100.
-  logo: mercedesBenzLogo,
-  initiative: 'Eine Initiative Ihres Konzernbetriebsrates',
-};
+export const unternehmen: { name: string; logo?: string; initiative: string } =
+  // Testumgebung (Branch `test-environment`, Build mit `VITE_UNTERNEHMEN=yourcompany`): neutrales Unternehmen
+  // „yourcompany" mit dem vom Auftraggeber bereitgestellten Logo, ohne Bezug zu Mercedes-Benz.
+  import.meta.env.VITE_UNTERNEHMEN === 'yourcompany'
+    ? { name: 'yourcompany', logo: yourCompanyLogo, initiative: 'Eine Initiative Ihres Konzernbetriebsrates' }
+    : {
+        name: 'Mercedes-Benz',
+        // Artwork der Komponente `company-logo` aus Figma (CDX-Token, 2216:21572), 600×100.
+        logo: mercedesBenzLogo,
+        initiative: 'Eine Initiative Ihres Konzernbetriebsrates',
+      };
 
 export const searchPlaceholder = 'Marken, Angebote und Aktionen suchen';
 
@@ -98,7 +104,7 @@ export const adventSpecial = {
   description:
     'Entdecken Sie die große Auswahl an Adventskalendern zu Top-Konditionen. Bereiten Sie 24 Tage lang Freude mit Kosmetik, Pflegeprodukten, Schmuck, u.v.m.',
   cta: 'Zum Special',
-  /** Meta-Zeilen des `premium-banner` nach der Figma-Vorlage: Laufzeit · Kategorie · Exklusivität. */
+  /** Meta-Zeilen des `premium-banner` nach der Figma-Vorlage: Laufzeit · Kategorie · Anbieterhinweis. */
   period: 'vom 16.11. - 24.12.',
   category: 'Kategorie: Specials',
   exclusivity: 'nur bei corporate benefits',
@@ -164,9 +170,9 @@ export const welcome = {
 /** Vorteilskommunikation der Loginseite (Texte aus der Login-Vorlage von @cb/ui). */
 export const loginBenefits = {
   title: 'Ihre Vorteile',
-  lead: 'Exklusive Mitarbeiterangebote starker Marken – an einem Ort.',
+  lead: 'Attraktive Rabatte starker Marken – an einem Ort.',
   items: [
-    { id: 'marken', title: 'Über 1.500 Marken', text: 'Exklusive Nachlässe in allen Kategorien – von Mode bis Reisen.' },
+    { id: 'marken', title: 'Über 1.500 Marken', text: 'Attraktive Rabatte in allen Kategorien – von Mode bis Reisen.' },
     { id: 'kostenlos', title: 'Kostenlos für Mitarbeitende', text: 'Keine Gebühren, keine Verpflichtungen – Ihr Unternehmen stellt das Portal bereit.' },
     { id: 'sicher', title: 'Sicher und datensparsam', text: 'Ihre Daten dienen nur dem Zugang zur Plattform.' },
   ],
@@ -211,7 +217,7 @@ export const faqs = [
   {
     question: 'Was ist corporate benefits?',
     answer:
-      'corporate benefits betreibt Vorteilsportale für Unternehmen und Verbände. Über Ihr Portal erhalten Sie als Mitarbeitende oder Mitglied exklusive Rabatte bei Marken, Shops und Dienstleistern.',
+      'corporate benefits betreibt Vorteilsportale für Unternehmen und Verbände. Über Ihr Portal erhalten Sie als Mitarbeitende oder Mitglied attraktive Rabatte bei Marken, Shops und Dienstleistern.',
   },
   {
     question: 'Was kann das Vorteilsportal?',
@@ -266,7 +272,7 @@ export const footerColumns: FooterColumn[] = [
 ];
 
 export const footerLegal: { claim: string; copyright: string; links: FooterLink[] } = {
-  claim: 'Exklusive Vorteile für Mitarbeitende.',
+  claim: 'Attraktive Rabatte für Mitarbeitende.',
   copyright: '© 2026 corporate benefits',
   links: [
     { label: 'Kontakt', href: `${CB_SITE}/kontakt` },
