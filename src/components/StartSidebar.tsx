@@ -17,8 +17,9 @@ export function StartSidebar({ variant = 'start', className }: { variant?: 'star
   const navigate = useNavigate();
   const isMode = variant === 'mode';
   const special = isMode ? sidebarSpecials.mode : sidebarSpecials.start;
+  // Mobil (unter 760) steht die Seitenleiste am Ende über die ganze Breite – ohne Rand und Rundung.
   return (
-    <Sidenav aria-label="Entdecken" role="region" className={`[&>div]:!border-0 [&>div]:!p-space-24 [&>div]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] [&>div>div>hr]:hidden [&>div>div:nth-child(3)_:is(h2,h3,h4)]:hidden ${className ?? 'w-full md:w-full lg:w-[340px]'}`}>
+    <Sidenav aria-label="Entdecken" role="region" className={`max-sm:!-mx-space-16 max-sm:!w-[calc(100%+32px)] max-sm:!max-w-none max-sm:[&>div]:!rounded-none [&>div]:!border-0 [&>div]:!p-space-24 [&>div]:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.22)] [&>div>div>hr]:hidden [&>div>div:nth-child(3)_:is(h2,h3,h4)]:hidden ${className ?? 'w-full md:w-full lg:w-[340px]'}`}>
       <MapTeaser onOpenMap={() => navigate(paths.map)} />
       <SidebarOfferList
         title="Neue Angebote"
