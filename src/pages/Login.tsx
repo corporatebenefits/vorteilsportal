@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Button,
@@ -177,6 +177,8 @@ function RegisterDialog({ open, onClose, onRegistered }: { open: boolean; onClos
 }
 
 /** Texte des Login-Screens je Sprache. Die Dialoge (Passwort vergessen, Registrierung) und das Portal sind deutsch. */
+const LANGUAGE_NAMES = { de: 'Deutsch', en: 'English' } as const;
+
 const TEXTS = {
   de: {
     portalPrefix: 'Ihr Vorteilsportal für',
@@ -240,6 +242,24 @@ export function Login() {
 
   const [language, setLanguage] = useLanguage();
   const t = TEXTS[language];
+  // Mobile Sprachauswahl: Dropdown, schließt bei Klick daneben und mit Escape.
+  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
+  const languageMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!languageMenuOpen) return undefined;
+    const onPointer = (event: PointerEvent) => {
+      if (!languageMenuRef.current?.contains(event.target as Node)) setLanguageMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLanguageMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [languageMenuOpen]);
   // Hilfe & FAQ: Secondary-Button mit Icon und Text, oben rechts links neben der Sprachwahl.
   const helpButton = (theme: 'light' | 'dark') => (
     <Button
@@ -302,32 +322,60 @@ export function Login() {
           {helpButton('dark')}
           {languageSwitch('dark')}
         </div>
-        <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-40 px-space-24 py-space-40 sm:justify-start sm:gap-space-12 sm:pb-space-16 sm:pt-[104px]">
-          {/* Mobil steht der Sprachwechsel als eigene Zeile oben rechts auf der Bühne (neben dem 240 breiten Logo ist
-              kein Platz); ab 760 px rechts oben auf der hellen Fläche. */}
-          <div className="-mb-space-24 flex items-center justify-end gap-space-8 sm:hidden">
-            {/* Mobil kompakt: Hilfe & FAQ nur als Icon-Knopf, rechts daneben die aktive Sprache – ein Tipp wechselt sie. */}
+        {/* Mobil sitzen Hilfe & FAQ (nur Icon) und die Sprachauswahl (Kürzel mit Dropdown) in der Ecke rechts oben –
+            gleicher Abstand nach oben wie nach rechts. */}
+        <div className="absolute right-space-16 top-space-16 z-20 flex items-center gap-space-8 sm:hidden">
+          <Button
+            variant="secondary"
+            size="md"
+            theme="dark"
+            aria-label={t.help}
+            className="!w-[40px] shrink-0 !px-space-0"
+            onClick={() => openDialog('faq')}
+          >
+            <Icon name="questionmark" size="sm" />
+          </Button>
+          <div ref={languageMenuRef} className="relative">
             <Button
               variant="secondary"
               size="md"
               theme="dark"
-              aria-label={t.help}
-              className="!w-[40px] shrink-0 !px-space-0"
-              onClick={() => openDialog('faq')}
-            >
-              <Icon name="questionmark" size="sm" />
-            </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              theme="dark"
-              className="!min-w-[52px] shrink-0 !px-space-12"
-              aria-label={language === 'de' ? 'Sprache: Deutsch. Zu Englisch wechseln' : 'Language: English. Switch to German'}
-              onClick={() => setLanguage(language === 'de' ? 'en' : 'de')}
+              className="shrink-0 !gap-space-4 !pl-space-16 !pr-space-12"
+              aria-haspopup="menu"
+              aria-expanded={languageMenuOpen}
+              aria-label={`${t.language}: ${LANGUAGE_NAMES[language]}`}
+              onClick={() => setLanguageMenuOpen((open) => !open)}
             >
               {language.toUpperCase()}
+              <Icon name={languageMenuOpen ? 'chevron-up' : 'chevron-down'} size="sm" />
             </Button>
+            {languageMenuOpen && (
+              <div
+                role="menu"
+                aria-label={t.language}
+                className="cb-light absolute right-space-0 top-[48px] min-w-[168px] rounded-16 bg-bg-surface p-space-8 text-text-primary shadow-[0_16px_40px_-8px_rgba(0,0,0,0.45)]"
+              >
+                {(['de', 'en'] as const).map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={language === code}
+                    className={`flex w-full cursor-pointer items-center justify-between gap-space-12 rounded-8 border-0 px-space-12 py-space-12 text-left cdx-type-label-button-m text-text-primary ${language === code ? 'bg-neutral-100' : 'bg-transparent'}`}
+                    onClick={() => {
+                      setLanguage(code);
+                      setLanguageMenuOpen(false);
+                    }}
+                  >
+                    <span>{LANGUAGE_NAMES[code]}</span>
+                    <span className="text-text-secondary">{code.toUpperCase()}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+        </div>
+        <div className="relative mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-space-40 px-space-24 pb-space-64 pt-[88px] sm:justify-start sm:gap-space-12 sm:pb-space-16 sm:pt-[104px]">
           <div className="flex items-center justify-between gap-space-16">
             {/* Unternehmens-Logo (`company-logo`) des Portals. */}
             <CompanyLogo
@@ -413,7 +461,7 @@ export function Login() {
           <Logo design="dark" height={40} />
         </div>
         <div
-          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-48 px-space-24 py-space-32 sm:justify-center sm:gap-space-48 sm:py-[88px] lg:justify-start lg:gap-[62px] lg:px-space-48 lg:pb-space-32 lg:pt-[156px]"
+          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-48 px-space-24 pb-space-32 pt-space-64 sm:justify-center sm:gap-space-48 sm:py-[88px] lg:justify-start lg:gap-[62px] lg:px-space-48 lg:pb-space-32 lg:pt-[156px]"
         >
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
             {/* Überschrift in heading/h3, ohne Einleitungstext: höchstens drei Punkte darunter. */}
