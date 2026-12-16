@@ -1329,3 +1329,10 @@ body:has(.max-w-\[480px\][data-height]) .z-overlay.bg-bg-overlay[data-state='clo
   .max-w-\[480px\][data-height][data-state],
   body:has(.max-w-\[480px\][data-height]) .z-overlay.bg-bg-overlay[data-state] { animation-duration: 1ms; }
 }
+
+/* Unternehmenslogo (`company-logo`): überall eine leichte Kontur um die Pille – in Kopfzeile, Login und Ladeanimation.
+   Als Outline nach innen, damit sie über dem Artwork liegt und der Rundung folgt. */
+span.inline-flex.shrink-0.overflow-hidden.rounded-36:has(> img.object-contain) {
+  outline: 1px solid var(--cdx-color-border-subtle);
+  outline-offset: -1px;
+}
