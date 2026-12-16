@@ -310,7 +310,7 @@ export function Login() {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-bg-canvas sm:grid-cols-2">
+    <div className="grid min-h-screen grid-cols-1 bg-bg-canvas sm:grid-cols-[minmax(0,9fr)_minmax(0,11fr)]">
       {/* Zweispaltig ab 760 px (Tablet quer und Desktop), darunter gestapelt. Am Desktop passt alles in einen Viewport;
           mobil ist Platz – dort stehen die Elemente der Bühne mit größeren Abständen. */}
       {/* Rechts (ab 760 px) – Bühne (Regelwerk §3.0d): Willkommen, Login und Registrierung. Mobil steht sie oben. */}
