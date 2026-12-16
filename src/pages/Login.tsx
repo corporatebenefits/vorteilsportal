@@ -413,11 +413,11 @@ export function Login() {
           <Logo design="dark" height={40} />
         </div>
         <div
-          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-48 px-space-24 py-space-32 sm:justify-center sm:gap-space-48 sm:py-[88px] lg:justify-start lg:gap-[50px] lg:px-space-48 lg:pb-space-32 lg:pt-[156px]"
+          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-48 px-space-24 py-space-32 sm:justify-center sm:gap-space-48 sm:py-[88px] lg:justify-start lg:gap-[62px] lg:px-space-48 lg:pb-space-32 lg:pt-[156px]"
         >
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
-            {/* Überschrift in heading/h2, ohne Einleitungstext: höchstens drei Punkte darunter. */}
-            <h2 id="vorteile-titel" className="m-0 mb-space-20 cdx-type-heading-h2 text-text-primary">
+            {/* Überschrift in heading/h3, ohne Einleitungstext: höchstens drei Punkte darunter. */}
+            <h2 id="vorteile-titel" className="m-0 mb-space-20 cdx-type-heading-h3 text-text-primary">
               {t.benefitsTitle}
             </h2>
             <TrustBar
@@ -432,7 +432,7 @@ export function Login() {
           </section>
 
           <section aria-labelledby="marken-titel" className="flex flex-col">
-            <h2 id="marken-titel" className="m-0 mb-space-20 cdx-type-heading-h2 text-text-primary">
+            <h2 id="marken-titel" className="m-0 mb-space-20 cdx-type-heading-h3 text-text-primary">
               {t.brandsTitle}
             </h2>
             {/* Marken in höchstens zwei Reihen (fünf je Zeile). */}
