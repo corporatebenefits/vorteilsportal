@@ -8,7 +8,6 @@ import {
   Logo,
   CompanyLogo,
   LoginForm,
-  SegmentedControl,
   TrustBar,
   PasswordField,
   type LoginFormStatus,
@@ -276,20 +275,6 @@ export function Login() {
       <span aria-hidden="true" className="cdx-type-heading-h3">?</span>
     </Button>
   );
-  // Sprachwechsel DE/EN; die Wahl bleibt im Browser gespeichert.
-  const languageSwitch = (theme: 'light' | 'dark') => (
-    <SegmentedControl
-      size="sm"
-      theme={theme}
-      aria-label={t.language}
-      value={language}
-      onValueChange={(value) => setLanguage(value === 'en' ? 'en' : 'de')}
-      options={[
-        { value: 'de', label: 'DE' },
-        { value: 'en', label: 'EN' },
-      ]}
-    />
-  );
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -320,14 +305,9 @@ export function Login() {
         style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
-        {/* Hilfe & FAQ und Sprachwechsel rechts oben auf der Bühne (ab 760 px; mobil als eigene Zeile darunter, dort kompakt als Icon-Knopf und Sprachkürzel). */}
-        <div className="absolute right-space-0 top-space-0 z-10 hidden items-center gap-space-8 px-space-24 pt-space-16 sm:flex lg:px-space-48">
-          {helpButton('dark')}
-          {languageSwitch('dark')}
-        </div>
-        {/* Mobil sitzen Hilfe & FAQ (nur Icon) und die Sprachauswahl (Kürzel mit Dropdown) in der Ecke rechts oben –
-            gleicher Abstand nach oben wie nach rechts. */}
-        <div className="absolute right-space-16 top-space-16 z-20 flex items-center gap-space-8 sm:hidden">
+        {/* In allen Ansichten sitzen Hilfe & FAQ (nur Fragezeichen) und die Sprachauswahl (Kürzel mit Dropdown) rechts oben
+            auf der Bühne; mobil mit gleichem Abstand nach oben wie nach rechts. */}
+        <div className="absolute right-space-16 top-space-16 z-20 flex items-center gap-space-8 sm:right-space-24 lg:right-space-48">
           {helpButton('dark')}
           <div ref={languageMenuRef} className="relative">
             <Button
