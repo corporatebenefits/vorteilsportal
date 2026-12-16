@@ -455,13 +455,13 @@ export function Login() {
       </main>
 
       {/* Links (ab 760 px) – helle Fläche: Vorteilskommunikation und Marken. */}
-      <aside aria-label={t.benefitsTitle} className="relative flex flex-col bg-bg-surface sm:order-1">
+      <aside aria-label={t.benefitsTitle} className="relative flex flex-col overflow-x-clip bg-bg-surface sm:order-1">
         {/* corporate-benefits-Logo links oben in der Ecke (ab 760 px). */}
         <div className="absolute left-space-0 top-space-0 hidden px-space-24 pt-space-16 sm:block lg:px-space-48">
           <Logo design="dark" height={40} />
         </div>
         <div
-          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-48 px-space-24 pb-space-32 pt-space-64 sm:justify-center sm:gap-space-48 sm:py-[88px] lg:justify-start lg:gap-[62px] lg:px-space-48 lg:pb-space-32 lg:pt-[156px]"
+          className="cb-login-benefits mx-auto flex w-full max-w-[640px] sm:max-w-[548px] flex-1 flex-col gap-space-48 px-space-24 pb-space-32 pt-space-64 sm:justify-center sm:gap-space-48 sm:py-[88px] lg:justify-start lg:gap-[62px] lg:pb-space-32 lg:pt-[156px]"
         >
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
             {/* Überschrift in heading/h3, ohne Einleitungstext: höchstens drei Punkte darunter. */}
@@ -483,17 +483,25 @@ export function Login() {
             <h2 id="marken-titel" className="m-0 mb-space-20 cdx-type-heading-h3 text-text-primary">
               {t.brandsTitle}
             </h2>
-            {/* Marken in höchstens zwei Reihen (fünf je Zeile). */}
-            <ul className="m-0 grid list-none grid-cols-5 gap-x-space-12 gap-y-space-12 p-space-0 lg:gap-x-space-24">
-              {partnerBrands.map((brand) => (
-                <li
-                  key={brand.name}
-                  className="flex h-[56px] items-center justify-center lg:h-[72px]"
-                >
-                  <img src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain" />
-                </li>
-              ))}
-            </ul>
+            {/* Marken als laufende Banderole in einer Reihe: Sie reicht über die ganze Breite der Fläche, läuft links und
+                rechts aus dem Bild und bewegt sich endlos. Die zweite Kopie dient nur dem nahtlosen Umlauf. */}
+            <div className="cb-brand-marquee relative left-1/2 w-screen -translate-x-1/2 overflow-hidden">
+              <div className="cb-brand-marquee-track flex w-max">
+                {[0, 1].map((copy) => (
+                  <ul
+                    key={copy}
+                    aria-hidden={copy === 1 ? true : undefined}
+                    className="m-0 flex shrink-0 list-none items-center gap-space-40 p-space-0 pr-space-40 lg:gap-space-64 lg:pr-space-64"
+                  >
+                    {partnerBrands.map((brand) => (
+                      <li key={brand.name} className="flex h-[56px] w-[96px] shrink-0 items-center justify-center lg:h-[72px] lg:w-[112px]">
+                        <img src={brand.logo} alt={copy === 0 ? brand.name : ''} className="max-h-full max-w-full object-contain" />
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            </div>
           </section>
 
         </div>

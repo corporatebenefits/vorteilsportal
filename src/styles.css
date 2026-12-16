@@ -1159,3 +1159,21 @@ header.cdx-group-nav a[data-logo-link] + a::before {
 header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
   max-width: calc(100% - 20px) !important;
 }
+
+/* Login: Marken-Banderole – läuft endlos nach links; hält beim Überfahren an und steht bei reduzierter Bewegung. */
+@keyframes cb-brand-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.cb-brand-marquee-track {
+  animation: cb-brand-marquee 40s linear infinite;
+}
+.cb-brand-marquee:hover .cb-brand-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-brand-marquee-track {
+    animation: none;
+  }
+}
