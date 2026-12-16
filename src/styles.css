@@ -1120,10 +1120,6 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
   .cdx-category-mega > div > .cdx-category-content > div {
     row-gap: 16px !important;
   }
-  .cdx-category-mega > div > .cdx-category-content .cdx-ad-slot {
-    height: 124px !important;
-    aspect-ratio: auto !important;
-  }
   /* Lange Listen laufen nach sechs Einträgen in eine zweite Spalte, statt das Menü nach unten zu verlängern. */
   .cdx-category-mega > div > .cdx-category-content > .grid > div.flex-col.gap-space-24 > div > ul:has(> li:nth-child(7)) {
     grid-auto-flow: column !important;
@@ -1207,4 +1203,10 @@ header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
   .cb-login-loader-item {
     animation: none;
   }
+}
+
+/* Kat-Nav-Teaser im Mega-Menü: immer im Originalformat der Motive (392 × 302) – nie gestaucht, nie beschnitten. */
+.cdx-category-mega .cdx-ad-slot.cdx-ad-slot {
+  aspect-ratio: 392 / 302 !important;
+  height: auto !important;
 }
