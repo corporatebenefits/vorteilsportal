@@ -267,10 +267,13 @@ export function Login() {
       // Größe M (40 hoch) – so hoch wie der Sprachwechsel daneben.
       size="md"
       theme={theme}
-      iconLeft={<Icon name="questionmark" size="sm" />}
+      aria-label={t.help}
+      title={t.help}
+      className="!w-[40px] shrink-0 !px-space-0"
       onClick={() => openDialog('faq')}
     >
-      {t.help}
+      {/* Nur das Fragezeichen – ohne zweiten Kreis im runden Knopf. */}
+      <span aria-hidden="true" className="cdx-type-heading-h3">?</span>
     </Button>
   );
   // Sprachwechsel DE/EN; die Wahl bleibt im Browser gespeichert.
@@ -325,16 +328,7 @@ export function Login() {
         {/* Mobil sitzen Hilfe & FAQ (nur Icon) und die Sprachauswahl (Kürzel mit Dropdown) in der Ecke rechts oben –
             gleicher Abstand nach oben wie nach rechts. */}
         <div className="absolute right-space-16 top-space-16 z-20 flex items-center gap-space-8 sm:hidden">
-          <Button
-            variant="secondary"
-            size="md"
-            theme="dark"
-            aria-label={t.help}
-            className="!w-[40px] shrink-0 !px-space-0"
-            onClick={() => openDialog('faq')}
-          >
-            <Icon name="questionmark" size="sm" />
-          </Button>
+          {helpButton('dark')}
           <div ref={languageMenuRef} className="relative">
             <Button
               variant="secondary"
@@ -424,7 +418,7 @@ export function Login() {
               // Kompakter als der Standard (Abstand 16 → 8), damit die linke Hälfte weniger Höhe braucht.
               className="bg-bg-surface text-text-primary sm:!gap-space-8"
             />
-            <Button variant="tertiary" theme="dark" size="sm" className="self-center underline underline-offset-4" onClick={() => setForgotOpen(true)}>
+            <Button variant="tertiary" theme="dark" size="sm" className="mt-space-12 self-center underline underline-offset-4" onClick={() => setForgotOpen(true)}>
               {t.forgot}
             </Button>
           </section>
