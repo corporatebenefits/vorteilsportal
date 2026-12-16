@@ -42,7 +42,7 @@ export function ResponsiveDialog({
             {...(description ? {} : { 'aria-describedby': undefined })}
             className="cb-side-panel fixed inset-y-0 right-0 z-overlay flex w-[480px] max-w-full flex-col bg-bg-surface text-text-primary shadow-[-16px_0_40px_-16px_rgba(15,15,20,0.35)] focus:outline-none"
           >
-            <div className="flex shrink-0 items-start justify-between gap-space-16 border-0 border-b border-solid border-divider-default px-space-32 py-space-24">
+            <div className="flex shrink-0 items-start justify-between gap-space-16 px-space-32 pb-space-16 pt-space-24">
               <div className="flex min-w-0 flex-col gap-space-4">
                 <Dialog.Title className="m-0 cdx-type-heading-h2">{title}</Dialog.Title>
                 {description ? <Dialog.Description className="m-0 cdx-type-body-medium text-text-secondary">{description}</Dialog.Description> : null}
@@ -51,7 +51,7 @@ export function ResponsiveDialog({
                 <IconButton className="shrink-0" variant="secondary" size="md" label="Schließen" icon={<Icon name="close" size="md" />} />
               </Dialog.Close>
             </div>
-            <div className="cb-thin-scroll flex min-h-0 flex-1 flex-col gap-space-16 overflow-y-auto px-space-32 py-space-24">{children}</div>
+            <div className="cb-thin-scroll flex min-h-0 flex-1 flex-col gap-space-16 overflow-y-auto px-space-32 pb-space-24 pt-space-8">{children}</div>
             {footer ? <div className="flex shrink-0 justify-end gap-space-8 border-0 border-t border-solid border-divider-default px-space-32 py-space-16">{footer}</div> : null}
           </Dialog.Content>
         </Dialog.Portal>

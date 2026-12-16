@@ -458,8 +458,8 @@ export function Login() {
           className="cb-login-benefits mx-auto flex w-full max-w-[640px] sm:max-w-[548px] flex-1 flex-col gap-space-48 px-space-24 pb-space-32 pt-space-64 sm:justify-center sm:gap-space-48 sm:py-[88px] lg:justify-start lg:gap-[62px] lg:pb-space-32 lg:pt-[156px]"
         >
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
-            {/* Überschrift in heading/h3, ohne Einleitungstext: höchstens drei Punkte darunter. */}
-            <h2 id="vorteile-titel" className="m-0 mb-space-20 cdx-type-heading-h3 text-text-primary">
+            {/* Überschrift auf Tablet und Mobil in heading/h2, am Desktop in heading/h3; ohne Einleitungstext: höchstens drei Punkte darunter. */}
+            <h2 id="vorteile-titel" className="m-0 mb-space-20 cdx-type-heading-h2 text-text-primary lg:[font:var(--cdx-type-heading-h3)]">
               {t.benefitsTitle}
             </h2>
             {/* Nur Tablet und Mobil (unter 1100 px): Marken direkt unter der Überschrift, ohne eigene Headline, als laufende Banderole in einer Reihe: Sie reicht über die ganze Breite der Fläche, läuft links und
@@ -474,7 +474,7 @@ export function Login() {
                     className="m-0 flex shrink-0 list-none items-center gap-space-40 p-space-0 pr-space-40 lg:gap-space-64 lg:pr-space-64"
                   >
                     {partnerBrands.map((brand) => (
-                      <li key={brand.name} className="flex h-[56px] w-[96px] shrink-0 items-center justify-center lg:h-[72px] lg:w-[112px]">
+                      <li key={brand.name} className="flex h-[72px] w-[128px] shrink-0 items-center justify-center">
                         <img src={brand.logo} alt={copy === 0 ? brand.name : ''} className="max-h-full max-w-full object-contain" />
                       </li>
                     ))}
@@ -509,13 +509,13 @@ export function Login() {
 
         </div>
         {/* Rechtliches links unten: zuerst das Copyright, direkt danach die Meta-Links – dezent in Sekundärfarbe und ohne
-            Unterstreichung (nur beim Überfahren). */}
+            Unterstreichung (nur beim Überfahren). In der Vorschau führen die Links bewusst nirgendwohin. */}
         <footer className="flex flex-wrap items-center gap-x-space-16 gap-y-space-8 px-space-24 py-space-16 cdx-type-body-small text-text-secondary lg:px-space-48">
           <span>{footerLegal.copyright}</span>
           <ul className="m-0 flex list-none flex-wrap gap-x-space-16 gap-y-space-8 p-0">
             {footerLegal.links.map((link, index) => (
               <li key={link.label}>
-                <a href={link.href} target="_blank" rel="noreferrer" className="text-text-secondary no-underline hover:text-text-primary hover:underline hover:underline-offset-4">
+                <a href="#" onClick={(event) => event.preventDefault()} className="text-text-secondary no-underline hover:text-text-primary hover:underline hover:underline-offset-4">
                   {t.legal[index] ?? link.label}
                 </a>
               </li>
