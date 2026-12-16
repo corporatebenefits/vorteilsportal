@@ -93,10 +93,6 @@ export function PortalStateProvider({ children }: { children: ReactNode }) {
           ? {
               variant: 'info',
               description: `${name} wurde von der Merkliste entfernt.`,
-              action: {
-                label: 'Rückgängig',
-                onClick: () => setBookmarks((current) => (current.includes(offerId) ? current : [...current, offerId])),
-              },
             }
           : { variant: 'success', description: `${name} ist jetzt auf Ihrer Merkliste.` }
       );

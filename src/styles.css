@@ -1247,3 +1247,17 @@ header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
 :root:root[data-cdx-mode='dark'] header.cdx-group-nav > div:first-of-type :is(.cdx-icon-button, .cdx-button):is(:hover, [aria-expanded='true']):not(.cb-light, .cb-light *) {
   background-color: var(--cdx-color-bg-hover) !important;
 }
+
+/* Mega-Menü: keine Überschrift „Angebote des Monats in …" – die Kat-Nav-Teaser rücken auf die Höhe der Spaltenüberschriften
+   (Unterkategorien, beliebte Marken). Für Screenreader bleibt die Überschrift erhalten. */
+.cdx-category-content :is(h2, h3, h4):has(+ * .cdx-ad-slot, + .cdx-ad-slot) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}

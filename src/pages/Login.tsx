@@ -313,11 +313,10 @@ export function Login() {
           role="status"
           aria-live="polite"
           aria-label={language === 'de' ? 'Sie werden angemeldet …' : 'Signing you in …'}
-          className="cb-login-loader fixed inset-0 z-[1000] flex items-center justify-center bg-gradient-hero bg-cover bg-center px-space-24 text-text-inverse"
-          // Gleiches CI-Hintergrundbild wie die Bühne des Login-Screens, mit demselben Scrim darüber.
-          style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}
+          className="cb-login-loader fixed inset-0 z-[1000] flex items-center justify-center bg-cover bg-center px-space-24 text-text-inverse"
+          // Gleiches CI-Hintergrundbild wie die Bühne des Login-Screens – hier ohne Abdunklung, damit das Bild klar zu sehen ist.
+          style={{ backgroundImage: `url(${stageImage})` }}
         >
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
           <div className="relative flex max-w-full flex-col items-center justify-center gap-space-16 sm:flex-row sm:gap-space-20">
             <span className="cb-login-loader-item" style={{ animationDelay: '150ms' }}>
               <Logo design="light" height={40} />
