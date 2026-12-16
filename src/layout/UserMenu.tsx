@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import qrcode from 'qrcode-generator';
-import { Button, Divider, Icon, Switch } from '@cb/ui';
+import { Button, Divider, DragSheet, Icon, Switch } from '@cb/ui';
 import { ResponsiveDialog } from '../components/ResponsiveDialog';
 import { company, findPortal } from '../data/portal';
 import { paths } from '../lib/paths';
+import { useIsDesktop } from '../lib/useMediaQuery';
 import { ProductMark } from '../components/ProductMark';
 import { readJson, writeJson } from '../lib/storage';
 import { useAuth } from '../state/auth';
@@ -56,7 +57,12 @@ export function UserMenu({
   products,
   onPointerEnter,
   onPointerLeave,
+  sheet = false,
+  onSheetClose,
 }: {
+  /** Tablet und Mobile: Konto-Menü als Drag-Sheet offen (vom Portal gesteuert). */
+  sheet?: boolean;
+  onSheetClose?: () => void;
   /** Rechteck des Profil-Knopfs; `null` = geschlossen. */
   anchor: DOMRect | null;
   onClose: () => void;
@@ -83,14 +89,114 @@ export function UserMenu({
     return () => document.removeEventListener('keydown', onKey);
   }, [anchor, onClose]);
 
-  const openDialog = (next: 'daten' | 'benachrichtigungen') => {
+  const isDesktop = useIsDesktop();
+  const closeAll = () => {
     onClose();
+    onSheetClose?.();
+  };
+  const logoutNow = () => {
+    closeAll();
+    logout();
+    navigate(paths.login, { replace: true });
+  };
+
+  const openDialog = (next: 'daten' | 'benachrichtigungen') => {
+    closeAll();
     setDialog(next);
   };
 
   return (
     <>
-      {anchor ? (
+      {sheet && !isDesktop ? (
+        // Tablet und Mobile: Das Konto-Menü erscheint als Drag-Sheet von unten über die ganze Breite.
+        <DragSheet open onOpenChange={(next) => (next ? undefined : onSheetClose?.())} title={name} description={user?.email} height="m">
+          <div data-user-menu className="flex flex-col gap-space-12 [&>div:first-child]:hidden">
+          <div className="flex flex-col gap-space-4 px-space-8">
+            <p className="cdx-type-heading-h3 text-text-primary">{name}</p>
+            <p className="truncate cdx-type-body-small text-text-secondary">{user?.email}</p>
+          </div>
+          {/* cb Experiences zeigt nur, wer angemeldet ist, die cb-Produkte und „Abmelden" – ohne Kontopunkte. */}
+          {products && products.length > 0 ? null : (
+          <ul className="m-0 flex list-none flex-col p-0">
+            <li>
+              <button type="button" className={rowClass} onClick={() => openDialog('daten')}>
+                <Icon name="user" size="md" />
+                Persönliche Daten
+              </button>
+            </li>
+            <li>
+              <button type="button" className={rowClass} onClick={() => openDialog('benachrichtigungen')}>
+                <Icon name="notification" size="md" />
+                Benachrichtigungen
+              </button>
+            </li>
+            {/* Dritter Punkt in derselben Zeilenform (Icon, Text, gleiche Höhe und Hover): Die ganze Zeile schaltet das
+                Dark Design für das ganze Portal; rechts zeigt der Schalter den Stand. */}
+            <li>
+              <label htmlFor="konto-navigation-dunkel" className={`${rowClass} justify-between`}>
+                <span className="flex items-center gap-space-12">
+                  <Icon name="nights" size="md" />
+                  Dark Design
+                </span>
+                {/* Eingeschaltet ist die Bahn in @cb/ui beige (`bg/surface-v2` = gold-beige/100); hier hellblau wie ihr Hover (`styles.css`). */}
+                <Switch
+                  id="konto-navigation-dunkel"
+                  aria-label="Dark Design"
+                  checked={headerDark}
+                  onCheckedChange={setHeaderDark}
+                />
+              </label>
+            </li>
+          </ul>
+          )}
+          {products && products.length > 0 ? (
+            // cb Experiences: statt des QR-Codes die cb-Produkte – ein Klick wechselt das Produkt.
+            // Ohne Kasten: durch eine Linie von Kante zu Kante abgesetzt, die Zeilen wie die Menüpunkte darüber – so ist
+            // der Hover (graue Fläche über die ganze Zeile) auf weißem Grund klar zu sehen.
+            <nav aria-label="cb-Produkte" className="flex flex-col gap-space-4">
+              <div role="separator" className="-mx-space-16 mb-space-8 h-px bg-divider-default" />
+              <p className="m-0 px-space-8 cdx-type-meta-strong text-text-secondary">Unsere Produkte</p>
+              <ul className="m-0 flex list-none flex-col p-0">
+                {products.map((product) => (
+                  <li key={product.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeAll();
+                        navigate(product.path);
+                      }}
+                      className={`${rowClass} group h-space-44 justify-between`}
+                    >
+                      <ProductMark id={product.id} />
+                      <Icon name="arrow-right" size="sm" className="shrink-0 text-text-secondary group-hover:text-text-primary" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : (
+          <div className="flex items-center gap-space-12 rounded-16 bg-bg-canvas p-space-12">
+            <QrCode value={`https://${host}`} size={96} label={`QR-Code für ${host}`} />
+            <div className="flex min-w-0 flex-col gap-space-4">
+              <p className="cdx-type-heading-h4 text-text-primary">Ihr Portal in der App</p>
+              <p className="cdx-type-body-small text-text-secondary">
+                Scannen Sie den Code mit Ihrer corporate benefits App und gelangen Sie direkt zu Ihrem Vorteilsportal.
+              </p>
+            </div>
+          </div>
+          )}
+          <div role="separator" className="h-px bg-divider-default" />
+          <button
+            type="button"
+            className="flex h-space-48 w-full cursor-pointer items-center justify-center rounded-pill border-0 bg-transparent cdx-type-label-button-m text-action-tertiary-text hover:bg-bg-hover active:bg-bg-hover"
+            onClick={logoutNow}
+          >
+            Abmelden
+          </button>
+          </div>
+        </DragSheet>
+      ) : null}
+      {anchor && isDesktop ? (
         <div
           role="dialog"
           aria-label="Mein Konto"
@@ -151,7 +257,7 @@ export function UserMenu({
                     <button
                       type="button"
                       onClick={() => {
-                        onClose();
+                        closeAll();
                         navigate(product.path);
                       }}
                       className={`${rowClass} group h-space-44 justify-between`}
@@ -181,11 +287,7 @@ export function UserMenu({
           <button
             type="button"
             className="-mx-space-16 -mb-space-16 -mt-space-12 flex h-space-48 w-[calc(100%+32px)] cursor-pointer items-center justify-center rounded-b-[23px] border-0 bg-transparent cdx-type-label-button-m text-action-tertiary-text hover:bg-bg-hover active:bg-bg-hover"
-            onClick={() => {
-              onClose();
-              logout();
-              navigate(paths.login, { replace: true });
-            }}
+            onClick={logoutNow}
           >
             Abmelden
           </button>

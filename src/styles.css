@@ -1284,3 +1284,8 @@ header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
 [data-part='discount-badge'].h-control-sm.translate-y-space-16 {
   --tw-translate-y: 18px !important;
 }
+
+/* Konto-Menü als Drag-Sheet (Tablet und Mobile): über die ganze Breite statt der 480 der Bibliothek. */
+.max-w-\[480px\][data-state]:has(> * > [data-user-menu]) {
+  max-width: none !important;
+}

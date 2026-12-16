@@ -15,6 +15,7 @@ import type { CategoryHit } from "../lib/searchSuggest";
 import { SearchPanel } from "./SearchPanel";
 import { useAuth } from "../state/auth";
 import { useDialogs } from "../state/dialogs";
+import { useIsDesktop } from "../lib/useMediaQuery";
 
 /** Produktfarben der Produkt-Chips in der Kategorie-Zeile (Artwork-Werte der Produkt-Logos). */
 const PRODUCT_COLORS: Record<string, string | undefined> = {
@@ -68,6 +69,35 @@ export function PortalNavigation() {
   const headerRef = useRef<HTMLElement>(null);
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  // Tablet und Mobile (unter 1100): Das Konto-Menü (Drag-Sheet) öffnet nur per Tippen, Klick oder Tastatur – nicht beim
+  // Überfahren. Dafür zählt eine Öffnung nur kurz nach einer Eingabe (pointerdown/keydown).
+  const isDesktop = useIsDesktop();
+  const lastInput = useRef(0);
+  useEffect(() => {
+    const mark = () => (lastInput.current = Date.now());
+    document.addEventListener('pointerdown', mark, true);
+    document.addEventListener('keydown', mark, true);
+    return () => {
+      document.removeEventListener('pointerdown', mark, true);
+      document.removeEventListener('keydown', mark, true);
+    };
+  }, []);
+  // Das Drag-Sheet steuert das Portal selbst (nicht über den Menü-Zustand der Bibliothek, die beim Fokuswechsel ins
+  // Sheet schließen würde). Nach dem Schließen kehrt der Fokus auf den Knopf zurück – das öffnet nicht erneut.
+  const [profileSheet, setProfileSheet] = useState(false);
+  const sheetClosedAt = useRef(0);
+  const onProfileOpenChange = (next: boolean) => {
+    if (isDesktop) {
+      setProfileOpen(next);
+      return;
+    }
+    setProfileOpen(false);
+    if (next && Date.now() - lastInput.current < 600 && Date.now() - sheetClosedAt.current > 400) setProfileSheet(true);
+  };
+  const closeProfileSheet = () => {
+    sheetClosedAt.current = Date.now();
+    setProfileSheet(false);
+  };
   const [query, setQuery] = useState("");
 
   const userName = user ? [user.firstName, user.lastName].filter(Boolean).join(" ") : undefined;
@@ -385,11 +415,13 @@ export function PortalNavigation() {
         onBookmarkClick={() => navigate(paths.bookmarks)}
         userName={userName}
         profileMenuOpen={profileOpen}
-        onProfileMenuOpenChange={setProfileOpen}
+        onProfileMenuOpenChange={onProfileOpenChange}
         profileMenu={({ open, anchor, close, menuProps }) => (
           <UserMenu
             anchor={open && anchor ? anchor.getBoundingClientRect() : null}
             onClose={close}
+            sheet={profileSheet}
+            onSheetClose={closeProfileSheet}
             products={experienceProducts}
             onPointerEnter={menuProps.onPointerEnter}
             onPointerLeave={menuProps.onPointerLeave}
