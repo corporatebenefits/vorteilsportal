@@ -1299,3 +1299,18 @@ header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
 .border-dashed.border-brand-light-sky-500.bg-brand-light-sky-100 {
   background-color: var(--cdx-color-brand-light-sky-200) !important;
 }
+
+/* Drag-Sheets fahren animiert von unten ein und wieder hinaus; der Schleier blendet weich ein und aus.
+   Radix wartet beim Schließen das Ende der Animation ab, bevor das Sheet verschwindet. */
+@keyframes cb-sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes cb-sheet-out { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes cb-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cb-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.max-w-\[480px\][data-height][data-state='open'] { animation: cb-sheet-in 320ms cubic-bezier(0.2, 0, 0, 1); }
+.max-w-\[480px\][data-height][data-state='closed'] { animation: cb-sheet-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+body:has(.max-w-\[480px\][data-height]) .z-overlay.bg-bg-overlay[data-state='open'] { animation: cb-fade-in 320ms ease-out; }
+body:has(.max-w-\[480px\][data-height]) .z-overlay.bg-bg-overlay[data-state='closed'] { animation: cb-fade-out 220ms ease-in forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .max-w-\[480px\][data-height][data-state],
+  body:has(.max-w-\[480px\][data-height]) .z-overlay.bg-bg-overlay[data-state] { animation-duration: 1ms; }
+}
