@@ -1275,3 +1275,12 @@ header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
 .cb-bigsize-grid .max-w-\[227px\] {
   max-width: none !important;
 }
+
+/* Discount-Badge in Größe S (Bigsize-Banner): oben und unten etwas mehr Luft – 36 statt 32 hoch; der Versatz wächst mit,
+   damit das Badge weiter mittig auf der Bildkante sitzt. */
+[data-part='discount-badge'].h-control-sm.h-control-sm {
+  height: 36px !important;
+}
+[data-part='discount-badge'].h-control-sm.translate-y-space-16 {
+  --tw-translate-y: 18px !important;
+}
