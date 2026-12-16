@@ -475,14 +475,14 @@ div:has(> .cdx-category-content) {
 }
 
 /* Seitenspalte (Startseite, Kategorie, Angebotsdetail, Experiences): eine Breite für alle Seiten. Ab 1280 ist sie
-   320 breit, zwischen 1100 und 1279 300, damit dem Inhalt genug Platz bleibt; darunter steht sie unter dem
+   380 breit, zwischen 1100 und 1279 bleibt es bei 340, damit dem Inhalt genug Platz bleibt; darunter steht sie unter dem
    Inhalt. `PageLayout` und `Sidenav` aus @cb/ui kennen nur 340 – deshalb hier überschrieben. */
 :root {
-  --cb-sidebar: 300px;
+  --cb-sidebar: 340px;
 }
 @media (min-width: 1280px) {
   :root {
-    --cb-sidebar: 320px;
+    --cb-sidebar: 380px;
   }
 }
 @media (min-width: 1100px) {
@@ -1003,8 +1003,8 @@ body:has(.cdx-category-mega, [data-user-menu]) .cdx-group-nav {
 :root[data-cdx-mode='dark'] :is(.cdx-category-mega, [data-user-menu]) {
   box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.6) !important;
 }
-/* Dark Design: Suchfeld der Kopfzeile mit abgedunkelter Fläche (Seitengrund), damit es sich von der Leiste abhebt. */
-:root[data-cdx-mode='dark'] .cdx-group-nav .rounded-pill.bg-bg-surface:has(input) {
+/* Suchfeld der Kopfzeile (Light und Dark): abgedunkelte Fläche (Seitengrund), damit es sich von der Leiste abhebt. */
+:root:root .cdx-group-nav .rounded-pill.bg-bg-surface:has(input) {
   background-color: var(--cdx-color-bg-canvas) !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1014,10 +1014,10 @@ body:has(.cdx-category-mega, [data-user-menu]) .cdx-group-nav {
 }
 /* … ohne Rahmen in Ruhe (die dunkle Fläche trägt), beim Überfahren ein feiner Rahmen; mit Fokus bleibt der kräftige
    Rahmen der Bibliothek (Rahmen + innerer Ring, zusammen 2 px). */
-:root[data-cdx-mode='dark'] .cdx-group-nav .rounded-pill.bg-bg-surface:has(input):not(:focus-within) {
+:root:root .cdx-group-nav .rounded-pill.bg-bg-surface:has(input):not(:focus-within) {
   border-color: transparent !important;
 }
-:root[data-cdx-mode='dark'] .cdx-group-nav .rounded-pill.bg-bg-surface:has(input):hover:not(:focus-within) {
+:root:root .cdx-group-nav .rounded-pill.bg-bg-surface:has(input):hover:not(:focus-within) {
   border-color: var(--cdx-color-border-default) !important;
 }
 
@@ -1243,8 +1243,9 @@ header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
 }
 
 /* Dark Design – Header: Merkliste, Hilfe & Kontakt und Konto-Knopf erhalten beim Überfahren denselben Hover-Ton (`bg/hover`)
-   wie die Einträge im Mega-Menü (Unterkategorien, beliebte Marken) und im Konto-Menü. */
-:root:root[data-cdx-mode='dark'] header.cdx-group-nav > div:first-of-type :is(.cdx-icon-button, .cdx-button):is(:hover, [aria-expanded='true']):not(.cb-light, .cb-light *) {
+   wie die Einträge im Mega-Menü (Unterkategorien, beliebte Marken) und im Konto-Menü – in der Desktop- wie in der
+   kompakten Kopfzeile (Tablet/Mobile). */
+:root:root[data-cdx-mode='dark'] header.cdx-group-nav > div :is(.cdx-icon-button, .cdx-button):is(:hover, [aria-expanded='true']):not(.cb-light, .cb-light *) {
   background-color: var(--cdx-color-bg-hover) !important;
 }
 

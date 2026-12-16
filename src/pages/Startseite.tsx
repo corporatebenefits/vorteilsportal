@@ -37,7 +37,7 @@ export function Startseite() {
   );
 
   return (
-    <PageContainer wideGap aside={lowered(<StartSidebar />)} skyscraper={lowered(<PortalSkyscraper />)}>
+    <PageContainer aside={lowered(<StartSidebar />)} skyscraper={lowered(<PortalSkyscraper />)}>
       <div className="flex flex-col gap-space-44">
         {/* Begrüßung und erstes Raster stehen enger zusammen als die übrigen Sektionen. */}
         <div className="flex flex-col gap-space-16">
