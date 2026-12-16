@@ -125,7 +125,7 @@ export function OfferFullsizeGrid({ offers, label, cols = 2 }: { offers: Offer[]
 /** Bigsize-Raster (`BannerGrid`, immer 3 Spalten ab 760, über die volle Contentbreite, Zeilenabstand 44). */
 export function OfferGrid({ offers, label }: { offers: Offer[]; label: string }) {
   return (
-    <BannerGrid cols={3} rowGap={44} role="region" aria-label={label}>
+    <BannerGrid cols={3} rowGap={44} className="cb-bigsize-grid" role="region" aria-label={label}>
       {offers.map((offer) => (
         <OfferBigsize key={offer.id} offer={offer} />
       ))}
