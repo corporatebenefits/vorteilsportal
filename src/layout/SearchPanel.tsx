@@ -257,7 +257,7 @@ export function SearchPanel({
         onClick={pick(() => onCategory(hit))}
       >
         <span className="flex h-[48px] w-[80px] shrink-0 items-center justify-center rounded-8 bg-bg-canvas">
-          <Icon name="categories/outline" size={20} />
+          <Icon name="label" size={20} />
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="cdx-type-heading-h4 truncate">{hit.label}</span>
