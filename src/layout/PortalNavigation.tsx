@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useMatch, useNavigate, useSearchParams } from "react-router-dom";
 import { usePortalState } from '../state/portal';
@@ -11,7 +11,8 @@ import { UserMenu } from "./UserMenu";
 import { KategorieMenue, PRODUCT_LOGOS, ProductLogo } from "./KategorieMenue";
 import { productWorlds, searchPlaceholder, unternehmen } from "../data/portal";
 import { hashHref, paths } from "../lib/paths";
-import { suggestOffers } from "../lib/suggestOffers";
+import type { CategoryHit } from "../lib/searchSuggest";
+import { SearchPanel } from "./SearchPanel";
 import { useAuth } from "../state/auth";
 import { useDialogs } from "../state/dialogs";
 
@@ -178,17 +179,14 @@ export function PortalNavigation() {
     })),
   }));
 
-  // Suchvorschläge: Marken zum Begriff (ab 2 Zeichen, höchstens 6, je Marke einer) – ein Klick führt zum Angebot.
-  const suggestions = useMemo(
-    () =>
-      suggestOffers(query).map((offer) => ({
-        id: offer.id,
-        label: offer.brand,
-        ...(offer.discountText && offer.discount ? { description: offer.discountText } : {}),
-        ...(offer.logo ? { logoSrc: offer.logo } : offer.image ? { imageSrc: offer.image } : {}),
-      })),
-    [query],
-  );
+  // Suchvorschläge: eigene, größere Box (`SearchPanel`) – Top-Treffer, ähnliche Angebote und Begriffe, Kategorien.
+  const [headerEl, setHeaderEl] = useState<HTMLElement | null>(null);
+  useEffect(() => setHeaderEl(headerRef.current), [stagePage]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const goCategory = (hit: CategoryHit) => {
+    if (hit.section !== undefined && !world) navigate(paths.category("mode"), { state: { section: hit.section } });
+    else select(hit.categoryId);
+  };
 
   // Maße der angedockten Kopfzeile für die Seiten (Sprungmarken, Seitenleiste) und der Zustand „ausgeblendet".
   const setHidden = (hidden: boolean) => {
@@ -353,7 +351,7 @@ export function PortalNavigation() {
         shadow
         dockedRows="search"
         hideOnScroll
-        keepVisible={categoryMenuOpen}
+        keepVisible={categoryMenuOpen || searchOpen}
         onHiddenChange={setHidden}
         onDockedHeightChange={({ headRow }) => document.documentElement.style.setProperty("--cb-head-row", `${headRow}px`)}
         {...(stagePage
@@ -364,8 +362,6 @@ export function PortalNavigation() {
               },
               searchValue: query,
               onSearchChange: setQuery,
-              searchSuggestions: suggestions,
-              onSearchSuggestionSelect: (item: { id: string }) => navigate(paths.offer(item.id)),
               // cb Experiences: Die Zeile mit Kategorien und Produkten ist vorerst ausgeblendet.
               categories: categoryItems,
               categoryProps: {
@@ -400,6 +396,18 @@ export function PortalNavigation() {
           />
         )}
       />
+      {stagePage ? null : (
+        <SearchPanel
+          header={headerEl}
+          query={query}
+          onQueryChange={setQuery}
+          scope={scopeOffers}
+          onOffer={(offer) => navigate(paths.offer(offer.id))}
+          onCategory={goCategory}
+          onShowAll={(value) => navigate(paths.search(value))}
+          onOpenChange={setSearchOpen}
+        />
+      )}
       {searchRow
         ? createPortal(
             <Button
