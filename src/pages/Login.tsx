@@ -481,26 +481,6 @@ export function Login() {
             <h2 id="vorteile-titel" className="m-0 mb-space-20 cdx-type-heading-h2 text-text-primary lg:[font:var(--cdx-type-heading-h3)]">
               {t.benefitsTitle}
             </h2>
-            {/* Nur Tablet und Mobil (unter 1100 px): Marken direkt unter der Überschrift, ohne eigene Headline, als laufende Banderole in einer Reihe: Sie reicht über die ganze Breite der Fläche, läuft links und
-                rechts aus dem Bild und bewegt sich endlos. Die zweite Kopie dient nur dem nahtlosen Umlauf. */}
-            <div className="cb-brand-marquee relative left-1/2 mb-space-24 w-screen -translate-x-1/2 overflow-hidden lg:hidden">
-              <div className="cb-brand-marquee-track flex w-max">
-                {[0, 1].map((copy) => (
-                  <ul
-                    key={copy}
-                    aria-hidden={copy === 1 ? true : undefined}
-                    aria-label={copy === 0 ? t.brandsTitle : undefined}
-                    className="m-0 flex shrink-0 list-none items-center gap-space-40 p-space-0 pr-space-40 lg:gap-space-64 lg:pr-space-64"
-                  >
-                    {partnerBrands.map((brand) => (
-                      <li key={brand.name} className="flex h-[72px] w-[128px] shrink-0 items-center justify-center">
-                        <img src={brand.logo} alt={copy === 0 ? brand.name : ''} className="max-h-full max-w-full object-contain" />
-                      </li>
-                    ))}
-                  </ul>
-                ))}
-              </div>
-            </div>
             <TrustBar
               light
               className="mx-0 sm:grid-cols-1"
@@ -512,12 +492,14 @@ export function Login() {
             />
           </section>
 
-          {/* Nur Desktop (ab 1100 px): Marken als eigener Bereich mit Überschrift, ruhig in zwei Reihen – ohne Banderole und ohne Animation. */}
-          <section aria-labelledby="marken-titel" className="hidden flex-col lg:flex">
-            <h2 id="marken-titel" className="m-0 mb-space-20 cdx-type-heading-h3 text-text-primary">
+          {/* Marken als eigener Bereich mit Überschrift, ruhig im Raster – ohne Banderole und ohne Animation, in allen
+              Viewports wie am Desktop (Überschrift auf Tablet und Mobil wie die der Vorteile in heading/h2). */}
+          <section aria-labelledby="marken-titel" className="flex flex-col">
+            <h2 id="marken-titel" className="m-0 mb-space-20 cdx-type-heading-h2 text-text-primary lg:[font:var(--cdx-type-heading-h3)]">
               {t.brandsTitle}
             </h2>
-            <ul className="m-0 grid list-none grid-cols-5 gap-x-space-24 gap-y-space-12 p-space-0">
+            {/* Drei Logos je Reihe (ab 1100 px fünf); eine unvollständige letzte Reihe steht mittig. */}
+            <ul className="m-0 flex list-none flex-wrap justify-center gap-x-space-24 gap-y-space-12 p-space-0 [&>li]:w-[calc((100%-48px)/3)] lg:[&>li]:w-[calc((100%-96px)/5)]">
               {partnerBrands.map((brand) => (
                 <li key={brand.name} className="flex h-[72px] items-center justify-center">
                   <img src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain" />
