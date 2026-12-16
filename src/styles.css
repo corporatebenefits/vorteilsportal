@@ -1103,3 +1103,8 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
 :root[data-cdx-mode='dark'] .cb-anchor-bar[data-docked] {
   box-shadow: 0 18px 20px -10px rgba(0, 0, 0, 0.85) !important;
 }
+
+/* Der Schatten der angedockten Sprungmarken fällt nur nach unten – links und rechts der Leiste ist er abgeschnitten. */
+.cb-anchor-bar[data-docked] {
+  clip-path: inset(0 0 -48px 0);
+}
