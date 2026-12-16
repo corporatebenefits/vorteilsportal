@@ -400,7 +400,6 @@ export function PortalNavigation() {
         <SearchPanel
           header={headerEl}
           query={query}
-          onQueryChange={setQuery}
           scope={scopeOffers}
           onOffer={(offer) => navigate(paths.offer(offer.id))}
           onCategory={goCategory}
