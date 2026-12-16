@@ -1046,7 +1046,7 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
   background-color: #e0d0bd !important;
 }
 
-/* Unternehmenslogo in der Kopfzeile: genau so hoch wie das cb-Signet daneben (32 px, ab 1100 px 40 px), im
+/* Unternehmenslogo in der Kopfzeile: genau so hoch wie das cb-Signet daneben (32 px, in der Desktop-Kopfzeile ab 1000 px 40 px), im
    Seitenverhältnis. Die Kachel ist genau so groß wie das Logo, es wird nie beschnitten. Nur wenn es auf sehr schmalen
    Telefonen (unter ca. 385 px) sonst an die Icons stieße, gibt es gerade so viel Breite ab wie nötig. */
 .cdx-group-nav a > span.overflow-hidden.rounded-36:has(> img) {
@@ -1059,9 +1059,16 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
   max-width: 100%;
   max-height: 32px;
 }
-@media screen(lg) {
+/* Desktop-Kopfzeile (ab 1000, wie das Signet dort): 40 px – feste Höhe, das Logo schrumpft hier nie. */
+@media (min-width: 1000px) {
   .cdx-group-nav a > span.overflow-hidden.rounded-36 > img {
-    max-height: 40px;
+    height: 40px !important;
+    max-height: none;
+    max-width: none;
+  }
+  .cdx-group-nav a:has(> span.overflow-hidden.rounded-36 > img) {
+    flex-shrink: 0 !important;
+    max-width: none !important;
   }
 }
 /* Mobil (unter 760): etwas engere Abstände um das „×" und zwischen den Icons rechts (36 statt 40 px breit), damit
