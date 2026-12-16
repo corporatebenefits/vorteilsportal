@@ -1084,9 +1084,10 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
   }
 }
 
-/* Desktop (ab 1100): Die Kopfzeile mit Logo und Hauptkategorien haftet nicht mehr oben, sie scrollt mit dem Inhalt
-   aus dem Bild. `relative` statt `static`, damit sie mit ihren Menüs weiter über dem Inhalt liegt. */
-@media screen(lg) {
+/* Desktop-Kopfzeile (ab 1000, also auch im kleinen Desktop 1000–1099, wo die Bibliothek schon die Desktop-Zeile mit
+   Hauptkategorien zeigt): Sie haftet nicht oben, sie scrollt mit dem Inhalt aus dem Bild. `relative` statt `static`,
+   damit sie mit ihren Menüs weiter über dem Inhalt liegt. */
+@media (min-width: 1000px) {
   header.cdx-group-nav {
     position: relative !important;
     top: auto !important;
