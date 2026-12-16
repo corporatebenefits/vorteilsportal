@@ -1097,3 +1097,9 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
 .cb-detail-sidenav > div.overflow-hidden > span.rounded-t-16.truncate + span.pointer-events-none.absolute {
   top: 35px !important;
 }
+
+/* Dark Design: Der Schatten der angedockten Sprungmarken ist auf dem dunklen Seitengrund sonst nicht zu sehen –
+   kräftiger und weiter, damit der Inhalt weich unter der Leiste verschwindet. */
+:root[data-cdx-mode='dark'] .cb-anchor-bar[data-docked] {
+  box-shadow: 0 18px 20px -10px rgba(0, 0, 0, 0.85) !important;
+}
