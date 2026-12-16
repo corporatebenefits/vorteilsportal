@@ -10,15 +10,18 @@ export function PageContainer({
   children,
   aside,
   skyscraper,
+  wideGap = false,
 }: {
   children: ReactNode;
   aside?: ReactNode;
   skyscraper?: ReactNode;
+  /** Abstand Content ↔ Sidenav 48 statt 24 – wie auf der Angebotsdetailseite (dort hat der Content 24 Innenabstand). */
+  wideGap?: boolean;
 }) {
   return (
     // Seitenspalte: eine Breite für alle Seiten (`--cb-sidebar`, siehe styles.css) – `PageLayout` kennt nur 340.
     // Oben 24: etwas Luft zwischen Navigation bzw. Kategorie-Zeile und Inhalt.
-    <PageLayout className={`!pt-space-24 ${aside ? 'cb-aside' : ''} ${aside && skyscraper ? 'cb-aside-sky' : ''}`} aside={aside} skyscraper={aside ? skyscraper : undefined}>
+    <PageLayout className={`!pt-space-24 ${aside ? 'cb-aside' : ''} ${aside && skyscraper ? 'cb-aside-sky' : ''} ${aside && wideGap ? 'cb-aside-wide' : ''}`} aside={aside} skyscraper={aside ? skyscraper : undefined}>
       {children}
     </PageLayout>
   );

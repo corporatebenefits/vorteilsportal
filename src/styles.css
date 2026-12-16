@@ -1261,3 +1261,10 @@ header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
   padding: 0 !important;
   border: 0 !important;
 }
+
+/* Start- und Kategorieseiten: zwischen Content und Sidenav 48 – so wie auf der Angebotsdetailseite. */
+@media (min-width: 1100px) {
+  .cb-aside-wide > .grid > main {
+    padding-right: 24px;
+  }
+}

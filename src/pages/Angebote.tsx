@@ -77,7 +77,7 @@ export function Angebote({ scope = 'kategorie' }: { scope?: 'kategorie' | 'welt'
   };
 
   return (
-    <PageContainer
+    <PageContainer wideGap
       aside={<StartSidebar variant={isMode ? 'mode' : 'start'} />}
       skyscraper={<PortalSkyscraper variant={isMode ? 'mode' : 'start'} />}
     >
