@@ -346,7 +346,7 @@ export function PortalNavigation() {
             <Logo design="dark" signetOnly height={40} />
             <Logo design="light" signetOnly height={40} />
           </span>
-          {(['benefits', 'tickets', 'mystay+'] as const).map((company) => (
+          {(['benefits', ...productWorlds.map((entry) => entry.company)] as const).map((company) => (
             <span data-pair key={company}>
               <Logo company={company} design="dark" height={40} />
               <Logo company={company} design="light" height={40} />

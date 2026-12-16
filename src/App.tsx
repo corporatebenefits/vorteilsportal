@@ -13,6 +13,7 @@ import { Startseite } from './pages/Startseite';
 import { Angebote } from './pages/Angebote';
 import { Angebotsdetail } from './pages/Angebotsdetail';
 import { Experiences } from './pages/Experiences';
+import { testumgebung } from './lib/variante';
 import { Karte } from './pages/Karte';
 import { Merkliste } from './pages/Merkliste';
 import { InfoSeite } from './pages/InfoSeite';
@@ -43,8 +44,15 @@ export function AppRoutes() {
             <Route index element={<Startseite />} />
             <Route path="angebote" element={<Angebote />} />
             <Route path="angebote/:kategorie" element={<Angebote />} />
-            <Route path="welt/experience" element={<Experiences />} />
-            <Route path="welt/:id" element={<Angebote scope="welt" />} />
+            {/* Testumgebung: keine Produktwelten – Aufrufe führen zur Startseite. */}
+            {testumgebung ? (
+              <Route path="welt/*" element={<Navigate to="/" replace />} />
+            ) : (
+              <>
+                <Route path="welt/experience" element={<Experiences />} />
+                <Route path="welt/:id" element={<Angebote scope="welt" />} />
+              </>
+            )}
             <Route path="special/:id" element={<Angebote scope="special" />} />
             <Route path="angebot/:id" element={<Angebotsdetail />} />
             <Route path="karte" element={<Karte />} />

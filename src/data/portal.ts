@@ -4,6 +4,7 @@ import mercedesBenzLogo from '../assets/unternehmen/mercedes-benz.png';
 import yourCompanyLogo from '../assets/unternehmen/yourcompany.png';
 import type { FooterColumn, FooterLink } from '@cb/ui';
 import { hashHref, paths } from '../lib/paths';
+import { testumgebung } from '../lib/variante';
 import adventSpecialImg from '../assets/kampagnen/adventskalender-special.jpg';
 import adventPremiumImg from '../assets/kampagnen/adventskalender-premium.jpg';
 import adventTeaserImg from '../assets/kampagnen/adventskalender-teaser.jpg';
@@ -54,7 +55,7 @@ export const searchPlaceholder = 'Marken, Angebote und Aktionen suchen';
  * Produktwelten von corporate benefits. Sie stehen in der Gruppen-Navigation hinter den Kategorien
  * (`company` = Lock-up des Produkts) und bündeln die Angebote der passenden Kategorien.
  */
-export const productWorlds = [
+const allProductWorlds = [
   {
     id: 'experience',
     company: 'tickets',
@@ -75,7 +76,10 @@ export const productWorlds = [
   },
 ] as const;
 
-export type ProductWorldId = (typeof productWorlds)[number]['id'];
+/** In der Testumgebung gibt es nur das Vorteilsportal – keine weiteren Produkte (Navigation, Menüs, Footer, Routen). */
+export const productWorlds = allProductWorlds.filter(() => !testumgebung);
+
+export type ProductWorldId = (typeof allProductWorlds)[number]['id'];
 export const findProductWorld = (id: string | undefined) => productWorlds.find((world) => world.id === id);
 
 /** Special der Startseite im `premium-banner` zwischen Fullsize- und Bigsize-Raster. */
@@ -265,10 +269,14 @@ export const footerColumns: FooterColumn[] = [
       { label: 'Sport', href: hashHref(paths.category('sport')) },
     ],
   },
-  {
-    heading: 'Produktwelten',
-    links: productWorlds.map((world) => ({ label: world.label, href: hashHref(paths.world(world.id)) })),
-  },
+  ...(productWorlds.length
+    ? [
+        {
+          heading: 'Produktwelten',
+          links: productWorlds.map((world) => ({ label: world.label, href: hashHref(paths.world(world.id)) })),
+        },
+      ]
+    : []),
 ];
 
 export const footerLegal: { claim: string; copyright: string; links: FooterLink[] } = {
