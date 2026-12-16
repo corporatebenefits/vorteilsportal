@@ -280,6 +280,7 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
+  const [entering, setEntering] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
 
   const emailValid = EMAIL_PATTERN.test(email);
@@ -290,12 +291,48 @@ export function Login() {
 
   const enter = (address: string, firstName?: string, lastName?: string) => {
     const name = firstName ? { firstName, lastName: lastName ?? '' } : nameFromEmail(address);
-    login({ email: address, portalId: portal.id, ...name });
-    navigate(state.from && state.from !== paths.login ? state.from : paths.home, { replace: true });
+    const finish = () => {
+      login({ email: address, portalId: portal.id, ...name });
+      navigate(state.from && state.from !== paths.login ? state.from : paths.home, { replace: true });
+    };
+    // Nach dem Absenden läuft kurz die Ladeanimation (cb-Logo × Unternehmenslogo), dann öffnet das Portal.
+    // In Tests ohne Wartezeit; bei reduzierter Bewegung steht das Lockup ruhig und nur kurz.
+    if (import.meta.env.MODE === 'test') {
+      finish();
+      return;
+    }
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    setEntering(true);
+    window.setTimeout(finish, reduced ? 700 : 1900);
   };
 
   return (
     <div className="grid min-h-screen grid-cols-1 bg-bg-canvas sm:grid-cols-[minmax(0,9fr)_minmax(0,11fr)]">
+      {entering && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label={language === 'de' ? 'Sie werden angemeldet …' : 'Signing you in …'}
+          className="cb-login-loader fixed inset-0 z-[1000] flex items-center justify-center bg-gradient-hero px-space-24 text-text-inverse"
+        >
+          <div className="flex max-w-full flex-col items-center justify-center gap-space-16 sm:flex-row sm:gap-space-20">
+            <span className="cb-login-loader-item" style={{ animationDelay: '150ms' }}>
+              <Logo design="light" height={40} />
+            </span>
+            <span aria-hidden="true" className="cb-login-loader-item cb-login-loader-x" style={{ animationDelay: '550ms' }}>
+              ×
+            </span>
+            <span className="cb-login-loader-item" style={{ animationDelay: '850ms' }}>
+              <CompanyLogo
+                height={40}
+                alt={unternehmen.name}
+                className="!bg-transparent !px-space-0 [&_img]:rounded-36 [&_img]:!py-space-0"
+                {...(unternehmen.logo ? { src: unternehmen.logo } : {})}
+              />
+            </span>
+          </div>
+        </div>
+      )}
       {/* Zweispaltig ab 760 px (Tablet quer und Desktop), darunter gestapelt. Am Desktop passt alles in einen Viewport;
           mobil ist Platz – dort stehen die Elemente der Bühne mit größeren Abständen. */}
       {/* Rechts (ab 760 px) – Bühne (Regelwerk §3.0d): Willkommen, Login und Registrierung. Mobil steht sie oben. */}

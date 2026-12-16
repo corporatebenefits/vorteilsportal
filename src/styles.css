@@ -1177,3 +1177,34 @@ header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
     animation: none;
   }
 }
+
+/* Login: kurze Ladeanimation nach dem Absenden – cb-Logo, dann „×", dann das Unternehmenslogo bauen sich nacheinander auf. */
+@keyframes cb-login-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cb-login-loader-item {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+    filter: blur(6px);
+  }
+}
+.cb-login-loader {
+  animation: cb-login-loader-in 0.3s ease-out both;
+}
+.cb-login-loader-item {
+  display: inline-flex;
+  animation: cb-login-loader-item 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cb-login-loader-x {
+  font: 300 32px/1 var(--cdx-font-family-headline);
+  opacity: 0.8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-login-loader,
+  .cb-login-loader-item {
+    animation: none;
+  }
+}
