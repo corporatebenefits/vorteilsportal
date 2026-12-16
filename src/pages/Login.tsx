@@ -535,9 +535,9 @@ export function Login() {
           <ul className="m-0 flex list-none flex-wrap gap-x-space-16 gap-y-space-8 p-0">
             {footerLegal.links.map((link, index) => (
               <li key={link.label}>
-                <a href="#" onClick={(event) => event.preventDefault()} className="text-text-secondary no-underline hover:text-text-primary hover:underline hover:underline-offset-4">
+                <button type="button" className="cursor-pointer border-0 bg-transparent p-space-0 text-text-secondary [font:inherit] hover:text-text-primary hover:underline hover:underline-offset-4">
                   {t.legal[index] ?? link.label}
-                </a>
+                </button>
               </li>
             ))}
           </ul>

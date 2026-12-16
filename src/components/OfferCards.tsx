@@ -122,10 +122,10 @@ export function OfferFullsizeGrid({ offers, label, cols = 2 }: { offers: Offer[]
   );
 }
 
-/** Bigsize-Raster (`BannerGrid`, 3 Spalten ab 760, Zeilenabstand 44). */
+/** Bigsize-Raster (`BannerGrid`, 2 Spalten ab 760 – so breit wie die Fullsize-Karten darüber, Zeilenabstand 44). */
 export function OfferGrid({ offers, label }: { offers: Offer[]; label: string }) {
   return (
-    <BannerGrid cols={3} rowGap={44} role="region" aria-label={label}>
+    <BannerGrid cols={2} rowGap={44} role="region" aria-label={label}>
       {offers.map((offer) => (
         <OfferBigsize key={offer.id} offer={offer} />
       ))}

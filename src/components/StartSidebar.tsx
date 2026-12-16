@@ -10,7 +10,7 @@ import { AdventTeaser } from './AdventTeaser';
 /**
  * Sidenav der Start- und Kategorieseiten (Figma `sidenav`, Konfiguration „Startseite Vorteilsportal"):
  * Die Abschnitte stehen ohne Trennlinien untereinander; das Special-Banner hat keine Überschrift.
- * Karten-Teaser (illustrierte Karte) · Neue Angebote · Newsletter-Teaser (Startseite) bzw. Special · Top 5. Die Kategorie Mode zeigt ihre eigenen Listen
+ * Karten-Teaser (illustrierte Karte) · Neue Angebote · Newsletter-Teaser (Startseite) bzw. Special · Top 5 der Kollegen. Die Kategorie Mode zeigt ihre eigenen Listen
  * und das Adventskalender-Special.
  */
 export function StartSidebar({ variant = 'start', className }: { variant?: 'start' | 'mode'; className?: string }) {
@@ -30,8 +30,8 @@ export function StartSidebar({ variant = 'start', className }: { variant?: 'star
       />
       {/* Startseite: Newsletter-Teaser anstelle des Special-Banners; die Kategorie Mode zeigt ihr Special als Teaser-Kachel. */}
       {isMode ? <AdventTeaser href={special.href} /> : <NewsletterTeaser />}
-      {/* Die Liste „Top 5 Angebote Ihrer Kolleg:innen" entfällt auf der Startseite; die Kategorie Mode behält sie. */}
-      {isMode ? <SidebarOfferList title="Top 5 Angebote Ihrer Kolleg:innen" items={sidebarLists.modeTop} /> : null}
+      {/* Unter dem Newsletter bzw. Special: die Top 5 der Kollegen – auf der Startseite wie in der Kategorie Mode. */}
+      <SidebarOfferList title="Top 5 Angebote Ihrer Kollegen" items={isMode ? sidebarLists.modeTop : sidebarLists.startTop} />
     </Sidenav>
   );
 }

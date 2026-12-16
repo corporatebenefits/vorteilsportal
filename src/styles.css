@@ -1210,3 +1210,40 @@ header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
   aspect-ratio: 392 / 302 !important;
   height: auto !important;
 }
+
+/* Dark Design – Benachrichtigungen (Toasts): klare, kräftige Töne statt der abgedunkelten Flächen. Erfolg in frischem
+   Grün, Fehler in klarem Rot (beide mit weißer Schrift), Hinweis in hellem Gelb und die neutrale Meldung in der
+   CI-Farbe Light Sky (beide mit dunkler Schrift). Durchgehend ohne Rand. */
+:root:root[data-cdx-mode='dark'] .cdx-toast.cdx-toast.cdx-toast {
+  border: 0 !important;
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6) !important;
+}
+:root:root[data-cdx-mode='dark'] .cdx-toast.cdx-toast.cdx-toast[class*='bg-feedback-success'] {
+  background-color: var(--cdx-color-status-success-400) !important;
+  color: var(--cdx-color-neutral-0) !important;
+}
+:root:root[data-cdx-mode='dark'] .cdx-toast.cdx-toast.cdx-toast[class*='bg-feedback-error'] {
+  background-color: var(--cdx-color-status-error-400) !important;
+  color: var(--cdx-color-neutral-0) !important;
+}
+:root:root[data-cdx-mode='dark'] .cdx-toast.cdx-toast.cdx-toast[class*='bg-feedback-warning'] {
+  background-color: var(--cdx-color-status-warning-300) !important;
+  color: var(--cdx-color-neutral-900, #1f1f23) !important;
+}
+:root:root[data-cdx-mode='dark'] .cdx-toast.cdx-toast.cdx-toast[class*='bg-brand-light-sky'] {
+  background-color: var(--cdx-color-brand-light-sky-300) !important;
+  color: var(--cdx-color-neutral-900, #1f1f23) !important;
+}
+:root:root[data-cdx-mode='dark'] .cdx-toast.cdx-toast.cdx-toast :is(div, p, span, svg, button):not([class*='bg-']) {
+  color: inherit !important;
+}
+:root:root[data-cdx-mode='dark'] .cdx-toast.cdx-toast.cdx-toast button,
+:root:root[data-cdx-mode='dark'] .cdx-toast.cdx-toast.cdx-toast button svg {
+  color: inherit !important;
+}
+
+/* Dark Design – Header: Merkliste, Hilfe & Kontakt und Konto-Knopf erhalten beim Überfahren denselben Hover-Ton (`bg/hover`)
+   wie die Einträge im Mega-Menü (Unterkategorien, beliebte Marken) und im Konto-Menü. */
+:root:root[data-cdx-mode='dark'] header.cdx-group-nav > div:first-of-type :is(.cdx-icon-button, .cdx-button):is(:hover, [aria-expanded='true']):not(.cb-light, .cb-light *) {
+  background-color: var(--cdx-color-bg-hover) !important;
+}
