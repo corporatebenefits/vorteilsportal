@@ -259,20 +259,6 @@
     "source": "https://www.warehouse-one.de/"
   },
   {
-    "file": "galerie/subway-1.jpg",
-    "title": "File:Subway Footlong Signature Sandwiches.jpg",
-    "author": "Provided by Subway",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Subway_Footlong_Signature_Sandwiches.jpg"
-  },
-  {
-    "file": "galerie/subway-2.jpg",
-    "title": "File:Subway The Beast Footlong Sub.jpg",
-    "author": "Gerardo Moya for Getty Images",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Subway_The_Beast_Footlong_Sub.jpg"
-  },
-  {
     "file": "unternehmen/mercedes-benz.png",
     "title": "Unternehmenslogo Mercedes-Benz (Artwork der Komponente company-logo)",
     "author": "Markeninhaber",
@@ -551,5 +537,33 @@
     "author": "Wikimedia Commons (Urheber siehe Dateiseite)",
     "license": "siehe Dateiseite",
     "source": "https://commons.wikimedia.org/wiki/File:Dallmayr-Stammhaus.jpg"
+  },
+  {
+    "file": "galerie/subway-1.jpg",
+    "title": "Subway – Produktmotiv für die Galerie der Angebotsdetailseite",
+    "author": "Vom Auftraggeber bereitgestellt",
+    "license": "Nutzungsrechte nicht geklärt – nur für die Vorschau",
+    "source": "Vom Auftraggeber im Kommentar zur Vorschau hochgeladen"
+  },
+  {
+    "file": "galerie/subway-2.jpg",
+    "title": "Subway – Produktmotiv für die Galerie der Angebotsdetailseite",
+    "author": "Vom Auftraggeber bereitgestellt",
+    "license": "Nutzungsrechte nicht geklärt – nur für die Vorschau",
+    "source": "Vom Auftraggeber im Kommentar zur Vorschau hochgeladen"
+  },
+  {
+    "file": "galerie/subway-3.jpg",
+    "title": "Subway – Produktmotiv für die Galerie der Angebotsdetailseite",
+    "author": "Vom Auftraggeber bereitgestellt",
+    "license": "Nutzungsrechte nicht geklärt – nur für die Vorschau",
+    "source": "Vom Auftraggeber im Kommentar zur Vorschau hochgeladen"
+  },
+  {
+    "file": "galerie/subway-4.jpg",
+    "title": "Subway – Produktmotiv für die Galerie der Angebotsdetailseite",
+    "author": "Vom Auftraggeber bereitgestellt",
+    "license": "Nutzungsrechte nicht geklärt – nur für die Vorschau",
+    "source": "Vom Auftraggeber im Kommentar zur Vorschau hochgeladen"
   }
 ]

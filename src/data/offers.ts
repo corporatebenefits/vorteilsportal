@@ -88,7 +88,9 @@ const gallery = (id: string) =>
     .map((file) => galleryFiles[file]!);
 /** Alle Bilder eines Angebots: Motiv oder Banner zuerst, dann weitere Bilder (das Kampagnenbild steht eigens unter dem Text). Das
  * Markenlogo gehört nicht dazu: Galeriebilder füllen ihre Fläche ganz aus, ein Logo würde dabei beschnitten. */
-export const offerImages = (offer: Offer): string[] => [
+/** Angebote, deren Galerie nur aus den hochauflösenden Galeriebildern besteht (das kleinere Kartenmotiv bleibt draußen). */
+const GALLERY_ONLY = new Set(['subway']);
+export const offerImages = (offer: Offer): string[] => GALLERY_ONLY.has(offer.id) ? gallery(offer.id) : [
   ...new Set(
     [
       offer.detail?.hero ?? offer.image,
