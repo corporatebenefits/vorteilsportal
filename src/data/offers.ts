@@ -79,8 +79,8 @@ export interface Offer {
 const bannerFiles = import.meta.glob<string>('../assets/angebote/*.jpg', { eager: true, import: 'default' });
 const logoFiles = import.meta.glob<string>('../assets/{logos,brands}/*.png', { eager: true, import: 'default' });
 const detailFiles = import.meta.glob<string>('../assets/detail/*.{jpg,png}', { eager: true, import: 'default' });
-const galleryFiles = import.meta.glob<string>('../assets/galerie/*.jpg', { eager: true, import: 'default' });
-/** Weitere Bilder eines Angebots für die Galerie der Detailseite: `assets/galerie/<id>-<n>.jpg`. */
+const galleryFiles = import.meta.glob<string>('../assets/galerie/*.{jpg,webp}', { eager: true, import: 'default' });
+/** Weitere Bilder eines Angebots für die Galerie der Detailseite: `assets/galerie/<id>-<n>.jpg` oder `.webp`. */
 const gallery = (id: string) =>
   Object.keys(galleryFiles)
     .filter((file) => file.startsWith(`../assets/galerie/${id}-`))
@@ -158,6 +158,9 @@ function codeFor(id: string): string {
 /** Angebote, die in der Filiale eingelöst werden: Die Kaufoption heißt „{Rabatt} in der Filiale". */
 const IN_STORE = new Set(['subway']);
 
+/** Eigene Bezeichnung der Online-Kaufoption einzelner Angebote. */
+const OPTION_NAMES: Record<string, string> = { 'paul-hewitt': '25% Nachlass' };
+
 function defaultOptions(id: string, brand: string, discountText: string, local: boolean): OfferCode[] {
   if (IN_STORE.has(id)) {
     return [
@@ -170,7 +173,7 @@ function defaultOptions(id: string, brand: string, discountText: string, local: 
   }
   const options: OfferCode[] = [
     {
-      name: `Online ${discountText.replace(' Rabatt', '')}`,
+      name: OPTION_NAMES[id] ?? `Online ${discountText.replace(' Rabatt', '')}`,
       description: `Fordern Sie Ihren persönlichen Rabattcode an und lösen Sie ihn im Onlineshop von ${brand} ein.`,
       code: codeFor(id),
     },
@@ -187,6 +190,11 @@ function defaultOptions(id: string, brand: string, discountText: string, local: 
 
 /** Eigene Fragen und Antworten einzelner Angebote (vom Anbieter geliefert). */
 const OWN_FAQS: Record<string, OfferFaq[]> = {
+  'paul-hewitt': [
+    { question: 'Was ist Ihr Mitarbeitervorteil?', list: ['25% Rabatt auf reguläre Artikel und auf Sale-Artikel'] },
+    { question: 'Welche Bedingungen sollten Sie beachten?', list: ['Mindestbestellwert: 59 €', 'Nicht kombinierbar mit anderen Aktionsrabatten.'] },
+    { question: 'Wie lösen Sie das Angebot ein?', list: ['Geben Sie den Gutscheincode im Onlineshop ein.'] },
+  ],
   subway: [
     {
       question: 'Was ist Ihr Mitarbeitervorteil?',

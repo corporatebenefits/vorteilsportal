@@ -31,6 +31,15 @@ export const OFFER_TEXTS: Record<string, OfferText> = {
       'Bitte beachten Sie: Der Gutschein ist nur einmal pro Tag/Person erhältlich und einlösbar; pro Bestellung ist nur ein Gutschein zulässig. Der Code kann in teilnehmenden Subway® Restaurants in Deutschland eingelöst werden. Nicht über die Subway® App oder online einlösbar. Getränke sind ausgeschlossen. Nicht mit anderen Angeboten, Aktionen, Rabatten oder Gutscheinen kombinierbar (z. B. Sparmenü oder Sub des Tages). Keine Barauszahlung, kein Umtausch und keine Rückerstattung. Weitergabe oder Verkauf des Codes an Dritte ist nicht gestattet. Weitere Informationen zu den Produkten finden Sie unter subway.com oder im Restaurant. Subway® ist eine eingetragene Marke von Subway IP LLC. ©2026 Subway IP LLC.',
     ],
   },
+  'paul-hewitt': {
+    headline: 'Erhalten Sie 25% Rabatt bei Paul Hewitt',
+    body: [
+      'Weihnachten wird persönlich: Bei Paul Hewitt erhalten Sie 25% Rabatt auf alles – auch auf bereits rabattierte Produkte. Ob Ring, Kette oder Armband: Finden Sie Schmuck, der unter dem Baum Wellen schlägt, und machen Sie ihn mit einer Gravur zu einem Geschenk, das bleibt.',
+      'Paul Hewitt ist eine norddeutsche Schmuckmarke, die seit 2009 coole, unverwechselbare Designs in exzellenter Handwerkskunst herstellt und ausrangierte Schiffe in Schmuck mit echtem Charakter verwandelt. Der Designansatz ist klar: Was auffällt, bleibt. Was Wellen schlägt, gewinnt.',
+      'Inspiriert von der rauen Schönheit der Nordsee vereint Paul Hewitt nordischen Minimalismus mit starker, authentischer Formsprache. Technische Kanten, organische Kurven, ehrliche Materialien – jedes Teil erzählt eine Geschichte, die verbindet. Genau das macht es zu einem Geschenk mit Bedeutung.',
+      'Gefertigt aus MARINIUM® Ocean Steel und recyceltem Sterling Silber steht Paul Hewitt für verantwortungsbewussten Style mit norddeutscher Haltung – North Sea Cool, auch zum Fest.',
+    ],
+  },
   wmf: {
     headline: 'WMF-Technik – smarte Küchenhelfer für höchsten Genuss.',
     body: [

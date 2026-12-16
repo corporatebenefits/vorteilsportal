@@ -115,7 +115,7 @@ export const modeRows: ModeRow[] = [
   row('luamaya-adventskalender', 'LUAMAYA - Adventskalender Special', '15', '24 Türchen mit 25 einzigartigen Schmuckstücken in 4 Farben. Jetzt Adventskalender individuell zusammenstellen und 15% Rabatt sichern.', { brand: 'LUAMAYA', distanceKm: 3.2, daysLeft: 0 }),
   row('my-jewellery', 'My Jewellery', '15', 'Entdecken Sie bei My Jewellery 100 % wasserfesten Schmuck aus Premium Edelstahl, trendige Bekleidung und bedeutungsvolle Geschenke.'),
   row('orovivo', 'OROVIVO', '<15', 'Everyday. OROVIVO: Schmuck und Uhren für jeden Moment – online & in unseren Filialen. Jetzt <15% Rabatt auf Halsketten, Ohrringe u.v.m.', { distanceKm: 1.9 }),
-  row('paul-hewitt', 'Paul Hewitt', '30', 'Einzigartige Schmuckstücke inspiriert von der Liebe zum Meer. Entdecken Sie ikonische Armbänder, Schmuck, Uhren, Taschen und Accessoires.'),
+  row('paul-hewitt', 'Paul Hewitt', '25', 'Einzigartige Schmuckstücke inspiriert von der Liebe zum Meer. Entdecken Sie ikonische Armbänder, Schmuck, Uhren, Taschen und Accessoires.'),
   row('the-jeweller', 'The Jeweller', '<30', 'The Jeweller bietet eine große Auswahl an Schmuck. Dank der hausinternen Gravurabteilung kann der Schmuck sofort graviert werden.'),
   row('jaimie-jacobs', 'Jaimie Jacobs', '25', 'Innovative Geldbeutel, Rucksäcke und Accessoires. Smartes Design, nachhaltig hergestellt. Perfektes Geschenk für Männer. Jetzt Rabatt sichern.'),
   row('knirps', 'Knirps', '20', 'Bei Knirps finden Sie neben qualitativ hochwertigen Regenschirmen in allen Variationen auch funktionale Sonnenschirme. We love rain and sun!'),
