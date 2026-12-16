@@ -1108,3 +1108,31 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
 .cb-anchor-bar[data-docked] {
   clip-path: inset(0 0 -48px 0);
 }
+
+/* Mega-Menü einer Hauptkategorie (Hover-Dropdown am Desktop): flacher, damit es weniger vom Fenster verdeckt und man
+   schneller wieder heraus ist – Teaser-Kacheln niedriger (Querformat), Listenzeilen und Abstände etwas enger. Die
+   Schriftgrößen bleiben. */
+@media screen(lg) {
+  .cdx-category-mega > div > .cdx-category-content {
+    padding-block: 24px !important;
+    gap: 16px !important;
+  }
+  .cdx-category-mega > div > .cdx-category-content > div {
+    row-gap: 16px !important;
+  }
+  .cdx-category-mega > div > .cdx-category-content .cdx-ad-slot {
+    height: 124px !important;
+    aspect-ratio: auto !important;
+  }
+  /* Lange Listen laufen nach sechs Einträgen in eine zweite Spalte, statt das Menü nach unten zu verlängern. */
+  .cdx-category-mega > div > .cdx-category-content > .grid > div.flex-col.gap-space-24 > div > ul:has(> li:nth-child(7)) {
+    grid-auto-flow: column !important;
+    grid-template-rows: repeat(6, auto) !important;
+    grid-template-columns: none !important;
+    grid-auto-columns: minmax(0, 1fr) !important;
+  }
+  .cdx-category-mega > div > .cdx-category-content ul.grid-flow-col > li > button {
+    min-height: 36px !important;
+    padding-block: 8px !important;
+  }
+}
