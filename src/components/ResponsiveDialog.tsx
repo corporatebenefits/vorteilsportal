@@ -48,7 +48,7 @@ export function ResponsiveDialog({
                 {description ? <Dialog.Description className="m-0 cdx-type-body-medium text-text-secondary">{description}</Dialog.Description> : null}
               </div>
               <Dialog.Close asChild>
-                <IconButton variant="secondary" size="md" label="Schließen" icon={<Icon name="close" size="md" />} />
+                <IconButton className="shrink-0" variant="secondary" size="md" label="Schließen" icon={<Icon name="close" size="md" />} />
               </Dialog.Close>
             </div>
             <div className="cb-thin-scroll flex min-h-0 flex-1 flex-col gap-space-16 overflow-y-auto px-space-32 py-space-24">{children}</div>
