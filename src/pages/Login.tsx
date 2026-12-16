@@ -297,7 +297,7 @@ export function Login() {
         style={{ backgroundImage: `url(${stageImage}), var(--cdx-gradient-hero)` }}
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-stage-scrim" />
-        {/* Hilfe & FAQ und Sprachwechsel rechts oben auf der Bühne (ab 760 px; mobil als eigene Zeile darunter). */}
+        {/* Hilfe & FAQ und Sprachwechsel rechts oben auf der Bühne (ab 760 px; mobil als eigene Zeile darunter, dort kompakt als Icon-Knopf und Sprachkürzel). */}
         <div className="absolute right-space-0 top-space-0 z-10 hidden items-center gap-space-8 px-space-24 pt-space-16 sm:flex lg:px-space-48">
           {helpButton('dark')}
           {languageSwitch('dark')}
@@ -306,8 +306,27 @@ export function Login() {
           {/* Mobil steht der Sprachwechsel als eigene Zeile oben rechts auf der Bühne (neben dem 240 breiten Logo ist
               kein Platz); ab 760 px rechts oben auf der hellen Fläche. */}
           <div className="-mb-space-24 flex items-center justify-end gap-space-8 sm:hidden">
-            {helpButton('dark')}
-            {languageSwitch('dark')}
+            {/* Mobil kompakt: Hilfe & FAQ nur als Icon-Knopf, rechts daneben die aktive Sprache – ein Tipp wechselt sie. */}
+            <Button
+              variant="secondary"
+              size="md"
+              theme="dark"
+              aria-label={t.help}
+              className="!w-[40px] shrink-0 !px-space-0"
+              onClick={() => openDialog('faq')}
+            >
+              <Icon name="questionmark" size="sm" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              theme="dark"
+              className="!min-w-[52px] shrink-0 !px-space-12"
+              aria-label={language === 'de' ? 'Sprache: Deutsch. Zu Englisch wechseln' : 'Language: English. Switch to German'}
+              onClick={() => setLanguage(language === 'de' ? 'en' : 'de')}
+            >
+              {language.toUpperCase()}
+            </Button>
           </div>
           <div className="flex items-center justify-between gap-space-16">
             {/* Unternehmens-Logo (`company-logo`) des Portals. */}
@@ -329,7 +348,7 @@ export function Login() {
             <p className="cdx-type-body-medium text-text-inverse">{t.initiative}</p>
           </div>
 
-          <section aria-labelledby="login-titel" className="flex flex-col gap-space-16 sm:gap-space-12">
+          <section aria-labelledby="login-titel" className="flex flex-col gap-space-16 sm:gap-space-12 [&>form]:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.55)]">
             <h2 id="login-titel" className="sr-only">
               Login
             </h2>
@@ -394,11 +413,11 @@ export function Login() {
           <Logo design="dark" height={40} />
         </div>
         <div
-          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-32 px-space-24 py-space-32 sm:justify-center sm:gap-space-24 sm:py-[88px] lg:px-space-48"
+          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-48 px-space-24 py-space-32 sm:justify-center sm:gap-space-48 sm:py-[88px] lg:justify-start lg:gap-[176px] lg:px-space-48 lg:pb-space-32 lg:pt-[104px]"
         >
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
-            {/* Überschrift in heading/h3, ohne Einleitungstext: höchstens drei Punkte darunter. */}
-            <h2 id="vorteile-titel" className="m-0 mb-space-16 cdx-type-heading-h3 text-text-primary">
+            {/* Überschrift in heading/h2, ohne Einleitungstext: höchstens drei Punkte darunter. */}
+            <h2 id="vorteile-titel" className="m-0 mb-space-20 cdx-type-heading-h2 text-text-primary">
               {t.benefitsTitle}
             </h2>
             <TrustBar
@@ -413,7 +432,7 @@ export function Login() {
           </section>
 
           <section aria-labelledby="marken-titel" className="flex flex-col">
-            <h2 id="marken-titel" className="m-0 mb-space-16 cdx-type-heading-h3 text-text-primary">
+            <h2 id="marken-titel" className="m-0 mb-space-20 cdx-type-heading-h2 text-text-primary">
               {t.brandsTitle}
             </h2>
             {/* Marken in höchstens zwei Reihen (fünf je Zeile). */}
