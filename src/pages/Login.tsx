@@ -413,7 +413,7 @@ export function Login() {
           <Logo design="dark" height={40} />
         </div>
         <div
-          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-48 px-space-24 py-space-32 sm:justify-center sm:gap-space-48 sm:py-[88px] lg:justify-start lg:gap-[124px] lg:px-space-48 lg:pb-space-32 lg:pt-[156px]"
+          className="cb-login-benefits mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-space-48 px-space-24 py-space-32 sm:justify-center sm:gap-space-48 sm:py-[88px] lg:justify-start lg:gap-[50px] lg:px-space-48 lg:pb-space-32 lg:pt-[156px]"
         >
           <section aria-labelledby="vorteile-titel" className="flex flex-col">
             {/* Überschrift in heading/h2, ohne Einleitungstext: höchstens drei Punkte darunter. */}
