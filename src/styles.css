@@ -586,7 +586,10 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     pointer-events: none;
   }
   .cdx-group-nav > div.rounded-b-\[40px\] {
-    box-shadow: var(--cdx-group-nav-shadow, 0 10px 24px -14px rgba(41, 40, 45, 0.18));
+    box-shadow: 0 8px 20px -6px rgba(41, 40, 45, 0.2) !important;
+  }
+  :root[data-cdx-mode='dark'] .cdx-group-nav > div.rounded-b-\[40px\] {
+    box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.6) !important;
   }
 }
 
@@ -1043,10 +1046,11 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
   background-color: #e0d0bd !important;
 }
 
-/* Unternehmenslogo in der Kopfzeile: Wird es eng, schrumpfen Kachel und Logo gemeinsam und im Seitenverhältnis – die
-   Kachel ist immer genau so groß wie das Logo, es wird nie beschnitten (die Bibliothek hält die Höhe fest und
-   verkleinert nur die Breite). */
+/* Unternehmenslogo in der Kopfzeile: genau so hoch wie das cb-Signet daneben (32 px, ab 1100 px 40 px), im
+   Seitenverhältnis. Die Kachel ist genau so groß wie das Logo, es wird nie beschnitten. Nur wenn es auf sehr schmalen
+   Telefonen (unter ca. 385 px) sonst an die Icons stieße, gibt es gerade so viel Breite ab wie nötig. */
 .cdx-group-nav a > span.overflow-hidden.rounded-36:has(> img) {
+  width: auto !important;
   height: auto !important;
 }
 .cdx-group-nav a > span.overflow-hidden.rounded-36 > img {
@@ -1055,9 +1059,28 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
   max-width: 100%;
   max-height: 32px;
 }
-@media screen(sm) {
+@media screen(lg) {
   .cdx-group-nav a > span.overflow-hidden.rounded-36 > img {
     max-height: 40px;
+  }
+}
+/* Mobil (unter 760): etwas engere Abstände um das „×" und zwischen den Icons rechts (36 statt 40 px breit), damit
+   das Unternehmenslogo bei 390 px die volle Signet-Höhe behält. */
+@media not all and (min-width: 760px) {
+  header.cdx-group-nav [data-part='logos'] {
+    gap: 6px !important;
+  }
+  header.cdx-group-nav [data-part='meta'] {
+    gap: 0 !important;
+  }
+  header.cdx-group-nav [data-part='meta'] > .cdx-icon-button {
+    width: 36px !important;
+  }
+  header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link])::before {
+    margin-right: 6px !important;
+  }
+  header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
+    max-width: calc(100% - 16px) !important;
   }
 }
 
@@ -1139,6 +1162,8 @@ header.cdx-group-nav a[data-logo-link] + a::before,
 header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link])::before {
   content: '×';
   flex: none;
+  width: 10px;
+  text-align: center;
   align-self: center;
   margin-right: 8px;
   font-family: var(--cdx-font-headline, inherit);
@@ -1153,7 +1178,7 @@ header.cdx-group-nav a[data-logo-link] + a::before {
 }
 /* Mobil: Das Unternehmenslogo gibt die Breite des „×" ab, damit es nicht an die Icons rechts stößt. */
 header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
-  max-width: calc(100% - 20px) !important;
+  max-width: calc(100% - 18px) !important;
 }
 
 /* Login: Marken-Banderole – läuft endlos nach links; hält beim Überfahren an und steht bei reduzierter Bewegung. */
