@@ -76,7 +76,7 @@ function FeedbackDialog({ open, onClose }: { open: boolean; onClose: () => void 
 /** Themen der Kontaktaufnahme; die Auswahl ordnet die Meldung bei corporate benefits zu. */
 const CONTACT_TOPICS = [
   { value: 'fehler', label: 'Technischer Fehler im Portal' },
-  { value: 'angebot', label: 'Angebot oder Rabattcode' },
+  { value: 'angebot', label: 'Angebot oder Gutscheincode' },
   { value: 'konto', label: 'Konto und Anmeldung' },
   { value: 'newsletter', label: 'Newsletter und Benachrichtigungen' },
   { value: 'sonstiges', label: 'Sonstiges' },

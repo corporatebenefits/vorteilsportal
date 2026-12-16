@@ -15,7 +15,7 @@ interface PortalState {
   toggleBookmark: (offerId: string, name?: string) => void;
   codes: Record<string, true>;
   markCodeGenerated: (key: string) => void;
-  /** Rabattcode der laufenden Sitzung: Mit jedem Login gibt es einen neuen Code (gleiches Präfix, neue Endung). */
+  /** Gutscheincode der laufenden Sitzung: Mit jedem Login gibt es einen neuen Code (gleiches Präfix, neue Endung). */
   codeFor: (key: string, base: string) => string;
   ratings: Record<string, number>;
   rate: (offerId: string, value: number) => void;

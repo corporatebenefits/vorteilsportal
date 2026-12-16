@@ -174,14 +174,14 @@ function defaultOptions(id: string, brand: string, discountText: string, local: 
   const options: OfferCode[] = [
     {
       name: OPTION_NAMES[id] ?? `Online ${discountText.replace(' Rabatt', '')}`,
-      description: `Fordern Sie Ihren persönlichen Rabattcode an und lösen Sie ihn im Onlineshop von ${brand} ein.`,
+      description: `Fordern Sie Ihren persönlichen Gutscheincode an und lösen Sie ihn im Onlineshop von ${brand} ein.`,
       code: codeFor(id),
     },
   ];
   if (local) {
     options.push({
       name: 'Vor Ort',
-      description: 'Zeigen Sie Ihren persönlichen Rabattcode vor Ort an der Kasse vor.',
+      description: 'Zeigen Sie Ihren persönlichen Gutscheincode vor Ort an der Kasse vor.',
       code: codeFor(`${id}-vor-ort`),
     });
   }
@@ -225,7 +225,7 @@ function defaultFaqs(discountText: string, local: boolean): OfferFaq[] {
     {
       question: 'Welche Bedingungen sollten Sie beachten?',
       list: [
-        'Der Rabattcode ist persönlich, nicht übertragbar und ausschließlich zum privaten Gebrauch bestimmt.',
+        'Der Gutscheincode ist persönlich, nicht übertragbar und ausschließlich zum privaten Gebrauch bestimmt.',
         'Nicht kombinierbar mit anderen Aktionen, Rabatten oder Gutscheinen.',
         'Gilt nicht für Versandkosten und Geschenkgutscheine.',
         'Keine Barauszahlung oder rückwirkende Anrechnung.',
@@ -234,8 +234,8 @@ function defaultFaqs(discountText: string, local: boolean): OfferFaq[] {
     {
       question: 'Wie lösen Sie das Angebot ein?',
       answer: local
-        ? 'Das Angebot kann online und vor Ort in Anspruch genommen werden. Online geben Sie den Rabattcode am Ende des Bestellvorgangs ein, vor Ort zeigen Sie ihn an der Kasse vor.'
-        : 'Das Angebot kann ausschließlich online in Anspruch genommen werden. Geben Sie den Rabattcode am Ende des Bestellvorgangs im Onlineshop ein.',
+        ? 'Das Angebot kann online und vor Ort in Anspruch genommen werden. Online geben Sie den Gutscheincode am Ende des Bestellvorgangs ein, vor Ort zeigen Sie ihn an der Kasse vor.'
+        : 'Das Angebot kann ausschließlich online in Anspruch genommen werden. Geben Sie den Gutscheincode am Ende des Bestellvorgangs im Onlineshop ein.',
     },
   ];
 }
@@ -292,7 +292,7 @@ const bigsizeRows: StartRow[] = [
   start('moebel-martin', 'Möbel Martin', 'wohnen', '15', 'Entdecken Sie Möbel, Küchen und Wohnaccessoires bei MÖBEL MARTIN und sichern Sie sich dabei jetzt 15% Rabatt für Ihr persönliches Wohnfühl-Zuhause.', NEU),
   start('g-data', 'G DATA CyberDefense', 'technik', '35', 'IT-Sicherheit „Made in Germany" – jetzt 35 % Rabatt bei G DATA sichern und PC, Mac & Mobilgeräte vor Viren, Phishing und Datenverlust schützen.', NEU),
   start('le-boat', 'Le Boat', 'reisen', '10', 'Buchen Sie Ihren führerscheinfreien Hausbooturlaub mit Le Boat und erleben Sie Europas und Kanadas schönste Wasserwege mit 10% Zusatzrabatt.', NEU),
-  start('7hauben', '7hauben', 'freizeit', '65', 'Lernen Sie Kochen und Backen online von Spitzenköchen wie Johann Lafer und Roland Trettl. Mit Ihrem Rabattcode sparen Sie 65% auf den Jahrespass!', NEU),
+  start('7hauben', '7hauben', 'freizeit', '65', 'Lernen Sie Kochen und Backen online von Spitzenköchen wie Johann Lafer und Roland Trettl. Mit Ihrem Gutscheincode sparen Sie 65% auf den Jahrespass!', NEU),
   start('traveltraeger', 'travelträger', 'auto', '15', 'Mehr Platz im Urlaub: Mieten Sie Thule Dachboxen, Heckboxen und Fahrradträger bei travelträger – inklusive Montagehilfe vor Ort & jetzt 15% Rabatt!', { isNew: true, distanceKm: 7.7 }),
   start('devolo', 'devolo', 'technik', '26', '26% Vorteilsrabatt auf devolo Heimnetzwerk-Produkte: schnelles WLAN und stabiles Internet in jedem Raum Ihres Zuhauses. Jetzt bestellen und sparen!', NEU),
   start('impress', 'Impress', 'beauty-gesundheit', '<24', 'Sichern Sie sich ihr perfektes Lächeln. Mit unsichtbaren Zahnschienen von DR SMILE begradigen Sie Ihre Zähne diskret. Jetzt mit bis zu 24% Rabatt.', { isNew: true, distanceKm: 3.4 }),
@@ -391,13 +391,28 @@ function fromMode(row: ModeRow, index: number): Offer {
   };
 }
 
+/** adidas (Extra-Vorteil-Special): Einlöseoptionen aus dem Portal – online per Gutscheincode, in der Filiale per Coupon. */
+const adidasOptions: OfferCode[] = [
+  {
+    name: 'Bis zu 30% Nachlass',
+    description:
+      'Fordern Sie hier Ihren persönlichen Gutscheincode an und lösen Sie diesen im Onlineshop ein. Bitte beachten Sie, dass einige Produkte ausgeschlossen sein können. Bitte beachten Sie, dass Sie nur über den Button „Onlineshop“ Zugang zur vollen Auswahl der Kollektion erhalten.',
+    code: codeFor('adidas'),
+  },
+  {
+    name: '20% in der Filiale',
+    description: 'Laden Sie sich hier Ihren Coupon herunter und drucken Sie diesen danach aus. Gültig in ausgewählten Stores.',
+    code: codeFor('adidas-filiale'),
+  },
+];
+
 /** ABOUT YOU: Inhalte der Angebotsdetailseite. */
 const aboutYou: Partial<Offer> = {
   options: [
     {
       name: 'Online 15%',
       description:
-        'Fordern Sie hier Ihren persönlichen Rabattcode an und lösen Sie diesen im Onlineshop ein. Bitte beachten Sie die Ausschlüsse, die in den FAQs hinterlegt sind. Der Mindestbestellwert beträgt EUR 75.',
+        'Fordern Sie hier Ihren persönlichen Gutscheincode an und lösen Sie diesen im Onlineshop ein. Bitte beachten Sie die Ausschlüsse, die in den FAQs hinterlegt sind. Der Mindestbestellwert beträgt EUR 75.',
       code: codeFor('about-you'),
     },
   ],
@@ -454,11 +469,30 @@ function buildOffers(): Offer[] {
     byId.set(row.id, { ...offer, format: undefined, image: undefined, daysLeft: row.daysLeft });
   });
   byId.set('about-you', { ...byId.get('about-you')!, ...aboutYou });
+  byId.set('adidas', { ...byId.get('adidas')!, options: adidasOptions });
   return [...byId.values()];
 }
 
 /** FAQ-Inhalte aus dem Portal – ersetzen je Angebot die Standardantworten (dieselben drei Fragen). */
 const OFFER_FAQS: Record<string, OfferFaq[]> = {
+  adidas: [
+    {
+      question: 'Was ist Ihr Mitarbeitervorteil?',
+      list: [
+        'Befristet bis zum 18.12.2026: 30% statt 20% online auf ausgewählte Vollpreis Artikel',
+        '20% in ausgewählten Stores (Coupon zum Ausdrucken)',
+      ],
+    },
+    {
+      question: 'Welche Bedingungen sollten Sie beachten?',
+      answer:
+        'Einige Produkte sind von Rabattierungen ausgeschlossen, diese werden auf der jeweiligen Produktseite ausgewiesen. Mögliche weitere Einschränkungen werden auf der Webseite bekannt gegeben. Nur über den Button „Onlineshop“ erhalten Sie Zugang zur vollen Auswahl der Kollektion.',
+    },
+    {
+      question: 'Wie lösen Sie das Angebot ein?',
+      list: ['Online: Gutscheincode anfordern und im Onlineshop einlösen.', 'In der Filiale: Coupon herunterladen, ausdrucken und in einem ausgewählten Store vorzeigen.'],
+    },
+  ],
   fossil: [
     {
       question: 'Was ist Ihr Mitarbeitervorteil?',

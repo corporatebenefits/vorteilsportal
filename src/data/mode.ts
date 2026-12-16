@@ -136,7 +136,7 @@ export const modeRows: ModeRow[] = [
   row('mister-spex', 'Mister Spex', '<20', 'Nur für kurze Zeit: Profitieren Sie von attraktiven Angeboten und erhalten Sie nur jetzt einen Nachlass von 5% on top den Black Friday Sale.', { distanceKm: 0.7 }),
   row('viu', 'VIU', '15', 'Premium Eyewear von VIU. Zeitlose Fassungen, entwickelt in der Schweiz, handgefertigt in Italien und Japan. Jetzt 15% sichern.', { distanceKm: 2.4 }),
   row('43einhalb', '43einhalb', '15', 'Der Sneaker-Spezialist & Destination für Lifestyle- und Streetwear. Jetzt 15% Rabatt auf das gesamte Sortiment vieler Premium-Marken sichern.'),
-  row('adidas', 'adidas', '<20', 'Nutzen Sie Ihren Rabatt, um Ihre Favoriten im Onlineshop und jetzt auch in ausgewählten Stores zu shoppen. Wo Sport auf Stil trifft!', { distanceKm: 2.3 }),
+  row('adidas', 'adidas - Extra-Vorteil-Special', '<30', 'Befristete Aktion: Sichern Sie sich einen Nachlass von 30% statt 20% online auf ausgewählte Vollpreis Artikel. Gültig bis zum 18.12.2026.', { brand: 'adidas', distanceKm: 2.3, daysLeft: 2, special: 'extra-vorteil' }),
   row('afew', 'AFEW', '15', 'AFEW – Ihr Store für exklusive Sneaker & Streetwear. Entdecken Sie Sneaker von Nike, Adidas, Asics & Apparel von Carhartt, Dickies & mehr!'),
   row('alpha-industries', 'Alpha Industries', '<20', 'Urban Streetwear mit Icons wie der MA-1 Bomberjacke sowie weiteren militärisch inspirierten Styles – jetzt mit bis zu 15% Rabatt.'),
   row('bstn', 'BSTN', '<15', 'Auf BSTN finden Sie die neuesten Styles sowie Premium Sportswear und Releases von Brands wie Adidas, Nike, Jordan, Asics und New Balance.'),

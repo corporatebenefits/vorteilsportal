@@ -48,6 +48,16 @@ export const OFFER_TEXTS: Record<string, OfferText> = {
       'Nutzen Sie jetzt attraktive Vorteile auf ausgewählte Technik-Produkte von WMF und erleben Sie, wie moderne Küchentechnologie Ihre Routine bereichert.',
     ],
   },
+  adidas: {
+    headline: 'Sichern Sie sich bis zu 30% Nachlass bei adidas!',
+    body: [
+      {
+        lead: 'Befristete Aktion: Sichern Sie sich einen Nachlass von 30% statt 20% online auf ausgewählte Vollpreis Artikel. Gültig bis zum 18.12.2026.',
+      },
+      'adidas ist die Marke mit den drei Streifen – die Ikone. Vom Stadion auf die Straße. Vom Court auf die Laufstege dieser Welt. Mit einer langen Geschichte in Performance und Leidenschaft im Sport, strebt adidas immer danach, besser zu werden. In Zusammenarbeit mit Top-Athleten und Influencern aus Kunst und Musik vereint adidas innovative Technologien und modernstes Design.',
+      '*Bitte beachten Sie, dass einige Produkte von Rabattierungen ausgeschlossen sind, diese werden auf der jeweiligen Produktseite ausgewiesen. Mögliche weitere Einschränkungen werden auf der Webseite bekannt gegeben.',
+    ],
+  },
   fossil: {
     headline: 'Fossil Glanzmomente',
     body: [
@@ -172,7 +182,7 @@ interface CategoryText {
 }
 
 const SHOP: [string, string] = [
-  'Stöbern Sie in Ruhe im Sortiment von {brand} und stellen Sie Ihren Warenkorb zusammen. Ihren persönlichen Rabattcode fordern Sie direkt hier im Vorteilsportal an und geben ihn am Ende des Bestellvorgangs ein – der Nachlass wird sofort von der Bestellsumme abgezogen.',
+  'Stöbern Sie in Ruhe im Sortiment von {brand} und stellen Sie Ihren Warenkorb zusammen. Ihren persönlichen Gutscheincode fordern Sie direkt hier im Vorteilsportal an und geben ihn am Ende des Bestellvorgangs ein – der Nachlass wird sofort von der Bestellsumme abgezogen.',
   'Das Angebot gilt exklusiv für Mitarbeitende und steht Ihnen dauerhaft zur Verfügung. Welche Produkte ausgenommen sind und was Sie beim Einlösen beachten sollten, lesen Sie in den FAQs weiter unten.',
 ];
 
@@ -182,15 +192,15 @@ const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
     bodies: [
       [
         'Ob für den Alltag, das Büro oder einen besonderen Anlass: Bei {brand} finden Sie Stücke, die zu Ihnen passen und lange Freude machen. Nehmen Sie sich Zeit für die aktuelle Kollektion und entdecken Sie neben bewährten Klassikern auch die Neuheiten der Saison.',
-        'Ihren persönlichen Rabattcode fordern Sie direkt hier im Vorteilsportal an. Geben Sie ihn am Ende des Bestellvorgangs ein – der Nachlass wird sofort von der Bestellsumme abgezogen. Welche Artikel ausgenommen sind, lesen Sie in den FAQs weiter unten.',
+        'Ihren persönlichen Gutscheincode fordern Sie direkt hier im Vorteilsportal an. Geben Sie ihn am Ende des Bestellvorgangs ein – der Nachlass wird sofort von der Bestellsumme abgezogen. Welche Artikel ausgenommen sind, lesen Sie in den FAQs weiter unten.',
       ],
       [
         'Gute Qualität erkennt man an den Details: an Materialien, die sich angenehm tragen, an sauberer Verarbeitung und an Schnitten, die auch nach vielen Saisons noch sitzen. Genau dafür steht {brand}. Lassen Sie sich von der aktuellen Auswahl inspirieren.',
-        'Als Mitarbeiterin oder Mitarbeiter profitieren Sie dauerhaft von diesem Angebot. Fordern Sie Ihren Rabattcode an, lösen Sie ihn bei Ihrer Bestellung ein und sparen Sie direkt beim Einkauf. Die genauen Bedingungen finden Sie in den FAQs.',
+        'Als Mitarbeiterin oder Mitarbeiter profitieren Sie dauerhaft von diesem Angebot. Fordern Sie Ihren Gutscheincode an, lösen Sie ihn bei Ihrer Bestellung ein und sparen Sie direkt beim Einkauf. Die genauen Bedingungen finden Sie in den FAQs.',
       ],
       [
         'Sie suchen etwas Neues für sich oder ein Geschenk für einen lieben Menschen? Bei {brand} werden Sie fündig. Entdecken Sie die Auswahl in Ruhe und sichern Sie sich Ihre Favoriten zu Konditionen, die es nur über Ihr Vorteilsportal gibt.',
-        'So einfach geht es: Rabattcode hier anfordern, Auswahl treffen und den Code beim Bezahlen eingeben. Der Code ist persönlich und nicht übertragbar. Alle Einzelheiten zu Ausschlüssen und zur Einlösung stehen in den FAQs weiter unten.',
+        'So einfach geht es: Gutscheincode hier anfordern, Auswahl treffen und den Code beim Bezahlen eingeben. Der Code ist persönlich und nicht übertragbar. Alle Einzelheiten zu Ausschlüssen und zur Einlösung stehen in den FAQs weiter unten.',
       ],
     ],
   },
@@ -199,7 +209,7 @@ const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
     bodies: [
       [
         'Gute Technik soll zuverlässig funktionieren und sich einfach bedienen lassen. Bei {brand} finden Sie Produkte, die genau das leisten – für die Arbeit, für unterwegs und für zu Hause. Vergleichen Sie in Ruhe und wählen Sie das Modell, das zu Ihren Anforderungen passt.',
-        'Ihren persönlichen Rabattcode fordern Sie direkt hier im Vorteilsportal an und geben ihn am Ende des Bestellvorgangs ein. Bitte beachten Sie, dass einzelne Produkte oder bereits reduzierte Artikel ausgenommen sein können – die Einzelheiten stehen in den FAQs weiter unten.',
+        'Ihren persönlichen Gutscheincode fordern Sie direkt hier im Vorteilsportal an und geben ihn am Ende des Bestellvorgangs ein. Bitte beachten Sie, dass einzelne Produkte oder bereits reduzierte Artikel ausgenommen sein können – die Einzelheiten stehen in den FAQs weiter unten.',
       ],
       SHOP,
     ],
@@ -209,7 +219,7 @@ const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
     bodies: [
       [
         'Ein Zuhause, in dem man sich wohlfühlt, entsteht aus vielen einzelnen Dingen: aus Möbeln und Textilien, die zueinander passen, und aus Helfern, die den Alltag leichter machen. Bei {brand} finden Sie die passende Auswahl für Küche, Wohn- und Schlafräume.',
-        'Fordern Sie Ihren persönlichen Rabattcode direkt hier im Vorteilsportal an und geben Sie ihn am Ende des Bestellvorgangs ein. Der Nachlass wird sofort abgezogen. Ausschlüsse und weitere Bedingungen finden Sie in den FAQs weiter unten.',
+        'Fordern Sie Ihren persönlichen Gutscheincode direkt hier im Vorteilsportal an und geben Sie ihn am Ende des Bestellvorgangs ein. Der Nachlass wird sofort abgezogen. Ausschlüsse und weitere Bedingungen finden Sie in den FAQs weiter unten.',
       ],
       SHOP,
     ],
@@ -219,7 +229,7 @@ const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
     bodies: [
       [
         'Gutes Essen und Trinken gehört zu den schönen Dingen des Alltags. Mit {brand} gönnen Sie sich eine Pause vom Gewohnten – allein, mit der Familie oder gemeinsam mit Kolleginnen und Kollegen. Probieren Sie Bewährtes und entdecken Sie Neues.',
-        'Ihren persönlichen Rabattcode fordern Sie direkt hier im Vorteilsportal an. Wo und wie Sie ihn einlösen und welche Produkte ausgenommen sind, lesen Sie in den FAQs weiter unten.',
+        'Ihren persönlichen Gutscheincode fordern Sie direkt hier im Vorteilsportal an. Wo und wie Sie ihn einlösen und welche Produkte ausgenommen sind, lesen Sie in den FAQs weiter unten.',
       ],
     ],
   },
@@ -228,7 +238,7 @@ const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
     bodies: [
       [
         'Regelmäßige Bewegung tut gut – ob Sie gerade erst anfangen oder ein festes Trainingsziel verfolgen. Bei {brand} finden Sie, was Sie dafür brauchen, und bleiben auch dann motiviert, wenn der Alltag wenig Zeit lässt.',
-        'Fordern Sie Ihren persönlichen Rabattcode direkt hier im Vorteilsportal an und lösen Sie ihn bei Ihrer Bestellung oder Buchung ein. Die genauen Bedingungen und mögliche Ausschlüsse finden Sie in den FAQs weiter unten.',
+        'Fordern Sie Ihren persönlichen Gutscheincode direkt hier im Vorteilsportal an und lösen Sie ihn bei Ihrer Bestellung oder Buchung ein. Die genauen Bedingungen und mögliche Ausschlüsse finden Sie in den FAQs weiter unten.',
       ],
     ],
   },
@@ -237,7 +247,7 @@ const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
     bodies: [
       [
         'Sich etwas Gutes zu tun, beginnt mit den richtigen Produkten. Bei {brand} finden Sie eine Auswahl, die auf unterschiedliche Bedürfnisse abgestimmt ist – für die tägliche Routine ebenso wie für besondere Momente oder als Geschenk.',
-        'Ihren persönlichen Rabattcode fordern Sie direkt hier im Vorteilsportal an und geben ihn am Ende des Bestellvorgangs ein. Bitte beachten Sie, dass einzelne Produkte, Sets oder limitierte Editionen ausgenommen sein können – die Einzelheiten stehen in den FAQs weiter unten.',
+        'Ihren persönlichen Gutscheincode fordern Sie direkt hier im Vorteilsportal an und geben ihn am Ende des Bestellvorgangs ein. Bitte beachten Sie, dass einzelne Produkte, Sets oder limitierte Editionen ausgenommen sein können – die Einzelheiten stehen in den FAQs weiter unten.',
       ],
     ],
   },
@@ -246,7 +256,7 @@ const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
     bodies: [
       [
         'Manche Abende bleiben lange in Erinnerung. Sichern Sie sich Ihre Plätze frühzeitig und erleben Sie die Veranstaltung gemeinsam mit Familie, Freundinnen und Freunden oder Ihrem Team. Die Vorteilskontingente sind begrenzt – beliebte Termine sind erfahrungsgemäß schnell vergriffen.',
-        'Fordern Sie Ihren persönlichen Rabattcode direkt hier im Vorteilsportal an und geben Sie ihn bei der Ticketbuchung ein. Für welche Termine und Preiskategorien der Nachlass gilt, lesen Sie in den FAQs weiter unten.',
+        'Fordern Sie Ihren persönlichen Gutscheincode direkt hier im Vorteilsportal an und geben Sie ihn bei der Ticketbuchung ein. Für welche Termine und Preiskategorien der Nachlass gilt, lesen Sie in den FAQs weiter unten.',
       ],
     ],
   },
@@ -255,7 +265,7 @@ const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
     bodies: [
       [
         'Ob eine lange geplante Reise oder eine kurze Auszeit zwischendurch: Mit {brand} wird aus der Idee ein Urlaub. Lassen Sie sich von den Reisezielen inspirieren und wählen Sie den Zeitraum, der zu Ihnen und Ihren Mitreisenden passt.',
-        'Ihren persönlichen Rabattcode fordern Sie direkt hier im Vorteilsportal an und geben ihn bei der Buchung ein. Für welche Reisezeiträume und Angebote der Nachlass gilt, lesen Sie in den FAQs weiter unten.',
+        'Ihren persönlichen Gutscheincode fordern Sie direkt hier im Vorteilsportal an und geben ihn bei der Buchung ein. Für welche Reisezeiträume und Angebote der Nachlass gilt, lesen Sie in den FAQs weiter unten.',
       ],
     ],
   },
@@ -264,7 +274,7 @@ const CATEGORY_TEXTS: Record<CategoryId, CategoryText> = {
     bodies: [
       [
         'Freie Zeit ist wertvoll. Mit {brand} nutzen Sie sie für etwas, das Ihnen Freude macht – allein, zu zweit oder mit der ganzen Familie. Entdecken Sie das Angebot und probieren Sie etwas Neues aus.',
-        'Fordern Sie Ihren persönlichen Rabattcode direkt hier im Vorteilsportal an und lösen Sie ihn bei Ihrer Bestellung oder Buchung ein. Die genauen Bedingungen finden Sie in den FAQs weiter unten.',
+        'Fordern Sie Ihren persönlichen Gutscheincode direkt hier im Vorteilsportal an und lösen Sie ihn bei Ihrer Bestellung oder Buchung ein. Die genauen Bedingungen finden Sie in den FAQs weiter unten.',
       ],
     ],
   },

@@ -10,7 +10,7 @@ export interface PortalUser {
 
 interface AuthValue {
   user: PortalUser | null;
-  /** Zähler der Anmeldungen in diesem Browser: Mit jedem Login beginnt eine neue Sitzung (neue Rabattcodes). */
+  /** Zähler der Anmeldungen in diesem Browser: Mit jedem Login beginnt eine neue Sitzung (neue Gutscheincodes). */
   session: number;
   login: (user: PortalUser) => void;
   logout: () => void;

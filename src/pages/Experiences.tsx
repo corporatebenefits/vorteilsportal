@@ -1064,6 +1064,7 @@ function ExperienceDetail({
                   <p className="m-0 cdx-type-body-small text-text-secondary">{option.description}</p>
                 </div>
                 <Kaufoption
+                  codeLabel="Gutscheincode"
                   layout="compact"
                   headingTag="h4"
                   className="[&>div:first-child]:hidden"
@@ -1075,7 +1076,7 @@ function ExperienceDetail({
                     void copyText(option.code).then((copied) =>
                       toast({
                         variant: 'success',
-                        title: copied ? 'Code generiert und kopiert' : 'Vorteilscode generiert',
+                        title: copied ? 'Gutscheincode generiert und kopiert' : 'Gutscheincode generiert',
                         description: copied ? `${option.code} liegt in Ihrer Zwischenablage – gültig für ${offer.title}.` : `${option.code} – gültig für ${offer.title}.`,
                       }),
                     );

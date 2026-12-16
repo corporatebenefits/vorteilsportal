@@ -1285,7 +1285,17 @@ header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
   --tw-translate-y: 18px !important;
 }
 
-/* Konto-Menü als Drag-Sheet (Tablet und Mobile): über die ganze Breite statt der 480 der Bibliothek. */
-.max-w-\[480px\][data-state]:has(> * > [data-user-menu]) {
+/* Drag-Sheets (Tablet und Mobile – Konto-Menü, Problem melden, Hilfe usw.): über die ganze Breite statt der 480 der Bibliothek. */
+.max-w-\[480px\][data-state][data-height] {
   max-width: none !important;
+}
+/* Konto-Menü als Drag-Sheet: so hoch wie sein Inhalt – alles in einem Blick, ohne Scrollen (höchstens Fensterhöhe). */
+.max-w-\[480px\][data-state][data-height]:has(> * > [data-user-menu]) {
+  height: auto !important;
+  max-height: calc(100dvh - 16px) !important;
+}
+
+/* Gutscheincode-Feld der Kaufoption: Fläche in Sky-Light-Blau (`brand/light-sky/200`) statt der fast weißen Stufe 100. */
+.border-dashed.border-brand-light-sky-500.bg-brand-light-sky-100 {
+  background-color: var(--cdx-color-brand-light-sky-200) !important;
 }

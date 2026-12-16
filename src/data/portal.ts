@@ -216,7 +216,7 @@ export const faqs = [
   {
     question: 'Was kann das Vorteilsportal?',
     answer:
-      'Sie finden Angebote nach Kategorien, über die Suche und auf der Karte in Ihrer Nähe. Vorteilscodes generieren Sie direkt beim Angebot, Favoriten speichern Sie auf Ihrer Merkliste.',
+      'Sie finden Angebote nach Kategorien, über die Suche und auf der Karte in Ihrer Nähe. Gutscheincodes generieren Sie direkt beim Angebot, Favoriten speichern Sie auf Ihrer Merkliste.',
   },
   {
     question: 'Wie kann ich mich anmelden?',

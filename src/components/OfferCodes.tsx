@@ -22,6 +22,8 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
       name: option.name,
       description: option.description,
       code,
+      // Bezeichnung überall „Gutscheincode“ (Bibliothek: „Rabattcode“).
+      codeLabel: 'Gutscheincode',
       status: codes[key] ? 'generated' : 'default',
       onStatusChange: () => markCodeGenerated(key),
       // „Code generieren" erzeugt den Code und kopiert ihn sofort in die Zwischenablage.
@@ -29,12 +31,12 @@ export function OfferCodes({ offer, className }: { offer: Offer; className?: str
         void copyText(code).then((copied) =>
           toast({
             variant: 'success',
-            title: copied ? 'Code generiert und kopiert' : 'Vorteilscode generiert',
+            title: copied ? 'Gutscheincode generiert und kopiert' : 'Gutscheincode generiert',
             description: copied ? `${code} liegt in Ihrer Zwischenablage – gültig für ${offer.brand}.` : `${code} – gültig für ${offer.brand}.`,
           }),
         );
       },
-      onCopy: () => toast({ variant: 'success', description: 'Code in die Zwischenablage kopiert.' }),
+      onCopy: () => toast({ variant: 'success', description: 'Gutscheincode in die Zwischenablage kopiert.' }),
       onShop: () =>
         toast({
           variant: 'info',
