@@ -45,6 +45,10 @@ export function AppPromo() {
           ))}
         </ul>
       </div>
+      {/* Trennlinie zum Footer – im Stil der Linie über der Rechtszeile im Footer, auf den Inhaltskanten. */}
+      <div aria-hidden="true" className="mx-auto w-full max-w-[1440px] px-space-16 sm:px-space-32">
+        <div className="border-0 border-t border-solid border-neutral-700" />
+      </div>
     </section>
   );
 }
