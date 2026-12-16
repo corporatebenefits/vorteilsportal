@@ -1136,3 +1136,26 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
     padding-block: 8px !important;
   }
 }
+
+/* Kopfzeile: Zwischen cb-Logo und Unternehmenslogo steht ein „×" (Co-Branding) – in der Desktop-Zeile (Link neben
+   Link) und in der mobilen Zeile (Link neben dem Rahmen des Unternehmenslogos). Mobil kleiner und enger gesetzt. */
+header.cdx-group-nav a[data-logo-link] + a::before,
+header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link])::before {
+  content: '×';
+  flex: none;
+  align-self: center;
+  margin-right: 8px;
+  font-family: var(--cdx-font-headline, inherit);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--cdx-color-text-secondary);
+}
+header.cdx-group-nav a[data-logo-link] + a::before {
+  margin-right: 16px;
+  font-size: 20px;
+}
+/* Mobil: Das Unternehmenslogo gibt die Breite des „×" ab, damit es nicht an die Icons rechts stößt. */
+header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
+  max-width: calc(100% - 20px) !important;
+}
