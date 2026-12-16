@@ -462,29 +462,15 @@ export function Login() {
             <h2 id="vorteile-titel" className="m-0 mb-space-20 cdx-type-heading-h3 text-text-primary">
               {t.benefitsTitle}
             </h2>
-            <TrustBar
-              light
-              className="mx-0 sm:grid-cols-1"
-              items={t.benefits.map((item, index) => ({ id: loginBenefits.items[index]?.id ?? `vorteil-${index}`, ...item, icon: (
-                  // Aufzählungszeichen „+" als Schriftzeichen (heading/h2); im Icon-Set von @cb/ui gibt es kein Plus.
-                  <span className="cdx-type-heading-h2 text-text-primary">+</span>
-                ),
-              }))}
-            />
-          </section>
-
-          <section aria-labelledby="marken-titel" className="flex flex-col">
-            <h2 id="marken-titel" className="m-0 mb-space-20 cdx-type-heading-h3 text-text-primary">
-              {t.brandsTitle}
-            </h2>
-            {/* Marken als laufende Banderole in einer Reihe: Sie reicht über die ganze Breite der Fläche, läuft links und
+            {/* Nur Tablet und Mobil (unter 1100 px): Marken direkt unter der Überschrift, ohne eigene Headline, als laufende Banderole in einer Reihe: Sie reicht über die ganze Breite der Fläche, läuft links und
                 rechts aus dem Bild und bewegt sich endlos. Die zweite Kopie dient nur dem nahtlosen Umlauf. */}
-            <div className="cb-brand-marquee relative left-1/2 w-screen -translate-x-1/2 overflow-hidden">
+            <div className="cb-brand-marquee relative left-1/2 mb-space-24 w-screen -translate-x-1/2 overflow-hidden lg:hidden">
               <div className="cb-brand-marquee-track flex w-max">
                 {[0, 1].map((copy) => (
                   <ul
                     key={copy}
                     aria-hidden={copy === 1 ? true : undefined}
+                    aria-label={copy === 0 ? t.brandsTitle : undefined}
                     className="m-0 flex shrink-0 list-none items-center gap-space-40 p-space-0 pr-space-40 lg:gap-space-64 lg:pr-space-64"
                   >
                     {partnerBrands.map((brand) => (
@@ -496,6 +482,29 @@ export function Login() {
                 ))}
               </div>
             </div>
+            <TrustBar
+              light
+              className="mx-0 sm:grid-cols-1"
+              items={t.benefits.map((item, index) => ({ id: loginBenefits.items[index]?.id ?? `vorteil-${index}`, ...item, icon: (
+                  // Aufzählungszeichen „+" als Schriftzeichen (heading/h2); im Icon-Set von @cb/ui gibt es kein Plus.
+                  <span className="cdx-type-heading-h2 text-text-primary">+</span>
+                ),
+              }))}
+            />
+          </section>
+
+          {/* Nur Desktop (ab 1100 px): Marken als eigener Bereich mit Überschrift, ruhig in zwei Reihen – ohne Banderole und ohne Animation. */}
+          <section aria-labelledby="marken-titel" className="hidden flex-col lg:flex">
+            <h2 id="marken-titel" className="m-0 mb-space-20 cdx-type-heading-h3 text-text-primary">
+              {t.brandsTitle}
+            </h2>
+            <ul className="m-0 grid list-none grid-cols-5 gap-x-space-24 gap-y-space-12 p-space-0">
+              {partnerBrands.map((brand) => (
+                <li key={brand.name} className="flex h-[72px] items-center justify-center">
+                  <img src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain" />
+                </li>
+              ))}
+            </ul>
           </section>
 
         </div>
