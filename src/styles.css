@@ -568,6 +568,14 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
   }
 }
 
+/* Mega-Menü Tablet (760–1099): Die vier Banner „Marken im Spotlight“ stehen über den Listen und würden sonst die ganze
+   Breite füllen (bis 415 px breit) und den Inhalt weit nach unten schieben. Sie bleiben in ihrer Originalgröße 176 × 146. */
+@media (min-width: 760px) and (max-width: 1099px) {
+  .cdx-category-content ul.grid-cols-2 {
+    grid-template-columns: repeat(4, minmax(0, 176px)) !important;
+  }
+}
+
 /* Kopfzeile: Merkliste, Hilfe & Kontakt und Konto im Tertiary-Design (ohne Rahmen) statt Secondary. */
 .cdx-group-nav [data-part='meta'] :is(.cdx-button, .cdx-icon-button) {
   box-shadow: none !important;
