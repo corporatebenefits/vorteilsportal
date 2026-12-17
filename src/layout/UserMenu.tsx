@@ -60,10 +60,11 @@ const rowClass =
  * Überfahren, per Klick oder Tastatur; die beiden Punkte öffnen je einen Dialog (`modal` bzw. mobil
  * `drag-sheet`). Position: unter dem Knopf, rechtsbündig mit ihm.
  */
-/** Logo eines weiteren cb-Produkts im Konto-Menü – wie unter „Weitere Produkte“ im Vorteilsportal (22 hoch). */
+/** Logo eines weiteren cb-Produkts im Konto-Menü – dasselbe Kurzlogo in derselben Größe (20 hoch) wie die
+ * Produkt-Chips in der Navigation des Vorteilsportals. */
 function ProduktLogo({ id }: { id: string }) {
-  if (id === "vorteilsportal") return <Logo company="benefits" design="dark" height={22} />;
-  return <ProductLogo company={id === "mystay" ? "mystay+" : "tickets"} />;
+  if (id === "vorteilsportal") return <Logo company="benefits" design="dark" height={20} />;
+  return <ProductLogo company={id === "mystay" ? "mystay+" : "tickets"} height={20} />;
 }
 
 export function UserMenu({

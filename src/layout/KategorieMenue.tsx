@@ -24,13 +24,13 @@ import { useIsTablet } from '../lib/useMediaQuery';
 import { cn } from '../lib/cn';
 
 /** Kurzlogo eines Produkts, 22 px hoch; im Dark Design die Fassung mit hellem Signet (Umschaltung per CSS). */
-export function ProductLogo({ company }: { company: string }) {
+export function ProductLogo({ company, height = 22 }: { company: string; height?: number }) {
   const logo = PRODUCT_LOGOS[company];
   if (!logo) return null;
   return (
     <>
-      <img src={logo.src} alt={logo.name} className="cb-only-light block h-[22px] w-auto" />
-      <img src={logo.srcLight} alt={logo.name} className="cb-only-dark h-[22px] w-auto" />
+      <img src={logo.src} alt={logo.name} className="cb-only-light block w-auto" style={{ height }} />
+      <img src={logo.srcLight} alt={logo.name} className="cb-only-dark w-auto" style={{ height }} />
     </>
   );
 }
