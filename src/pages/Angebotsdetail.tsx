@@ -73,23 +73,28 @@ function Hero({ offer, bleed = false, badge = false }: { offer: Offer; bleed?: b
  * Merkliste – auf weißer Fläche mit Offer-Special-Reiter; das Badge sitzt am Bild.
  */
 /** Mobil: „Angebot nutzen" fest am unteren Viewport-Rand, schon im ersten Viewport sichtbar und über dem Inhalt liegend.
- *  Führt zu den Gutscheincodes und blendet sich aus, solange deren Abschnitt im Bild ist. */
+ *  Führt zu den Gutscheincodes und erscheint nur oberhalb davon. */
 function AngebotNutzenMobil() {
-  const [nearTarget, setHidden] = useState(false);
+  const [reached, setReached] = useState(false);
   const [overBar, setOverBar] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const hidden = nearTarget || overBar;
-  // Große Tablets: Würde der Button auf der Sprungmarken-Leiste liegen und sie verdecken, bleibt er weg. Über dem Text
-  // darunter (oder dem Bild darüber) darf er liegen. Gemessen an seiner festen Lage am unteren Rand, nicht am
-  // ausgeblendeten Zustand.
+  const hidden = reached || overBar;
   useEffect(() => {
     const check = () => {
-      const bar = document.querySelector('.cb-anchor-bar');
       const wrap = wrapRef.current;
-      if (!bar || !wrap) return;
-      const r = bar.getBoundingClientRect();
+      if (!wrap) return;
       const ctaTop = window.innerHeight - wrap.offsetHeight;
-      setOverBar(r.bottom > ctaTop && r.top < window.innerHeight);
+      // Nur bis zu den Gutscheincodes: Sobald ihr Abschnitt den Button erreicht – und für alles darunter bis zum
+      // Footer –, bleibt er weg.
+      const codes = document.getElementById('gutscheincodes');
+      setReached(!!codes && codes.getBoundingClientRect().top < ctaTop);
+      // Große Tablets: Würde der Button auf der Sprungmarken-Leiste liegen und sie verdecken, bleibt er weg. Über dem
+      // Text darunter (oder dem Bild darüber) darf er liegen. Gemessen an seiner festen Lage am unteren Rand.
+      const bar = document.querySelector('.cb-anchor-bar');
+      if (bar) {
+        const r = bar.getBoundingClientRect();
+        setOverBar(r.bottom > ctaTop && r.top < window.innerHeight);
+      }
     };
     check();
     window.addEventListener('scroll', check, { passive: true });
@@ -98,25 +103,6 @@ function AngebotNutzenMobil() {
       window.removeEventListener('scroll', check);
       window.removeEventListener('resize', check);
     };
-  }, []);
-  useEffect(() => {
-    // Ausgeblendet, solange die Gutscheincodes oder der Footer im Bild sind – dort hat der Button keine Aufgabe und
-    // würde Links verdecken.
-    const targets = [document.getElementById('gutscheincodes'), document.querySelector('footer')].filter(Boolean) as Element[];
-    if (!targets.length || typeof IntersectionObserver === 'undefined') return;
-    const visible = new Set<Element>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) visible.add(e.target);
-          else visible.delete(e.target);
-        }
-        setHidden(visible.size > 0);
-      },
-      { rootMargin: '0px 0px -80px 0px' },
-    );
-    targets.forEach((t) => io.observe(t));
-    return () => io.disconnect();
   }, []);
   // Gleicher Sprung wie über die Sprungmarke „Gutscheincodes“: Abschnitt 16 px unter der angedockten Leiste.
   const go = () => {
