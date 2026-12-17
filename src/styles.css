@@ -556,8 +556,10 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     grid-template-rows: none !important;
     grid-template-columns: minmax(0, 1fr) !important;
   }
-  /* Ab 10 Unterkategorien (Reisen, Freizeit, Tickets, Wohnen, Food, Technik) zweispaltig wie im Portal: erst die linke
-     Spalte von oben nach unten, dann die rechte. */
+}
+/* Desktop (ab 1100): Ab 10 Unterkategorien (Reisen, Freizeit, Tickets, Wohnen, Food, Technik) zweispaltig wie im Portal:
+   erst die linke Spalte von oben nach unten, dann die rechte. Auf Tablet bleibt die Liste einspaltig. */
+@media (min-width: 1100px) {
   .cdx-category-content > .grid > div > div:first-child > ul:has(> li:nth-child(10)) {
     display: block !important;
     columns: 2;
