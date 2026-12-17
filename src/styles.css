@@ -546,7 +546,7 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
 
 /* Mega-Menü: immer in Spalten – links Unterkategorien, daneben beliebte Marken, rechts die Angebote des Monats.
    Die Bibliothek stapelt ab 9 Unterkategorien Unterkategorien (zweispaltig) und Marken übereinander; hier bleiben beide
-   je eine einspaltige Liste nebeneinander (höchstens 12 Unterkategorien, höchstens 8 Marken – siehe PortalNavigation). */
+   je eine Liste nebeneinander (Unterkategorien ab 10 Einträgen zweispaltig, höchstens 8 Marken – siehe PortalNavigation). */
 @media (min-width: 760px) {
   .cdx-category-content > .grid > div.flex-col.gap-space-24 {
     display: contents;
@@ -555,6 +555,16 @@ div:is(.pt-space-20, .pt-space-16).gap-space-8 > div:last-child:has(> .cdx-butto
     grid-auto-flow: row !important;
     grid-template-rows: none !important;
     grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Ab 10 Unterkategorien (Reisen, Freizeit, Tickets, Wohnen, Food, Technik) zweispaltig wie im Portal: erst die linke
+     Spalte von oben nach unten, dann die rechte. */
+  .cdx-category-content > .grid > div > div:first-child > ul:has(> li:nth-child(10)) {
+    display: block !important;
+    columns: 2;
+    column-gap: 24px;
+  }
+  .cdx-category-content > .grid > div > div:first-child > ul:has(> li:nth-child(10)) > li {
+    break-inside: avoid;
   }
 }
 

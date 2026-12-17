@@ -24,11 +24,11 @@ const PRODUCT_COLORS: Record<string, string | undefined> = {
 };
 
 /**
- * Anordnungsregel des Mega-Menüs: höchstens 12 Unterkategorien und höchstens 8 beliebte Marken je Kategorie – so bleibt
+ * Anordnungsregel des Mega-Menüs: alle Unterkategorien des Portals (bis 17, bei Bedarf in zwei Spalten) und höchstens 8 beliebte Marken je Kategorie – so bleibt
  * es bei drei Spalten nebeneinander (Unterkategorien · Beliebte Marken · Angebote des Monats). Mindestens 5 Marken
  * sollen es sein; Kategorien mit weniger Angeboten zeigen die vorhandenen.
  */
-const MAX_SUBCATEGORIES = 12;
+const MAX_SUBCATEGORIES = 17;
 const MAX_BRANDS = 8;
 
 /** Produkte der Gruppe: das Vorteilsportal zuerst, dann die Produktwelten. */
