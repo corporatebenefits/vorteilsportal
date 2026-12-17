@@ -1447,3 +1447,12 @@ html[data-variante='yourcompany'] span.inline-flex.shrink-0.overflow-hidden.roun
     transition-duration: 400ms;
   }
 }
+
+/* Mobil, „Angebot nutzen“: Pfeil nach unten federt leicht und zeigt, dass es zu den Gutscheincodes geht. */
+@keyframes cb-pfeil-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(4px); }
+  45% { transform: translateY(1px); }
+}
+.cb-pfeil-bounce { animation: cb-pfeil-bounce 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .cb-pfeil-bounce { animation: none; } }
