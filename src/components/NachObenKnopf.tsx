@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 /**
  * „Nach oben“ der Startseite – ein einziger Knopf: Er steht am Ende der Bigsize-Banner und läuft vorher mit
- * `position: sticky` unten rechts in der Inhaltsspalte mit. Ab dem Ende der Seitennavigation (`[data-start-aside]`)
+ * `position: sticky` unten mit – waagerecht am rechten Viewport-Rand. Ab dem Ende der Seitennavigation (`[data-start-aside]`)
  * blendet er langsam ein; am Ende der Banner kommt er an seinem Platz an und bleibt dort stehen.
  *
  * - Ab 760 px: Secondary Button mit Text „Nach oben“ (Fläche in Canvas-Farbe, damit die Kontur über Bildern lesbar bleibt).
@@ -35,6 +35,12 @@ export function NachObenKnopf() {
       const desktop = window.matchMedia('(min-width: 1100px)').matches;
       const weit = desktop && aside ? aside.getBoundingClientRect().bottom <= 0 : y > window.innerHeight;
       const mobil = !window.matchMedia('(min-width: 760px)').matches;
+      // Waagerecht: an den rechten Viewport-Rand (ohne Scrollleiste), 24 bzw. auf dem Smartphone 16 Abstand.
+      const platzEl = el.parentElement;
+      if (platzEl) {
+        const rand = document.documentElement.clientWidth - (mobil ? 16 : 24);
+        platzEl.style.setProperty('--cb-nach-oben-dx', `${Math.round(rand - platzEl.getBoundingClientRect().right)}px`);
+      }
       setAngekommen(da);
       setSichtbar(da || (weit && (!mobil || hoch)));
     };

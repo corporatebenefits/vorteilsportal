@@ -1365,15 +1365,10 @@ html[data-variante='yourcompany'] span.inline-flex.shrink-0.overflow-hidden.roun
     transition-duration: 1ms;
   }
 }
-/* Desktop (ab 1100): Der Knopf steht in der freien rechten Spalte unter der Seitennavigation – bündig mit ihrer linken
-   Kante (Inhaltsbreite + 24 Spaltenabstand) – und überdeckt so keine Banner. */
-@media (min-width: 1100px) {
-  .cb-nach-oben-platz {
-    justify-content: flex-start;
-  }
-  .cb-nach-oben-platz > .cb-nach-oben {
-    margin-left: calc(100% + 24px);
-  }
+/* Der Knopf steht am rechten Viewport-Rand (24, unter 760: 16) – über die Inhaltsspalte hinaus; den Abstand setzt
+   `NachObenKnopf` als `--cb-nach-oben-dx`. */
+.cb-nach-oben-platz > .cb-nach-oben {
+  margin-right: calc(-1 * var(--cb-nach-oben-dx, 0px));
 }
 
 /* Angebotsdetail, „Häufige Fragen“ unter 1100 (Akkordeon): wie die Kacheln am Desktop – weiße Fläche, Radius 24, ohne
