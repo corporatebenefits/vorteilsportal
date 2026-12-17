@@ -11,10 +11,12 @@ import {
   DiscountBadge,
   Icon,
   IconButton,
+  OfferSpecial,
   SectionHeader,
   SidebarBookmark,
 } from '@cb/ui';
 import { OfferCodes } from '../components/OfferCodes';
+import { RiderWithDuration, SPECIAL_LABELS } from '../components/OfferCards';
 import { usePortalState } from '../state/portal';
 import { Sprungmarken } from '../components/Sprungmarken';
 import { PageContainer } from '../layout/PageContainer';
@@ -29,7 +31,7 @@ import { findCategory } from '../data/categories';
 import { findOffer, offerImages, offers, type Offer } from '../data/offers';
 import type { OfferBlock } from '../data/offerTexts';
 import { confidentialityNotice } from '../data/portal';
-import { formatDaysLeft, formatDistance } from '../lib/format';
+import { formatDaysLeft, formatDaysLeftShort, formatDistance } from '../lib/format';
 import { similarOffers } from '../lib/offerQueries';
 import { hashHref, paths } from '../lib/paths';
 import { useIsDesktop, useIsTablet } from '../lib/useMediaQuery';
@@ -67,7 +69,7 @@ function Hero({ offer, bleed = false }: { offer: Offer; bleed?: boolean }) {
 
 /**
  * Mobil (unter 760) statt der Seitennavigation: nur die Gutscheincodes mit Serviceinformationen, darunter die
- * Merkliste – ohne Karte, Reiter und Badge (das Badge sitzt am Bild).
+ * Merkliste – auf weißer Fläche mit Offer-Special-Reiter; das Badge sitzt am Bild.
  */
 function GutscheincodesMobil({ offer }: { offer: Offer }) {
   const { isBookmarked, toggleBookmark } = usePortalState();
@@ -75,10 +77,25 @@ function GutscheincodesMobil({ offer }: { offer: Offer }) {
     <section
       id="gutscheincodes"
       aria-label="Gutscheincodes"
-      className="mt-space-24 flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col"
+      // Weiße Fläche über die ganze Viewport-Breite, links gerundet (wie die Seitennavigation auf dem Tablet). Mit Offer
+      // Special hängt der Reiter oben links an der Fläche (sie liegt auf seinem unteren Teil, sichtbar bleiben 28 px).
+      className="-mx-space-16 mt-space-24 flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col items-start"
     >
-      <OfferCodes offer={offer} />
-      <SidebarBookmark className="mt-space-32" bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
+      {offer.special ? (
+        <OfferSpecial className="cb-light" type={offer.special.type} {...(offer.special.type === 'neu' ? { level: 'low' as const } : {})}>
+          {offer.daysLeft !== undefined ? (
+            <RiderWithDuration label={offer.special.label ?? SPECIAL_LABELS[offer.special.type] ?? ''} duration={formatDaysLeftShort(offer.daysLeft)} />
+          ) : (
+            offer.special.label
+          )}
+        </OfferSpecial>
+      ) : null}
+      <div
+        className={`relative flex w-full flex-col rounded-l-24 bg-bg-surface p-space-24 shadow-[0_0_20px_-2px_rgba(0,0,0,0.22)] ${offer.special ? '-mt-[28px]' : ''}`}
+      >
+        <OfferCodes offer={offer} />
+        <SidebarBookmark className="mt-space-32" bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
+      </div>
     </section>
   );
 }
