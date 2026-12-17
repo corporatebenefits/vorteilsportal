@@ -14,7 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "update:cb-ui": "node scripts/update-cb-ui.mjs",
-    "build:testumgebung": "VITE_UNTERNEHMEN=yourcompany npm run build:preview"
+    "build:testumgebung": "VITE_UNTERNEHMEN=yourcompany MAZE_API_KEY=0e86c62d-b1a0-4adb-8428-be66145faa4a npm run build:preview"
   },
   "dependencies": {
     "@cb/ui": "file:vendor/cb-ui-0.7.1.tgz",
