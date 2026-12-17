@@ -6,6 +6,9 @@ import mystayLogo from '../assets/brand/cb-mystay-nav.svg';
 import ticketsLogoLight from '../assets/brand/cb-tickets-nav-light.svg';
 import mystayLogoLight from '../assets/brand/cb-mystay-nav-light.svg';
 
+
+/** Überschrift über den Kat-Nav-Bannern (statt „Angebote des Monats in …“). */
+const SPOTLIGHT = { offersOfMonth: () => 'Marken im Spotlight' };
 /**
  * Für die Navigation ausbalanciert (`*-nav.svg`): dieselben Pfade, die Wortmarke aber um den Faktor 1,6 größer im
  * Verhältnis zum Signet – in kleinen Größen war das Signet zu dominant und die Wortmarke zu klein.
@@ -187,12 +190,12 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
             className="!m-space-0 min-h-0 min-w-0 overflow-y-auto border-0 border-l border-solid border-divider-default bg-neutral-50 [&_.cdx-category-content]:!border-0 [&_.cdx-category-content]:!bg-transparent"
             aria-live="polite"
           >
-            {current ? <CategoryNavigationContent item={current} onSelect={onSelectCategory} roomy /> : null}
+            {current ? <CategoryNavigationContent item={current} onSelect={onSelectCategory} roomy labels={SPOTLIGHT} /> : null}
           </div>
         </div>
       ) : current ? (
         <div className="min-h-0 flex-1 overflow-y-auto bg-bg-surface [&_.cdx-category-content]:!border-0 [&_.cdx-category-content]:!bg-transparent">
-          <CategoryNavigationContent item={current} onSelect={onSelectCategory} roomy />
+          <CategoryNavigationContent item={current} onSelect={onSelectCategory} roomy labels={SPOTLIGHT} />
         </div>
       ) : (
         <nav aria-label="Hauptkategorien" className="flex min-h-0 flex-1 flex-col gap-space-16 overflow-y-auto px-space-8 py-space-12">

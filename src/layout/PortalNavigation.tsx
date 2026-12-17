@@ -400,6 +400,7 @@ export function PortalNavigation() {
                 allCount: scopeOffers.length,
                 onSelectAll: () => navigate(world ? paths.world(world.id) : paths.offers),
                 onOpenChange: setCategoryMenuOpen,
+                labels: { offersOfMonth: () => "Marken im Spotlight" },
               },
               activeItemId,
               onItemChange: select,

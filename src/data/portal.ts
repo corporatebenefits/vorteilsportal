@@ -279,8 +279,7 @@ export const footerColumns: FooterColumn[] = [
     : []),
 ];
 
-export const footerLegal: { claim: string; copyright: string; links: FooterLink[] } = {
-  claim: 'Attraktive Rabatte für Mitarbeitende.',
+export const footerLegal: { copyright: string; links: FooterLink[] } = {
   copyright: '© 2026 corporate benefits',
   links: [
     { label: 'Kontakt', href: `${CB_SITE}/kontakt` },

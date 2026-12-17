@@ -1,15 +1,15 @@
 import { useToast } from '../state/toast';
+import { AppStoreBadge, GooglePlayBadge } from './StoreBadges';
 
 const STORES = [
-  { id: 'ios', kicker: 'Laden im', name: 'App Store', system: 'iOS' },
-  { id: 'android', kicker: 'Jetzt bei', name: 'Google Play', system: 'Android' },
+  { id: 'ios', kicker: 'Laden im', name: 'App Store', system: 'iOS', Badge: AppStoreBadge },
+  { id: 'android', kicker: 'Jetzt bei', name: 'Google Play', system: 'Android', Badge: GooglePlayBadge },
 ] as const;
 
 /**
  * Bewerbung der corporate benefits App direkt über dem Footer: kurzer Hinweis links, rechts die beiden Store-Kacheln
- * (App Store für iOS, Google Play für Android) als direkter Einstieg. Die Kacheln sind im Stil der Store-Badges gebaut
- * (schwarze Kachel, kleine Zeile über dem Store-Namen), aber ohne die geschützten Logos von Apple und Google – die
- * offiziellen Badge-Dateien werden eingesetzt, sobald sie vorliegen. In der Vorschau öffnen die Kacheln keine externen Seiten.
+ * (App Store für iOS, Google Play für Android) als direkter Einstieg – mit den offiziellen Store-Badges (`StoreBadges`).
+ * In der Vorschau öffnen die Badges keine externen Seiten.
  */
 export function AppPromo() {
   const toast = useToast();
@@ -30,7 +30,7 @@ export function AppPromo() {
               <button
                 type="button"
                 aria-label={`${store.kicker} ${store.name} (${store.system})`}
-                className="flex h-[56px] w-[168px] cursor-pointer flex-col items-start justify-center rounded-8 border border-solid border-[rgba(255,255,255,0.55)] bg-[#000] px-space-16 text-left !text-neutral-0 transition-colors duration-standard ease-standard hover:border-neutral-0 hover:bg-[#1a1a1c]"
+                className="block cursor-pointer rounded-8 border-0 bg-transparent p-space-0 transition-opacity duration-standard ease-standard hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-0"
                 onClick={() =>
                   toast({
                     variant: 'info',
@@ -38,8 +38,7 @@ export function AppPromo() {
                   })
                 }
               >
-                <span className="text-[11px] leading-[14px] !text-neutral-0 opacity-80">{store.kicker}</span>
-                <span className="font-[var(--cdx-font-family-headline)] text-[20px] font-semibold leading-[24px] !text-neutral-0">{store.name}</span>
+                <store.Badge className="block h-[56px] w-[168px]" />
               </button>
             </li>
           ))}
