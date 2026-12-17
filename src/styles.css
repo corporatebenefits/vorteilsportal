@@ -1423,29 +1423,12 @@ html[data-variante='yourcompany'] span.inline-flex.shrink-0.overflow-hidden.roun
   background: rgba(255, 255, 255, 0.15) !important;
 }
 
-/* Angebotsdetail mobil (unter 760): Galerie randlos über die ganze Breite. Die Spur rückt um den oberen
-   Seitenabstand (24) und die Rundung der Suchzeile (40) nach oben; die oberen 40 px sind ein gespiegelter Anschluss
-   des Motivs (`.cb-galerie-anschluss`), das Bild selbst beginnt erst unter dem Header. So wirkt es, als liege der
-   Header auf dem Bild, ohne dass vom Motiv etwas verdeckt wird. Alle Bilder einheitlich im Format 402 × 243,67. */
+/* Angebotsdetail mobil (unter 760): Galerie randlos über die ganze Breite (unter Logo und Headline), alle Bilder
+   einheitlich im Format 402 × 243,67. */
 .cb-galerie-randlos {
-  margin: -64px -16px 0;
+  margin: 0 -16px;
 }
 .cb-galerie-randlos .cb-galerie-bild {
   aspect-ratio: 402 / 243.67;
   height: auto;
-}
-.cb-galerie-anschluss {
-  position: relative;
-  height: 40px;
-  overflow: hidden;
-}
-/* Dasselbe Bild in derselben Größe und demselben Ausschnitt, gespiegelt und unten bündig: Die oberste sichtbare
-   Bildzeile setzt sich nahtlos nach oben fort. */
-.cb-galerie-anschluss > .cb-galerie-bild {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  object-fit: cover;
-  transform: scaleY(-1);
 }

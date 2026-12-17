@@ -248,11 +248,10 @@ export function Angebotsdetail() {
           <div className="flex min-w-0 flex-1 flex-col gap-space-32">
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
-          {isMobile ? <Hero offer={offer} bleed /> : null}
           {/* Titelzeile: weiße Logokachel im Format der gelieferten Logos (176 × 125, das Logo wird eingepasst und nicht
               beschnitten), daneben Markenname und Headline. Der Rabatt sitzt oben rechts an der Seitennavigation
               (siehe `DetailSidebar`). Das Logo ist Schmuck (der Name steht daneben). */}
-          <div className={`flex items-center gap-space-16 sm:gap-space-20${isMobile ? ' mt-space-12' : ''}`}>
+          <div className="flex items-center gap-space-16 sm:gap-space-20">
             {offer.logo && !isDesktop ? (
               // Mobil hängt der Offer-Special-Reiter an der Logokachel (wie am Banner über der Karte): Die Kachel liegt
               // auf dem unteren Teil des Reiters, sichtbar bleiben 28 px.
@@ -275,7 +274,13 @@ export function Angebotsdetail() {
             </div>
           </div>
           {isMobile ? (
-            <MetaRow offer={offer} />
+            <>
+              {/* Mobil: Logo, Markenname und Headline direkt unter der Navigation, darunter die Galerie randlos. */}
+              <MetaRow offer={offer} />
+              <div className="mt-space-12">
+                <Hero offer={offer} bleed />
+              </div>
+            </>
           ) : (
             <div className="flex flex-col gap-space-12">
               <MetaRow offer={offer} />

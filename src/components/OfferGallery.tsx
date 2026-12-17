@@ -17,8 +17,7 @@ export function OfferGallery({
   badge,
   bleed = false,
 }: {
-  /** Mobil (unter 760): Hauptbild randlos über die ganze Breite, direkt unter dem Header (dessen Rundung liegt oben
-   *  darüber), zum Wischen als Karussell mit Einrasten. Die Vorschauen stehen darunter im Seitenrand. */
+  /** Mobil (unter 760): Hauptbild randlos über die ganze Breite, zum Wischen als Karussell mit Einrasten, ohne Vorschauen. */
   bleed?: boolean;
   /** Discount-Badge: sitzt oben rechts im Anschnitt des Hauptbilds (zur Hälfte über der Oberkante), wie am Fullsize-Banner. */
   badge?: ReactNode;
@@ -111,13 +110,7 @@ export function OfferGallery({
             className="flex items-start snap-x snap-mandatory overflow-x-auto overscroll-x-contain bg-bg-canvas [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {images.map((src, position) => (
-              // Ein Bild der Spur: Das Motiv beginnt erst unter dem Header. Darüber liegt ein 40 px hoher, gespiegelter
-              // Anschluss der Oberkante – er verschwindet unter der Rundung des Headers, in den Ecken wirkt es, als liege
-              // der Header auf dem Bild.
               <div key={src} className="w-full shrink-0 snap-center snap-always">
-                <div aria-hidden="true" className="cb-galerie-anschluss">
-                  <img src={src} alt="" draggable={false} className="cb-galerie-bild" />
-                </div>
                 <img
                   src={src}
                   alt={`Bild ${position + 1} von ${images.length} zum Angebot von ${brand}`}
