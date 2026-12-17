@@ -97,7 +97,10 @@ export function OfferGallery({
         {/* Gibt es nur ein Bild, steht es links und nimmt mindestens die halbe Breite ein (mobil die ganze) – rechts
             bleibt Weißraum. */}
         <div className={`relative min-w-0 ${bleed ? 'cb-galerie-randlos' : many ? '' : 'w-full sm:w-1/2 sm:min-w-[400px]'}`}>
-        {badge ? <div className="absolute right-space-16 top-space-0 z-10 -translate-y-1/2 sm:right-space-24">{badge}</div> : null}
+        {/* Mobil (randlos) sitzt das Badge wie am Fullsize-Banner unten rechts in der Ecke, zum Teil unter der Bildkante. */}
+        {badge ? (
+          <div className={`absolute z-10 ${bleed ? 'bottom-space-0 right-space-0 translate-y-space-20' : 'right-space-16 top-space-0 -translate-y-1/2 sm:right-space-24'}`}>{badge}</div>
+        ) : null}
         {bleed ? (
           <div
             ref={trackRef}
@@ -148,7 +151,8 @@ export function OfferGallery({
           <div
             role="group"
             aria-label="Bild wählen"
-            className="absolute bottom-space-12 left-1/2 flex -translate-x-1/2 items-center gap-space-8 rounded-pill bg-black/50 px-space-12 backdrop-blur-sm"
+            // Mobil links unten – rechts unten sitzt dort das Discount-Badge.
+            className={`absolute bottom-space-12 flex items-center ${bleed ? 'left-space-16' : 'left-1/2 -translate-x-1/2'} gap-space-8 rounded-pill bg-black/50 px-space-12 backdrop-blur-sm`}
           >
             {images.map((src, position) => {
               const active = position === current;

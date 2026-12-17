@@ -8,9 +8,15 @@ import {
   Button,
   ExpandCollapse,
   DetailKampagnenBanner,
+  DiscountBadge,
   Icon,
+  OfferSpecial,
   SectionHeader,
+  SidebarBookmark,
 } from '@cb/ui';
+import { OfferCodes } from '../components/OfferCodes';
+import { RiderWithDuration, SPECIAL_LABELS } from '../components/OfferCards';
+import { usePortalState } from '../state/portal';
 import { Sprungmarken } from '../components/Sprungmarken';
 import { PageContainer } from '../layout/PageContainer';
 import { DetailSidebar } from '../components/DetailSidebar';
@@ -24,7 +30,7 @@ import { findCategory } from '../data/categories';
 import { findOffer, offerImages, offers, type Offer } from '../data/offers';
 import type { OfferBlock } from '../data/offerTexts';
 import { confidentialityNotice } from '../data/portal';
-import { formatDaysLeft, formatDistance } from '../lib/format';
+import { formatDaysLeft, formatDaysLeftShort, formatDistance } from '../lib/format';
 import { similarOffers } from '../lib/offerQueries';
 import { hashHref, paths } from '../lib/paths';
 import { useIsDesktop, useIsTablet } from '../lib/useMediaQuery';
@@ -49,7 +55,47 @@ function MetaRow({ offer }: { offer: Offer }) {
 
 /** Bilder der Detailseite als Galerie: gewähltes Bild groß, alle Bilder daneben, Wechsel wie ein Karussell. */
 function Hero({ offer, bleed = false }: { offer: Offer; bleed?: boolean }) {
-  return <OfferGallery images={offerImages(offer)} brand={offer.brand} bleed={bleed} />;
+  return (
+    <OfferGallery
+      images={offerImages(offer)}
+      brand={offer.brand}
+      bleed={bleed}
+      // Mobil: Discount-Badge unten rechts am Bild wie am Fullsize-Banner (sonst an der Seitennavigation).
+      badge={bleed && offer.discount ? <DiscountBadge discount={offer.discount} size="lg" border="canvas" /> : undefined}
+    />
+  );
+}
+
+/** Offer-Special-Reiter wie an Banner und Seitennavigation (mit Restlaufzeit, wenn befristet). */
+function SpecialReiter({ offer }: { offer: Offer }) {
+  if (!offer.special) return null;
+  return (
+    <OfferSpecial className="cb-light" type={offer.special.type} {...(offer.special.type === 'neu' ? { level: 'low' as const } : {})}>
+      {offer.daysLeft !== undefined ? (
+        <RiderWithDuration label={offer.special.label ?? SPECIAL_LABELS[offer.special.type] ?? ''} duration={formatDaysLeftShort(offer.daysLeft)} />
+      ) : (
+        offer.special.label
+      )}
+    </OfferSpecial>
+  );
+}
+
+/**
+ * Mobil (unter 760) statt der Seitennavigation: nur die Gutscheincodes mit Serviceinformationen, darunter die
+ * Merkliste – ohne Karte, Reiter und Badge (die sitzen an Logo und Bild).
+ */
+function GutscheincodesMobil({ offer }: { offer: Offer }) {
+  const { isBookmarked, toggleBookmark } = usePortalState();
+  return (
+    <section
+      id="gutscheincodes"
+      aria-label="Gutscheincodes"
+      className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col"
+    >
+      <OfferCodes offer={offer} />
+      <SidebarBookmark className="mt-space-32" bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
+    </section>
+  );
 }
 
 /**
@@ -208,9 +254,14 @@ export function Angebotsdetail() {
               (siehe `DetailSidebar`). Das Logo ist Schmuck (der Name steht daneben). */}
           <div className={`flex items-center gap-space-16 sm:gap-space-20${isMobile ? ' mt-space-12' : ''}`}>
             {offer.logo && !isDesktop ? (
-              <span className="cb-light flex aspect-[176/125] h-[84px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[96px]">
-                <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
-              </span>
+              // Mobil hängt der Offer-Special-Reiter an der Logokachel (wie am Banner über der Karte): Die Kachel liegt
+              // auf dem unteren Teil des Reiters, sichtbar bleiben 28 px.
+              <div className={`flex shrink-0 flex-col items-start ${isMobile && offer.special ? 'self-end' : ''}`}>
+                {isMobile ? <SpecialReiter offer={offer} /> : null}
+                <span className={`cb-light flex aspect-[176/125] h-[84px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[96px] ${isMobile && offer.special ? 'relative -mt-[28px] rounded-tl-none' : ''}`}>
+                  <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
+                </span>
+              </div>
             ) : null}
             {/* Mit Offer Special (Desktop): Der Markenname steht auf der Höhe des Reiter-Texts der Seitennavigation
                 (8 unter der Oberkante), die Headline direkt darunter. */}
@@ -224,11 +275,7 @@ export function Angebotsdetail() {
             </div>
           </div>
           {isMobile ? (
-            <>
-              {/* Kurzversion des beschreibenden Texts (Kurztext der Karten); der ganze Text folgt unter „Angebotsdetails". */}
-              <p className="m-0 mt-space-4 cdx-type-body-medium text-text-primary">{offer.teaser}</p>
-              <MetaRow offer={offer} />
-            </>
+            <MetaRow offer={offer} />
           ) : (
             <div className="flex flex-col gap-space-12">
               <MetaRow offer={offer} />
@@ -238,16 +285,20 @@ export function Angebotsdetail() {
         </div>
 
         {/* Unter 1100 steht „Angebot nutzen" direkt unter dem Motiv statt am Seitenende. */}
-        {!isDesktop ? <DetailSidebar offer={offer} /> : null}
+        {/* Mobil stehen die Gutscheincodes als eigener Abschnitt unter den Sprungmarken (siehe unten). */}
+        {!isDesktop && !isMobile ? <DetailSidebar offer={offer} /> : null}
 
         <Sprungmarken
           items={[
+            ...(isMobile ? [{ id: 'gutscheincodes', label: 'Gutscheincodes' }] : []),
             { id: 'angebot', label: 'Angebotsdetails' },
             { id: 'bedingungen', label: 'Bedingungen' },
             ...(brands ? [{ id: 'marken', label: 'Über die Marke' }] : []),
             { id: 'fragen', label: 'Häufige Fragen' },
           ]}
         />
+
+        {isMobile ? <GutscheincodesMobil offer={offer} /> : null}
 
         <Intro offer={offer} />
 
