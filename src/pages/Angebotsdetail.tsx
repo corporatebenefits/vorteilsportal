@@ -258,7 +258,7 @@ export function Angebotsdetail() {
               // auf dem unteren Teil des Reiters, sichtbar bleiben 28 px.
               <div className={`flex shrink-0 flex-col items-start ${isMobile && offer.special ? 'self-end' : ''}`}>
                 {isMobile ? <SpecialReiter offer={offer} /> : null}
-                <span className={`cb-light flex aspect-[176/125] h-[84px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[96px] ${isMobile && offer.special ? 'relative -mt-[28px] rounded-tl-none' : ''}`}>
+                <span className={`cb-light flex aspect-[176/125] h-[84px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[96px] ${isMobile && offer.special ? 'relative -mt-[28px]' : ''}`}>
                   <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
                 </span>
               </div>
