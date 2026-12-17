@@ -112,21 +112,15 @@ export function OfferGallery({
               // Anschluss der Oberkante – er verschwindet unter der Rundung des Headers, in den Ecken wirkt es, als liege
               // der Header auf dem Bild.
               <div key={src} className="w-full shrink-0 snap-center snap-always">
-                <div aria-hidden="true" className="cb-galerie-anschluss" style={{ backgroundImage: `url(${src})` }} />
+                <div aria-hidden="true" className="cb-galerie-anschluss">
+                  <img src={src} alt="" draggable={false} className="cb-galerie-bild" />
+                </div>
                 <img
                   src={src}
                   alt={`Bild ${position + 1} von ${images.length} zum Angebot von ${brand}`}
                   aria-hidden={position === current ? undefined : true}
                   draggable={false}
-                  // Breitere Motive als 16:9 werden ganz gezeigt (eingepasst, oben bündig) – links und rechts wird nie
-                  // etwas abgeschnitten.
-                  onLoad={(event) => {
-                    const image = event.currentTarget;
-                    if (image.naturalWidth / image.naturalHeight > 16 / 9 + 0.02) {
-                      image.style.objectFit = 'contain';
-                      image.style.objectPosition = 'center top';
-                    }
-                  }}
+                  // Alle Bilder einheitlich im Format 402 × 243,67 (wie im Entwurf), Motiv füllt die Fläche.
                   className="cb-galerie-bild block w-full object-cover"
                 />
               </div>
