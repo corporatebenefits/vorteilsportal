@@ -90,7 +90,7 @@ function GutscheincodesMobil({ offer }: { offer: Offer }) {
     <section
       id="gutscheincodes"
       aria-label="Gutscheincodes"
-      className="flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col"
+      className="mt-space-24 flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col"
     >
       <OfferCodes offer={offer} />
       <SidebarBookmark className="mt-space-32" bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
@@ -285,22 +285,22 @@ export function Angebotsdetail() {
         </div>
 
         {/* Unter 1100 steht „Angebot nutzen" direkt unter dem Motiv statt am Seitenende. */}
-        {/* Mobil stehen die Gutscheincodes als eigener Abschnitt unter den Sprungmarken (siehe unten). */}
+        {/* Mobil stehen die Gutscheincodes als eigener Abschnitt nach den Angebotsdetails (siehe unten). */}
         {!isDesktop && !isMobile ? <DetailSidebar offer={offer} /> : null}
 
         <Sprungmarken
           items={[
-            ...(isMobile ? [{ id: 'gutscheincodes', label: 'Gutscheincodes' }] : []),
             { id: 'angebot', label: 'Angebotsdetails' },
+            ...(isMobile ? [{ id: 'gutscheincodes', label: 'Gutscheincodes' }] : []),
             { id: 'bedingungen', label: 'Bedingungen' },
             ...(brands ? [{ id: 'marken', label: 'Über die Marke' }] : []),
             { id: 'fragen', label: 'Häufige Fragen' },
           ]}
         />
 
-        {isMobile ? <GutscheincodesMobil offer={offer} /> : null}
-
         <Intro offer={offer} />
+
+        {isMobile ? <GutscheincodesMobil offer={offer} /> : null}
 
         <section id="bedingungen" aria-labelledby="bedingungen-titel" className={`${TEXT_COLUMN} flex mt-space-24 scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12`}>
           <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="!mb-space-0" />
