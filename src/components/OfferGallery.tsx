@@ -144,8 +144,9 @@ export function OfferGallery({
           <div
             role="group"
             aria-label="Bild wählen"
-            // Mobil links unter dem Bild, ohne Fläche und in Textfarbe – die Balken stehen unten auf Höhe der goldenen Fläche des Discount-Badges (knapp darüber, ohne dessen Rand).
-            className={`absolute flex items-center gap-space-8 ${bleed ? 'left-space-0 top-full mt-[8px] text-text-primary' : 'bottom-space-12 left-1/2 -translate-x-1/2 rounded-pill bg-black/50 px-space-12 text-white backdrop-blur-sm'}`}
+            // Im Bild auf dunkler, halbtransparenter Fläche; mobil in der linken unteren Ecke mit gleichem Abstand nach links
+            // und unten (12), so fügt sich die Pille in die Rundung des Bilds – rechts unten sitzt dort das Discount-Badge.
+            className={`absolute bottom-space-12 flex items-center gap-space-8 rounded-pill bg-black/50 px-space-12 text-white backdrop-blur-sm ${bleed ? 'left-space-12' : 'left-1/2 -translate-x-1/2'}`}
           >
             {images.map((src, position) => {
               const active = position === current;

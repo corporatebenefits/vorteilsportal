@@ -288,7 +288,7 @@ export function Angebotsdetail() {
             // Mobil: Galerie unter Logo und Marke, gerahmt mit Rundung, unten rechts das Discount-Badge.
             <>
               <MetaRow offer={offer} />
-              <div className="mb-space-32 mt-space-4">
+              <div className="mb-space-16 mt-space-4">
                 <Hero offer={offer} bleed />
               </div>
             </>
