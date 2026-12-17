@@ -117,7 +117,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
     );
     const signet = logos[0]?.getBoundingClientRect();
     const company = logos[1]?.querySelector('img')?.getBoundingClientRect();
-    if (signet && company) setKopfLogo({ width: company.width, height: company.height, gap: company.left - signet.right });
+    if (signet && company) setKopfLogo({ width: company.width, height: company.height, gap: signet.left - company.right });
   }, [open]);
 
   if (!open) return null;
@@ -160,13 +160,13 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="kategorie-menue-titel" className="fixed inset-0 z-overlay flex flex-col bg-bg-surface">
       <header className="flex shrink-0 flex-col gap-space-12 border-0 border-b border-solid border-border-subtle px-space-16 py-space-12 md:px-space-32">
-        {/* Oben wie in der Kopfzeile: cb-Signet × Unternehmenslogo – ein Klick führt von überall zur Startseite. */}
+        {/* Oben wie in der Kopfzeile: Unternehmenslogo × cb-Signet – ein Klick führt von überall zur Startseite. */}
         {/* Zeile so hoch wie die Logo-Zeile der Kopfzeile (60, oben bündig): Die Logos stehen auf derselben Höhe. */}
         <div className="-mt-space-12 flex h-[60px] items-center justify-between gap-space-16">
           <a
             href={hashHref(paths.home)}
-            aria-label={`corporate benefits × ${unternehmen.name} – zur Startseite`}
-            className="flex min-w-0 items-center no-underline"
+            aria-label={`${unternehmen.name} × corporate benefits – zur Startseite`}
+            className="flex min-w-0 flex-row-reverse items-center justify-end no-underline"
             onClick={(event) => {
               event.preventDefault();
               onHome();
@@ -181,7 +181,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
             {/* „×" wie in der Kopfzeile (Schrift statt Icon, gleiche Breite und Abstände). */}
             <span
               aria-hidden="true"
-              style={{ marginLeft: 6, marginRight: Math.max(6, (kopfLogo?.gap ?? 22) - 16) }}
+              style={{ marginRight: 6, marginLeft: Math.max(6, (kopfLogo?.gap ?? 22) - 16) }}
               className="w-[10px] shrink-0 text-center font-headline text-[16px] font-medium leading-none text-text-secondary">
               ×
             </span>

@@ -1103,8 +1103,8 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
   header.cdx-group-nav [data-part='meta'] > .cdx-icon-button {
     width: 36px !important;
   }
-  header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link])::before {
-    margin-right: 6px !important;
+  header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link])::after {
+    margin-left: 6px !important;
   }
   header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
     max-width: calc(100% - 16px) !important;
@@ -1184,24 +1184,29 @@ span.rounded-t-16.truncate + span.pointer-events-none.absolute {
   }
 }
 
-/* Kopfzeile: Zwischen cb-Logo und Unternehmenslogo steht ein „×" (Co-Branding) – in der Desktop-Zeile (Link neben
-   Link) und in der mobilen Zeile (Link neben dem Rahmen des Unternehmenslogos). Mobil kleiner und enger gesetzt. */
-header.cdx-group-nav a[data-logo-link] + a::before,
-header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link])::before {
+/* Kopfzeile: Unternehmenslogo vorn, cb-Signet hinten (Co-Branding „Unternehmen × cb“). Die Bibliothek setzt das Signet
+   zuerst; die Reihenfolge dreht hier die Flex-Richtung. Das „×“ hängt hinter dem Unternehmenslogo – in der Desktop-Zeile
+   (Link neben Link) und in der mobilen Zeile (Rahmen des Unternehmenslogos neben dem Link). Mobil kleiner und enger. */
+header.cdx-group-nav [data-part='logos'] {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+header.cdx-group-nav a[data-logo-link] + a::after,
+header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link])::after {
   content: '×';
   flex: none;
   width: 10px;
   text-align: center;
   align-self: center;
-  margin-right: 8px;
+  margin-left: 8px;
   font-family: var(--cdx-font-headline, inherit);
   font-size: 16px;
   font-weight: 500;
   line-height: 1;
   color: var(--cdx-color-text-secondary);
 }
-header.cdx-group-nav a[data-logo-link] + a::before {
-  margin-right: 16px;
+header.cdx-group-nav a[data-logo-link] + a::after {
+  margin-left: 16px;
   font-size: 20px;
 }
 /* Mobil: Das Unternehmenslogo gibt die Breite des „×" ab, damit es nicht an die Icons rechts stößt. */
