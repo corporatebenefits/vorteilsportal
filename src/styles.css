@@ -1330,9 +1330,10 @@ body:has(.max-w-\[480px\][data-height]) .z-overlay.bg-bg-overlay[data-state='clo
   body:has(.max-w-\[480px\][data-height]) .z-overlay.bg-bg-overlay[data-state] { animation-duration: 1ms; }
 }
 
-/* Unternehmenslogo (`company-logo`): überall eine leichte Kontur um die Pille – in Kopfzeile, Login und Ladeanimation.
-   Als Outline nach innen, damit sie über dem Artwork liegt und der Rundung folgt. */
-span.inline-flex.shrink-0.overflow-hidden.rounded-36:has(> img.object-contain) {
+/* Unternehmenslogo (`company-logo`): nur in der Testumgebung (yourcompany, weiße Pille) eine leichte Kontur – in
+   Kopfzeile, Login und Ladeanimation. In main bleibt das UN-Logo ohne Kontur. Als Outline nach innen, damit sie über
+   dem Artwork liegt und der Rundung folgt. */
+html[data-variante='yourcompany'] span.inline-flex.shrink-0.overflow-hidden.rounded-36:has(> img.object-contain) {
   outline: 1px solid var(--cdx-color-border-subtle);
   outline-offset: -1px;
 }
