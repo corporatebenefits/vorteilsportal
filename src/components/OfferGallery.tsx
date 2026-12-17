@@ -108,23 +108,28 @@ export function OfferGallery({
             className="flex items-start snap-x snap-mandatory overflow-x-auto overscroll-x-contain bg-bg-canvas [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {images.map((src, position) => (
-              <img
-                key={src}
-                src={src}
-                alt={`Bild ${position + 1} von ${images.length} zum Angebot von ${brand}`}
-                aria-hidden={position === current ? undefined : true}
-                draggable={false}
-                // Breitere Motive als 16:9 werden ganz gezeigt (eingepasst, unten bündig) – links und rechts wird nie etwas
-                // abgeschnitten; der freie Streifen liegt oben unter der Rundung des Headers.
-                onLoad={(event) => {
-                  const image = event.currentTarget;
-                  if (image.naturalWidth / image.naturalHeight > 16 / 9 + 0.02) {
-                    image.style.objectFit = 'contain';
-                    image.style.objectPosition = 'center bottom';
-                  }
-                }}
-                className="cb-galerie-bild block w-full shrink-0 snap-center snap-always object-cover"
-              />
+              // Ein Bild der Spur: Das Motiv beginnt erst unter dem Header. Darüber liegt ein 40 px hoher, gespiegelter
+              // Anschluss der Oberkante – er verschwindet unter der Rundung des Headers, in den Ecken wirkt es, als liege
+              // der Header auf dem Bild.
+              <div key={src} className="w-full shrink-0 snap-center snap-always">
+                <div aria-hidden="true" className="cb-galerie-anschluss" style={{ backgroundImage: `url(${src})` }} />
+                <img
+                  src={src}
+                  alt={`Bild ${position + 1} von ${images.length} zum Angebot von ${brand}`}
+                  aria-hidden={position === current ? undefined : true}
+                  draggable={false}
+                  // Breitere Motive als 16:9 werden ganz gezeigt (eingepasst, oben bündig) – links und rechts wird nie
+                  // etwas abgeschnitten.
+                  onLoad={(event) => {
+                    const image = event.currentTarget;
+                    if (image.naturalWidth / image.naturalHeight > 16 / 9 + 0.02) {
+                      image.style.objectFit = 'contain';
+                      image.style.objectPosition = 'center top';
+                    }
+                  }}
+                  className="cb-galerie-bild block w-full object-cover"
+                />
+              </div>
             ))}
           </div>
         ) : (

@@ -1423,13 +1423,21 @@ html[data-variante='yourcompany'] span.inline-flex.shrink-0.overflow-hidden.roun
   background: rgba(255, 255, 255, 0.15) !important;
 }
 
-/* Angebotsdetail mobil (unter 760): Galerie randlos direkt unter dem Header. Sie rückt um den oberen Seitenabstand (24)
-   und die Rundung der Suchzeile (40) nach oben – die Rundung des Headers liegt über dem Bild. Das Bild steht im
-   Format 16:9 über die ganze Breite, links und rechts wird nichts abgeschnitten. */
+/* Angebotsdetail mobil (unter 760): Galerie randlos über die ganze Breite. Die Spur rückt um den oberen
+   Seitenabstand (24) und die Rundung der Suchzeile (40) nach oben; die oberen 40 px sind ein gespiegelter Anschluss
+   des Motivs (`.cb-galerie-anschluss`), das Bild selbst beginnt erst unter dem Header. So wirkt es, als liege der
+   Header auf dem Bild, ohne dass vom Motiv etwas verdeckt wird. 16:9, links und rechts nie beschnitten. */
 .cb-galerie-randlos {
   margin: -64px -16px 0;
 }
 .cb-galerie-randlos .cb-galerie-bild {
   aspect-ratio: 16 / 9;
   height: auto;
+}
+.cb-galerie-anschluss {
+  height: 40px;
+  background-size: 100% auto;
+  background-position: center top;
+  background-repeat: no-repeat;
+  transform: scaleY(-1);
 }
