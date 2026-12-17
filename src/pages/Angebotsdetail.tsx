@@ -56,14 +56,14 @@ function MetaRow({ offer }: { offer: Offer }) {
 }
 
 /** Bilder der Detailseite als Galerie: gewähltes Bild groß, alle Bilder daneben, Wechsel wie ein Karussell. */
-function Hero({ offer, bleed = false }: { offer: Offer; bleed?: boolean }) {
+function Hero({ offer, bleed = false, badge = false }: { offer: Offer; bleed?: boolean; badge?: boolean }) {
   return (
     <OfferGallery
       images={offerImages(offer)}
       brand={offer.brand}
       bleed={bleed}
       // Mobil: Discount-Badge unten rechts am Bild wie am Fullsize-Banner (sonst an der Seitennavigation).
-      badge={bleed && offer.discount ? <span className="inline-flex rounded-pill bg-bg-canvas p-[6px]"><DiscountBadge discount={offer.discount} size="lg" border="canvas" className="!h-[36px] !border-0 shadow-[0_2px_6px_rgba(0,0,0,0.18)] [[data-cdx-mode=dark]_&]:shadow-[0_2px_8px_rgba(0,0,0,0.7)]" /></span> : undefined}
+      badge={badge && offer.discount ? <span className="inline-flex rounded-pill bg-bg-canvas p-[6px]"><DiscountBadge discount={offer.discount} size="lg" border="canvas" className="!h-[36px] !border-0 shadow-[0_2px_6px_rgba(0,0,0,0.18)] [[data-cdx-mode=dark]_&]:shadow-[0_2px_8px_rgba(0,0,0,0.7)]" /></span> : undefined}
     />
   );
 }
@@ -272,6 +272,9 @@ export function Angebotsdetail() {
   const isDesktop = useIsDesktop();
   // Mobil (unter 760): Galerie zuerst, randlos unter dem Header; darunter Logo, Markenname, Headline und Kurztext.
   const isMobile = !useIsTablet();
+  // Tablet (760–1099) übernimmt das mobile Layout: Marke über der Galerie, Badge am Bild, Gutscheincodes als eigener
+  // Abschnitt, fester CTA. Unterschied: Galerie mit Vorschaubildern statt randlosem Slider, Logokachel etwas größer.
+  const compact = !isDesktop;
   const { isBookmarked, toggleBookmark } = usePortalState();
   const offer = findOffer(id);
 
@@ -308,9 +311,9 @@ export function Angebotsdetail() {
               beschnitten), daneben Markenname und Headline. Der Rabatt sitzt oben rechts an der Seitennavigation
               (siehe `DetailSidebar`). Das Logo ist Schmuck (der Name steht daneben). */}
           {/* Mobil: kleinere Logokachel (56), daneben Markenname und Headline, ganz rechts die Merkliste als Icon-Button. */}
-          <div className={`flex items-center sm:gap-space-20 ${isMobile ? 'gap-space-12' : 'gap-space-16'}`}>
+          <div className={`flex items-center ${compact ? 'gap-space-12 sm:gap-space-16' : 'gap-space-16 sm:gap-space-20'}`}>
             {offer.logo && !isDesktop ? (
-              <span className="cb-light flex aspect-[176/125] h-[56px] shrink-0 items-center justify-center rounded-12 bg-bg-surface p-space-4 sm:h-[96px] sm:rounded-16 sm:p-space-8">
+              <span className="cb-light flex aspect-[176/125] h-[56px] shrink-0 items-center justify-center rounded-12 bg-bg-surface p-space-4 sm:h-[64px] sm:p-[6px]">
                 <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
               </span>
             ) : null}
@@ -324,7 +327,7 @@ export function Angebotsdetail() {
                 {offer.headline}
               </h2>
             </div>
-            {isMobile ? (
+            {compact ? (
               <IconButton
                 variant="secondary"
                 size="md"
@@ -336,12 +339,12 @@ export function Angebotsdetail() {
               />
             ) : null}
           </div>
-          {isMobile ? (
-            // Mobil: Galerie unter Logo und Marke, gerahmt mit Rundung, unten rechts das Discount-Badge.
+          {compact ? (
+            // Mobil und Tablet: Galerie unter Logo und Marke, gerahmt mit Rundung, unten rechts das Discount-Badge.
             <>
               <MetaRow offer={offer} />
               <div className="mb-space-16 mt-space-4">
-                <Hero offer={offer} bleed />
+                <Hero offer={offer} bleed={isMobile} badge />
               </div>
             </>
           ) : (
@@ -354,12 +357,11 @@ export function Angebotsdetail() {
 
         {/* Unter 1100 steht „Angebot nutzen" direkt unter dem Motiv statt am Seitenende. */}
         {/* Mobil stehen die Gutscheincodes als eigener Abschnitt nach den Angebotsdetails (siehe unten). */}
-        {!isDesktop && !isMobile ? <DetailSidebar offer={offer} /> : null}
 
         <Sprungmarken
           items={[
             { id: 'angebot', label: 'Angebotsdetails' },
-            ...(isMobile ? [{ id: 'gutscheincodes', label: 'Gutscheincodes' }] : []),
+            ...(compact ? [{ id: 'gutscheincodes', label: 'Gutscheincodes' }] : []),
             { id: 'bedingungen', label: 'Bedingungen' },
             ...(brands ? [{ id: 'marken', label: 'Über die Marke' }] : []),
             { id: 'fragen', label: 'Häufige Fragen' },
@@ -368,8 +370,8 @@ export function Angebotsdetail() {
 
         <Intro offer={offer} />
 
-        {isMobile ? <GutscheincodesMobil offer={offer} /> : null}
-        {isMobile ? <AngebotNutzenMobil /> : null}
+        {compact ? <GutscheincodesMobil offer={offer} /> : null}
+        {compact ? <AngebotNutzenMobil /> : null}
 
         <section id="bedingungen" aria-labelledby="bedingungen-titel" className={`${TEXT_COLUMN} flex mt-space-24 scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12`}>
           <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="!mb-space-0" />

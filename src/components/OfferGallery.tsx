@@ -98,7 +98,7 @@ export function OfferGallery({
         <div className={`relative min-w-0 ${bleed ? 'cb-galerie-randlos' : many ? '' : 'w-full sm:w-1/2 sm:min-w-[400px]'}`}>
         {/* Mobil (randlos) sitzt das Badge wie am Fullsize-Banner unten rechts in der Ecke, zum Teil unter der Bildkante. */}
         {badge ? (
-          <div className={`absolute z-10 ${bleed ? 'bottom-space-0 right-space-0 origin-bottom-right translate-y-[28px] scale-[1.15]' : 'right-space-16 top-space-0 -translate-y-1/2 sm:right-space-24'}`}>{badge}</div>
+          <div className={`absolute z-10 bottom-space-0 right-space-0 origin-bottom-right translate-y-[28px] scale-[1.15]`}>{badge}</div>
         ) : null}
         {bleed ? (
           <div
