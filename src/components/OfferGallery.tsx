@@ -15,7 +15,11 @@ export function OfferGallery({
   images,
   brand,
   badge,
+  bleed = false,
 }: {
+  /** Mobil (unter 760): Hauptbild randlos über die ganze Breite, direkt unter dem Header (dessen Rundung liegt oben
+   *  darüber), zum Wischen als Karussell mit Einrasten. Die Vorschauen stehen darunter im Seitenrand. */
+  bleed?: boolean;
   /** Discount-Badge: sitzt oben rechts im Anschnitt des Hauptbilds (zur Hälfte über der Oberkante), wie am Fullsize-Banner. */
   badge?: ReactNode;
   images: string[];
@@ -61,6 +65,21 @@ export function OfferGallery({
     window.addEventListener('resize', updateFade);
     return () => window.removeEventListener('resize', updateFade);
   }, [images]);
+  // Mobil: Die Bildspur folgt dem gewählten Bild (Pagination, Vorschau, automatischer Wechsel); Wischen wählt umgekehrt das Bild.
+  const trackRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || !track.clientWidth) return;
+    if (Math.round(track.scrollLeft / track.clientWidth) !== index) {
+      track.scrollTo({ left: index * track.clientWidth, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+  }, [index, reducedMotion, bleed]);
+  const onTrackScroll = () => {
+    const track = trackRef.current;
+    if (!track || !track.clientWidth) return;
+    const position = Math.round(track.scrollLeft / track.clientWidth);
+    setIndex((value) => (value === position ? value : position));
+  };
   if (images.length === 0) return null;
   const many = images.length > 1;
   const current = Math.min(index, images.length - 1);
@@ -77,22 +96,44 @@ export function OfferGallery({
     >
         {/* Gibt es nur ein Bild, steht es links und nimmt mindestens die halbe Breite ein (mobil die ganze) – rechts
             bleibt Weißraum. */}
-        <div className={`relative min-w-0 ${many ? '' : 'w-full sm:w-1/2 sm:min-w-[400px]'}`}>
+        <div className={`relative min-w-0 ${bleed ? 'cb-galerie-randlos' : many ? '' : 'w-full sm:w-1/2 sm:min-w-[400px]'}`}>
         {badge ? <div className="absolute right-space-16 top-space-0 z-10 -translate-y-1/2 sm:right-space-24">{badge}</div> : null}
-        <figure className="relative m-0 aspect-[16/9] overflow-hidden rounded-24 bg-bg-surface">
-          {images.map((src, position) => (
-            <img
-              key={src}
-              src={src}
-              alt={position === current ? `Bild ${position + 1} von ${images.length} zum Angebot von ${brand}` : ''}
-              aria-hidden={position === current ? undefined : true}
-              // Bildwechsel: weiche Überblendung, das neue Bild kommt dabei aus leichter Vergrößerung zur Ruhe.
-              className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-[700ms] ease-out motion-reduce:transition-none ${
-                position === current ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'
-              }`}
-            />
-          ))}
-        </figure>
+        {bleed ? (
+          <div
+            ref={trackRef}
+            data-galerie-spur
+            onScroll={onTrackScroll}
+            onTouchStart={() => setPaused(true)}
+            onTouchEnd={() => setPaused(false)}
+            className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain bg-bg-surface [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {images.map((src, position) => (
+              <img
+                key={src}
+                src={src}
+                alt={`Bild ${position + 1} von ${images.length} zum Angebot von ${brand}`}
+                aria-hidden={position === current ? undefined : true}
+                draggable={false}
+                className="cb-galerie-bild block w-full shrink-0 snap-center snap-always object-cover"
+              />
+            ))}
+          </div>
+        ) : (
+          <figure className="relative m-0 aspect-[16/9] overflow-hidden rounded-24 bg-bg-surface">
+            {images.map((src, position) => (
+              <img
+                key={src}
+                src={src}
+                alt={position === current ? `Bild ${position + 1} von ${images.length} zum Angebot von ${brand}` : ''}
+                aria-hidden={position === current ? undefined : true}
+                // Bildwechsel: weiche Überblendung, das neue Bild kommt dabei aus leichter Vergrößerung zur Ruhe.
+                className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-[700ms] ease-out motion-reduce:transition-none ${
+                  position === current ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'
+                }`}
+              />
+            ))}
+          </figure>
+        )}
 
         {many ? (
           // Pagination liegt unten mittig auf dem Hauptbild, auf einer dunklen, halbtransparenten Fläche (lesbar auf jedem Motiv).

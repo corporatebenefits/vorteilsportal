@@ -27,7 +27,7 @@ import { confidentialityNotice } from '../data/portal';
 import { formatDaysLeft, formatDistance } from '../lib/format';
 import { similarOffers } from '../lib/offerQueries';
 import { hashHref, paths } from '../lib/paths';
-import { useIsDesktop } from '../lib/useMediaQuery';
+import { useIsDesktop, useIsTablet } from '../lib/useMediaQuery';
 import mapImage from '../assets/maps/berlin-mitte.jpg';
 import { NotFound } from './NotFound';
 
@@ -48,8 +48,8 @@ function MetaRow({ offer }: { offer: Offer }) {
 }
 
 /** Bilder der Detailseite als Galerie: gewähltes Bild groß, alle Bilder daneben, Wechsel wie ein Karussell. */
-function Hero({ offer }: { offer: Offer }) {
-  return <OfferGallery images={offerImages(offer)} brand={offer.brand} />;
+function Hero({ offer, bleed = false }: { offer: Offer; bleed?: boolean }) {
+  return <OfferGallery images={offerImages(offer)} brand={offer.brand} bleed={bleed} />;
 }
 
 /**
@@ -169,6 +169,8 @@ function Standort({ offer }: { offer: Offer }) {
 export function Angebotsdetail() {
   const { id } = useParams();
   const isDesktop = useIsDesktop();
+  // Mobil (unter 760): Galerie zuerst, randlos unter dem Header; darunter Logo, Markenname, Headline und Kurztext.
+  const isMobile = !useIsTablet();
   const offer = findOffer(id);
 
   if (!offer) return <NotFound />;
@@ -200,10 +202,11 @@ export function Angebotsdetail() {
           <div className="flex min-w-0 flex-1 flex-col gap-space-32">
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
+          {isMobile ? <Hero offer={offer} bleed /> : null}
           {/* Titelzeile: weiße Logokachel im Format der gelieferten Logos (176 × 125, das Logo wird eingepasst und nicht
               beschnitten), daneben Markenname und Headline. Der Rabatt sitzt oben rechts an der Seitennavigation
               (siehe `DetailSidebar`). Das Logo ist Schmuck (der Name steht daneben). */}
-          <div className="flex items-center gap-space-16 sm:gap-space-20">
+          <div className={`flex items-center gap-space-16 sm:gap-space-20${isMobile ? ' mt-space-12' : ''}`}>
             {offer.logo && !isDesktop ? (
               <span className="cb-light flex aspect-[176/125] h-[84px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[96px]">
                 <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
@@ -220,10 +223,18 @@ export function Angebotsdetail() {
               </h2>
             </div>
           </div>
-          <div className="flex flex-col gap-space-12">
-            <MetaRow offer={offer} />
-            <Hero offer={offer} />
-          </div>
+          {isMobile ? (
+            <>
+              {/* Kurzversion des beschreibenden Texts (Kurztext der Karten); der ganze Text folgt unter „Angebotsdetails". */}
+              <p className="m-0 mt-space-4 cdx-type-body-medium text-text-primary">{offer.teaser}</p>
+              <MetaRow offer={offer} />
+            </>
+          ) : (
+            <div className="flex flex-col gap-space-12">
+              <MetaRow offer={offer} />
+              <Hero offer={offer} />
+            </div>
+          )}
         </div>
 
         {/* Unter 1100 steht „Angebot nutzen" direkt unter dem Motiv statt am Seitenende. */}

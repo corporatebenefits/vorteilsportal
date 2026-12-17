@@ -1422,3 +1422,13 @@ html[data-variante='yourcompany'] span.inline-flex.shrink-0.overflow-hidden.roun
 :root[data-stage] header.cdx-group-nav .backdrop-blur-glass-blur:is(.cdx-icon-button, .cdx-button):is(:hover, [aria-expanded='true']) {
   background: rgba(255, 255, 255, 0.15) !important;
 }
+
+/* Angebotsdetail mobil (unter 760): Galerie randlos direkt unter dem Header. Sie rückt um den oberen Seitenabstand (24)
+   und die Rundung der Suchzeile (40) nach oben – die Rundung des Headers liegt über dem Bild. Das Bild ist um diese
+   40 px höher als 16:9, damit vom Motiv nichts verloren geht. */
+.cb-galerie-randlos {
+  margin: -64px -16px 0;
+}
+.cb-galerie-randlos .cb-galerie-bild {
+  height: calc((100vw * 9 / 16) + 40px);
+}
