@@ -39,6 +39,10 @@ import foodDeutscheSee from '../assets/katnav/food-deutsche-see.webp';
 import foodAhead from '../assets/katnav/food-ahead.webp';
 import foodAg1 from '../assets/katnav/food-ag1.webp';
 import foodPrepmymeal from '../assets/katnav/food-prepmymeal.webp';
+import technikPhilips from '../assets/katnav/technik-philips.webp';
+import technikBauknechtWhirlpoolPrivileg from '../assets/katnav/technik-bauknecht-whirlpool-privileg.webp';
+import technikBeyerdynamic from '../assets/katnav/technik-beyerdynamic.webp';
+import technikPaulmann from '../assets/katnav/technik-paulmann.webp';
 export type { KatnavBanner };
 
 export const katnavBanner: Record<string, KatnavBanner[]> = {
@@ -92,5 +96,11 @@ export const katnavBanner: Record<string, KatnavBanner[]> = {
     { id: 'ahead', image: foodAhead, alt: 'ahead: −20 %' },
     { id: 'ag1', image: foodAg1, alt: 'AG1: 10 %' },
     { id: 'prepmymeal', image: foodPrepmymeal, alt: 'prepmymeal: −10 %' },
+  ],
+  technik: [
+    { id: 'philips', image: technikPhilips, alt: 'Philips: bis zu 20 % Rabatt', offerId: 'philips' },
+    { id: 'bauknecht-whirlpool-privileg', image: technikBauknechtWhirlpoolPrivileg, alt: 'Bauknecht, Whirlpool, privileg: bis zu 35 % Nachlass' },
+    { id: 'beyerdynamic', image: technikBeyerdynamic, alt: 'beyerdynamic: 10 % sparen' },
+    { id: 'paulmann', image: technikPaulmann, alt: 'Paulmann: 28 % Rabatt auf alle Leuchten' },
   ],
 };
