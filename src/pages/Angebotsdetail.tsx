@@ -288,8 +288,10 @@ export function Angebotsdetail() {
               ))}
             </ul>
           ) : (
-            // Unter 1100 stünden die Kacheln untereinander – dort ein Akkordeon, die erste Frage ist geöffnet.
-            <Accordion type="single" collapsible defaultValue="faq-0">
+            // Unter 1100 stünden die Kacheln untereinander – dort ein Akkordeon, die erste Frage ist geöffnet. Gestaltet wie die
+            // Kacheln am Desktop (weiße Fläche, Radius 24, ohne Rahmen); die Trennlinien laufen über die ganze Breite in der
+            // Hintergrundfarbe, die Antworten schieben sich auf (`cb-faq-akkordeon` in styles.css).
+            <Accordion type="single" collapsible defaultValue="faq-0" className="cb-faq-akkordeon">
               {offer.faqs.map((faq, index) => (
                 <AccordionItem key={faq.question} value={`faq-${index}`}>
                   <AccordionTrigger>{faq.question}</AccordionTrigger>

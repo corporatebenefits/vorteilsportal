@@ -1,4 +1,4 @@
-import { Button, Icon, Logo, OfferSpecial, PremiumBanner } from "@cb/ui";
+import { Logo, OfferSpecial, PremiumBanner } from "@cb/ui";
 import { PageContainer } from "../layout/PageContainer";
 import { OfferFullsizeGrid, OfferGrid, RiderWithDuration } from "../components/OfferCards";
 import { StartSidebar } from "../components/StartSidebar";
@@ -97,22 +97,9 @@ export function Startseite() {
           label="Weitere Angebote"
         />
 
-        {/* Am Ende der Bigsize-Banner: zurück an den Seitenanfang (bei reduzierter Bewegung ohne Animation). */}
-        <div className="flex justify-center">
-          <Button
-            variant="secondary"
-            size="md"
-            iconLeft={<Icon name="arrow-up" size="sm" />}
-            onClick={() => {
-              const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-              window.scrollTo({ top: 0, behavior: ruhig ? "auto" : "smooth" });
-            }}
-          >
-            Nach oben
-          </Button>
-        </div>
+        {/* Am Ende der Bigsize-Banner: „Nach oben“ – derselbe Knopf läuft vorher unten rechts mit. */}
+        <NachObenKnopf />
       </div>
-      <NachObenKnopf />
     </PageContainer>
   );
 }
