@@ -153,7 +153,7 @@ export const sidebarLists = {
 
 /** Werbemittel: `skyscraper` (250×650) und `list-teaser` (688×58). */
 export const adSlots = {
-  skyscraperStart: { image: skyscraperDrykorn, alt: 'DRYKORN – People wear tomorrow', offerQuery: 'DRYKORN' },
+  skyscraperStart: { image: skyscraperDrykorn, alt: 'DRYKORN – Discover now', offerQuery: 'DRYKORN' },
   skyscraperMode: { image: skyscraperGStar, alt: 'G-STAR: bis zu 25% Rabatt', offerId: 'g-star' },
   listTeasers: {
     zero: { image: listTeaserMomox, alt: 'momox fashion: 15% Rabatt', offerId: 'momox-fashion' },
