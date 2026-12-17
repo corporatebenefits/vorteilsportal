@@ -6,7 +6,8 @@ import { ResponsiveDialog } from "../components/ResponsiveDialog";
 import { company, findPortal } from "../data/portal";
 import { paths } from "../lib/paths";
 import { useIsDesktop } from "../lib/useMediaQuery";
-import { ProductMark } from "../components/ProductMark";
+import { Logo } from "@cb/ui";
+import { ProductLogo } from "./KategorieMenue";
 import { readJson, writeJson } from "../lib/storage";
 import { useAuth } from "../state/auth";
 import { usePortalState } from "../state/portal";
@@ -59,6 +60,12 @@ const rowClass =
  * Überfahren, per Klick oder Tastatur; die beiden Punkte öffnen je einen Dialog (`modal` bzw. mobil
  * `drag-sheet`). Position: unter dem Knopf, rechtsbündig mit ihm.
  */
+/** Logo eines weiteren cb-Produkts im Konto-Menü – wie unter „Weitere Produkte“ im Vorteilsportal (22 hoch). */
+function ProduktLogo({ id }: { id: string }) {
+  if (id === "vorteilsportal") return <Logo company="benefits" design="dark" height={22} />;
+  return <ProductLogo company={id === "mystay" ? "mystay+" : "tickets"} />;
+}
+
 export function UserMenu({
   anchor,
   onClose,
@@ -74,7 +81,7 @@ export function UserMenu({
   /** Rechteck des Profil-Knopfs; `null` = geschlossen. */
   anchor: DOMRect | null;
   onClose: () => void;
-  /** cb-Produkte, die das Menü anstelle des QR-Codes zeigt (in cb Experiences). */
+  /** Weitere cb-Produkte, die das Menü zusätzlich zeigt (in cb Experiences). */
   products?: { id: string; path: string }[] | undefined;
   onPointerEnter: React.PointerEventHandler<HTMLElement>;
   onPointerLeave: React.PointerEventHandler<HTMLElement>;
@@ -141,8 +148,7 @@ export function UserMenu({
                 {user?.email}
               </p>
             </div>
-            {/* cb Experiences zeigt nur, wer angemeldet ist, die cb-Produkte und „Abmelden" – ohne Kontopunkte. */}
-            {products && products.length > 0 ? null : (
+                        {(
               <ul className="m-0 flex list-none flex-col p-0">
                 <li>
                   <button
@@ -187,7 +193,7 @@ export function UserMenu({
               </ul>
             )}
             {products && products.length > 0 ? (
-              // cb Experiences: statt des QR-Codes die cb-Produkte – ein Klick wechselt das Produkt.
+              // cb Experiences: zusätzlich die weiteren cb-Produkte mit ihren Logos wie im Vorteilsportal – ein Klick wechselt das Produkt.
               // Ohne Kasten: durch eine Linie von Kante zu Kante abgesetzt, die Zeilen wie die Menüpunkte darüber – so ist
               // der Hover (graue Fläche über die ganze Zeile) auf weißem Grund klar zu sehen.
               <nav
@@ -199,7 +205,7 @@ export function UserMenu({
                   className="-mx-space-16 mb-space-8 h-px bg-divider-default"
                 />
                 <p className="m-0 px-space-8 cdx-type-meta-strong text-text-secondary">
-                  Unsere Produkte
+                  Weitere Produkte
                 </p>
                 <ul className="m-0 flex list-none flex-col p-0">
                   {products.map((product) => (
@@ -207,12 +213,14 @@ export function UserMenu({
                       <button
                         type="button"
                         onClick={() => {
+                          // mystay+ ist (noch) ohne Funktion.
+                          if (product.id === 'mystay') return;
                           closeAll();
                           navigate(product.path);
                         }}
                         className={`${rowClass} group h-space-44 justify-between`}
                       >
-                        <ProductMark id={product.id} />
+                        <ProduktLogo id={product.id} />
                         <Icon
                           name="arrow-right"
                           size="sm"
@@ -223,7 +231,8 @@ export function UserMenu({
                   ))}
                 </ul>
               </nav>
-            ) : (
+            ) : null}
+              {(
               <div className="flex items-center gap-space-12 rounded-16 bg-bg-canvas p-space-12">
                 <QrCode
                   value={`https://${host}`}
@@ -271,8 +280,7 @@ export function UserMenu({
               {user?.email}
             </p>
           </div>
-          {/* cb Experiences zeigt nur, wer angemeldet ist, die cb-Produkte und „Abmelden" – ohne Kontopunkte. */}
-          {products && products.length > 0 ? null : (
+                    {(
             <ul className="m-0 flex list-none flex-col p-0">
               <li>
                 <button
@@ -317,7 +325,7 @@ export function UserMenu({
             </ul>
           )}
           {products && products.length > 0 ? (
-            // cb Experiences: statt des QR-Codes die cb-Produkte – ein Klick wechselt das Produkt.
+            // cb Experiences: zusätzlich die weiteren cb-Produkte mit ihren Logos wie im Vorteilsportal – ein Klick wechselt das Produkt.
             // Ohne Kasten: durch eine Linie von Kante zu Kante abgesetzt, die Zeilen wie die Menüpunkte darüber – so ist
             // der Hover (graue Fläche über die ganze Zeile) auf weißem Grund klar zu sehen.
             <nav aria-label="cb-Produkte" className="flex flex-col gap-space-4">
@@ -326,7 +334,7 @@ export function UserMenu({
                 className="-mx-space-16 mb-space-8 h-px bg-divider-default"
               />
               <p className="m-0 px-space-8 cdx-type-meta-strong text-text-secondary">
-                Unsere Produkte
+                Weitere Produkte
               </p>
               <ul className="m-0 flex list-none flex-col p-0">
                 {products.map((product) => (
@@ -334,12 +342,14 @@ export function UserMenu({
                     <button
                       type="button"
                       onClick={() => {
+                        // mystay+ ist (noch) ohne Funktion.
+                        if (product.id === 'mystay') return;
                         closeAll();
                         navigate(product.path);
                       }}
                       className={`${rowClass} group h-space-44 justify-between`}
                     >
-                      <ProductMark id={product.id} />
+                      <ProduktLogo id={product.id} />
                       <Icon
                         name="arrow-right"
                         size="sm"
@@ -350,7 +360,8 @@ export function UserMenu({
                 ))}
               </ul>
             </nav>
-          ) : (
+          ) : null}
+            {(
             <div className="flex items-center gap-space-12 rounded-16 bg-bg-canvas p-space-12">
               <QrCode
                 value={`https://${host}`}

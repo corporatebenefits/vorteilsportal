@@ -109,9 +109,9 @@ export function PortalNavigation() {
   }, [location.pathname, location.search]);
 
   const world = productWorlds.find((entry) => entry.id === worldMatch?.params.id);
-  // Experiences hat im Logo-Set der Bibliothek kein eigenes Artwork: Die Kopfzeile zeigt das cb-Logo mit dem
-  // Produkt-Zusatz in Produktfarbe (`logoAppendix`).
-  const customMark = world?.id === "experience" ? { label: "Experiences", color: "var(--cb-produkt-tickets)" } : null;
+  // Experiences zeigt – wie mystay+ – das Logo seines Produkts (cb tickets) in der Kopfzeile. Die frühere Variante
+  // (cb-Logo mit Zusatz „Experiences“ in Produktfarbe) ist abgeschaltet.
+  const customMark = null as { label: string; color: string } | null;
   const logoTarget = world
     ? { path: paths.world(world.id), label: `corporate benefits ${world.label} – zur Startseite von ${world.label}` }
     : { path: paths.home, label: "corporate benefits – zur Startseite" };
@@ -120,9 +120,11 @@ export function PortalNavigation() {
     ...product,
     // Das aktive Produkt ohne eigenes Artwork steht als cb-Logo mit Zusatz in der Kopfzeile.
     ...(customMark && product.id === world?.id ? { company: "benefits" as const } : {}),
-    href: hashHref(path),
+    // mystay+ steht in der Navigation, ist aber (noch) ohne Funktion.
+    ...(product.id === "mystay" ? {} : { href: hashHref(path) }),
     onClick: (event: React.MouseEvent) => {
       event.preventDefault();
+      if (product.id === "mystay") return;
       navigate(path);
     },
   }));
@@ -468,6 +470,7 @@ export function PortalNavigation() {
                   className="flex min-h-[38px] items-center justify-between gap-space-12 rounded-12 px-space-12 text-text-primary no-underline hover:bg-neutral-50"
                   onClick={(event) => {
                     event.preventDefault();
+                    if (product.id === "mystay") return;
                     headerRef.current?.querySelector<HTMLElement>(".cdx-category-nav > nav > .cdx-button")?.click();
                     navigate(product.path);
                   }}
@@ -500,7 +503,7 @@ export function PortalNavigation() {
             label: product.label ?? product.id,
             company: product.company,
             color: product.color,
-            onSelect: () => navigate(product.path),
+            onSelect: () => (product.id === "mystay" ? undefined : navigate(product.path)),
           }))}
         />
       )}

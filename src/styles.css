@@ -233,7 +233,7 @@ html[data-nav-hidden] .cb-anchor-bar {
 /* Experiences: Navigation auf dem Bühnenbild (`data-stage`, solange die Seite oben steht). Kopfzeile transparent
    (Theme `stage` der Bibliothek), Kategorie-Zeile ebenfalls; die Chips stehen als weiße Flächen auf dem Bild. */
 :root[data-stage] header.cdx-group-nav,
-:root[data-stage] header.cdx-group-nav > div {
+:root[data-stage] header.cdx-group-nav > div:not([data-user-menu]) {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -1409,4 +1409,16 @@ html[data-variante='yourcompany'] span.inline-flex.shrink-0.overflow-hidden.roun
   .cb-faq-akkordeon [role='region'] {
     animation-duration: 1ms !important;
   }
+}
+
+/* Experiences auf dem Bühnenbild: Merkliste, Hilfe & Kontakt und Konto wie im Vorteilsportal als reine Icons – ohne
+   Glasfläche, in Weiß; beim Überfahren eine zarte helle Fläche. */
+:root[data-stage] header.cdx-group-nav .backdrop-blur-glass-blur:is(.cdx-icon-button, .cdx-button) {
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  color: var(--cdx-color-neutral-0) !important;
+}
+:root[data-stage] header.cdx-group-nav .backdrop-blur-glass-blur:is(.cdx-icon-button, .cdx-button):is(:hover, [aria-expanded='true']) {
+  background: rgba(255, 255, 255, 0.15) !important;
 }

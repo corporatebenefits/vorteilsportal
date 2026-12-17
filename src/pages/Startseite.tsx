@@ -4,7 +4,7 @@ import { OfferFullsizeGrid, OfferGrid, RiderWithDuration } from "../components/O
 import { StartSidebar } from "../components/StartSidebar";
 import { NachObenKnopf } from "../components/NachObenKnopf";
 import { PortalSkyscraper } from "../components/PortalSkyscraper";
-import { pickOffers, startBigsizeIds, startFullsizeIds } from "../data/offers";
+import { pickOffers, startBigsizeIds, startFullsizeIds, type Offer } from "../data/offers";
 import { useState } from "react";
 import { premiumDeal } from "../data/portal";
 import { readJson, writeJson } from "../lib/storage";
@@ -16,6 +16,11 @@ import { useAuth } from "../state/auth";
  * (`BannerGrid` 2 Spalten) → `PremiumBanner` mit dem Premium-Deal → Bigsize-Raster (3 Spalten).
  * Sektionsabstand `space/44`. Unter 1100 fällt die Sidenav unter den Content.
  */
+/** Reihenfolge der Banner nach Offer Special: zuerst alle „Neu“, danach „Extra Vorteil“ (mit Laufzeit), dann der Rest. */
+const RANG: Record<string, number> = { neu: 0, "extra-vorteil": 1 };
+const nachSpecial = (offers: Offer[]) =>
+  [...offers].sort((a, b) => (RANG[a.special?.type ?? ""] ?? 2) - (RANG[b.special?.type ?? ""] ?? 2));
+
 export function Startseite() {
   const { user } = useAuth();
   // Erinnerung an den Premium-Deal: bleibt im Browser gespeichert.
@@ -46,7 +51,7 @@ export function Startseite() {
           <h1 className="sr-only">{user ? `Willkommen, ${user.firstName}!` : "Willkommen!"}</h1>
 
           <OfferFullsizeGrid
-            offers={pickOffers(startFullsizeIds)}
+            offers={nachSpecial(pickOffers(startFullsizeIds))}
             label="Aktuelle Angebote"
           />
         </div>
@@ -93,7 +98,7 @@ export function Startseite() {
         </div>
 
         <OfferGrid
-          offers={pickOffers(startBigsizeIds)}
+          offers={nachSpecial(pickOffers(startBigsizeIds))}
           label="Weitere Angebote"
         />
 
