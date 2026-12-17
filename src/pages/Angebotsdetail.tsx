@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Accordion,
@@ -71,6 +72,55 @@ function Hero({ offer, bleed = false }: { offer: Offer; bleed?: boolean }) {
  * Mobil (unter 760) statt der Seitennavigation: nur die Gutscheincodes mit Serviceinformationen, darunter die
  * Merkliste – auf weißer Fläche mit Offer-Special-Reiter; das Badge sitzt am Bild.
  */
+/** Mobil: „Angebot nutzen" fest am unteren Viewport-Rand, schon im ersten Viewport sichtbar und über dem Inhalt liegend.
+ *  Führt zu den Gutscheincodes und blendet sich aus, solange deren Abschnitt im Bild ist. */
+function AngebotNutzenMobil() {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    // Ausgeblendet, solange die Gutscheincodes oder der Footer im Bild sind – dort hat der Button keine Aufgabe und
+    // würde Links verdecken.
+    const targets = [document.getElementById('gutscheincodes'), document.querySelector('footer')].filter(Boolean) as Element[];
+    if (!targets.length) return;
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target);
+          else visible.delete(e.target);
+        }
+        setHidden(visible.size > 0);
+      },
+      { rootMargin: '0px 0px -80px 0px' },
+    );
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, []);
+  // Gleicher Sprung wie über die Sprungmarke „Gutscheincodes“: Abschnitt 16 px unter der angedockten Leiste.
+  const go = () => {
+    const link = document.querySelector<HTMLAnchorElement>('.cb-anchor-bar a[href="#gutscheincodes"]');
+    if (link) link.click();
+    else document.getElementById('gutscheincodes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  return (
+    <div
+      data-angebot-nutzen
+      aria-hidden={hidden || undefined}
+      className={`fixed inset-x-0 bottom-0 z-[calc(var(--cdx-z-sticky)-1)] px-space-16 pb-[calc(16px+env(safe-area-inset-bottom))] pt-space-12 transition-[opacity,transform] duration-300 ${
+        hidden ? 'pointer-events-none translate-y-full opacity-0' : 'opacity-100'
+      }`}
+    >
+      <Button
+        variant="primary"
+        className="w-full shadow-[0_6px_20px_rgba(0,0,0,0.25)]"
+        tabIndex={hidden ? -1 : undefined}
+        onClick={go}
+      >
+        Angebot nutzen
+      </Button>
+    </div>
+  );
+}
+
 function GutscheincodesMobil({ offer }: { offer: Offer }) {
   const { isBookmarked, toggleBookmark } = usePortalState();
   return (
@@ -317,6 +367,7 @@ export function Angebotsdetail() {
         <Intro offer={offer} />
 
         {isMobile ? <GutscheincodesMobil offer={offer} /> : null}
+        {isMobile ? <AngebotNutzenMobil /> : null}
 
         <section id="bedingungen" aria-labelledby="bedingungen-titel" className={`${TEXT_COLUMN} flex mt-space-24 scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col gap-space-12`}>
           <SectionHeader as="h2" id="bedingungen-titel" title="Bedingungen" className="!mb-space-0" />
