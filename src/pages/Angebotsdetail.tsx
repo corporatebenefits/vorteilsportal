@@ -265,7 +265,7 @@ export function Angebotsdetail() {
             {/* Mit Offer Special (Desktop): Der Markenname steht auf der Höhe des Reiter-Texts der Seitennavigation
                 (8 unter der Oberkante), die Headline direkt darunter. */}
             <div className={`flex min-w-0 flex-1 flex-col gap-space-4${offer.special ? ' lg:self-start lg:pt-space-8' : ''}`}>
-              <h1 id="angebot-titel" className="m-0 cdx-type-heading-h4 text-text-secondary">
+              <h1 id="angebot-titel" className="m-0 cdx-type-heading-h4 text-text-primary">
                 {offer.title}
               </h1>
               <h2 id="beschreibung" className="m-0 font-headline text-type-heading-h3 text-text-primary sm:text-type-heading-h2">
