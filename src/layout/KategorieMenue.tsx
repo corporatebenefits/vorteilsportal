@@ -168,8 +168,9 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
           </a>
           <IconButton ref={closeRef} variant="tertiary" size="md" label="Menü schließen" icon={<Icon name="close" size="md" />} onClick={onClose} />
         </div>
-        <div className="flex min-w-0 items-center gap-space-8">
-          {/* Smartphone, zweite Ebene: oben steht nur „Zurück" – der Titel „Alle Kategorien" bleibt für Screenreader. */}
+        {/* Der Titel „Alle Kategorien" steht nur für Screenreader (der Knopf heißt schon so). Sichtbar ist diese Zeile nur auf
+            dem Smartphone in der zweiten Ebene – mit „Zurück". */}
+        <div className={cn('flex min-w-0 items-center gap-space-8', !(!isTablet && current) && 'sr-only')}>
           {!isTablet && current ? (
             <Button
               ref={backRef}
@@ -185,7 +186,7 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
           ) : null}
           <h2
             id="kategorie-menue-titel"
-            className={cn('m-0 truncate cdx-type-heading-h2 text-text-primary', !isTablet && current && 'sr-only')}
+            className="sr-only"
           >
             Alle Kategorien
           </h2>
