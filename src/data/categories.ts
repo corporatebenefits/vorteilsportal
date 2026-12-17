@@ -148,3 +148,67 @@ export const subcategoryProposals: Partial<Record<CategoryId, string[]>> = {
     'Medizin | Gesundheit',
   ],
 };
+
+/**
+ * Beliebte Marken im Mega-Menü, wie im Portal („Top Anbieter dieser Kategorie“, Screenshots vom 17.12.2026), ohne
+ * Kampagnenzusätze wie „Extra-Vorteil-Special“. `offerId`, wo der Prototyp ein Angebot der Marke hat – sonst führt der
+ * Eintrag auf die Kategorieseite. Auto und Finanzen zeigen im Portal keine Top-Anbieter; dort bleiben die beliebtesten
+ * Angebote des Prototyps.
+ */
+export const popularBrands: Partial<Record<CategoryId, { label: string; offerId?: string }[]>> = {
+  reisen: [{ label: 'Urlaubsguru' }, { label: 'Expedia' }, { label: 'Eurowings Holidays' }, { label: 'ab in den urlaub' }, { label: 'SIXT Holidaycars' }],
+  mode: [
+    { label: 'Peek & Cloppenburg* Düsseldorf', offerId: 'peek-cloppenburg' },
+    { label: 'Takko Fashion', offerId: 'takko' },
+    { label: 'Mister Spex', offerId: 'mister-spex' },
+    { label: 'ABOUT YOU', offerId: 'about-you' },
+    { label: 'Outletcity Metzingen', offerId: 'outletcity' },
+    { label: 'Hunkemöller', offerId: 'hunkemoeller' },
+  ],
+  freizeit: [{ label: 'WOW' }, { label: 'CinemaxX' }, { label: 'UCI Kino' }, { label: 'Philips Körperpflege', offerId: 'philips' }],
+  sport: [
+    { label: '11teamsports' },
+    { label: 'adidas', offerId: 'adidas' },
+    { label: 'B.O.C.' },
+    { label: 'Garmin' },
+    { label: 'Lucky Bike' },
+    { label: 'New Balance', offerId: 'new-balance' },
+    { label: 'FISCHER' },
+  ],
+  tickets: [
+    { label: 'DTM 2027' },
+    { label: 'Cirque du Soleil ALIZÉ', offerId: 'cirque-du-soleil' },
+    { label: 'Disneys DER KÖNIG DER LÖWEN – DAS MUSICAL' },
+  ],
+  wohnen: [{ label: 'Tchibo', offerId: 'tchibo' }],
+  food: [{ label: 'Don Carne' }, { label: 'Selgros' }, { label: 'PAPER & TEA' }, { label: 'OTTO GOURMET' }, { label: 'HONEST CATCH' }],
+  technik: [
+    { label: 'Samsung' },
+    { label: 'JBL' },
+    { label: 'HP Store' },
+    { label: 'Dyson' },
+    { label: 'KitchenAid', offerId: 'kitchenaid' },
+    { label: 'SharkNinja' },
+    { label: 'Bauknecht Hausgeräte' },
+  ],
+  // Im Screenshot abgeschnitten: nur die sicher lesbaren Namen, ohne die abgeschnittenen Zusätze.
+  mobilfunk: [
+    { label: 'o2 Business' },
+    { label: 'o2 Deals' },
+    { label: '1&1', offerId: '1und1' },
+    { label: 'Telekom' },
+    { label: 'o2 Internet' },
+    { label: 'congstar' },
+    { label: 'freenet' },
+  ],
+  'beauty-gesundheit': [
+    { label: 'ghd' },
+    { label: 'PAULA’S CHOICE' },
+    { label: 'Oral-B' },
+    { label: 'Lancôme' },
+    { label: 'Braun Pflegeprodukte' },
+    { label: 'M·A·C', offerId: 'mac' },
+    { label: 'Estée Lauder', offerId: 'estee-lauder' },
+    { label: 'Bobbi Brown' },
+  ],
+};

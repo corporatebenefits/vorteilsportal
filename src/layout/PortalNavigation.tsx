@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useMatch, useNavigate, useSearchParams } from "react-router-dom";
 import { usePortalState } from '../state/portal';
 import { Button, CompanyLogo, GroupNavigation, Icon, Logo, type GroupProduct } from '@cb/ui';
-import { categories, findCategory, subcategoryProposals, type CategoryId } from '../data/categories';
+import { categories, findCategory, popularBrands, subcategoryProposals, type CategoryId } from '../data/categories';
 import { katNavTeasers, offers } from '../data/offers';
 import { modeSections } from '../data/mode';
 import { ExperienceCityPicker } from "./ExperienceCityPicker";
@@ -197,8 +197,15 @@ export function PortalNavigation() {
         : (subcategoryProposals[id as CategoryId] ?? [])
             .slice(0, MAX_SUBCATEGORIES)
             .map((label) => ({ label, onSelect: () => select(id) })),
-    // Beliebte Marken: die beliebtesten Angebote der Kategorie, als Namensliste.
-    brands: scopeOffers
+    // Beliebte Marken: wie im Portal (`popularBrands`); Einträge mit Angebot führen dorthin, die übrigen auf die Kategorie.
+    // Ohne Vorgabe (Auto, Finanzen, Produktwelten) die beliebtesten Angebote der Kategorie.
+    brands: !world && popularBrands[id as CategoryId]
+      ? popularBrands[id as CategoryId]!.slice(0, MAX_BRANDS).map((brand) => ({
+          id: brand.offerId ?? `${id}-${brand.label}`,
+          label: brand.label,
+          onSelect: () => (brand.offerId ? navigate(paths.offer(brand.offerId)) : select(id)),
+        }))
+      : scopeOffers
       .filter((offer) => offer.category === id)
       .sort((a, b) => b.popularity - a.popularity)
       .slice(0, MAX_BRANDS)
