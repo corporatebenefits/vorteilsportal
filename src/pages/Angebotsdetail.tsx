@@ -62,7 +62,7 @@ function Hero({ offer, bleed = false }: { offer: Offer; bleed?: boolean }) {
       brand={offer.brand}
       bleed={bleed}
       // Mobil: Discount-Badge unten rechts am Bild wie am Fullsize-Banner (sonst an der Seitennavigation).
-      badge={bleed && offer.discount ? <DiscountBadge discount={offer.discount} size="lg" border="canvas" className="!border-0 !outline-none !ring-0 !shadow-[0_6px_16px_rgba(0,0,0,0.22)]" /> : undefined}
+      badge={bleed && offer.discount ? <span className="inline-flex rounded-pill bg-bg-canvas p-[4px]"><DiscountBadge discount={offer.discount} size="lg" border="canvas" className="!h-[36px] !border-0 shadow-[0_2px_6px_rgba(0,0,0,0.18)]" /></span> : undefined}
     />
   );
 }
