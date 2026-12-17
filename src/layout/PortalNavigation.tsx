@@ -5,6 +5,7 @@ import { usePortalState } from '../state/portal';
 import { Button, CompanyLogo, GroupNavigation, Icon, Logo, type GroupProduct } from '@cb/ui';
 import { categories, findCategory, popularBrands, subcategoryProposals, type CategoryId } from '../data/categories';
 import { katNavTeasers, offers } from '../data/offers';
+import { katnavBanner } from '@katnav-banner';
 import { modeSections } from '../data/mode';
 import { ExperienceCityPicker } from "./ExperienceCityPicker";
 import { UserMenu } from "./UserMenu";
@@ -210,7 +211,15 @@ export function PortalNavigation() {
       .sort((a, b) => b.popularity - a.popularity)
       .slice(0, MAX_BRANDS)
       .map((offer) => ({ id: offer.id, label: offer.brand, onSelect: () => navigate(paths.offer(offer.id)) })),
-    teasers: katNavTeasers(id).map((offer) => ({
+    // Testumgebung: Banner des Auftraggebers ersetzen die Banner der Angebote (nur in der Produktwelt „Vorteilsportal“).
+    teasers: !world && katnavBanner[id]
+      ? katnavBanner[id]!.map((banner) => ({
+          id: banner.id,
+          imageSrc: banner.image,
+          imageAlt: banner.alt,
+          onSelect: () => (banner.offerId ? navigate(paths.offer(banner.offerId)) : select(id)),
+        }))
+      : katNavTeasers(id).map((offer) => ({
       id: offer.id,
       imageSrc: offer.image!,
       imageAlt: `${offer.brand}: ${offer.discountText}`,

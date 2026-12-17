@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin as VitePlugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from 'tailwindcss';
@@ -65,6 +66,15 @@ const noExclusive = (): VitePlugin => ({
 export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [react(), noExclusive(), ...(mode === 'artifact' ? [artifactBuild()] : [])],
+  // Kat-Nav-Banner des Auftraggebers nur in der Testumgebung (`build:testumgebung` setzt VITE_UNTERNEHMEN=yourcompany):
+  // So landen die Motive nicht im Bundle von main und der Live-Vorschau.
+  resolve: {
+    alias: {
+      '@katnav-banner': fileURLToPath(
+        new URL(process.env.VITE_UNTERNEHMEN === 'yourcompany' ? './src/data/katnavBanner.ts' : './src/data/katnavBanner.leer.ts', import.meta.url),
+      ),
+    },
+  },
   css: {
     postcss: {
       plugins: [tailwindcss(tailwindConfig), autoprefixer(), renameDarkSelector()],
