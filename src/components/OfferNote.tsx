@@ -29,18 +29,22 @@ export function OfferNote({ subject, contact, wide = false }: { subject: string;
       zur Verfügung.
     </>
   );
+  // Kontaktlinks nie größer als der Text, in dem sie stehen: auf der Detailseite (`wide`) wie der Fließtext `body/small`.
+  const kontaktClass = wide
+    ? 'cdx-type-body-small text-text-primary underline underline-offset-2 hover:no-underline'
+    : linkClass;
   const kontakt = (
     <>
       {contact?.email ? (
         <a
           href={`mailto:${contact.email}?subject=${encodeURIComponent(`Frage zum Angebot von ${subject}`)}`}
-          className={`${linkClass} break-all`}
+          className={`${kontaktClass} break-all`}
         >
           {contact.email}
         </a>
       ) : null}
       {contact?.phone ? (
-        <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className={linkClass}>
+        <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className={kontaktClass}>
           {contact.phone}
         </a>
       ) : null}
@@ -53,7 +57,7 @@ export function OfferNote({ subject, contact, wide = false }: { subject: string;
       <section aria-label="Serviceinformationen" className="mt-space-16 flex w-full flex-col gap-space-12">
         <h3 className="m-0 cdx-type-heading-h4 text-text-primary">Serviceinformationen</h3>
         <p className="m-0 -mt-space-8 cdx-type-body-small text-text-secondary">{text}</p>
-        {contact?.email || contact?.phone ? <span className="-mt-space-4 flex flex-col gap-space-8">{kontakt}</span> : null}
+        {contact?.email || contact?.phone ? <span className="-mt-space-8 flex flex-col gap-space-4">{kontakt}</span> : null}
       </section>
     );
   }
