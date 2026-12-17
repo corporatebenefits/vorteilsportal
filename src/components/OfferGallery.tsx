@@ -144,8 +144,8 @@ export function OfferGallery({
           <div
             role="group"
             aria-label="Bild wählen"
-            // Mobil links unter dem Bild, ohne Fläche und in Textfarbe – die Balken schließen unten bündig mit dem Discount-Badge ab.
-            className={`absolute flex items-center gap-space-8 ${bleed ? 'left-space-0 top-full mt-[13px] text-text-primary' : 'bottom-space-12 left-1/2 -translate-x-1/2 rounded-pill bg-black/50 px-space-12 text-white backdrop-blur-sm'}`}
+            // Mobil links unter dem Bild, ohne Fläche und in Textfarbe – die Balken stehen unten auf Höhe der goldenen Fläche des Discount-Badges (knapp darüber, ohne dessen Rand).
+            className={`absolute flex items-center gap-space-8 ${bleed ? 'left-space-0 top-full mt-[8px] text-text-primary' : 'bottom-space-12 left-1/2 -translate-x-1/2 rounded-pill bg-black/50 px-space-12 text-white backdrop-blur-sm'}`}
           >
             {images.map((src, position) => {
               const active = position === current;
