@@ -105,7 +105,7 @@ export function OfferGallery({
             onScroll={onTrackScroll}
             onTouchStart={() => setPaused(true)}
             onTouchEnd={() => setPaused(false)}
-            className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain bg-bg-surface [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex items-start snap-x snap-mandatory overflow-x-auto overscroll-x-contain bg-bg-canvas [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {images.map((src, position) => (
               <img
@@ -114,6 +114,15 @@ export function OfferGallery({
                 alt={`Bild ${position + 1} von ${images.length} zum Angebot von ${brand}`}
                 aria-hidden={position === current ? undefined : true}
                 draggable={false}
+                // Breitere Motive als 16:9 werden ganz gezeigt (eingepasst, unten bündig) – links und rechts wird nie etwas
+                // abgeschnitten; der freie Streifen liegt oben unter der Rundung des Headers.
+                onLoad={(event) => {
+                  const image = event.currentTarget;
+                  if (image.naturalWidth / image.naturalHeight > 16 / 9 + 0.02) {
+                    image.style.objectFit = 'contain';
+                    image.style.objectPosition = 'center bottom';
+                  }
+                }}
                 className="cb-galerie-bild block w-full shrink-0 snap-center snap-always object-cover"
               />
             ))}
@@ -190,7 +199,8 @@ export function OfferGallery({
         ) : null}
         </div>
 
-      {many ? (
+      {/* Mobil (randlos) entfallen die Vorschaubilder: Gewechselt wird per Wischen oder über die Pagination. */}
+      {many && !bleed ? (
         // Die Spalte ist so hoch wie das Hauptbild; ab vier Vorschauen ist die vierte angeschnitten – man sieht, dass es weitergeht.
         <div className="relative min-w-0 sm:col-start-2 sm:row-start-1">
         <ul

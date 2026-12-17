@@ -1424,11 +1424,12 @@ html[data-variante='yourcompany'] span.inline-flex.shrink-0.overflow-hidden.roun
 }
 
 /* Angebotsdetail mobil (unter 760): Galerie randlos direkt unter dem Header. Sie rückt um den oberen Seitenabstand (24)
-   und die Rundung der Suchzeile (40) nach oben – die Rundung des Headers liegt über dem Bild. Das Bild ist um diese
-   40 px höher als 16:9, damit vom Motiv nichts verloren geht. */
+   und die Rundung der Suchzeile (40) nach oben – die Rundung des Headers liegt über dem Bild. Das Bild steht im
+   Format 16:9 über die ganze Breite, links und rechts wird nichts abgeschnitten. */
 .cb-galerie-randlos {
   margin: -64px -16px 0;
 }
 .cb-galerie-randlos .cb-galerie-bild {
-  height: calc((100vw * 9 / 16) + 40px);
+  aspect-ratio: 16 / 9;
+  height: auto;
 }
