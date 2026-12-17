@@ -3,6 +3,7 @@ import type { Offer } from '../data/offers';
 import { formatDaysLeft, formatDaysLeftShort, formatDistance } from '../lib/format';
 import { hashHref, paths } from '../lib/paths';
 import { usePortalState } from '../state/portal';
+import { useIsTablet } from '../lib/useMediaQuery';
 
 export const SPECIAL_LABELS: Record<string, string> = { 'extra-vorteil': 'Extra Vorteil', neu: 'Neu', 'premium-deal': 'Premium-Deal', blackweek: 'Black Week' };
 
@@ -23,15 +24,16 @@ export function RiderWithDuration({ label, duration }: { label: string; duration
   );
 }
 
-/** Reiter der Karte; hat das Angebot dazu eine Laufzeit, steht sie mit im Reiter (nicht in der Meta-Zeile). */
-const rider = (offer: Offer) =>
+/** Reiter der Karte; hat das Angebot dazu eine Laufzeit, steht sie mit im Reiter (nicht in der Meta-Zeile) – außer mit
+ *  `durationInRider: false` (Bigsize mobil): Dann steht nur die Bezeichnung im Reiter. */
+const rider = (offer: Offer, durationInRider = true) =>
   offer.special ? (
     <>
       <OfferSpecial className="cb-light" type={offer.special.type} {...(offer.special.type === "neu" ? { level: "low" as const } : {})}>
-        {offer.daysLeft !== undefined ? (
+        {offer.daysLeft !== undefined && durationInRider ? (
           <RiderWithDuration label={offer.special.label ?? SPECIAL_LABELS[offer.special.type] ?? ''} duration={formatDaysLeftShort(offer.daysLeft)} />
         ) : (
-          offer.special.label
+          offer.special.label ?? (durationInRider ? undefined : SPECIAL_LABELS[offer.special.type])
         )}
       </OfferSpecial>
     </>
@@ -39,7 +41,8 @@ const rider = (offer: Offer) =>
 
 const distanceOf = (offer: Offer) => (offer.distanceKm === undefined ? undefined : formatDistance(offer.distanceKm));
 // Mit Reiter steht die Laufzeit neben dem Reiter (siehe `rider`), sonst in der Meta-Zeile der Karte.
-const durationOf = (offer: Offer) => (offer.daysLeft === undefined || offer.special ? undefined : formatDaysLeft(offer.daysLeft));
+const durationOf = (offer: Offer, durationInRider = true) =>
+  offer.daysLeft === undefined || (offer.special && durationInRider) ? undefined : formatDaysLeft(offer.daysLeft);
 
 /** `fullsize-banner` mit Merkliste, CTA „Zum Angebot" und Link zur Detailseite. */
 export function OfferFullsize({ offer, className }: { offer: Offer; className?: string }) {
@@ -86,6 +89,9 @@ export function OfferBigsize({
   fluid?: boolean;
 }) {
   const { isBookmarked, toggleBookmark } = usePortalState();
+  // Mobil (horizontaler Aufbau unter 760): Die Laufzeit steht unter der Headline, nicht im Reiter.
+  const isTablet = useIsTablet();
+  const horizontal = layout === 'mobile' || (layout !== 'desktop' && !isTablet);
   return (
     <BigsizeBanner
       {...(className ? { className } : {})}
@@ -99,10 +105,10 @@ export function OfferBigsize({
       description={offer.teaser}
       imageSrc={offer.image}
       discount={offer.discount || undefined}
-      offerSpecial={rider(offer)}
+      offerSpecial={rider(offer, !horizontal)}
       showOfferSpecial={Boolean(offer.special)}
       distance={distanceOf(offer)}
-      duration={durationOf(offer)}
+      duration={durationOf(offer, !horizontal)}
       cta="Zum Angebot"
       href={hashHref(paths.offer(offer.id))}
       isFavorited={isBookmarked(offer.id)}

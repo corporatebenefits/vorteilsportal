@@ -10,12 +10,11 @@ import {
   DetailKampagnenBanner,
   DiscountBadge,
   Icon,
-  OfferSpecial,
+  IconButton,
   SectionHeader,
   SidebarBookmark,
 } from '@cb/ui';
 import { OfferCodes } from '../components/OfferCodes';
-import { RiderWithDuration, SPECIAL_LABELS } from '../components/OfferCards';
 import { usePortalState } from '../state/portal';
 import { Sprungmarken } from '../components/Sprungmarken';
 import { PageContainer } from '../layout/PageContainer';
@@ -30,7 +29,7 @@ import { findCategory } from '../data/categories';
 import { findOffer, offerImages, offers, type Offer } from '../data/offers';
 import type { OfferBlock } from '../data/offerTexts';
 import { confidentialityNotice } from '../data/portal';
-import { formatDaysLeft, formatDaysLeftShort, formatDistance } from '../lib/format';
+import { formatDaysLeft, formatDistance } from '../lib/format';
 import { similarOffers } from '../lib/offerQueries';
 import { hashHref, paths } from '../lib/paths';
 import { useIsDesktop, useIsTablet } from '../lib/useMediaQuery';
@@ -66,23 +65,9 @@ function Hero({ offer, bleed = false }: { offer: Offer; bleed?: boolean }) {
   );
 }
 
-/** Offer-Special-Reiter wie an Banner und Seitennavigation (mit Restlaufzeit, wenn befristet). */
-function SpecialReiter({ offer }: { offer: Offer }) {
-  if (!offer.special) return null;
-  return (
-    <OfferSpecial className="cb-light" type={offer.special.type} {...(offer.special.type === 'neu' ? { level: 'low' as const } : {})}>
-      {offer.daysLeft !== undefined ? (
-        <RiderWithDuration label={offer.special.label ?? SPECIAL_LABELS[offer.special.type] ?? ''} duration={formatDaysLeftShort(offer.daysLeft)} />
-      ) : (
-        offer.special.label
-      )}
-    </OfferSpecial>
-  );
-}
-
 /**
  * Mobil (unter 760) statt der Seitennavigation: nur die Gutscheincodes mit Serviceinformationen, darunter die
- * Merkliste – ohne Karte, Reiter und Badge (die sitzen an Logo und Bild).
+ * Merkliste – ohne Karte, Reiter und Badge (das Badge sitzt am Bild).
  */
 function GutscheincodesMobil({ offer }: { offer: Offer }) {
   const { isBookmarked, toggleBookmark } = usePortalState();
@@ -217,6 +202,7 @@ export function Angebotsdetail() {
   const isDesktop = useIsDesktop();
   // Mobil (unter 760): Galerie zuerst, randlos unter dem Header; darunter Logo, Markenname, Headline und Kurztext.
   const isMobile = !useIsTablet();
+  const { isBookmarked, toggleBookmark } = usePortalState();
   const offer = findOffer(id);
 
   if (!offer) return <NotFound />;
@@ -248,28 +234,19 @@ export function Angebotsdetail() {
           <div className="flex min-w-0 flex-1 flex-col gap-space-32">
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
-          {isMobile ? (
-            // Mobil: Galerie zuerst, gerahmt mit Rundung; oben links hängt der Offer-Special-Reiter wie am Banner (das Bild
-            // liegt auf seinem unteren Teil, sichtbar bleiben 28 px), unten rechts das Discount-Badge. Darunter Logo und Marke.
-            <div className="mb-space-16 flex flex-col items-start">
-              <SpecialReiter offer={offer} />
-              <div className={`relative w-full ${offer.special ? '-mt-[28px]' : ''}`}>
-                <Hero offer={offer} bleed />
-              </div>
-            </div>
-          ) : null}
           {/* Titelzeile: weiße Logokachel im Format der gelieferten Logos (176 × 125, das Logo wird eingepasst und nicht
               beschnitten), daneben Markenname und Headline. Der Rabatt sitzt oben rechts an der Seitennavigation
               (siehe `DetailSidebar`). Das Logo ist Schmuck (der Name steht daneben). */}
-          <div className="flex items-center gap-space-16 sm:gap-space-20">
+          {/* Mobil: kleinere Logokachel (56), daneben Markenname und Headline, ganz rechts die Merkliste als Icon-Button. */}
+          <div className={`flex items-center sm:gap-space-20 ${isMobile ? 'gap-space-12' : 'gap-space-16'}`}>
             {offer.logo && !isDesktop ? (
-              <span className="cb-light flex aspect-[176/125] h-[84px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[96px]">
+              <span className="cb-light flex aspect-[176/125] h-[56px] shrink-0 items-center justify-center rounded-12 bg-bg-surface p-space-4 sm:h-[96px] sm:rounded-16 sm:p-space-8">
                 <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
               </span>
             ) : null}
             {/* Mit Offer Special (Desktop): Der Markenname steht auf der Höhe des Reiter-Texts der Seitennavigation
                 (8 unter der Oberkante), die Headline direkt darunter. */}
-            <div className={`flex min-w-0 flex-col gap-space-4${offer.special ? ' lg:self-start lg:pt-space-8' : ''}`}>
+            <div className={`flex min-w-0 flex-1 flex-col gap-space-4${offer.special ? ' lg:self-start lg:pt-space-8' : ''}`}>
               <h1 id="angebot-titel" className="m-0 cdx-type-heading-h4 text-text-secondary">
                 {offer.title}
               </h1>
@@ -277,10 +254,25 @@ export function Angebotsdetail() {
                 {offer.headline}
               </h2>
             </div>
+            {isMobile ? (
+              <IconButton
+                variant="secondary"
+                size="md"
+                className="shrink-0"
+                label={isBookmarked(offer.id) ? 'Von der Merkliste entfernen' : 'Zur Merkliste hinzufügen'}
+                aria-pressed={isBookmarked(offer.id)}
+                icon={<Icon name={isBookmarked(offer.id) ? 'bookmark/filled' : 'bookmark/outline'} size="md" />}
+                onClick={() => toggleBookmark(offer.id)}
+              />
+            ) : null}
           </div>
           {isMobile ? (
+            // Mobil: Galerie unter Logo und Marke, gerahmt mit Rundung, unten rechts das Discount-Badge.
             <>
               <MetaRow offer={offer} />
+              <div className="mb-space-16 mt-space-4">
+                <Hero offer={offer} bleed />
+              </div>
             </>
           ) : (
             <div className="flex flex-col gap-space-12">
