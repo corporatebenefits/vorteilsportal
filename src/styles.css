@@ -1432,3 +1432,13 @@ html[data-variante='yourcompany'] span.inline-flex.shrink-0.overflow-hidden.roun
   aspect-ratio: 402 / 243.67;
   height: auto;
 }
+
+/* Kopfzeile unter 1000 (blendet beim Herunterscrollen aus): Beim Hochscrollen kommt sie verzögert und etwas ruhiger
+   zurück (350 ms Verzögerung, 400 ms Einblenden) – ein kurzes Zucken nach oben holt sie nicht sofort zurück. Das
+   Ausblenden bleibt unmittelbar. */
+@media (max-width: 999px) {
+  header.cdx-group-nav:not([data-nav-hidden]) {
+    transition-delay: 350ms;
+    transition-duration: 400ms;
+  }
+}
