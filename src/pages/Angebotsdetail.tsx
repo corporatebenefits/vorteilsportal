@@ -248,19 +248,24 @@ export function Angebotsdetail() {
           <div className="flex min-w-0 flex-1 flex-col gap-space-32">
         {/* Titel und Galerie gehören zusammen: Die Bilder beginnen unmittelbar unter dem Markennamen. */}
         <div className="flex flex-col gap-space-12">
+          {isMobile ? (
+            // Mobil: Galerie zuerst, gerahmt mit Rundung; oben links hängt der Offer-Special-Reiter wie am Banner (das Bild
+            // liegt auf seinem unteren Teil, sichtbar bleiben 28 px), unten rechts das Discount-Badge. Darunter Logo und Marke.
+            <div className="mb-space-16 flex flex-col items-start">
+              <SpecialReiter offer={offer} />
+              <div className={`relative w-full ${offer.special ? '-mt-[28px]' : ''}`}>
+                <Hero offer={offer} bleed />
+              </div>
+            </div>
+          ) : null}
           {/* Titelzeile: weiße Logokachel im Format der gelieferten Logos (176 × 125, das Logo wird eingepasst und nicht
               beschnitten), daneben Markenname und Headline. Der Rabatt sitzt oben rechts an der Seitennavigation
               (siehe `DetailSidebar`). Das Logo ist Schmuck (der Name steht daneben). */}
           <div className="flex items-center gap-space-16 sm:gap-space-20">
             {offer.logo && !isDesktop ? (
-              // Mobil hängt der Offer-Special-Reiter an der Logokachel (wie am Banner über der Karte): Die Kachel liegt
-              // auf dem unteren Teil des Reiters, sichtbar bleiben 28 px.
-              <div className={`flex shrink-0 flex-col items-start ${isMobile && offer.special ? 'self-end' : ''}`}>
-                {isMobile ? <SpecialReiter offer={offer} /> : null}
-                <span className={`cb-light flex aspect-[176/125] h-[84px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[96px] ${isMobile && offer.special ? 'relative -mt-[28px]' : ''}`}>
-                  <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
-                </span>
-              </div>
+              <span className="cb-light flex aspect-[176/125] h-[84px] shrink-0 items-center justify-center rounded-16 bg-bg-surface p-space-8 sm:h-[96px]">
+                <img src={offer.logo} alt="" className="max-h-full max-w-full object-contain" />
+              </span>
             ) : null}
             {/* Mit Offer Special (Desktop): Der Markenname steht auf der Höhe des Reiter-Texts der Seitennavigation
                 (8 unter der Oberkante), die Headline direkt darunter. */}
@@ -275,11 +280,7 @@ export function Angebotsdetail() {
           </div>
           {isMobile ? (
             <>
-              {/* Mobil: Logo, Markenname und Headline direkt unter der Navigation, darunter die Galerie randlos. */}
               <MetaRow offer={offer} />
-              <div className="mt-space-12">
-                <Hero offer={offer} bleed />
-              </div>
             </>
           ) : (
             <div className="flex flex-col gap-space-12">

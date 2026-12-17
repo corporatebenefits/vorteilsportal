@@ -1423,10 +1423,10 @@ html[data-variante='yourcompany'] span.inline-flex.shrink-0.overflow-hidden.roun
   background: rgba(255, 255, 255, 0.15) !important;
 }
 
-/* Angebotsdetail mobil (unter 760): Galerie randlos über die ganze Breite (unter Logo und Headline), alle Bilder
+/* Angebotsdetail mobil (unter 760): Galerie gerahmt mit Rundung (wie der Fullsize-Banner), wischbar, alle Bilder
    einheitlich im Format 402 × 243,67. */
-.cb-galerie-randlos {
-  margin: 0 -16px;
+.cb-galerie-randlos > [data-galerie-spur] {
+  border-radius: 24px;
 }
 .cb-galerie-randlos .cb-galerie-bild {
   aspect-ratio: 402 / 243.67;
