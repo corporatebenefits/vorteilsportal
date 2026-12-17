@@ -43,6 +43,14 @@ import technikPhilips from '../assets/katnav/technik-philips.webp';
 import technikBauknechtWhirlpoolPrivileg from '../assets/katnav/technik-bauknecht-whirlpool-privileg.webp';
 import technikBeyerdynamic from '../assets/katnav/technik-beyerdynamic.webp';
 import technikPaulmann from '../assets/katnav/technik-paulmann.webp';
+import mobilfunkBlau from '../assets/katnav/mobilfunk-blau.webp';
+import mobilfunkTelekom from '../assets/katnav/mobilfunk-telekom.webp';
+import mobilfunk1Und1 from '../assets/katnav/mobilfunk-1und1.webp';
+import mobilfunkCongstar from '../assets/katnav/mobilfunk-congstar.webp';
+import beautyGesundheitQms from '../assets/katnav/beauty-gesundheit-qms.webp';
+import beautyGesundheitJeanLen from '../assets/katnav/beauty-gesundheit-jean-len.webp';
+import beautyGesundheitStoov from '../assets/katnav/beauty-gesundheit-stoov.webp';
+import beautyGesundheitBobbiBrown from '../assets/katnav/beauty-gesundheit-bobbi-brown.webp';
 export type { KatnavBanner };
 
 export const katnavBanner: Record<string, KatnavBanner[]> = {
@@ -102,5 +110,17 @@ export const katnavBanner: Record<string, KatnavBanner[]> = {
     { id: 'bauknecht-whirlpool-privileg', image: technikBauknechtWhirlpoolPrivileg, alt: 'Bauknecht, Whirlpool, privileg: bis zu 35 % Nachlass' },
     { id: 'beyerdynamic', image: technikBeyerdynamic, alt: 'beyerdynamic: 10 % sparen' },
     { id: 'paulmann', image: technikPaulmann, alt: 'Paulmann: 28 % Rabatt auf alle Leuchten' },
+  ],
+  mobilfunk: [
+    { id: 'blau', image: mobilfunkBlau, alt: 'Blau: bis zu 76 % Rabatt' },
+    { id: 'telekom', image: mobilfunkTelekom, alt: 'Telekom Business Mobil M: über 40 % sparen' },
+    { id: '1und1', image: mobilfunk1Und1, alt: '1&1: bis zu 29 %, 3 Freimonate on top', offerId: '1und1' },
+    { id: 'congstar', image: mobilfunkCongstar, alt: 'congstar Allnet Flat M: 20 % Rabatt' },
+  ],
+  'beauty-gesundheit': [
+    { id: 'qms', image: beautyGesundheitQms, alt: 'QMS Medicosmetics: 20 % Rabatt' },
+    { id: 'jean-len', image: beautyGesundheitJeanLen, alt: 'Jean&Len: bis zu 15 % Rabatt' },
+    { id: 'stoov', image: beautyGesundheitStoov, alt: 'Stoov: −15 %' },
+    { id: 'bobbi-brown', image: beautyGesundheitBobbiBrown, alt: 'Bobbi Brown: −35 %' },
   ],
 };

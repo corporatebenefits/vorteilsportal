@@ -75,12 +75,18 @@ export function PortalNavigation() {
   const isDesktop = useIsDesktop();
   const lastInput = useRef(0);
   useEffect(() => {
-    const mark = () => (lastInput.current = Date.now());
-    document.addEventListener('pointerdown', mark, true);
-    document.addEventListener('keydown', mark, true);
+    // Nur ein Tippen, das auf dem Konto-Knopf selbst beginnt, zählt: Das × der Kategorieansicht liegt mobil genau über dem
+    // Knopf – nach dem Schließen darf der nachlaufende Hover-/Klick-Impuls das Konto-Menü nicht öffnen.
+    const markPointer = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      lastInput.current = target?.closest('[data-profile-trigger]') ? Date.now() : 0;
+    };
+    const markKey = () => (lastInput.current = Date.now());
+    document.addEventListener('pointerdown', markPointer, true);
+    document.addEventListener('keydown', markKey, true);
     return () => {
-      document.removeEventListener('pointerdown', mark, true);
-      document.removeEventListener('keydown', mark, true);
+      document.removeEventListener('pointerdown', markPointer, true);
+      document.removeEventListener('keydown', markKey, true);
     };
   }, []);
   // Das Drag-Sheet steuert das Portal selbst (nicht über den Menü-Zustand der Bibliothek, die beim Fokuswechsel ins
