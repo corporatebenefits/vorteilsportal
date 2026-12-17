@@ -498,6 +498,11 @@ export function PortalNavigation() {
           onSelectCategory={select}
           allLabel={world ? `Alle Angebote in ${world.label}` : "Alle Angebote"}
           onSelectAll={() => navigate(world ? paths.world(world.id) : paths.offers)}
+          onHome={() => {
+            setMenuOpen(false);
+            navigate(paths.home);
+            window.scrollTo({ top: 0 });
+          }}
           products={PRODUCTS.filter((product) => product.id !== (world?.id ?? "vorteilsportal")).map((product) => ({
             id: product.id,
             label: product.label ?? product.id,

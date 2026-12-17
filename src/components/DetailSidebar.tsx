@@ -115,7 +115,8 @@ export function DetailSidebar({ offer }: { offer: Offer }) {
         footer={<OfferBewertung offer={offer} />}
       >
         <OfferCodes offer={offer} />
-        <SidebarBookmark bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
+        {/* Mehr Luft zwischen den Abschnitten: Merkliste mit 16 zusätzlichem Abstand zu den Serviceinformationen. */}
+        <SidebarBookmark className="mt-space-16" bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
       </Sidenav>
     </div>
   );

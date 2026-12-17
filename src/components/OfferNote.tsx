@@ -50,7 +50,7 @@ export function OfferNote({ subject, contact, wide = false }: { subject: string;
     // Angebotsdetailseite: zurückhaltend wie der Abschnitt „Merkliste“ darunter (`SidebarBookmark`) – ohne Fläche und
     // ohne Icon, Headline `heading/h4`, Text `body/small` in `text/secondary` dicht darunter.
     return (
-      <section aria-label="Serviceinformationen" className="flex w-full flex-col gap-space-12">
+      <section aria-label="Serviceinformationen" className="mt-space-16 flex w-full flex-col gap-space-12">
         <h3 className="m-0 cdx-type-heading-h4 text-text-primary">Serviceinformationen</h3>
         <p className="m-0 -mt-space-8 cdx-type-body-small text-text-secondary">{text}</p>
         {contact?.email || contact?.phone ? <span className="-mt-space-4 flex flex-col gap-space-8">{kontakt}</span> : null}

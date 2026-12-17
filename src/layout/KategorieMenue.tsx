@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, CategoryNavigationContent, Icon, IconButton, ProductMark } from '@cb/ui';
+import { Button, CategoryNavigationContent, CompanyLogo, Icon, IconButton, Logo, ProductMark } from '@cb/ui';
+import { unternehmen } from '../data/portal';
+import { hashHref, paths } from '../lib/paths';
 import ticketsLogo from '../assets/brand/cb-tickets-nav.svg';
 import mystayLogo from '../assets/brand/cb-mystay-nav.svg';
 import ticketsLogoLight from '../assets/brand/cb-tickets-nav-light.svg';
@@ -52,6 +54,8 @@ interface KategorieMenueProps {
   allLabel: string;
   onSelectAll: () => void;
   products: { id: string; label: string; company?: string | undefined; color?: string | undefined; onSelect: () => void }[];
+  /** Klick auf die Logos oben links: zur Startseite des Vorteilsportals. */
+  onHome: () => void;
 }
 
 /**
@@ -64,7 +68,7 @@ interface KategorieMenueProps {
  * „Alle Angebote in …", Unterkategorien, beliebte Marken, Angebote des Monats – auf grauer Fläche über die ganze Breite.
  * Unter der Liste „Alle Angebote" und die weiteren Produkte.
  */
-export function KategorieMenue({ open, onClose, items, activeId, onSelectCategory, allLabel, onSelectAll, products }: KategorieMenueProps) {
+export function KategorieMenue({ open, onClose, items, activeId, onSelectCategory, allLabel, onSelectAll, products, onHome }: KategorieMenueProps) {
   const isTablet = useIsTablet();
   const closeRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
@@ -141,7 +145,29 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="kategorie-menue-titel" className="fixed inset-0 z-overlay flex flex-col bg-bg-surface">
-      <header className="flex shrink-0 items-center justify-between gap-space-16 border-0 border-b border-solid border-border-subtle px-space-16 py-space-12 sm:px-space-32">
+      <header className="flex shrink-0 flex-col gap-space-12 border-0 border-b border-solid border-border-subtle px-space-16 py-space-12 sm:px-space-32">
+        {/* Oben wie in der Kopfzeile: cb-Signet × Unternehmenslogo – ein Klick führt von überall zur Startseite. */}
+        <div className="flex items-center justify-between gap-space-16">
+          <a
+            href={hashHref(paths.home)}
+            aria-label={`corporate benefits × ${unternehmen.name} – zur Startseite`}
+            className="flex min-w-0 items-center gap-space-8 no-underline"
+            onClick={(event) => {
+              event.preventDefault();
+              onHome();
+            }}
+          >
+            <span className="cb-only-light inline-flex">
+              <Logo design="dark" signetOnly height={32} />
+            </span>
+            <span className="cb-only-dark inline-flex">
+              <Logo design="light" signetOnly height={32} />
+            </span>
+            <Icon name="close" size="sm" className="shrink-0 text-text-secondary" />
+            <CompanyLogo height={32} fit="fill" alt="" {...(unternehmen.logo ? { src: unternehmen.logo } : {})} />
+          </a>
+          <IconButton ref={closeRef} variant="tertiary" size="md" label="Menü schließen" icon={<Icon name="close" size="md" />} onClick={onClose} />
+        </div>
         <div className="flex min-w-0 items-center gap-space-8">
           {/* Smartphone, zweite Ebene: oben steht nur „Zurück" – der Titel „Alle Kategorien" bleibt für Screenreader. */}
           {!isTablet && current ? (
@@ -164,7 +190,6 @@ export function KategorieMenue({ open, onClose, items, activeId, onSelectCategor
             Alle Kategorien
           </h2>
         </div>
-        <IconButton ref={closeRef} variant="tertiary" size="md" label="Menü schließen" icon={<Icon name="close" size="md" />} onClick={onClose} />
       </header>
       {isTablet ? (
         <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)]">
