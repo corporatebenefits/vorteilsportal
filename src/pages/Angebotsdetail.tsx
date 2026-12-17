@@ -80,7 +80,7 @@ function AngebotNutzenMobil() {
     // Ausgeblendet, solange die Gutscheincodes oder der Footer im Bild sind – dort hat der Button keine Aufgabe und
     // würde Links verdecken.
     const targets = [document.getElementById('gutscheincodes'), document.querySelector('footer')].filter(Boolean) as Element[];
-    if (!targets.length) return;
+    if (!targets.length || typeof IntersectionObserver === 'undefined') return;
     const visible = new Set<Element>();
     const io = new IntersectionObserver(
       (entries) => {
