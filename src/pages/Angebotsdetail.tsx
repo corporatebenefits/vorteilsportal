@@ -111,7 +111,8 @@ function AngebotNutzenMobil() {
     >
       <Button
         variant="primary"
-        className="w-full shadow-[0_6px_20px_rgba(0,0,0,0.25)]"
+        size="xl"
+        className="mx-auto flex w-full max-w-[300px] shadow-[0_6px_20px_rgba(0,0,0,0.25)]"
         tabIndex={hidden ? -1 : undefined}
         onClick={go}
       >
