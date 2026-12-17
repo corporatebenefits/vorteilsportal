@@ -89,10 +89,13 @@ export function UserMenu({
 }) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { premiumReminder, setPremiumReminder, headerDark, setHeaderDark } =
+  const { headerDark, setHeaderDark } =
     usePortalState();
   const [newsletter, setNewsletter] = useState(() =>
     readJson("newsletter", true),
+  );
+  const [personalisiert, setPersonalisiert] = useState(() =>
+    readJson("personalisiert", false),
   );
   const [dialog, setDialog] = useState<"daten" | "benachrichtigungen" | null>(
     null,
@@ -425,23 +428,41 @@ export function UserMenu({
         sheetHeight="m"
         footer={<Button onClick={() => setDialog(null)}>Fertig</Button>}
       >
+        {/* Zwei Einwilligungen untereinander: links Titel und Erklärung, rechts der Schalter (wie „Dark Design“ im Menü). */}
         <div className="flex flex-col">
-          <Switch
-            id="konto-newsletter"
-            label="E-Mail bei neuen Angeboten"
-            checked={newsletter}
-            onCheckedChange={(checked) => {
-              setNewsletter(checked);
-              writeJson("newsletter", checked);
-            }}
-          />
-          <Divider spacing={16} />
-          <Switch
-            id="konto-specials"
-            label="Erinnerung an neue Specials"
-            checked={premiumReminder}
-            onCheckedChange={setPremiumReminder}
-          />
+          {[
+            {
+              id: "konto-newsletter",
+              titel: "Monatlicher Newsletter",
+              text: "Einmal im Monat die besten Angebote und Neuigkeiten aus Ihrem Vorteilsportal per E-Mail.",
+              an: newsletter,
+              setzen: (checked: boolean) => {
+                setNewsletter(checked);
+                writeJson("newsletter", checked);
+              },
+            },
+            {
+              id: "konto-personalisiert",
+              titel: "Personalisierte Nachrichten",
+              text: "Angebote und Hinweise, die zu Ihrem Nutzerverhalten im Portal passen.",
+              an: personalisiert,
+              setzen: (checked: boolean) => {
+                setPersonalisiert(checked);
+                writeJson("personalisiert", checked);
+              },
+            },
+          ].map((eintrag, index) => (
+            <div key={eintrag.id}>
+              {index > 0 ? <Divider spacing={16} /> : null}
+              <label htmlFor={eintrag.id} className="flex cursor-pointer items-start justify-between gap-space-16">
+                <span className="flex min-w-0 flex-col gap-space-4">
+                  <span className="cdx-type-heading-h4 text-text-primary">{eintrag.titel}</span>
+                  <span className="cdx-type-body-small text-text-secondary">{eintrag.text}</span>
+                </span>
+                <Switch id={eintrag.id} aria-label={eintrag.titel} checked={eintrag.an} onCheckedChange={eintrag.setzen} className="shrink-0" />
+              </label>
+            </div>
+          ))}
         </div>
       </ResponsiveDialog>
     </>
