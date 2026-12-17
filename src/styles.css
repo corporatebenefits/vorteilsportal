@@ -1323,3 +1323,25 @@ html[data-variante='yourcompany'] span.inline-flex.shrink-0.overflow-hidden.roun
   outline: 1px solid var(--cdx-color-border-subtle);
   outline-offset: -1px;
 }
+
+/* Schwebender „Nach oben“-Knopf (Startseite): weiße Fläche mit Schatten, blendet allmählich ein und aus. */
+.cb-nach-oben {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+.cb-nach-oben[data-sichtbar] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.cb-nach-oben > button {
+  background-color: var(--cdx-color-bg-surface, #fff);
+  box-shadow: 0 6px 18px -6px rgba(41, 40, 45, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-nach-oben {
+    transition-duration: 1ms;
+  }
+}

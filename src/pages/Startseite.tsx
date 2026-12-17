@@ -1,7 +1,8 @@
-import { Logo, OfferSpecial, PremiumBanner } from "@cb/ui";
+import { Button, Icon, Logo, OfferSpecial, PremiumBanner } from "@cb/ui";
 import { PageContainer } from "../layout/PageContainer";
 import { OfferFullsizeGrid, OfferGrid, RiderWithDuration } from "../components/OfferCards";
 import { StartSidebar } from "../components/StartSidebar";
+import { NachObenKnopf } from "../components/NachObenKnopf";
 import { PortalSkyscraper } from "../components/PortalSkyscraper";
 import { pickOffers, startBigsizeIds, startFullsizeIds } from "../data/offers";
 import { useState } from "react";
@@ -37,7 +38,7 @@ export function Startseite() {
   );
 
   return (
-    <PageContainer aside={lowered(<StartSidebar />)} skyscraper={lowered(<PortalSkyscraper />)}>
+    <PageContainer aside={<div data-start-aside>{lowered(<StartSidebar />)}</div>} skyscraper={lowered(<PortalSkyscraper />)}>
       <div className="flex flex-col gap-space-44">
         {/* Begrüßung und erstes Raster stehen enger zusammen als die übrigen Sektionen. */}
         <div className="flex flex-col gap-space-16">
@@ -95,7 +96,23 @@ export function Startseite() {
           offers={pickOffers(startBigsizeIds)}
           label="Weitere Angebote"
         />
+
+        {/* Am Ende der Bigsize-Banner: zurück an den Seitenanfang (bei reduzierter Bewegung ohne Animation). */}
+        <div className="flex justify-center">
+          <Button
+            variant="secondary"
+            size="md"
+            iconLeft={<Icon name="arrow-up" size="sm" />}
+            onClick={() => {
+              const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              window.scrollTo({ top: 0, behavior: ruhig ? "auto" : "smooth" });
+            }}
+          >
+            Nach oben
+          </Button>
+        </div>
       </div>
+      <NachObenKnopf />
     </PageContainer>
   );
 }
