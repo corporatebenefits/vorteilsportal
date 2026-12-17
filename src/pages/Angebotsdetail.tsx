@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Accordion,
@@ -75,7 +75,30 @@ function Hero({ offer, bleed = false, badge = false }: { offer: Offer; bleed?: b
 /** Mobil: „Angebot nutzen" fest am unteren Viewport-Rand, schon im ersten Viewport sichtbar und über dem Inhalt liegend.
  *  Führt zu den Gutscheincodes und blendet sich aus, solange deren Abschnitt im Bild ist. */
 function AngebotNutzenMobil() {
-  const [hidden, setHidden] = useState(false);
+  const [nearTarget, setHidden] = useState(false);
+  const [overBar, setOverBar] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const hidden = nearTarget || overBar;
+  // Große Tablets: Würde der Button auf der Sprungmarken-Leiste liegen und sie verdecken, bleibt er weg. Über dem Text
+  // darunter (oder dem Bild darüber) darf er liegen. Gemessen an seiner festen Lage am unteren Rand, nicht am
+  // ausgeblendeten Zustand.
+  useEffect(() => {
+    const check = () => {
+      const bar = document.querySelector('.cb-anchor-bar');
+      const wrap = wrapRef.current;
+      if (!bar || !wrap) return;
+      const r = bar.getBoundingClientRect();
+      const ctaTop = window.innerHeight - wrap.offsetHeight;
+      setOverBar(r.bottom > ctaTop && r.top < window.innerHeight);
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, []);
   useEffect(() => {
     // Ausgeblendet, solange die Gutscheincodes oder der Footer im Bild sind – dort hat der Button keine Aufgabe und
     // würde Links verdecken.
@@ -103,6 +126,7 @@ function AngebotNutzenMobil() {
   };
   return (
     <div
+      ref={wrapRef}
       data-angebot-nutzen
       aria-hidden={hidden || undefined}
       className={`fixed inset-x-0 bottom-0 z-[calc(var(--cdx-z-sticky)-1)] px-space-16 pb-[calc(16px+env(safe-area-inset-bottom))] pt-space-12 transition-[opacity,transform] duration-300 ${
