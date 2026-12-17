@@ -1300,6 +1300,11 @@ header.cdx-group-nav a[data-logo-link] + span:has(> a[data-logo-link]) > a {
 .border-dashed.border-brand-light-sky-500.bg-brand-light-sky-100 {
   background-color: var(--cdx-color-brand-light-sky-200) !important;
 }
+/* Gutscheincode-Felder überall ohne gestrichelten Rahmen (Fläche allein; der Rahmen bleibt unsichtbar, damit sich
+   die Maße nicht ändern). */
+.border-dashed.bg-brand-light-sky-100 {
+  border-color: transparent !important;
+}
 
 /* Drag-Sheets fahren animiert von unten ein und wieder hinaus; der Schleier blendet weich ein und aus.
    Radix wartet beim Schließen das Ende der Animation ab, bevor das Sheet verschwindet. */
