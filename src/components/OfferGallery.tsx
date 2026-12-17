@@ -98,7 +98,7 @@ export function OfferGallery({
         <div className={`relative min-w-0 ${bleed ? 'cb-galerie-randlos' : many ? '' : 'w-full sm:w-1/2 sm:min-w-[400px]'}`}>
         {/* Mobil (randlos) sitzt das Badge wie am Fullsize-Banner unten rechts in der Ecke, zum Teil unter der Bildkante. */}
         {badge ? (
-          <div className={`absolute z-10 ${bleed ? 'bottom-space-0 right-space-0 translate-y-space-20' : 'right-space-16 top-space-0 -translate-y-1/2 sm:right-space-24'}`}>{badge}</div>
+          <div className={`absolute z-10 ${bleed ? 'bottom-space-0 right-space-0 origin-bottom-right translate-y-[28px] scale-[1.15]' : 'right-space-16 top-space-0 -translate-y-1/2 sm:right-space-24'}`}>{badge}</div>
         ) : null}
         {bleed ? (
           <div
@@ -144,8 +144,8 @@ export function OfferGallery({
           <div
             role="group"
             aria-label="Bild wählen"
-            // Mobil links unten – rechts unten sitzt dort das Discount-Badge.
-            className={`absolute bottom-space-12 flex items-center ${bleed ? 'left-space-16' : 'left-1/2 -translate-x-1/2'} gap-space-8 rounded-pill bg-black/50 px-space-12 backdrop-blur-sm`}
+            // Mobil links unter dem Bild, ohne Fläche und in Textfarbe – die Balken schließen unten bündig mit dem Discount-Badge ab.
+            className={`absolute flex items-center gap-space-8 ${bleed ? 'left-space-0 top-full mt-[13px] text-text-primary' : 'bottom-space-12 left-1/2 -translate-x-1/2 rounded-pill bg-black/50 px-space-12 text-white backdrop-blur-sm'}`}
           >
             {images.map((src, position) => {
               const active = position === current;
@@ -158,12 +158,12 @@ export function OfferGallery({
                   onClick={() => setIndex(position)}
                   className="flex h-space-24 cursor-pointer items-center border-0 bg-transparent p-space-0"
                 >
-                  <span className={`block h-space-4 overflow-hidden rounded-pill bg-white/40 transition-[width] duration-300 ease-out motion-reduce:transition-none ${active ? 'w-space-48' : 'w-space-16'}`}>
+                  <span className={`block h-space-4 overflow-hidden rounded-pill bg-[color-mix(in_srgb,currentColor_30%,transparent)] transition-[width] duration-300 ease-out motion-reduce:transition-none ${active ? 'w-space-48' : 'w-space-16'}`}>
                     {active ? (
                       <span
                         // `key`: Der Fortschritt beginnt mit jedem Bild neu; an seinem Ende wechselt das Bild.
                         key={`${position}-${reducedMotion}`}
-                        className="cb-gallery-progress block h-full rounded-pill bg-white"
+                        className="cb-gallery-progress block h-full rounded-pill bg-current"
                         style={
                           reducedMotion
                             ? { width: '100%' }
@@ -183,7 +183,7 @@ export function OfferGallery({
                 aria-label={stopped ? 'Bildwechsel fortsetzen' : 'Bildwechsel anhalten'}
                 aria-pressed={stopped}
                 onClick={() => setStopped((value) => !value)}
-                className="flex h-space-24 w-space-24 cursor-pointer items-center justify-center rounded-pill border-0 bg-transparent p-space-0 text-white"
+                className="flex h-space-24 w-space-24 cursor-pointer items-center justify-center rounded-pill border-0 bg-transparent p-space-0 text-current"
               >
                 {/* Gefüllte Symbole der Material Icons („play_arrow", „pause") – schlichter als die Outline-Icons. */}
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

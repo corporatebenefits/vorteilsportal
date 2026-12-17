@@ -77,9 +77,10 @@ function GutscheincodesMobil({ offer }: { offer: Offer }) {
     <section
       id="gutscheincodes"
       aria-label="Gutscheincodes"
-      // Weiße Fläche über die ganze Viewport-Breite, links gerundet (wie die Seitennavigation auf dem Tablet). Mit Offer
+      // Weiße Fläche über die ganze Viewport-Breite, nur oben links gerundet, Schatten nur nach oben. Unten 40 Innenabstand,
+      // und ebenso 40 bis zur Überschrift „Bedingungen“ (Abstand der Spalte 32 + 24 Oberkante, hier 16 zurückgenommen). Mit Offer
       // Special hängt der Reiter oben links an der Fläche (sie liegt auf seinem unteren Teil, sichtbar bleiben 28 px).
-      className="-mx-space-16 mt-space-24 flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col items-start"
+      className="-mx-space-16 -mb-space-16 mt-space-24 flex scroll-mt-[calc(var(--cb-anchor-offset,180px)+16px)] flex-col items-start"
     >
       {offer.special ? (
         <OfferSpecial className="cb-light" type={offer.special.type} {...(offer.special.type === 'neu' ? { level: 'low' as const } : {})}>
@@ -91,7 +92,7 @@ function GutscheincodesMobil({ offer }: { offer: Offer }) {
         </OfferSpecial>
       ) : null}
       <div
-        className={`relative flex w-full flex-col rounded-l-24 bg-bg-surface p-space-24 shadow-[0_0_20px_-2px_rgba(0,0,0,0.22)] ${offer.special ? '-mt-[28px]' : ''}`}
+        className={`relative flex w-full flex-col rounded-tl-24 bg-bg-surface px-space-24 pb-space-40 pt-space-24 shadow-[0_-8px_20px_-6px_rgba(0,0,0,0.2)] ${offer.special ? '-mt-[28px]' : ''}`}
       >
         <OfferCodes offer={offer} />
         <SidebarBookmark className="mt-space-32" bookmarked={isBookmarked(offer.id)} onToggle={() => toggleBookmark(offer.id)} />
@@ -287,7 +288,7 @@ export function Angebotsdetail() {
             // Mobil: Galerie unter Logo und Marke, gerahmt mit Rundung, unten rechts das Discount-Badge.
             <>
               <MetaRow offer={offer} />
-              <div className="mb-space-16 mt-space-4">
+              <div className="mb-space-32 mt-space-4">
                 <Hero offer={offer} bleed />
               </div>
             </>

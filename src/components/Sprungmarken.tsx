@@ -67,6 +67,37 @@ export function Sprungmarken({
       window.removeEventListener('resize', onResize);
     };
   }, [ids]);
+  // Kommt die ausgeblendete Kopfzeile (unter 1000) zurück, gleitet sie verzögert herein. Die Leiste folgt dabei ihrer
+  // Unterkante Bild für Bild, statt sofort an ihre Endposition zu springen – sonst entstünde dazwischen ein Spalt, durch
+  // den der Inhalt blitzt.
+  const topRef = useRef(top);
+  topRef.current = top;
+  useEffect(() => {
+    const root = document.documentElement;
+    let frame = 0;
+    const observer = new MutationObserver(() => {
+      cancelAnimationFrame(frame);
+      const bar = barRef.current;
+      const header = document.querySelector<HTMLElement>('header.cdx-group-nav');
+      if (!bar || !header || root.hasAttribute('data-nav-hidden')) {
+        if (bar) bar.style.top = `${topRef.current}px`;
+        return;
+      }
+      const end = performance.now() + 1100;
+      const step = () => {
+        const bottom = Math.floor(header.getBoundingClientRect().bottom) - 1;
+        bar.style.top = `${Math.max(0, Math.min(topRef.current, bottom))}px`;
+        if (performance.now() < end) frame = requestAnimationFrame(step);
+        else bar.style.top = `${topRef.current}px`;
+      };
+      step();
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['data-nav-hidden'] });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
   // Bei vielen Punkten scrollt die Leiste horizontal: Der gewählte Punkt wird in den sichtbaren Bereich geholt.
   useEffect(() => {
     const list = barRef.current?.querySelector('ul');
